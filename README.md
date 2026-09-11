@@ -210,7 +210,6 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 | [AGENTS.md](AGENTS.md) | Codex 지침 |
 | [CLAUDE.md](CLAUDE.md) | Claude 지침 |
 | [모델_실험_결과.md](모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
-| [데이터_분석서.md](데이터_분석서.md) | 3채널 데이터 분석 |
 | [데이터베이스_설계서.md](데이터베이스_설계서.md) | ERD · 테이블 정의서 · CRUD 매트릭스 |
 | [GPU서버_사용법.md](GPU서버_사용법.md) | GIST GPU 서버 접속·실행·복구 |
 

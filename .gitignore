@@ -97,3 +97,18 @@ work/*.png
 *.docx
 *.pptx
 *.xlsx
+
+# 제출용 보고서·회의록·개인 노트는 노션으로 관리한다
+PROJECT_STATE.md
+데이터_분석서.md
+현장방문 회의 결과.md
+
+# 문서 → PDF 변환 도구 (PDF를 저장소에 넣지 않으므로 불필요)
+md2pdf.config.js
+work/md2pdf.py
+work/pdf.css
+
+# 제3자 저작물 · 진행 로그
+work/_paper.txt
+work/audio_feat_log.txt
+work/audio_noise_run.txt
