@@ -141,3 +141,15 @@ work/audit_boxing.py
 work/clean_dataset.py
 work/eval_autolabel.py
 work/excluded_boxing.txt
+
+# work/ 에는 채널별 baseline만 둔다. 실험 스크립트·결과·유틸은 로컬에만 남긴다.
+work/res_experiment.py
+work/softmax_backbone.py
+work/multiview.py
+work/detect_curve.py
+work/autolabel_eval.py
+work/scan_images.py
+work/draw_seed_boxes.py
+work/audio_noise_robust.py
+work/*.json
+work/*_log.txt
