@@ -118,3 +118,26 @@ work/audio_noise_run.txt
 work/**/*.jpg
 work/**/*.jpeg
 work/**/*.png
+
+# ── work/ 일회성 스크립트 ──────────────────────────────────────────
+# 저장소에는 문서가 인용한 실험과 baseline만 둔다. 아래는 한 번 쓰고 끝난
+# 것들이라 로컬에만 남긴다. 분할 스크립트는 0단계에서 새로 만들어 넣는다.
+work/prep_*.py
+work/merge_*.py
+work/build_seed_v3.py
+work/add_good_bg.py
+work/add_spatter.py
+work/pick_more.py
+work/train_*.py
+work/val_batchsplit.py
+work/fetch_weld_videos.py
+work/stream_weld_*.py
+work/sample_anatomy.py
+work/sensor_channels.py
+work/domain_gap.py
+work/bead_crop.py
+work/make_ppt_figs.py
+work/audit_boxing.py
+work/clean_dataset.py
+work/eval_autolabel.py
+work/excluded_boxing.txt
