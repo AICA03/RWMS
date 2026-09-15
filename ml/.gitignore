@@ -1,0 +1,9 @@
+# 대용량 산출물은 서버와 로컬에만 둔다
+outputs/**/weights/
+*.pt
+*.pth
+*.onnx
+__pycache__/
+
+# 보고서는 md만 저장소에 둔다 (docx·pdf는 루트 .gitignore에서도 제외된다)
+reports/**/*.html

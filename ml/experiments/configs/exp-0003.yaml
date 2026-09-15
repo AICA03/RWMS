@@ -1,0 +1,21 @@
+# 분할 비율 66/17/17 · 분할 시드 1 · 학습 시드 1개
+
+exp:
+  id: exp-0003
+  base: exp-0000
+  note: "분할 비율 66/17/17 · 분할 시드 1 · 학습 시드 1개"
+
+seed: [42]
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 1
+    file: splits/v2_661717_s1.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5
