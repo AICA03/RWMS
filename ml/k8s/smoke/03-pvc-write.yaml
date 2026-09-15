@@ -1,0 +1,42 @@
+# 첫날 실습 3단계 (앞) — 볼륨을 만들고 Job A가 /out에 파일을 쓴다
+# 이어서 04-pvc-read-job.yaml로 Job B가 같은 파일을 읽는다.
+#
+# 실행
+#   kubectl -n estsoft31 get storageclass                → 사용할 수 있는 스토리지 클래스 확인
+#   kubectl -n estsoft31 apply -f 03-pvc-write.yaml
+#   kubectl -n estsoft31 logs job/smoke-pvc-write         → "written" 이 나오면 성공
+#
+# 참고: storageClassName을 비워 두면 클러스터 기본 클래스를 쓴다.  [확인 필요: 기본 클래스 유무]
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: smoke-out
+  namespace: estsoft31
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-pvc-write
+  namespace: estsoft31
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: writer
+          image: python:3.11-slim
+          command: ["python", "-u", "-c", "open('/out/hello.txt', 'w').write('hello world, DAEHO!! (written by Job A)'); print('written')"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          volumeMounts:
+            - {name: out, mountPath: /out}
+      volumes:
+        - name: out
+          persistentVolumeClaim: {claimName: smoke-out}

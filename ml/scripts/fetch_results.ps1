@@ -4,7 +4,7 @@
 # 사용: powershell -File scripts\fetch_results.ps1
 
 $ErrorActionPreference = "Stop"
-$local = "C:\workspace\FP-output\outputs"
+$local = Join-Path (Split-Path $PSScriptRoot -Parent) "outputs"  # ml/outputs
 $remote = "root@203.0.113.30"
 $port = "32302"
 
