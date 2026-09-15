@@ -1,15 +1,15 @@
-# CLAUDE.md — 용접 AI 실험 파이프라인 (FP-output)
+# CLAUDE.md — 용접 AI 실험 파이프라인 (`ml/`)
 
-_실증-03 · 김대호 담당 · 로컬 전용 작업 폴더 · 생성 2026-09-14_
+_실증-03 · 김대호 담당 · 팀 저장소 `ml/` · 생성 2026-09-14 · 갱신 2026-09-15_
 
 ## 이 폴더는
 
 이미지 모델 실험을 config로 돌리고, 결과 보고서를 쌓는 파이프라인이다.
 사용자는 `experiments/queue.yaml`에 조건만 적는다. 에이전트는 그 조건으로 config를 만들고, 학습을 실행하고, 보고서를 작성한다.
 
-- **git을 쓰지 않는다** (2026-09-14 사용자 결정). push가 필요해지면 그때 사용자와 다시 논의한다.
-- 팀 저장소는 `C:\workspace\FP-03` (AICA03/FP)이다. 팀 규칙(CONVENTION·BR)은 그쪽 문서와 노션 정본을 따른다.
-- 이전 작업 폴더에서 넘겨받은 내용은 [HANDOFF.md](HANDOFF.md)에 있다. 일부는 2026-09-14 이후 상황과 다르다(아래 「실행 환경」 참조).
+- **이 폴더가 정본이다.** 팀 저장소 `AICA03/FP`의 `ml/`이며, 작업은 `feature/ml-split` 브랜치에서 한다.
+- 팀 규칙(CONVENTION·BR)은 저장소 루트 문서와 노션 정본을 따른다. 진행 상황은 루트의 `HANDOFF_KDH.md`에 있다.
+- `C:\workspace\FP-output`은 이 코드를 처음 만든 로컬 폴더다. 실험 결과물(가중치·그림)만 거기 남아 있고, **코드는 이제 여기가 기준이다.**
 
 ## 기준 문서
 
@@ -33,12 +33,11 @@ _실증-03 · 김대호 담당 · 로컬 전용 작업 폴더 · 생성 2026-09-
 
 | 경로 | 내용 |
 |---|---|
-| `experiments/queue.yaml` | 사용자가 조건을 적는 메모장. 위에서부터 차례로 실행한다 |
+| `experiments/queue.yaml` | 조건을 적어 두는 메모장 (현재는 `scripts/run_queue.sh`의 CONFIGS 줄로 실행한다) |
 | `experiments/configs/` | 실험별 config. `exp-0000.yaml`이 기본값이다 |
-| `splits/` | `v1.json` — 0단계에서 한 번 만들고 이후 바꾸지 않는다 |
+| `splits/` | **`v2_661717_s42.json`이 확정본**이다. `ratio_scan.json`은 비율 후보 스캔 결과 |
 | `src/` | 학습·평가 코드. 실험마다 바뀌지 않는다 |
-| `k8s/` | 쿠베스피어 Job 템플릿. `smoke/`에는 첫날 실습 3단계 파일이 있다 |
-| `scripts/` | submit · fetch · report · leaderboard (미구현) |
+| `scripts/` | `run_queue.sh`(실험 큐) · `run_pipeline.sh`(1건) · `status.py`(진행 상황) · `fetch_results.ps1`(회수) · `report.py` · `report_ratio_study.py` |
 | `reports/` | 실험 보고서를 쌓는 곳. `index/exp-XXXX.json`은 기계용, `exp-XXXX/`는 사람용 md·docx·pdf |
 | `outputs/` | 가중치·로그 같은 대용량 결과물 |
 
@@ -55,12 +54,13 @@ _실증-03 · 김대호 담당 · 로컬 전용 작업 폴더 · 생성 2026-09-
   - kubeconfig를 확보하지 못했다.
   - 이 PC에서 `203.0.113.30:6443`이 응답하지 않는다.
   - 네임스페이스 쿼터가 팀 합계로 CPU 4, 메모리 30Gi라 새 Job이 뜨지 않을 수 있다.
-- **이 PC의 데이터:** `C:\data\intel_robotic_welding_dataset`에 있다. 경로는 `C:\workspace\FP-03\.env`의 `WELD_DATA_ROOT`로 지정한다.
+- **이 PC의 데이터:** `C:\data\intel_robotic_welding_dataset`에 있다. 경로는 저장소 루트 `.env`의 `WELD_DATA_ROOT`로 지정한다.
+- **서버 코드 위치:** `/data/fp_output`. 로컬에서 `src`·`scripts`·`experiments`·`splits`를 tar로 보내 갱신한다.
 
 ## 실험 순서 (팀 결정, 2026-09-14)
 
-0. **분할 고정** (실험 아님)
-   - 배치 단위로 나눠 `splits/v1.json`에 저장한다.
+0. **분할 고정** — ✅ 완료 (2026-09-15). 비율 **66/17/17**, 파일 `splits/v2_661717_s42.json`
+   - 아래는 그때 지킨 원칙이다. 분할을 다시 만들 일이 생기면 그대로 따른다.
    - **분할 방식은 C로 확정했다**(2026-09-14). 방식 C는 세 가지를 동시에 맞춘다: 클래스별 배치 수, 목표에 가까운 이미지 비율, val·test에 강종·이음 형태가 고르게 들어가는 것.
    - 기준: 희귀 클래스(과볼록·언더컷, 각 9배치)가 val과 test에 각각 2배치 이상 들어간다.
    - **비율은 아직 정하지 않았다.** 60/20/20은 팀 초안이다. 후보 비율을 학습 실험으로 비교해 정하되, 이 비교에는 시험셋을 쓰지 않는다.
