@@ -62,7 +62,11 @@ eval:
   unit: image
   threshold: 0.8                  # 표시 임계값 기본 80%. 6단계에서 클래스별 조정
   report_thresholds: [0.5, 0.8]
-  compare_by: ap                  # v2.3 B-6은 모델 비교를 AP·mAP로 한다. 팀 순서 3단계의 "cls = macro F1"과 달라 [확인 필요]
+  compare_by: ap                  # 2026-09-15 결정 — 순위는 mAP로 매기고 macro F1은 병기만 한다.
+                                  # 근거: v2.3 B-6 "모델 비교 지표 = AP(PR-AUC)와 mAP",
+                                  #       ARCHITECTURE.md "F1은 확정된 모델의 서비스 성능 보고에만 쓴다"
+  adopt_margin: 0.015             # 2026-09-15 결정 — 평균 차이가 이보다 작으면 동률로 본다.
+                                  # 시드 흔들림 실측 0.0138에 맞춰 팀 기준선 0.01에서 올렸다
   metrics: [f1_per_label, f1_macro, f1_micro, recall_per_label,
             ap_per_label, map, roc_auc_binary, confusion]
   batch: 64                       # 평가 추론 배치 크기

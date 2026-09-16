@@ -13,8 +13,8 @@ RUNS=/data/runs/fp_output
 LOG=$RUNS/queue.log
 mkdir -p $RUNS
 
-# 실험 ①(학습량 효과) 먼저, 그다음 실험 ②(평가 흔들림)
-CONFIGS="exp-0002 exp-0011 exp-0012 exp-0003 exp-0004 exp-0005 exp-0006 exp-0007 exp-0008 exp-0009 exp-0010"
+# 1단계 모델 크기 — 시드 5개. exp-0017(n)을 먼저 돌려 exp-0002 재현을 확인한 뒤 큰 쪽으로 간다
+CONFIGS="exp-0017 exp-0013 exp-0014 exp-0015 exp-0016"
 
 echo "===== 큐 시작 $(date '+%F %T') =====" >> $LOG
 echo "대상: $CONFIGS" >> $LOG

@@ -1,0 +1,24 @@
+# 1단계 모델 크기 — YOLO11 스케일 s. exp-0002(스케일 n)와 스케일만 다르다.
+
+exp:
+  id: exp-0013
+  base: exp-0000
+  note: "1단계 모델 크기 — 스케일 s (기준: exp-0002 = n)"
+
+seed: [42, 1337, 2026, 7, 123]   # 기존 3개 + 추가 2개 (7·123은 임의값). 앞 3개로 이전 실험과 비교 가능
+
+model:
+  scale: s
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/v2_661717_s42.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5
