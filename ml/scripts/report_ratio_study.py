@@ -14,7 +14,9 @@ import statistics
 import sys
 from pathlib import Path
 
-from report import fmt, render_docx, render_html, render_md, render_pdf  # 같은 폴더의 렌더러를 쓴다
+from report import (  # 같은 폴더의 렌더러와 클래스별 비교표를 쓴다
+    KO, fmt, good_class_blocks, miss_rate_compare, per_label_compare, render_docx, render_html, render_md, render_pdf,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
@@ -29,21 +31,7 @@ RATIOS = [
     ("58/21/21", ["exp-0008", "exp-0009", "exp-0010"]),
 ]
 ADOPT = 0.01  # 팀이 정한 채택 기준선. 평가 흔들림이 이보다 크면 +0.01 개선을 구분할 수 없다
-KO = {
-    "Excessive_Convexity": "과볼록",
-    "Undercut": "언더컷",
-    "Crater_Cracks": "크레이터 균열",
-    "Overlap": "오버랩",
-    "Lack_of_Fusion": "융합 불량",
-    "Porosity": "기공",
-    "Spatter": "스패터",
-    "Warping": "변형",
-    "Burnthrough": "용락",
-    "Excessive_Penetration": "과용입",
-    "Porosity_w_Excessive_Penetration": "기공+과용입",
-    "Good": "정상",
-}
-
+# 클래스 한글 이름은 report.KO 하나만 쓴다 (중복 정의 금지)
 
 def load(exp: str, seed=None) -> list:
     paths = sorted((OUT / exp).glob("seed*/metrics.json")) if (OUT / exp).exists() else []
@@ -241,6 +229,25 @@ def section_results(blocks: list):
     return delta, seed_std, ratio_std, ratio_share
 
 
+def section_per_label(blocks: list) -> None:
+    """실험 ①의 세 조건은 같은 val로 평가했으므로 클래스별 비교가 성립한다.
+    실험 ②는 비율마다 평가셋이 달라 클래스별로 나란히 놓을 수 없다."""
+    conditions = [{"name": note.replace("과 같음", ""), "results": load(exp), "dir": OUT / exp}
+                  for exp, note in TRAIN_SIZE]
+    if not all(c["results"] for c in conditions):
+        return
+    blocks.append(("h2", "6-2. 클래스별 결과 — 학습량을 줄이면 어느 클래스가 먼저 무너지는가"))
+    blocks.append((
+        "p",
+        "실험 ①의 세 조건은 **같은 val로 평가**했으므로 클래스별로 나란히 비교할 수 있다. "
+        "반면 실험 ②는 비율마다 평가셋 자체가 달라 클래스별 비교가 성립하지 않으므로 여기서는 다루지 않는다. "
+        "전체 평균(mAP)만 보면 학습량을 줄인 손해가 어느 클래스에서 나는지 알 수 없다.",
+    ))
+    blocks.extend(per_label_compare(conditions, 0.80, KO))
+    blocks.extend(miss_rate_compare(conditions, KO))
+    blocks.extend(good_class_blocks(conditions, KO))
+
+
 def section_verdict(blocks: list, delta, seed_std, ratio_std, ratio_share) -> None:
     blocks.append(("h2", "7. 판정"))
     usable = {k: v for k, v in ratio_std.items() if v is not None}
@@ -360,6 +367,7 @@ def build() -> list:
         section_candidates(blocks, scan)
     section_design(blocks)
     delta, seed_std, ratio_std, ratio_share = section_results(blocks)
+    section_per_label(blocks)
     section_verdict(blocks, delta, seed_std, ratio_std, ratio_share)
     section_appendix(blocks)
     return blocks
