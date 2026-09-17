@@ -1,7 +1,7 @@
 # FP 프론트엔드
 
 React + TypeScript + Vite 초기 개발 환경 (2026-09-17).
-현재 화면은 공식 Vite 예제입니다. 업무 화면·로그인·라우팅·API 연동은 아직 구현하지 않았습니다.
+현재는 빈 자리 화면만 있습니다. 업무 화면·로그인·라우팅·API 연동은 아직 구현하지 않았습니다.
 
 ## 준비
 
@@ -21,7 +21,7 @@ npm run dev
 ```
 
 터미널에 표시된 로컬 주소를 브라우저에서 엽니다. 기본 주소는 http://localhost:5173 입니다.
-이미 `.env`가 있다면 복사 명령은 생략합니다. 현재 예제는 백엔드와 환경변수 없이도 실행됩니다.
+이미 `.env`가 있다면 복사 명령은 생략합니다. 현재는 백엔드와 환경변수 없이도 실행됩니다.
 종료하려면 터미널에서 Ctrl+C를 누릅니다.
 
 ## 명령어
@@ -37,9 +37,9 @@ npm run dev
 ## 파일 구조
 
 - `src/main.tsx`: React 시작점
-- `src/App.tsx`: 현재 기본 예제 화면
-- `src/App.css`, `src/index.css`: 예제 스타일
-- `src/assets/`, `public/`: 공식 템플릿 정적 파일
+- `src/App.tsx`: 최상위 화면 (현재 자리 화면)
+- `src/index.css`: 전역 기본 스타일
+- `public/`: 그대로 배포되는 정적 파일 (favicon)
 - `vite.config.ts`: 개발·빌드 설정
 
 페이지·공통 컴포넌트·API 폴더는 실제 기능을 추가할 때 만듭니다.
@@ -52,7 +52,6 @@ npm run dev
 - 패키지를 추가할 때는 `npm install <패키지명>`을 사용하고 `package.json`과 `package-lock.json`을 함께 반영합니다.
 - PR 전에 lint, format:check, build를 실행합니다.
 - 작업 브랜치에서 개발하고 PR 대상은 `integration`으로 지정합니다. 최소 1인 리뷰 후 병합합니다.
-- Python의 Ruff는 프론트엔드 검사에 사용하지 않습니다. 이 폴더는 Oxlint와 Prettier를 사용합니다.
 
 ## 환경변수와 데이터
 
