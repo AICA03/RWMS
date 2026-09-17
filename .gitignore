@@ -1,6 +1,6 @@
 # ── 데이터 (최우선) ────────────────────────────────────────────────
-# Intel 데이터셋은 연구 목적 한정 라이선스다. git·클라우드·외부 서비스에
-# 올리지 않는다. (CONVENTION.md 2절)
+# Intel 데이터셋은 Intel Research Use License를 따른다. 공개 저장소에
+# 재배포하지 않는다. (BR-01, 정의서 v2.3)
 intel_weld_full/
 intel_weld_sample/
 data/
@@ -54,7 +54,7 @@ Thumbs.db
 
 # ── Intel 데이터 작업 사본 (BR-01) ─────────────────────────────────
 # 라벨링·시각화용으로 원본을 복사해 둔 폴더다. 원본과 같은 라이선스이므로
-# 절대 올리지 않는다.
+# 공개 저장소에 올리지 않는다.
 work/seed_label/
 work/seed_label_good_add/
 work/seed_spatter_add/
@@ -112,3 +112,44 @@ work/pdf.css
 work/_paper.txt
 work/audio_feat_log.txt
 work/audio_noise_run.txt
+
+# work/ 하위 작업 폴더 — Intel 원본을 복사·가공한 이미지 (BR-01)
+# 기존 규칙 work/*.jpg 는 하위 폴더를 잡지 못한다.
+work/**/*.jpg
+work/**/*.jpeg
+work/**/*.png
+
+# ── work/ 일회성 스크립트 ──────────────────────────────────────────
+# 저장소에는 문서가 인용한 실험과 baseline만 둔다. 아래는 한 번 쓰고 끝난
+# 것들이라 로컬에만 남긴다. 분할 스크립트는 0단계에서 새로 만들어 넣는다.
+work/prep_*.py
+work/merge_*.py
+work/build_seed_v3.py
+work/add_good_bg.py
+work/add_spatter.py
+work/pick_more.py
+work/train_*.py
+work/val_batchsplit.py
+work/fetch_weld_videos.py
+work/stream_weld_*.py
+work/sample_anatomy.py
+work/sensor_channels.py
+work/domain_gap.py
+work/bead_crop.py
+work/make_ppt_figs.py
+work/audit_boxing.py
+work/clean_dataset.py
+work/eval_autolabel.py
+work/excluded_boxing.txt
+
+# work/ 에는 채널별 baseline만 둔다. 실험 스크립트·결과·유틸은 로컬에만 남긴다.
+work/res_experiment.py
+work/softmax_backbone.py
+work/multiview.py
+work/detect_curve.py
+work/autolabel_eval.py
+work/scan_images.py
+work/draw_seed_boxes.py
+work/audio_noise_robust.py
+work/*.json
+work/*_log.txt

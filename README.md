@@ -68,8 +68,10 @@ intel_weld_full/raid/intel_robotic_welding_dataset/
     └── <샘플ID>.flac
 ```
 
-**연구 목적 한정 라이선스다.** git·클라우드·외부 서비스에 올리지 않는다.
-LLM 프롬프트에 원본 파일을 첨부하지 않는다. `.gitignore`에 이미 등록되어 있다.
+**Intel Research Use License를 따른다.** 공개 저장소·공개 URL에 재배포하지 않고
+상업적으로 쓰지 않는다. 접근이 통제된 비공개 연산 환경(대여 GPU 클러스터, 팀 전용
+저장소)에 학습 목적으로 복제하는 것은 허용된다 (BR-01). `.gitignore`에 이미
+등록되어 있다.
 
 손상된 이미지를 먼저 걸러낸다.
 
@@ -214,6 +216,6 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 | [GPU서버_사용법.md](GPU서버_사용법.md) | GIST GPU 서버 접속·실행·복구 |
 
 **정의서·명세서·가이드 등 문서 자료는 저장소에 넣지 않는다.** 노션과 공유
-드라이브로 관리한다. 기준 문서는 `요구사항_정의서_명세서_통합본_v2.docx` (v2.2)다.
+드라이브로 관리한다. 기준 문서는 `요구사항_정의서_명세서_v2.3_정본.docx`다.
 
 노션 허브: https://humane-spoon-f29.notion.site/3b01122f259380a992f1e2e5d125ad99
