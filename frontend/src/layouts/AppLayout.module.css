@@ -1,0 +1,148 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.brand {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--secondary);
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 16px;
+  color: var(--secondary);
+}
+
+.bell {
+  position: relative;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+}
+
+.badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  background: var(--ng);
+  color: var(--surface-soft);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logout {
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--secondary);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.logout:hover {
+  background: var(--surface);
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface-soft);
+  border-right: 1px solid var(--border);
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.nav,
+.navDisabled {
+  padding: 12px 18px;
+  font-size: 17px;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav:hover {
+  background: var(--surface);
+}
+
+.navActive {
+  background: var(--surface);
+  color: var(--focus);
+  border-left-color: var(--focus);
+  font-weight: 700;
+}
+
+.navDisabled {
+  color: var(--disabled-soft);
+  cursor: not-allowed;
+}
+
+.navDisabled small {
+  font-size: 13px;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-xxl);
+}
+
+@media (max-width: 850px) {
+  .body {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav,
+  .navDisabled {
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .navActive {
+    border-bottom-color: var(--focus);
+  }
+  .main {
+    padding: var(--sp-lg);
+  }
+}
