@@ -13,8 +13,10 @@ RUNS=/data/runs/fp_output
 LOG=$RUNS/queue.log
 mkdir -p $RUNS
 
-# 1단계 모델 크기 — 시드 5개. exp-0017(n)을 먼저 돌려 exp-0002 재현을 확인한 뒤 큰 쪽으로 간다
-CONFIGS="exp-0017 exp-0013 exp-0014 exp-0015 exp-0016"
+# 2단계 전수 격자 — v8 5조건 먼저, 그다음 v26 5조건. 각 조건 시드 5개.
+# v8 을 먼저 두는 이유: v11 과 구조가 실제로 다른 쪽이라, 도중에 끊겨도
+# v8 + v11(1단계 완료분)만으로 버전 비교의 답이 나온다.
+CONFIGS="exp-0018 exp-0019 exp-0020 exp-0021 exp-0022 exp-0023 exp-0024 exp-0025 exp-0026 exp-0027"
 
 echo "===== 큐 시작 $(date '+%F %T') =====" >> $LOG
 echo "대상: $CONFIGS" >> $LOG

@@ -1,0 +1,36 @@
+# 2단계 전수 격자 — YOLO26 · 스케일 n
+# 1단계(v11) config와 model.version 하나만 다르다. 나머지는 전부 동일하다.
+#
+# 학습률·옵티마이저는 ultralytics 자동 선택에 맡긴다 (2026-09-16 결정).
+# 같은 날 측정으로 확인했다 — v8·v11·v26 모두 AdamW(lr=0.000625, momentum=0.9),
+# weight decay 0.001 로 동일하다. 파라미터 그룹 수만 구조에 따라 다르다
+# (v8 26개 / v11·v26 39개). 자동 계산이 데이터셋 크기·에폭·배치로만 정해지므로
+# 버전 비교에 학습률 축이 섞이지 않는다.
+#
+# 주의 — yolo26-cls 는 yolo11-cls 와 아키텍처가 같다. 다섯 스케일 전부 레이어 수·
+# 파라미터 수·GFLOPs 가 한 자리도 다르지 않다(2026-09-16 확인). 사전학습 가중치만
+# 다르므로, v11 대 v26 은 "구조 비교"가 아니라 "사전학습 비교"로 읽어야 한다.
+
+exp:
+  id: exp-0023
+  base: exp-0000
+  note: "2단계 전수 격자 — YOLO26 · 스케일 n"
+
+seed: [42, 1337, 2026, 7, 123]
+
+model:
+  version: "26"
+  scale: n
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/v2_661717_s42.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5
