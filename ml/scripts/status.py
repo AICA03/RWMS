@@ -29,12 +29,15 @@ def queue_state():
     if not os.path.exists(path):
         return [], {}, None
     text = open(path, encoding="utf-8", errors="replace").read()
+    # queue.log는 큐를 돌릴 때마다 덧붙는다. 맨 앞을 읽으면 옛 큐가 현재 상태로 보인다.
+    starts = list(re.finditer(r"===== 큐 시작 ([\d\-: ]+) =====", text))
+    if starts:
+        text = text[starts[-1].start():]
     order = re.search(r"대상: (.+)", text)
     order = order.group(1).split() if order else []
     started = dict(re.findall(r"----- (exp-\d+) 시작 ([\d\-: ]+) -----", text))
     done = dict(re.findall(r"----- (exp-\d+) 완료 ([\d\-: ]+) ", text))
-    start_time = re.search(r"===== 큐 시작 ([\d\-: ]+) =====", text)
-    return order, {"started": started, "done": done}, start_time.group(1) if start_time else None
+    return order, {"started": started, "done": done}, starts[-1].group(1) if starts else None
 
 
 def current_epoch(exp):
@@ -76,8 +79,11 @@ def main():
     if durations:
         avg = sum(durations) / len(durations)
         left = (total_runs - done_runs) * avg
-        eta = dt.datetime.now() + dt.timedelta(seconds=left)
-        print("1회 평균 %.1f분 · 남은 예상 %.1f시간 · 종료 예상 %s" % (avg / 60, left / 3600, eta.strftime("%m-%d %H:%M")))
+        if done_runs >= total_runs:
+            print("1회 평균 %.1f분 · 큐 종료" % (avg / 60))
+        else:
+            eta = dt.datetime.now() + dt.timedelta(seconds=left)
+            print("1회 평균 %.1f분 · 남은 예상 %.1f시간 · 종료 예상 %s" % (avg / 60, left / 3600, eta.strftime("%m-%d %H:%M")))
     print()
     print("%-10s %-7s %-7s %s" % ("실험", "상태", "학습", "비고"))
     for exp, mark, ratio, note in rows:
