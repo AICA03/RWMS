@@ -1,10 +1,27 @@
-function App() {
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import RequireAuth from './auth/RequireAuth'
+import AppLayout from './layouts/AppLayout'
+import DashboardPage from './pages/DashboardPage'
+import HistoryPage from './pages/HistoryPage'
+import LoginPage from './pages/LoginPage'
+import ResultPage from './pages/ResultPage'
+
+// 화면 이동 규칙: 로그인 성공 → /dashboard, 미로그인 → /login, 메뉴 클릭 → 해당 경로.
+export default function App() {
   return (
-    <main>
-      <h1>FP 프론트엔드</h1>
-      <p>초기 환경입니다. 업무 화면은 아직 구현하지 않았습니다.</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<AppLayout />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/result" element={<ResultPage />} />
+            <Route path="/history" element={<HistoryPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
-
-export default App
