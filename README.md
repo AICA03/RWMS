@@ -224,7 +224,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 |---|---|
 | `요구사항_정의서_명세서_v2.3_정본.docx` (2026-09-14) | 데이터 경계(BR-01) · 측정 정의(B-6) · 모델 조건 |
 | `REQUIREMENTS_v2.md` (2026-09-18) | 계정·역할·담당 공정 · TASK · 화면(B-7) · FR/NFR/AIR |
-| `USER_SCENARIOS_v2.md` (2026-09-18) | 화면별 사용자 흐름 US-01~US-18 |
+| `USER_SCENARIOS_v2.md` (2026-09-18) | 화면별 사용자 흐름 US-01~US-17 |
 
 두 기준 문서가 **BR-01과 B-6에서 서로 다르다.** 어느 쪽을 따르는지는
 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)의 "확인이 필요한 사항"을 먼저 읽는다.
