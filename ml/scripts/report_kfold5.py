@@ -66,8 +66,15 @@ def main() -> None:
     print("%-6s %9.4f %9.4f   <- fold 간 표준편차" % ("표준편차", sd, st.stdev(f1s) if len(f1s) > 1 else 0.0))
     print()
     print("독립 재추첨 σ 실측 %.4f 대비 %.2f배" % (args.redraw_sigma, sd / args.redraw_sigma))
-    print("  fold는 겹치지 않게 설계했으므로 1보다 작아야 정상이다.")
-    print("  1보다 크면 fold 분할 자체에 문제가 있다는 뜻이므로 먼저 확인한다.")
+    print("  둘은 같은 것을 잰다 — 평가셋 구성이 바뀌면 점수가 얼마나 움직이나.")
+    print("  fold 가 겹치지 않는다고 이 값이 작아지지는 않는다. 오히려 평가셋이 완전히")
+    print("  달라지므로 재추첨과 비슷하거나 약간 크게 나오는 것이 정상이다.")
+    print("  두 방법이 비슷한 값을 내면 그 자체가 σ 추정의 교차 검증이다.")
+    print()
+    print("  k-fold 가 주는 것은 작은 σ 가 아니라 두 가지다:")
+    print("    · 모든 세션이 정확히 한 번씩 평가된다 (끝내 평가 안 되는 세션이 없다)")
+    print("    · 합산 지표를 데이터 전체에서 한 번에 계산할 수 있다 (아래)")
+    print("  fold 평균의 표준오차 = σ/√n = %.4f" % (sd / (len(maps) ** 0.5)))
 
     # ---- 합산(pooled) — fold 예측을 모아 한 번에 잰다 ----
     # 희귀 클래스는 fold 당 평가 세션이 1~2개뿐이라, 작은 표본의 AP 를 평균하는 것과
@@ -164,8 +171,13 @@ def main() -> None:
         print()
 
         # 집합이 바뀌었나(심각) 와 순서만 바뀌었나(덜 심각) 를 나눠 본다
-        fset, bset = set(fold_rank[:3]), set(base_rank[:3])
-        print("하위 3개 — fold 기준: %s" % ", ".join(fold_rank[:3]))
+        rank_src, rank_name = fold_rank, "fold 평균"
+        if pooled:
+            ok = [c for c in pooled if pooled[c]["ap"] is not None]
+            rank_src = sorted(ok, key=lambda c: pooled[c]["ap"])
+            rank_name = "합산"
+        fset, bset = set(rank_src[:3]), set(base_rank[:3])
+        print("하위 3개 — %s 기준: %s" % (rank_name, ", ".join(rank_src[:3])))
         print("           단일 분할: %s" % ", ".join(base_rank[:3]))
         print()
         if fset == bset:
@@ -176,7 +188,7 @@ def main() -> None:
                   % (sorted(fset - bset) or "없음", sorted(bset - fset) or "없음"))
             print("  **단일 분할로 개선 대상을 고르면 안 된다.**")
 
-        moved = [(abs(base_rank.index(c) - fold_rank.index(c)), c) for c in fold_rank]
+        moved = [(abs(base_rank.index(c) - rank_src.index(c)), c) for c in rank_src]
         big = sorted((m for m in moved if m[0] >= 2), reverse=True)
         print()
         if big:
