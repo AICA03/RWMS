@@ -220,7 +220,13 @@ def save_plots(out_dir: Path, probs, rows, names, scores, truth, labels) -> dict
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
-    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="평가할 시드 하나. 생략하면 config의 시드를 전부 평가한다 "
+        "(예전에는 첫 시드만 평가해서, 큐 스크립트가 조용히 단일 시드 결과를 냈다)",
+    )
     parser.add_argument(
         "--checkpoint",
         default="best",
@@ -231,15 +237,23 @@ def main() -> None:
     )
     args = parser.parse_args()
     cfg = load_config(args.config)
+    seeds = [args.seed] if args.seed is not None else list(cfg["seed"])
+    if len(seeds) > 1:
+        print("시드 %d개를 평가한다: %s" % (len(seeds), seeds))
+    for seed in seeds:
+        evaluate_one(cfg, seed, args.checkpoint)
+
+
+def evaluate_one(cfg: dict, seed: int, checkpoint: str) -> None:
+    """한 시드를 평가하고 metrics.json 을 쓴다."""
     data_cfg, eval_cfg = cfg["data"], cfg["eval"]
-    seed = args.seed if args.seed is not None else cfg["seed"][0]
 
     prepared = Path(cfg["paths"]["prepared_root"]) / Path(data_cfg["split"]["file"]).stem
     run_dir = Path(cfg["paths"]["runs_root"]) / cfg["exp"]["id"] / ("seed%d" % seed)
-    weights = run_dir / "weights" / ("%s.pt" % args.checkpoint)
+    weights = run_dir / "weights" / ("%s.pt" % checkpoint)
     if not weights.exists():
         raise SystemExit("가중치가 없다: %s" % weights)
-    out_dir = run_dir if args.checkpoint == "best" else run_dir / ("eval_%s" % args.checkpoint)
+    out_dir = run_dir if checkpoint == "best" else run_dir / ("eval_%s" % checkpoint)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rows = read_index(prepared, eval_cfg["part"])
@@ -296,7 +310,7 @@ def main() -> None:
         "exp": cfg["exp"],
         "seed": seed,
         "evaluated_part": eval_cfg["part"],
-        "checkpoint": args.checkpoint,
+        "checkpoint": checkpoint,
         "n_images": len(rows),
         "eval_start": start.isoformat(timespec="seconds"),
         "eval_seconds": round(time.time() - t0, 1),
