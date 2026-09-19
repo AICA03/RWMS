@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from config import load_config
-from transforms import build_transform
+from transforms import build_transform, size_pair
 
 WEIGHTS = {"8": "yolov8{scale}-cls.pt", "11": "yolo11{scale}-cls.pt", "26": "yolo26{scale}-cls.pt"}
 
@@ -54,6 +54,10 @@ def main() -> None:
     os.chdir(weights_dir)  # 사전학습 가중치가 없으면 ultralytics가 현재 폴더에 받는다 — /data 아래에 남기려고
     weights = WEIGHTS[str(model_cfg["version"])].format(scale=model_cfg["scale"])
 
+    # ultralytics는 imgsz를 정수 하나로만 받는다. 실제 입력 모양은 make_trainer가 끼워 넣는
+    # 우리 transform이 정하므로(dataset.torch_transforms를 통째로 교체한다), 여기에는 긴 변을 넘긴다.
+    ul_imgsz = max(size_pair(data_cfg["imgsz"]))
+
     runs = []
     for seed in cfg["seed"]:
         start, t0 = dt.datetime.now().astimezone(), time.time()
@@ -61,7 +65,7 @@ def main() -> None:
             trainer=make_trainer(cfg),
             data=str(dataset),
             epochs=train_cfg["epochs"],
-            imgsz=data_cfg["imgsz"],
+            imgsz=ul_imgsz,
             batch=train_cfg["batch"],
             workers=train_cfg["workers"],
             patience=train_cfg["patience"],

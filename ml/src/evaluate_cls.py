@@ -27,7 +27,7 @@ from sklearn.metrics import average_precision_score, confusion_matrix, f1_score,
 from torch.utils.data import DataLoader, Dataset
 
 from config import load_config
-from transforms import build_transform
+from transforms import build_transform, size_pair
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -139,9 +139,10 @@ def group_metrics(probs, rows, names, scores, truth, groups, threshold) -> dict:
     return result
 
 
-def cost_metrics(model, device, imgsz: int, warmup: int, runs: int, weights: Path) -> dict:
+def cost_metrics(model, device, imgsz: int | list[int], warmup: int, runs: int, weights: Path) -> dict:
     """지표 C — 추론 지연·처리량·모델 크기."""
-    x = torch.zeros(1, 3, imgsz, imgsz, device=device)
+    height, width = size_pair(imgsz)
+    x = torch.zeros(1, 3, height, width, device=device)
     times = []
     with torch.no_grad():
         for _ in range(warmup):
@@ -159,7 +160,7 @@ def cost_metrics(model, device, imgsz: int, warmup: int, runs: int, weights: Pat
     try:
         from ultralytics.utils.torch_utils import get_flops
 
-        gflops = round(float(get_flops(model, imgsz)), 3)
+        gflops = round(float(get_flops(model, [height, width])), 3)
     except Exception:
         pass
     return {

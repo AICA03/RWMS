@@ -37,8 +37,9 @@ data:
   exclude:
     samples_without_images: true  # 이미지 폴더가 없는 3샘플
     bad_images_list: /data/work/bad_images.txt   # 전송 중 잘린 JPG 1장
-  imgsz: null                     # [확인 필요] 4단계 비교 축
-  resize_mode: null               # [확인 필요] 4단계 비교 축 (stretch 늘리기 | pad 패딩). 중앙 크롭은 결함을 잘라 쓰지 않는다
+  imgsz: null                     # 4단계 비교 축. 정수(정사각) 또는 [높이, 너비](비정사각)
+  resize_mode: null               # 4단계 비교 축 (stretch 늘리기 | native 원본비율 | pad 패딩).
+                                  # 중앙 크롭은 결함을 잘라 쓰지 않는다. native는 imgsz가 비정사각이어야 한다
   augment:
     enabled: false                # 5단계 비교 축. 켜더라도 학습셋에만 적용 (BR-03)
 
