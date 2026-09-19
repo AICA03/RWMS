@@ -1,0 +1,33 @@
+# 분할 흔들림(σ) 재측정 — 분할 시드 3
+#
+# 왜 다시 재는가
+#   지금 쓰는 σ 0.0275 는 0단계에서 yolo11n · 10에폭 · 분할 3개로 잰 값이다
+#   (exp-0002/0003/0004). 지금 비교 조건은 yolo11s · 30에폭이라 모델도 에폭도 다르다.
+#   채택 기준선(0.015)이 σ 의 절반밖에 안 되는 상황이라, 어느 결론이 잡음을
+#   넘는지 판단하려면 실제 조건의 σ 가 필요하다.
+#
+# exp-s3c30(C30)과 다른 것은 data.split 하나뿐이다. 학습 시드는 42 로 고정해
+#   분할 효과만 남긴다. C30 의 seed42 가 s42 표본이므로 이 4개와 합쳐 표본 5개가 된다.
+
+exp:
+  id: sigma-s3
+  base: exp-0000
+  note: "분할 σ 재측정 — 분할 시드 3 (C30 조건, 학습 시드 42 고정)"
+
+seed: [42]
+
+model:
+  scale: s
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 3
+    file: splits/v2_661717_s3.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 30
+  batch: 128
+  patience: 10

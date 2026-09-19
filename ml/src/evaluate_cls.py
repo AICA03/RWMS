@@ -221,6 +221,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument(
+        "--checkpoint",
+        default="best",
+        choices=["best", "last"],
+        help="어느 체크포인트를 평가할지. ultralytics는 정확도로 best를 고르는데 우리는 mAP로 "
+        "순위를 매긴다 — 그 차이가 순위를 흔드는지 보려면 last도 같은 잣대로 재야 한다. "
+        "last는 eval_last/ 아래에 따로 쓴다 (best 결과를 덮지 않는다)",
+    )
     args = parser.parse_args()
     cfg = load_config(args.config)
     data_cfg, eval_cfg = cfg["data"], cfg["eval"]
@@ -228,9 +236,11 @@ def main() -> None:
 
     prepared = Path(cfg["paths"]["prepared_root"]) / Path(data_cfg["split"]["file"]).stem
     run_dir = Path(cfg["paths"]["runs_root"]) / cfg["exp"]["id"] / ("seed%d" % seed)
-    weights = run_dir / "weights" / "best.pt"
+    weights = run_dir / "weights" / ("%s.pt" % args.checkpoint)
     if not weights.exists():
         raise SystemExit("가중치가 없다: %s" % weights)
+    out_dir = run_dir if args.checkpoint == "best" else run_dir / ("eval_%s" % args.checkpoint)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     rows = read_index(prepared, eval_cfg["part"])
     if not rows:
@@ -267,7 +277,7 @@ def main() -> None:
     )
     metrics["accuracy_%dclass" % len(order)] = float((probs.argmax(1) == true_col).mean())
     metrics["groups"] = group_metrics(probs, rows, names, scores, truth, eval_cfg["separate_groups"], eval_cfg["threshold"])
-    metrics["files"] = save_plots(run_dir, probs, rows, names, scores, truth, labels)
+    metrics["files"] = save_plots(out_dir, probs, rows, names, scores, truth, labels)
 
     worst = np.argsort(probs[np.arange(len(rows)), true_col])[: eval_cfg["misclassified_samples"]]
     misclassified = [
@@ -279,13 +289,14 @@ def main() -> None:
         }
         for i in worst
     ]
-    (run_dir / "misclassified.json").write_text(json.dumps(misclassified, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "misclassified.json").write_text(json.dumps(misclassified, ensure_ascii=False, indent=2), encoding="utf-8")
 
     split = json.loads((ROOT / data_cfg["split"]["file"]).read_text(encoding="utf-8"))
     result = {
         "exp": cfg["exp"],
         "seed": seed,
         "evaluated_part": eval_cfg["part"],
+        "checkpoint": args.checkpoint,
         "n_images": len(rows),
         "eval_start": start.isoformat(timespec="seconds"),
         "eval_seconds": round(time.time() - t0, 1),
@@ -314,8 +325,8 @@ def main() -> None:
             "host": platform.node(),
         },
     }
-    (run_dir / "metrics.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("저장: %s" % (run_dir / "metrics.json"))
+    (out_dir / "metrics.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("저장: %s" % (out_dir / "metrics.json"))
     print(
         "macro F1@0.80 %s | mAP %s | 이상탐지 AUC %s"
         % (
