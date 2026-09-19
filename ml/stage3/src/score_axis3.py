@@ -76,11 +76,14 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--predictions", type=Path, required=True, help="예측 원본 폴더")
     p.add_argument("--boxing-root", type=Path, required=True)
-    p.add_argument("--mode", choices=("box", "seg"), required=True)
+    p.add_argument("--mode", required=True,
+                   help="예측 파일 접두사 (box · seg · mb-multi 등)")
+    p.add_argument("--label-dir", help="정답 라벨 폴더 이름 (기본 labels)")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
 
-    label_dir = args.boxing_root / "labels" / "train"   # 채점은 항상 사람이 친 박스로
+    # 채점은 사람이 친 박스로 한다. 다중박스 실험은 그 조건의 라벨을 정답으로 쓴다.
+    label_dir = args.boxing_root / (args.label_dir or "labels") / "train"
     rows = []
     for f in sorted(args.predictions.glob(f"{args.mode}_fold*.json")):
         rows.extend(json.loads(f.read_text(encoding="utf-8")))

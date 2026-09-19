@@ -65,13 +65,13 @@ def measure_yolo(weights: Path, imgsz: int, sample: Path, gpu_runs: int, cpu_run
 
 def measure_head(weights: Path, imgsz: int, sample: Path, gpu_runs: int, cpu_runs: int) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parent / "cls_head"))
-    from model_io import create_model, unwrap_logits          # noqa: E402
+    from model_io import load_checkpoint, unwrap_logits       # noqa: E402
     import torchvision.transforms as T                        # noqa: E402
     from PIL import Image                                     # noqa: E402
 
-    ckpt = torch.load(weights, map_location="cpu", weights_only=False)
-    net = create_model(pretrained=False)
-    net.load_state_dict(ckpt["model"])
+    # 원저자의 로더를 쓴다 — 모델 크기와 상태 키 이름을 체크포인트에서 읽는다.
+    # create_model 기본값(n)으로 만들면 s 로 학습한 가중치와 어긋난다.
+    net, _ = load_checkpoint(weights, device="cpu")
     net.eval()
     params = sum(x.numel() for x in net.parameters())
     try:

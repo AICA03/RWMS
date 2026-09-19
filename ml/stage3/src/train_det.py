@@ -30,9 +30,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 WEIGHTS = {"box": "yolo11s.pt", "seg": "yolo11s-seg.pt"}
 
 
-def build_cv(boxing: Path, cv_root: Path, folds: list[list[str]], mode: str) -> None:
+def build_cv(boxing: Path, cv_root: Path, folds: list[list[str]], mode: str,
+             label_dir: str | None = None) -> None:
     """조각별 train/val 폴더를 심볼릭 링크로 만든다. 원본은 복사하지 않는다."""
-    label_dir = "labels" if mode == "box" else "labels_seg"
+    label_dir = label_dir or ("labels" if mode == "box" else "labels_seg")
     shutil.rmtree(cv_root / mode, ignore_errors=True)
     for k in range(len(folds)):
         base = cv_root / mode / f"fold{k}"
@@ -100,6 +101,8 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=4, help="컨테이너 CPU 한도가 4코어다")
     p.add_argument("--dump-conf", type=float, default=0.01)
     p.add_argument("--folds", default="", help="쉼표로 지정하면 그 조각만 (예: 0 — 사전 점검용)")
+    p.add_argument("--label-dir", help="라벨 폴더 이름. 같은 이미지에 라벨이 여러 벌일 때 쓴다")
+    p.add_argument("--name", help="결과 폴더·예측 파일 이름 (기본: --mode 값)")
     args = p.parse_args()
 
     folds_def = json.loads((args.boxing_root / "folds.json").read_text(encoding="utf-8"))
@@ -112,8 +115,9 @@ def main() -> None:
     dumps.mkdir(parents=True, exist_ok=True)
     args.weights_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"[{args.mode}] 조각 폴더 생성")
-    build_cv(args.boxing_root, cv_root, folds, args.mode)
+    name = args.name or args.mode
+    print(f"[{name}] 조각 폴더 생성")
+    build_cv(args.boxing_root, cv_root, folds, args.mode, args.label_dir)
 
     os.chdir(args.weights_dir)  # 사전학습 가중치가 현재 폴더에 받아진다
     from ultralytics import YOLO
@@ -121,26 +125,26 @@ def main() -> None:
     log = []
     for k in targets:
         base = cv_root / args.mode / f"fold{k}"
-        print(f"\n[{args.mode}] 조각 {k} 학습 시작")
+        print(f"\n[{name}] 조각 {k} 학습 시작")
         t0 = time.time()
         YOLO(WEIGHTS[args.mode]).train(
             data=str(base / "data.yaml"),
             epochs=args.epochs, imgsz=args.imgsz, batch=args.batch,
             patience=args.patience, seed=42 + k, device=0, workers=args.workers,
-            project=str(runs), name=f"{args.mode}_cv{k}", exist_ok=True, verbose=False,
+            project=str(runs), name=f"{name}_cv{k}", exist_ok=True, verbose=False,
         )
         secs = round(time.time() - t0, 1)
-        best = runs / f"{args.mode}_cv{k}" / "weights" / "best.pt"
-        print(f"[{args.mode}] 조각 {k} 학습 끝 — {secs}초")
+        best = runs / f"{name}_cv{k}" / "weights" / "best.pt"
+        print(f"[{name}] 조각 {k} 학습 끝 — {secs}초")
 
         images = sorted((base / "images" / "val").glob("*.jpg"))
         dump_predictions(best, images, args.mode, args.dump_conf,
-                         dumps / f"{args.mode}_fold{k}.json", k)
-        log.append({"mode": args.mode, "fold": k, "seconds": secs,
+                         dumps / f"{name}_fold{k}.json", k)
+        log.append({"mode": args.mode, "name": name, "label_dir": args.label_dir, "fold": k, "seconds": secs,
                     "weights": str(best), "n_val": len(images),
                     "epochs": args.epochs, "imgsz": args.imgsz, "batch": args.batch,
                     "patience": args.patience, "seed": 42 + k})
-        (args.work / f"train_log_{args.mode}.json").write_text(
+        (args.work / f"train_log_{name}.json").write_text(
             json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

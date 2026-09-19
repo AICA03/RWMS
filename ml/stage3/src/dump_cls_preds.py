@@ -69,12 +69,15 @@ def predict_ultralytics(weights: Path, paths: list[Path], imgsz: int, device: st
 def predict_head(weights: Path, paths: list[Path], imgsz: int, device: str, batch: int):
     """10헤드 sigmoid 를 그대로."""
     sys.path.insert(0, str(Path(__file__).resolve().parent / "cls_head"))
-    from model_io import create_model, unwrap_logits              # noqa: E402
+    from model_io import load_checkpoint, unwrap_logits           # noqa: E402
 
-    ckpt = torch.load(weights, map_location=device, weights_only=False)
-    net = create_model(pretrained=False)
-    net.load_state_dict(ckpt["model"])
+    # 원저자의 로더를 쓴다 — 모델 크기(model_size)·상태 키 이름·전처리 버전 검증을
+    # 한꺼번에 처리한다. 직접 create_model 로 만들면 크기가 어긋나도 조용히 지나간다
+    # (실제로 s 로 학습한 것을 n 으로 만들어 KeyError 가 났다).
+    net, ckpt = load_checkpoint(weights, device=device)
     net = net.to(device).eval()
+    print(f"  체크포인트 — 크기 {ckpt.get('model_size')} · 전처리 {ckpt.get('resize')} · "
+          f"증강 {ckpt.get('augment')} · draft {ckpt.get('draft')} · epoch {ckpt.get('epoch')}")
     out = np.zeros((len(paths), len(LABELS)), dtype=np.float32)
     with torch.no_grad():
         for s in range(0, len(paths), batch):
