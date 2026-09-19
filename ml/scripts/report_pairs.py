@@ -95,17 +95,36 @@ def main() -> None:
     pos = sum(1 for d in dm if d > 0)
     print("%-6s %21s %+10.4f   %21s %+10.4f" % ("평균", "", mm, "", ff))
     print()
-    print("조각별 차이의 표준편차 %.4f · 평균의 표준오차 %.4f" % (sd, se))
-    print("차이의 부호 — 비교 조건이 나은 조각 %d/%d" % (pos, n))
+    sdf = st.stdev(df) if n > 1 else 0.0
+    sef = sdf / (n ** 0.5) if n > 1 else float("nan")
+    posf = sum(1 for d in df if d > 0)
+    print("%-10s %28s %28s" % ("", "mAP", "macro F1@0.80"))
+    print("%-10s %12.4f (SE %.4f) %12.4f (SE %.4f)" % ("평균 차이", mm, se, ff, sef))
+    print("%-10s %20d/%d %20d/%d" % ("부호 일관", pos, n, posf, n))
+    print()
+    print("**부호 일관성이 기준선보다 중요하다.** 같은 조각을 썼으므로 조각 난이도는 상쇄됐는데도")
+    print("부호가 갈린다면, 그것은 조건과 분할이 **상호작용**한다는 뜻이다 — 즉 어느 쪽이 나은지가")
+    print("어떤 데이터를 쓰느냐에 달려 있다. 이때는 기준선을 올리는 것으로 해결되지 않는다.")
     print()
     if n < 2:
         print("판정: 조각이 1개뿐이라 판정하지 않는다. 최소 3개는 있어야 부호 일관성을 볼 수 있다.")
     elif abs(mm) > 2 * se and pos in (0, n):
         print("판정: **일관된 차이다.** 모든 조각에서 방향이 같고 평균이 표준오차의 %.1f배다." % abs(mm / se))
     elif pos in (0, n):
-        print("판정: 방향은 모든 조각에서 같으나 크기가 작다(표준오차의 %.1f배)." % (abs(mm / se) if se else 0))
+        print("판정 (mAP): 방향은 모든 조각에서 같으나 크기가 작다(표준오차의 %.1f배)." % (abs(mm / se) if se else 0))
     else:
-        print("판정: **조각마다 방향이 갈린다(%d/%d). 순위가 분할에 의존한다.**" % (pos, n))
+        print("판정 (mAP): **조각마다 방향이 갈린다(%d/%d). 순위가 분할에 의존한다.**" % (pos, n))
+    if n >= 2:
+        if posf in (0, n):
+            mark = "**일관**" if abs(ff) > 2 * sef else "일관(크기는 작다)"
+            print("판정 (F1) : %s — %d/%d 조각에서 같은 방향, 표준오차의 %.1f배" % (mark, posf, n, abs(ff / sef) if sef else 0))
+        else:
+            print("판정 (F1) : 조각마다 방향이 갈린다(%d/%d)." % (posf, n))
+        if (pos in (0, n)) != (posf in (0, n)):
+            print()
+            print("  ⚠ 두 지표의 판정이 다르다. mAP 는 순위 능력, F1@0.80 은 운용 임계값에서의 성적이다.")
+            print("     서비스가 임계값 0.80 으로 판정하므로 F1 쪽이 실제 효용에 가깝다 —")
+            print("     다만 팀 규칙상 모델 비교 주지표는 mAP 다. 둘을 함께 보고한다.")
     print()
     print("참고 — 분할 σ 0.05 는 여기에 쓰지 않는다. 같은 조각을 썼으므로 조각 난이도는 상쇄됐다.")
     if n > 1:
