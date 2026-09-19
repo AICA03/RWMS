@@ -305,6 +305,18 @@ def evaluate_one(cfg: dict, seed: int, checkpoint: str) -> None:
     ]
     (out_dir / "misclassified.json").write_text(json.dumps(misclassified, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    # 다중 라벨 점수와 정답을 그대로 남긴다.
+    # k-fold 에서 희귀 클래스는 fold 당 평가 세션이 1~2개뿐이라, 그런 작은 표본의 AP 를
+    # 평균하는 것과 전체를 모아 한 번 계산하는 것은 다른 추정량이다. 후자가 맞다.
+    # 각 fold 는 자기를 학습하지 않은 모델이 예측하므로 그대로 이어 붙일 수 있다.
+    np.savez_compressed(
+        out_dir / "scores.npz",
+        scores=scores.astype(np.float32),
+        truth=truth.astype(np.int8),
+        labels=np.array(labels),
+        directories=np.array([r.get("directory", "") for r in rows]),
+    )
+
     split = json.loads((ROOT / data_cfg["split"]["file"]).read_text(encoding="utf-8"))
     result = {
         "exp": cfg["exp"],
