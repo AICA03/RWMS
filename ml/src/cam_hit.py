@@ -142,14 +142,17 @@ def main() -> None:
                 area = m.sum() / (fh * fw)
                 inside = float((c * m).sum() / tot)
                 pi, pj = np.unravel_index(int(c.argmax()), c.shape)
-                recs.append({"fold": k, "cls": cls, "area": area, "inside": inside,
+                recs.append({"fold": k, "cls": cls, "area": area, "inside": inside, "grid": [fh, fw],
                              "lift": inside / area if area > 0 else None,
                              "hit": float(m[pi, pj] > 0.5), "n_boxes": len(boxes)})
         hk.remove()
 
     print()
     print("=" * 76)
-    print("CAM 이 실제 결함 위치를 짚는가 — %d장 · 특징맵 7x7" % len(recs))
+    grids = sorted({tuple(r["grid"]) for r in recs})
+    gtxt = " · ".join("%dx%d" % g for g in grids)
+    print("CAM 이 실제 결함 위치를 짚는가 — %d장 · 특징맵 %s (셀 %d개)"
+          % (len(recs), gtxt, grids[0][0] * grids[0][1] if len(grids) == 1 else -1))
     print("=" * 76)
     lifts = np.array([r["lift"] for r in recs if r["lift"]])
     hits = np.array([r["hit"] for r in recs])
