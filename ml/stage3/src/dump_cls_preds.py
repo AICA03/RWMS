@@ -92,7 +92,10 @@ def main() -> None:
     p.add_argument("--kind", choices=("ultralytics", "head"), required=True)
     p.add_argument("--index", type=Path, required=True, help="boxing_index.json")
     p.add_argument("--image-root", type=Path, required=True)
-    p.add_argument("--part", default="val", help="공식 분할에서 고를 부분 (축 1은 val)")
+    p.add_argument("--part", default="val",
+                   help="공식 분할에서 고를 부분 (축 1은 val). all 이면 거르지 않는다 — "
+                        "조각(fold) 모델로 뽑을 때는 공식 분할이 기준이 아니므로 전체를 뽑고 "
+                        "조각 소속으로 나중에 거른다")
     p.add_argument("--imgsz", type=int, default=224)
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -101,7 +104,7 @@ def main() -> None:
     args = p.parse_args()
 
     index = json.loads(args.index.read_text(encoding="utf-8"))
-    recs = [r for r in index["records"] if r["official_part"] == args.part]
+    recs = index["records"] if args.part == "all" else [r for r in index["records"] if r["official_part"] == args.part]
     paths = [args.image_root / Path(r["image"]).name for r in recs]
     missing = [p for p in paths if not p.exists()]
     if missing:
