@@ -31,7 +31,12 @@ note "밤샘 큐 시작"
 while pgrep -f "run_kfold5_r3.sh" > /dev/null; do sleep 120; done
 note "앞 큐 종료 확인"
 
-for tag in r3 r3n; do
+# r3   — 해상도 곡선 상단(448², 4.00배). 포화 지점을 정한다
+# r3n  — 곡선 상단에서 종횡비 재확인(640×288, 3.67배, 정확히 2.2222:1)
+# best — **확인된 두 개선의 합.** 모델 m(F1 +0.0194, 5/5) × 입력 480×224 native(+0.0219, 5/5).
+#        단순히 더해지면 0.9115 + 0.0413 = 0.9528 로 목표 0.95 를 넘는다. 실제로 더해지는지가 질문이다.
+#        nat2 와는 모델만, m 과는 입력만 다르므로 어느 쪽과도 짝 비교가 된다.
+for tag in r3 r3n best; do
   wait_env || exit 1
   for k in 0 1 2 3 4; do
     if [ -f "/data/runs/fp_output/kfold5$tag-f$k/seed42/metrics.json" ]; then
