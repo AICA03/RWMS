@@ -32,3 +32,6 @@ train:
   epochs: 30
   batch: 128
   patience: 10
+  workers: 2   # 448^2 배치 128 은 컨테이너 RAM 24GiB 를 넘겨 파드를 죽인다(09-21 실측 99%).
+               # 배치는 ultralytics 가 학습률을 다시 잡으므로 못 건드린다.
+               # workers 는 데이터 읽기 병렬도라 학습률과 무관하다 — probe-r0-w2 로 검증한다.
