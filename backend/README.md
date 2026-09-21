@@ -17,6 +17,7 @@
 | `scripts/seed.py` | 공정 6 + 사용자 5 |
 | `scripts/load_intel.py` | `manifest.csv` → `weld_sample` 4,040행 |
 | `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 18항목 |
+| `scripts/make_demo_inspections.py` | **시연용** 판정·TASK 생성 (모델 결과 아님) |
 
 ## 실행
 
@@ -89,6 +90,25 @@ vmIdleTimeout=2147483647
 ```
 
 설정을 바꾼 뒤 `wsl --shutdown` 으로 한 번 내렸다 올린다.
+
+## 시연용 판정 데이터
+
+화면과 질의를 붙여 보려면 `inspection` 계열에 데이터가 있어야 한다. 모델이
+아직 안 붙었으므로 임시로 만들어 둘 수 있다.
+
+```bash
+python scripts/make_demo_inspections.py --limit 800
+python scripts/make_demo_inspections.py --clear      # 지울 때
+```
+
+> **이것은 모델 추론 결과가 아니다.** `manifest.csv`의 정답 라벨에서 그럴듯한
+> 확률을 역으로 지어낸 것이다. **성능 수치의 근거로 쓰면 안 된다** (BR-13).
+> 모델이 붙으면 `--clear` 로 지우고 진짜 추론 결과로 바꾼다.
+
+만든 행은 `inspection.env_note = 'DEMO_GENERATED'` 로 표시해 두어 `--clear` 가
+정확히 그것만 지운다. 시드와 `weld_sample` 적재분은 건드리지 않는다.
+
+시드를 고정했으므로(BR-09) 같은 `--limit` 이면 같은 데이터가 나온다.
 
 ## 마이그레이션을 쓰지 않는다
 
