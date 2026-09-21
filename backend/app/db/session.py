@@ -13,7 +13,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.models import Base
 
-DEFAULT_URL = "postgresql+psycopg://fp:fp@localhost:5432/fp"
+# localhost 를 쓰지 않는다. WSL2 미러 네트워킹에서 ::1 이 응답하지 않아
+# psycopg 가 IPv6 를 먼저 시도하다 16초씩 지연된다. 127.0.0.1 은 0.02초다.
+DEFAULT_URL = "postgresql+psycopg://fp:fp@127.0.0.1:5432/fp"
 
 
 def database_url() -> str:

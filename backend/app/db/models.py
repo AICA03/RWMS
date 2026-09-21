@@ -56,9 +56,10 @@ class WeldSample(Base):
 
     __tablename__ = "weld_sample"
 
-    sample_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # 실측 최대 78자(manifest.csv SUBDIRS). 여유를 두고 128.
+    sample_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     # BR-02 분할의 키. 컬럼이지만 학습·검증·시험 분할은 이 값 단위로만 한다.
-    batch_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    batch_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     category: Mapped[str | None] = mapped_column(String(40))
     split: Mapped[str | None] = mapped_column(String(10))
 
@@ -155,7 +156,7 @@ class Inspection(Base):
 
     inspection_id: Mapped[int] = _pk()
     sample_id: Mapped[str] = mapped_column(
-        String(64), ForeignKey("weld_sample.sample_id"), nullable=False
+        String(128), ForeignKey("weld_sample.sample_id"), nullable=False
     )
     process_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("process.process_id"), nullable=False

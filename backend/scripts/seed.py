@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from passlib.hash import bcrypt  # noqa: E402
+import bcrypt  # noqa: E402
 from sqlalchemy import func, select  # noqa: E402
 
 from app.db.models import AppUser, Process  # noqa: E402
@@ -50,7 +50,8 @@ def seed(reset: bool) -> None:
     generated = password is None
     if generated:
         password = secrets.token_urlsafe(9)
-    pw_hash = bcrypt.hash(password)
+    # passlib 을 쓰지 않는다. 1.7.4 가 bcrypt 5.x 의 백엔드 탐지에서 깨진다.
+    pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
 
     with SessionLocal() as s:
         # 공정 — 이미 있으면 건드리지 않는다.
