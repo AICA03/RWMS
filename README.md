@@ -212,7 +212,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 | [AGENTS.md](AGENTS.md) | Codex 지침 |
 | [CLAUDE.md](CLAUDE.md) | Claude 지침 |
 | [모델_실험_결과.md](모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
-| [데이터베이스_설계서.md](데이터베이스_설계서.md) | ERD · 테이블 정의서 · CRUD 매트릭스 |
+| [데이터베이스_설계서.md](데이터베이스_설계서.md) | **v1.3 · 11테이블** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector |
 | [GPU서버_사용법.md](GPU서버_사용법.md) | GIST GPU 서버 접속·실행·복구 |
 
 **정의서·명세서·가이드 등 문서 자료는 저장소에 넣지 않는다.** 노션과 공유
