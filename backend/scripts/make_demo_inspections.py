@@ -24,6 +24,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from sqlalchemy import delete, func, select
+
 from app.db.models import (
     AppUser,
     Inspection,
@@ -33,7 +35,6 @@ from app.db.models import (
     WeldSample,
 )
 from app.db.session import SessionLocal
-from sqlalchemy import delete, func, select
 
 DEMO_TAG = "DEMO_GENERATED"
 SEED = 42  # BR-09 — 시드를 고정하고 코드에 명시한다
@@ -96,9 +97,7 @@ def clear() -> None:
             print("지울 시연 데이터가 없다.")
             return
         s.execute(delete(Task).where(Task.inspection_id.in_(ids)))
-        s.execute(
-            delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(ids))
-        )
+        s.execute(delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(ids)))
         s.execute(delete(Inspection).where(Inspection.inspection_id.in_(ids)))
         s.commit()
         print(f"시연 판정 {len(ids)}건과 딸린 TASK·결함 확률을 지웠다.")
@@ -109,22 +108,15 @@ def generate(limit: int, days: int) -> None:
 
     with SessionLocal() as s:
         if s.scalar(
-            select(func.count())
-            .select_from(Inspection)
-            .where(Inspection.env_note == DEMO_TAG)
+            select(func.count()).select_from(Inspection).where(Inspection.env_note == DEMO_TAG)
         ):
             sys.exit("이미 시연 데이터가 있다. --clear 로 지우고 다시 만든다.")
 
-        procs = [
-            p.process_id
-            for p in s.scalars(select(Process).order_by(Process.process_id))
-        ]
+        procs = [p.process_id for p in s.scalars(select(Process).order_by(Process.process_id))]
         workers = [
             u
             for u in s.scalars(
-                select(AppUser)
-                .where(AppUser.role == "WORKER")
-                .order_by(AppUser.user_id)
+                select(AppUser).where(AppUser.role == "WORKER").order_by(AppUser.user_id)
             )
         ]
         if not procs or not workers:
@@ -210,15 +202,11 @@ def generate(limit: int, days: int) -> None:
                 if w and r < 0.45:
                     t.status = "ACKNOWLEDGED"
                     t.acknowledged_by = w.user_id
-                    t.acknowledged_at = insp.inspected_at + dt.timedelta(
-                        minutes=rng.uniform(1, 90)
-                    )
+                    t.acknowledged_at = insp.inspected_at + dt.timedelta(minutes=rng.uniform(1, 90))
                     t.ack_source = "EXPLICIT" if rng.random() < 0.5 else "ACTION_SAVED"
                     if r < 0.2:  # 확인한 것 중 일부만 완료. 나머지는 미처리로 남는다
                         t.completed_by = w.user_id
-                        t.completed_at = t.acknowledged_at + dt.timedelta(
-                            hours=rng.uniform(0.2, 8)
-                        )
+                        t.completed_at = t.acknowledged_at + dt.timedelta(hours=rng.uniform(0.2, 8))
                 s.add(t)
 
         s.commit()

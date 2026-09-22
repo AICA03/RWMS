@@ -40,9 +40,7 @@ def _pk() -> Mapped[int]:
 
 
 def _now() -> Mapped[dt.datetime]:
-    return mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
-    )
+    return mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 # ── 원본 데이터 ────────────────────────────────────────────────────
@@ -104,9 +102,7 @@ class AppUser(Base):
     """사번 계정. 역할과 담당 공정 목록이 접근 제어의 주체다 (설계서 3.10)."""
 
     __tablename__ = "app_user"
-    __table_args__ = (
-        CheckConstraint("role IN ('WORKER','MANAGER')", name="ck_app_user_role"),
-    )
+    __table_args__ = (CheckConstraint("role IN ('WORKER','MANAGER')", name="ck_app_user_role"),)
 
     user_id: Mapped[int] = _pk()
     login_id: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
@@ -125,9 +121,7 @@ class UserSession(Base):
     __tablename__ = "user_session"
 
     session_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id"), nullable=False
-    )
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("app_user.user_id"), nullable=False)
     issued_at: Mapped[dt.datetime] = _now()
     expires_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, index=True
@@ -147,9 +141,7 @@ class Inspection(Base):
 
     __tablename__ = "inspection"
     __table_args__ = (
-        CheckConstraint(
-            "status IN ('NORMAL','DEFECT','HOLD')", name="ck_inspection_status"
-        ),
+        CheckConstraint("status IN ('NORMAL','DEFECT','HOLD')", name="ck_inspection_status"),
         CheckConstraint(
             "severity_grade IS NULL OR severity_grade IN ('USE_AS_IS','REPAIR','REJECT')",
             name="ck_inspection_severity",
@@ -167,9 +159,7 @@ class Inspection(Base):
     )
 
     status: Mapped[str] = mapped_column(String(10), nullable=False)
-    threshold: Mapped[float] = mapped_column(
-        Numeric(4, 3), nullable=False, default=0.800
-    )
+    threshold: Mapped[float] = mapped_column(Numeric(4, 3), nullable=False, default=0.800)
     is_conflict: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     inspected_at: Mapped[dt.datetime] = _now()
 
@@ -184,18 +174,14 @@ class Inspection(Base):
 
     # 심각도는 사람만 채운다. NULL이면 아직 판단하지 않은 것이다 (AIR-06).
     severity_grade: Mapped[str | None] = mapped_column(String(20))
-    severity_by: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id")
-    )
+    severity_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     severity_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     severity_note: Mapped[str | None] = mapped_column(Text)
 
     # 환경 기록. 화면 S-00·S-06이 판정 단위로 입력한다.
     env_conditions: Mapped[dict | None] = mapped_column(JSONB)
     env_note: Mapped[str | None] = mapped_column(Text)
-    env_by: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id")
-    )
+    env_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     env_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -275,16 +261,12 @@ class Task(Base):
     )
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="NEW")
 
-    acknowledged_by: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id")
-    )
+    acknowledged_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     acknowledged_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     ack_source: Mapped[str | None] = mapped_column(String(20))
 
     # NULL이면 미처리. 교대해도 실제 처리까지 승계된다 (FR-25).
-    completed_by: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id")
-    )
+    completed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
     created_at: Mapped[dt.datetime] = _now()
@@ -354,8 +336,6 @@ class Report(Base):
     final_content: Mapped[str | None] = mapped_column(Text)
     # [{"source_type": "KNOWHOW"|"INSPECTION"|"ACTION", "source_id": "..."}]
     citations: Mapped[list | None] = mapped_column(JSONB)
-    confirmed_by: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id")
-    )
+    confirmed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[dt.datetime] = _now()

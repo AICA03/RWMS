@@ -161,8 +161,8 @@ FR-22·NFR-13이 **필수(M)** 이고 수용 기준이 "화면과 **데이터 �
 from app.db.access import Principal, scope_inspections, require_process
 
 stmt = select(Inspection).where(Inspection.inspection_id == target)
-stmt = scope_inspections(stmt, who)      # 조회
-require_process(who, process_id)         # 쓰기 직전
+stmt = scope_inspections(stmt, who)  # 조회
+require_process(who, process_id)  # 쓰기 직전
 ```
 
 `Principal`은 **로그인 시점에 확정**해 세션에 싣는다. 근무 중에 관리자가 담당을

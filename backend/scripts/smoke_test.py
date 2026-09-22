@@ -16,6 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from sqlalchemy import func, select
+from sqlalchemy.exc import DBAPIError, IntegrityError
+
 from app.db.access import (
     AccessDenied,
     Principal,
@@ -33,8 +36,6 @@ from app.db.models import (
     WeldSample,
 )
 from app.db.session import SessionLocal
-from sqlalchemy import func, select
-from sqlalchemy.exc import DBAPIError, IntegrityError
 
 TAG = "__smoke__"
 passed = failed = 0
@@ -52,10 +53,7 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 
 def main() -> int:
     with SessionLocal() as s:
-        procs = {
-            (p.line_code, p.process_no): p.process_id
-            for p in s.scalars(select(Process))
-        }
+        procs = {(p.line_code, p.process_no): p.process_id for p in s.scalars(select(Process))}
         if len(procs) < 6:
             print("공정 시드가 없다. scripts/seed.py 를 먼저 돌린다.")
             return 1
@@ -70,9 +68,7 @@ def main() -> int:
         manager = s.scalar(select(AppUser).where(AppUser.login_id == "M0001"))
 
         # 로그인 시점에 확정되는 값 (설계서 3.10)
-        worker = Principal(
-            kildong.user_id, "WORKER", tuple(kildong.process_ids or ()), ("A",)
-        )
+        worker = Principal(kildong.user_id, "WORKER", tuple(kildong.process_ids or ()), ("A",))
         admin = Principal(manager.user_id, "MANAGER")
 
         print("\n=== 판정 3건 생성 (A1 · A3 · B1) ===")
@@ -98,9 +94,7 @@ def main() -> int:
         seen = set(
             s.scalars(
                 scope_inspections(
-                    select(Inspection.inspection_id).where(
-                        Inspection.inspection_id.in_(ids)
-                    ),
+                    select(Inspection.inspection_id).where(Inspection.inspection_id.in_(ids)),
                     worker,
                 )
             )
@@ -114,9 +108,7 @@ def main() -> int:
         seen_m = set(
             s.scalars(
                 scope_inspections(
-                    select(Inspection.inspection_id).where(
-                        Inspection.inspection_id.in_(ids)
-                    ),
+                    select(Inspection.inspection_id).where(Inspection.inspection_id.in_(ids)),
                     admin,
                 )
             )
@@ -127,9 +119,7 @@ def main() -> int:
         seen_n = set(
             s.scalars(
                 scope_inspections(
-                    select(Inspection.inspection_id).where(
-                        Inspection.inspection_id.in_(ids)
-                    ),
+                    select(Inspection.inspection_id).where(Inspection.inspection_id.in_(ids)),
                     nobody,
                 )
             )
@@ -300,13 +290,9 @@ def main() -> int:
 
     with SessionLocal() as s:
         left = s.scalar(
-            select(func.count())
-            .select_from(Inspection)
-            .where(Inspection.severity_note == TAG)
+            select(func.count()).select_from(Inspection).where(Inspection.severity_note == TAG)
         )
-        check(
-            "\n=== 정리 ===\n  시험 데이터가 남지 않았다", left == 0, f"{left}건 남음"
-        )
+        check("\n=== 정리 ===\n  시험 데이터가 남지 않았다", left == 0, f"{left}건 남음")
 
     print(f"\n{'=' * 44}\n  통과 {passed} / 실패 {failed}\n{'=' * 44}")
     return 1 if failed else 0

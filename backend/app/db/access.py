@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import Select, or_
+from sqlalchemy import Select
 
 from app.db.models import Inspection, Process
 
@@ -74,6 +74,4 @@ def require_process(who: Principal, process_id: int) -> None:
     if who.is_manager:
         return
     if process_id not in who.process_ids:
-        raise AccessDenied(
-            f"user {who.user_id} is not assigned to process {process_id}"
-        )
+        raise AccessDenied(f"user {who.user_id} is not assigned to process {process_id}")

@@ -55,11 +55,15 @@ def _media(root: Path, subdirs: str) -> tuple[list[str], str | None, str | None]
     if not d.is_dir():
         return [], None, None
 
-    images = sorted(
-        p.relative_to(root).as_posix()
-        for p in (d / "images").iterdir()
-        if p.suffix.lower() in IMAGE_EXT
-    ) if (d / "images").is_dir() else []
+    images = (
+        sorted(
+            p.relative_to(root).as_posix()
+            for p in (d / "images").iterdir()
+            if p.suffix.lower() in IMAGE_EXT
+        )
+        if (d / "images").is_dir()
+        else []
+    )
 
     audio = next((p.relative_to(root).as_posix() for p in d.glob("*.flac")), None)
     sensor = next((p.relative_to(root).as_posix() for p in d.glob("*.csv")), None)
@@ -93,7 +97,7 @@ def load(root: Path, manifest: Path, split_file: Path | None, limit: int | None)
 
         print(f"분할 파일: {split_file.name}")
         print(f"  배치 {len(batch_split)}개 · 단위 {by or '(표기 없음)'} · 시드 {data.get('seed')}")
-        if (v := data.get("validation")):
+        if v := data.get("validation"):
             print(f"  파일 자체 검증: {v}")
 
     rows = list(csv.DictReader(manifest.open(encoding="utf-8")))
@@ -150,11 +154,15 @@ def load(root: Path, manifest: Path, split_file: Path | None, limit: int | None)
             select(func.count()).select_from(WeldSample).where(WeldSample.split.is_(None))
         )
         # BR-02 — 한 배치가 여러 분할에 걸치면 누수다. 경고로 끝내지 않고 센다.
-        straddling = s.execute(
-            select(WeldSample.batch_id)
-            .group_by(WeldSample.batch_id)
-            .having(func.count(func.distinct(WeldSample.split)) > 1)
-        ).scalars().all()
+        straddling = (
+            s.execute(
+                select(WeldSample.batch_id)
+                .group_by(WeldSample.batch_id)
+                .having(func.count(func.distinct(WeldSample.split)) > 1)
+            )
+            .scalars()
+            .all()
+        )
 
     print(f"\n적재 완료: 샘플 {total}행 / 배치 {batches}개")
     print(f"  분할: {dict(by_split)}")
@@ -180,10 +188,17 @@ def load(root: Path, manifest: Path, split_file: Path | None, limit: int | None)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=os.getenv("WELD_DATA_ROOT"),
-                    help="Intel 데이터셋 루트. 기본값은 WELD_DATA_ROOT")
-    ap.add_argument("--split-file", type=Path, default=None,
-                    help='{"train":[batch...],"val":[...],"test":[...]} 형식')
+    ap.add_argument(
+        "--root",
+        default=os.getenv("WELD_DATA_ROOT"),
+        help="Intel 데이터셋 루트. 기본값은 WELD_DATA_ROOT",
+    )
+    ap.add_argument(
+        "--split-file",
+        type=Path,
+        default=None,
+        help='{"train":[batch...],"val":[...],"test":[...]} 형식',
+    )
     ap.add_argument("--limit", type=int, default=None)
     a = ap.parse_args()
 
