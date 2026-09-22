@@ -121,11 +121,21 @@ python work/detect_curve.py --epochs 100
 pytest -q
 ```
 
-포매터와 린터를 함께 돌린다.
+포매터와 린터를 함께 돌린다. 설정은 `pyproject.toml`, 규칙 설명은
+[CODE_STYLE.md](CODE_STYLE.md).
 
 ```bash
-ruff format . && ruff check .
+ruff format . && ruff check . --fix
 ```
+
+프론트엔드는 따로 돈다.
+
+```bash
+cd frontend && npm run format && npm run lint && npm run typecheck
+```
+
+**처음 적용할 때 남의 폴더를 포맷하지 않는다.** 자기 폴더만 한 커밋으로
+(CODE_STYLE.md 6장).
 
 ---
 
