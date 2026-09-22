@@ -228,8 +228,9 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | 오디오·센서 모델 | 미착수 |
 | 세션 만료 시간 (NFR-12) | 미정 — 방식은 `user_session` 테이블로 확정 |
 | ~~근무자 관리에서 관리자가 **편집**까지 하는지~~ | **확정 (2026-09-21)** — 편집 가능. `app_user.process_ids`를 고친다 |
-| 역할·담당 범위 상세 권한 표 (FR-22) | 판정·조치·TASK는 **확정** (담당 공정 밖은 작업자 접근 불가). 보고서·공유 노하우·유사 사례만 REQUIREMENTS_v2 B-9 대기 |
-| DB 구현 — ORM 모델·시드·적재 스크립트 | **미착수.** 설계서가 "스키마의 진실은 ORM 모델에 둔다"고 선언했는데 아직 코드가 없다 |
+| 역할·담당 범위 상세 권한 표 (FR-22) | 판정·조치·TASK는 **확정**이고 `backend/app/db/access.py`에 구현돼 있다. 보고서·공유 노하우·유사 사례만 REQUIREMENTS_v2 B-9 대기 |
+| **Intel 데이터 경계 (BR-01)** | **대기** — 두 원본 문서가 다르다. 라이선스 원문 대조와 선택지는 [docs/BR01_DECISION.md](docs/BR01_DECISION.md). **S-03 사진 표시가 여기 걸려 있다** |
+| ~~DB 구현 — ORM 모델·시드·적재 스크립트~~ | **완료 (2026-09-21)** — `backend/`. 11테이블 · 접근제어 · Intel 4,040행 적재 · `smoke_test.py` 23항목 통과. [backend/README.md](backend/README.md) |
 
 **공통 인터페이스·API 계약은 임의로 바꾸지 않는다.** 변경이 필요하면
 스크럼에 올려 합의 후 진행한다 (BR-05).

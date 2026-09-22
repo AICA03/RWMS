@@ -40,7 +40,9 @@ def _pk() -> Mapped[int]:
 
 
 def _now() -> Mapped[dt.datetime]:
-    return mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    return mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
 
 # ── 원본 데이터 ────────────────────────────────────────────────────
@@ -145,7 +147,9 @@ class Inspection(Base):
 
     __tablename__ = "inspection"
     __table_args__ = (
-        CheckConstraint("status IN ('NORMAL','DEFECT','HOLD')", name="ck_inspection_status"),
+        CheckConstraint(
+            "status IN ('NORMAL','DEFECT','HOLD')", name="ck_inspection_status"
+        ),
         CheckConstraint(
             "severity_grade IS NULL OR severity_grade IN ('USE_AS_IS','REPAIR','REJECT')",
             name="ck_inspection_severity",
@@ -163,7 +167,9 @@ class Inspection(Base):
     )
 
     status: Mapped[str] = mapped_column(String(10), nullable=False)
-    threshold: Mapped[float] = mapped_column(Numeric(4, 3), nullable=False, default=0.800)
+    threshold: Mapped[float] = mapped_column(
+        Numeric(4, 3), nullable=False, default=0.800
+    )
     is_conflict: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     inspected_at: Mapped[dt.datetime] = _now()
 
@@ -178,14 +184,18 @@ class Inspection(Base):
 
     # 심각도는 사람만 채운다. NULL이면 아직 판단하지 않은 것이다 (AIR-06).
     severity_grade: Mapped[str | None] = mapped_column(String(20))
-    severity_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    severity_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id")
+    )
     severity_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     severity_note: Mapped[str | None] = mapped_column(Text)
 
     # 환경 기록. 화면 S-00·S-06이 판정 단위로 입력한다.
     env_conditions: Mapped[dict | None] = mapped_column(JSONB)
     env_note: Mapped[str | None] = mapped_column(Text)
-    env_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    env_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id")
+    )
     env_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -217,6 +227,15 @@ class ActionRecord(Base):
     """
 
     __tablename__ = "action_record"
+    __table_args__ = (
+        # FR-06 수용 기준의 "재검사 상태(정상/부분개선/동일/다른불량 등)".
+        # 다른 코드 컬럼은 전부 제약이 걸려 있는데 여기만 비어 있었다.
+        CheckConstraint(
+            "result_status IS NULL OR result_status IN "
+            "('NORMAL','PARTIAL_IMPROVED','SAME','OTHER_DEFECT')",
+            name="ck_action_result_status",
+        ),
+    )
 
     action_id: Mapped[int] = _pk()
     inspection_id: Mapped[int] = mapped_column(
@@ -263,7 +282,9 @@ class Task(Base):
     ack_source: Mapped[str | None] = mapped_column(String(20))
 
     # NULL이면 미처리. 교대해도 실제 처리까지 승계된다 (FR-25).
-    completed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    completed_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id")
+    )
     completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
     created_at: Mapped[dt.datetime] = _now()
@@ -333,6 +354,8 @@ class Report(Base):
     final_content: Mapped[str | None] = mapped_column(Text)
     # [{"source_type": "KNOWHOW"|"INSPECTION"|"ACTION", "source_id": "..."}]
     citations: Mapped[list | None] = mapped_column(JSONB)
-    confirmed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    confirmed_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id")
+    )
     confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[dt.datetime] = _now()
