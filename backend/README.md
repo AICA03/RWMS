@@ -53,7 +53,13 @@ SEED_PASSWORD=... python scripts/seed.py
 python scripts/load_intel.py --split-file ../ml/splits/v2_661717_s42.json
 ```
 
-안 넘기면 원본 `SPLIT`이 들어가고 경고가 뜬다.
+파일은 `{"splits": {"train": [...], "val": [...], "test": [...]}}` 형태이고
+목록이 배치 ID(`DIRECTORY`)다. 최상위에 바로 `train`/`val`/`test` 를 둔
+형태도 받는다. `by` 가 `DIRECTORY` 가 아니면 BR-02 위반이라 중단한다.
+
+**적재 후 배치 교집합을 직접 센다.** 한 배치가 여러 분할에 걸쳐 있으면
+그대로 출력한다. 안 넘기면 원본 `SPLIT`이 들어가는데, 그건 비지도용이라
+236개 중 216개가 걸친다.
 
 ## Docker가 안 되는 환경 — WSL로 대체
 
@@ -152,6 +158,8 @@ require_process(who, process_id)         # 쓰기 직전
 | 스키마 생성 | 11테이블 |
 | 시드 | 공정 6 · 사용자 5 |
 | 적재 | **샘플 4,040행 / 배치 236개** (4.2초) |
+| 분할 | 팀 파일 `v2_661717_s42.json` 적용. TRAIN 154배치/2,634 · VAL 41/709 · TEST 41/697 |
+| BR-02 | **여러 분할에 걸친 배치 0개** |
 | 이미지 총계 | **20,185장** — 5장짜리 4,037 + 0장 3개. 문서 기록과 일치 |
 | `smoke_test.py` | **18항목 전부 통과** |
 

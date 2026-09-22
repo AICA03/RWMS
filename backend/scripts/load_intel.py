@@ -73,10 +73,28 @@ def load(root: Path, manifest: Path, split_file: Path | None, limit: int | None)
     batch_split: dict[str, str] = {}
     if split_file:
         data = json.loads(split_file.read_text(encoding="utf-8"))
+
+        # 팀 분할 파일은 목록을 "splits" 아래에 둔다. 최상위에 바로 두는
+        # 형태도 받는다.
+        buckets = data.get("splits", data)
         for name in ("train", "val", "test"):
-            for b in data.get(name, []):
+            for b in buckets.get(name, []):
                 batch_split[b] = name.upper()
-        print(f"분할 파일 적용: 배치 {len(batch_split)}개")
+        if not batch_split:
+            sys.exit(
+                f"분할 파일에서 train/val/test 목록을 못 찾았다: {split_file}\n"
+                '  기대하는 형태: {"splits": {"train": [...], "val": [...], "test": [...]}}'
+            )
+
+        # BR-02 — 배치 단위가 아니면 쓰면 안 된다.
+        by = data.get("by")
+        if by and by != "DIRECTORY":
+            sys.exit(f"분할 단위가 DIRECTORY 가 아니다 (by={by}). BR-02 위반이라 중단한다.")
+
+        print(f"분할 파일: {split_file.name}")
+        print(f"  배치 {len(batch_split)}개 · 단위 {by or '(표기 없음)'} · 시드 {data.get('seed')}")
+        if (v := data.get("validation")):
+            print(f"  파일 자체 검증: {v}")
 
     rows = list(csv.DictReader(manifest.open(encoding="utf-8")))
     if limit:
@@ -128,14 +146,36 @@ def load(root: Path, manifest: Path, split_file: Path | None, limit: int | None)
         by_split = s.execute(
             select(WeldSample.split, func.count()).group_by(WeldSample.split)
         ).all()
+        unassigned = s.scalar(
+            select(func.count()).select_from(WeldSample).where(WeldSample.split.is_(None))
+        )
+        # BR-02 — 한 배치가 여러 분할에 걸치면 누수다. 경고로 끝내지 않고 센다.
+        straddling = s.execute(
+            select(WeldSample.batch_id)
+            .group_by(WeldSample.batch_id)
+            .having(func.count(func.distinct(WeldSample.split)) > 1)
+        ).scalars().all()
 
-    print(f"적재 완료: 샘플 {total}행 / 배치 {batches}개")
+    print(f"\n적재 완료: 샘플 {total}행 / 배치 {batches}개")
     print(f"  분할: {dict(by_split)}")
+    if unassigned:
+        print(f"  [주의] 분할이 안 정해진 샘플 {unassigned}건")
     if no_media:
         print(f"  [주의] 미디어를 하나도 못 찾은 샘플 {no_media}건")
-    if not split_file:
-        print("  [주의] 원본 SPLIT을 그대로 넣었다. 지도학습에는 배치 단위 "
-              "분할 파일을 --split-file로 넘겨야 한다 (BR-02)")
+
+    print(f"\n  BR-02 배치 교집합 검사: 여러 분할에 걸친 배치 {len(straddling)}개")
+    if straddling:
+        for b in straddling[:3]:
+            print(f"    {b}")
+        if len(straddling) > 3:
+            print(f"    … 외 {len(straddling) - 3}개")
+        if split_file:
+            print("  [경고] 분할 파일을 넣었는데도 배치가 걸쳐 있다. 파일을 확인한다.")
+        else:
+            print("  [경고] 원본 SPLIT 은 비지도용이라 배치를 고려하지 않는다.")
+            print("         지도학습에 쓰려면 --split-file 로 배치 단위 분할을 넘긴다.")
+    else:
+        print("  통과 — 세 집합의 배치 교집합이 비어 있다.")
 
 
 if __name__ == "__main__":
