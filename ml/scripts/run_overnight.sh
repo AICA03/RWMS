@@ -28,7 +28,9 @@ cd "$PIPE" || exit 1
 note "밤샘 큐 시작"
 
 # 앞서 돌던 R3 큐가 있으면 끝날 때까지 기다린다
-while pgrep -f "run_kfold5_r3.sh" > /dev/null; do sleep 120; done
+# 앞 큐 대기 — pgrep -f 는 자기 명령줄도 잡으므로 pgrep 자신과 이 스크립트를 뺀다.
+# (09-21 에 pkill -f 가 자기 부모 셸을 죽여 재실행이 통째로 날아갔다)
+while pgrep -f "[r]un_kfold5_r3.sh" > /dev/null; do sleep 120; done
 note "앞 큐 종료 확인"
 
 # r3   — 해상도 곡선 상단(448², 4.00배). 포화 지점을 정한다
