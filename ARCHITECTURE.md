@@ -221,12 +221,12 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 |---|---|
 | 탐지 모델 공통 인터페이스 (`BaseDetector`, `DetectionResult` 등) | 미정 |
 | 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | 미정 |
-| ~~API 스펙~~ | **초안 (2026-09-22)** — 엔드포인트 14개. 결정 15건 확정·3건 대기. [docs/API_CONTRACT.md](docs/API_CONTRACT.md) |
+| API 스펙 | 미정 |
 | ~~DB 스키마~~ | **확정 (2026-09-21)** — PostgreSQL + pgvector · 11테이블. [데이터베이스_설계서.md](데이터베이스_설계서.md) |
 | ~~노하우 벡터 저장소~~ | **확정** — 별도 저장소를 두지 않고 `knowhow.embedding vector(768)`. 모델은 `intfloat/multilingual-e5-base`, 1차 필터는 `knowhow.defect_codes` |
 | 프론트엔드 구조 | React + TypeScript + Vite, `frontend/`에 초기 환경 구성 (2026-09-17). 업무 화면·API 연동 미구현. [실행 안내](frontend/README.md) |
 | 오디오·센서 모델 | 미착수 |
-| ~~세션 만료 시간 (NFR-12)~~ | **8시간 (2026-09-22)** — 교대 한 번을 덮는다. 계약 5-2 |
+| 세션 만료 시간 (NFR-12) | 미정 — 방식은 `user_session` 테이블로 확정 |
 | ~~근무자 관리에서 관리자가 **편집**까지 하는지~~ | **확정 (2026-09-21)** — 편집 가능. `app_user.process_ids`를 고친다 |
 | 역할·담당 범위 상세 권한 표 (FR-22) | 판정·조치·TASK는 **확정**이고 `backend/app/db/access.py`에 구현돼 있다. 보고서·공유 노하우·유사 사례만 REQUIREMENTS_v2 B-9 대기 |
 | **Intel 데이터 경계 (BR-01)** | **대기** — 두 원본 문서가 다르다. 라이선스 원문 대조와 선택지는 [docs/BR01_DECISION.md](docs/BR01_DECISION.md). **S-03 사진 표시가 여기 걸려 있다** |
