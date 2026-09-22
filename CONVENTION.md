@@ -116,14 +116,21 @@ __pycache__/
 
 ### 3.1 스타일
 
+**상세는 [CODE_STYLE.md](CODE_STYLE.md).** 설정은 `pyproject.toml`(파이썬)과
+`frontend/.prettierrc.json`·`.oxlintrc.json`(프론트)에 있다. 규칙을 바꾸려면 설정
+파일을 바꾼다.
+
 | 항목 | 규칙 |
 |---|---|
-| 포매터 | `ruff format` (커밋 전 실행) |
-| 린터 | `ruff check` |
-| 타입 힌트 | 공개 함수·메서드에는 붙인다 |
-| 네이밍 | 클래스 `PascalCase`, 함수·변수 `snake_case`, 상수 `UPPER_SNAKE` |
+| 파이썬 — 커밋 전 | `ruff format . && ruff check . --fix` |
+| 프론트 — 커밋 전 | `cd frontend && npm run format && npm run lint && npm run typecheck` |
+| 줄 길이 | 100 (`pyproject.toml`) |
+| 대상 파이썬 | **3.8** — 파드 버전. 모든 모듈에 `from __future__ import annotations` |
+| 타입 힌트 | `backend/app/`·`ml/src/`의 공개 함수·메서드. 일회성 스크립트는 제외 |
+| 네이밍 | 클래스 `PascalCase`, 함수·변수 `snake_case`, 상수 `UPPER_SNAKE`. 테스트 함수명은 한국어 허용 |
 | 주석 | 무엇을 하는지가 아니라 **왜 그렇게 했는지**를 적는다 |
-| 문서화 | 클래스와 공개 메서드에 한 줄 docstring |
+| 문서화 | 모듈 첫 줄 docstring(스크립트는 사용법 포함), 클래스와 공개 메서드에 한 줄 |
+| **적용** | **남의 폴더를 포맷하지 않는다.** 자기 폴더를 한 커밋으로, 이후엔 고치는 파일만 (CODE_STYLE 6장) |
 
 ### 3.2 수정 범위
 
