@@ -1,0 +1,338 @@
+"""스키마의 진실. 데이터베이스_설계서.md v1.3(테이블 11개)을 코드로 옮긴 것이다.
+
+문서와 이 파일이 다르면 이 파일이 기준이다. 대신 컬럼을 바꾸면 설계서도
+같이 고친다 (BR-05, BR-14).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+# 노하우 임베딩 차원. intfloat/multilingual-e5-base (설계서 3.7)
+EMBEDDING_DIM = 768
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+def _pk() -> Mapped[int]:
+    return mapped_column(BigInteger, primary_key=True, autoincrement=True)
+
+
+def _now() -> Mapped[dt.datetime]:
+    return mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+# ── 원본 데이터 ────────────────────────────────────────────────────
+
+
+class WeldSample(Base):
+    """용접 작업물 1개. manifest.csv 한 행이 이 테이블 한 행이 된다.
+
+    배치 파라미터와 미디어 경로를 함께 둔다 (설계서 3.1). 원본이 이미
+    샘플당 1행으로 파라미터를 반복해 담고 있어 batch 테이블을 따로 두지
+    않는다.
+    """
+
+    __tablename__ = "weld_sample"
+
+    # 실측 최대 78자(manifest.csv SUBDIRS). 여유를 두고 128.
+    sample_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    # BR-02 분할의 키. 컬럼이지만 학습·검증·시험 분할은 이 값 단위로만 한다.
+    batch_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    category: Mapped[str | None] = mapped_column(String(40))
+    split: Mapped[str | None] = mapped_column(String(10))
+
+    current_a: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    voltage_v: Mapped[float | None] = mapped_column(Numeric(6, 2))
+    gas_bar: Mapped[float | None] = mapped_column(Numeric(5, 2))
+    robot_speed_cpm: Mapped[float | None] = mapped_column(Numeric(7, 2))
+    weld_type: Mapped[str | None] = mapped_column(String(20))
+    steel_type: Mapped[str | None] = mapped_column(String(20))
+    thickness_mm: Mapped[float | None] = mapped_column(Numeric(4, 1))
+
+    # 배열 순서가 촬영 각도 순번(0~4)이다.
+    image_paths: Mapped[list | None] = mapped_column(JSONB)
+    audio_path: Mapped[str | None] = mapped_column(String(500))
+    sensor_path: Mapped[str | None] = mapped_column(String(500))
+
+    created_at: Mapped[dt.datetime] = _now()
+
+
+# ── 조직·계정 ──────────────────────────────────────────────────────
+
+
+class Process(Base):
+    """A·B라인 × 1~3공정, 총 6행. 접근 제어의 최소 단위다 (설계서 3.9)."""
+
+    __tablename__ = "process"
+    __table_args__ = (
+        UniqueConstraint("line_code", "process_no", name="uq_process_line_no"),
+        # line 테이블을 없앤 자리를 CHECK로 대신한다.
+        CheckConstraint("line_code IN ('A','B')", name="ck_process_line_code"),
+    )
+
+    process_id: Mapped[int] = _pk()
+    line_code: Mapped[str] = mapped_column(String(10), nullable=False)
+    process_no: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    name: Mapped[str | None] = mapped_column(String(50))
+
+
+class AppUser(Base):
+    """사번 계정. 역할과 담당 공정 목록이 접근 제어의 주체다 (설계서 3.10)."""
+
+    __tablename__ = "app_user"
+    __table_args__ = (
+        CheckConstraint("role IN ('WORKER','MANAGER')", name="ck_app_user_role"),
+    )
+
+    user_id: Mapped[int] = _pk()
+    login_id: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(String(50), nullable=False)
+    org: Mapped[str | None] = mapped_column(String(100))
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    # 담당 공정 목록. 배열이라 FK가 없어 원소 검증은 애플리케이션이 한다.
+    process_ids: Mapped[list[int] | None] = mapped_column(ARRAY(BigInteger))
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class UserSession(Base):
+    """로그인 세션. NFR-12의 '로그아웃 시 폐기'를 위해 테이블로 둔다."""
+
+    __tablename__ = "user_session"
+
+    session_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False
+    )
+    issued_at: Mapped[dt.datetime] = _now()
+    expires_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    revoked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ── 판정 ───────────────────────────────────────────────────────────
+
+
+class Inspection(Base):
+    """판정 1건. 1:1로 붙는 것을 전부 흡수했다 — 채널 점수·심각도·환경.
+
+    process_id가 접근 제어의 기준이다. NULL이면 권한 구멍이 생기므로
+    NOT NULL이다 (설계서 3.2).
+    """
+
+    __tablename__ = "inspection"
+    __table_args__ = (
+        CheckConstraint("status IN ('NORMAL','DEFECT','HOLD')", name="ck_inspection_status"),
+        CheckConstraint(
+            "severity_grade IS NULL OR severity_grade IN ('USE_AS_IS','REPAIR','REJECT')",
+            name="ck_inspection_severity",
+        ),
+        Index("ix_inspection_process", "process_id"),
+        Index("ix_inspection_inspected_at", "inspected_at"),
+    )
+
+    inspection_id: Mapped[int] = _pk()
+    sample_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("weld_sample.sample_id"), nullable=False
+    )
+    process_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("process.process_id"), nullable=False
+    )
+
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    threshold: Mapped[float] = mapped_column(Numeric(4, 3), nullable=False, default=0.800)
+    is_conflict: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    inspected_at: Mapped[dt.datetime] = _now()
+
+    # 채널별 결과. 채널이 3개로 고정이라 행이 아니라 컬럼으로 둔다.
+    # 값을 합치는 것이 아니라 각각 보존한다 (S-04 병렬 표시).
+    image_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
+    image_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    audio_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
+    audio_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    sensor_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
+    sensor_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    # 심각도는 사람만 채운다. NULL이면 아직 판단하지 않은 것이다 (AIR-06).
+    severity_grade: Mapped[str | None] = mapped_column(String(20))
+    severity_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    severity_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    severity_note: Mapped[str | None] = mapped_column(Text)
+
+    # 환경 기록. 화면 S-00·S-06이 판정 단위로 입력한다.
+    env_conditions: Mapped[dict | None] = mapped_column(JSONB)
+    env_note: Mapped[str | None] = mapped_column(Text)
+    env_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    env_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class InspectionDefect(Base):
+    """결함 10종의 확률. 다중 라벨이라 행으로 쌓는다 (설계서 3.3).
+
+    임계값 미만도 저장한다. 임계값을 바꿔 재판정할 때 모델을 다시 돌리지
+    않기 위해서다.
+    """
+
+    __tablename__ = "inspection_defect"
+
+    inspection_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("inspection.inspection_id"), primary_key=True
+    )
+    defect_code: Mapped[str] = mapped_column(String(3), primary_key=True)
+    # 이미지 5장 확률의 산술평균 (설계서 3.2 집계 규칙)
+    probability: Mapped[float] = mapped_column(Numeric(5, 4), nullable=False)
+    is_over_threshold: Mapped[bool] = mapped_column(Boolean, nullable=False)
+
+
+# ── 사람의 대응 ────────────────────────────────────────────────────
+
+
+class ActionRecord(Base):
+    """조치·재검사. 한 판정에 여러 번 달린다 (설계서 3.4).
+
+    재검사는 새 판정을 만들지 않는다. result_status로만 남긴다.
+    """
+
+    __tablename__ = "action_record"
+
+    action_id: Mapped[int] = _pk()
+    inspection_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("inspection.inspection_id"), nullable=False, index=True
+    )
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    # 바꾼 항목만 담기 위해 JSON으로 둔다.
+    param_before: Mapped[dict | None] = mapped_column(JSONB)
+    param_after: Mapped[dict | None] = mapped_column(JSONB)
+    result_status: Mapped[str | None] = mapped_column(String(20))
+    performed_by: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False
+    )
+    performed_at: Mapped[dt.datetime] = _now()
+
+
+class Task(Base):
+    """공정 단위 TASK. 결함·보류 판정에만 생긴다 (설계서 3.5).
+
+    status는 확인 축(2값), completed_at은 조치 축이다. B-8.5가 갈라놓은
+    두 축이라 서로를 바꾸지 않는다.
+    """
+
+    __tablename__ = "task"
+    __table_args__ = (
+        CheckConstraint("status IN ('NEW','ACKNOWLEDGED')", name="ck_task_status"),
+        CheckConstraint(
+            "ack_source IS NULL OR ack_source IN ('EXPLICIT','ACTION_SAVED')",
+            name="ck_task_ack_source",
+        ),
+        Index("ix_task_completed_at", "completed_at"),
+    )
+
+    task_id: Mapped[int] = _pk()
+    inspection_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("inspection.inspection_id"), nullable=False, unique=True
+    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="NEW")
+
+    acknowledged_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id")
+    )
+    acknowledged_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    ack_source: Mapped[str | None] = mapped_column(String(20))
+
+    # NULL이면 미처리. 교대해도 실제 처리까지 승계된다 (FR-25).
+    completed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class SupervisorCall(Base):
+    """관리자 호출. 분석 결과 알림과 별도 기능이다 (설계서 3.6).
+
+    대상 작업 없이도 호출할 수 있어 inspection_id가 nullable이고,
+    그래서 process_id를 따로 둔다.
+    """
+
+    __tablename__ = "supervisor_call"
+
+    call_id: Mapped[int] = _pk()
+    requested_by: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False
+    )
+    inspection_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("inspection.inspection_id")
+    )
+    process_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("process.process_id"), nullable=False
+    )
+    requested_at: Mapped[dt.datetime] = _now()
+    seen_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ── 지식·산출물 ────────────────────────────────────────────────────
+
+
+class Knowhow(Base):
+    """노하우. RAG는 defect_codes로 1차 필터 후 embedding으로 2차 검색한다."""
+
+    __tablename__ = "knowhow"
+    __table_args__ = (
+        # 배열 컨테인먼트 질의(defect_codes @> / &&)를 위한 GIN
+        Index("ix_knowhow_defect_codes", "defect_codes", postgresql_using="gin"),
+    )
+
+    knowhow_id: Mapped[int] = _pk()
+    author_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False
+    )
+    title: Mapped[str | None] = mapped_column(String(200))
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    conditions: Mapped[dict | None] = mapped_column(JSONB)
+    defect_codes: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
+    # 벡터 인덱스는 만들지 않는다. 수백 건이면 정확 탐색이 더 빠르다.
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class Report(Base):
+    """보고서·인수인계. confirmed_at이 비어 있으면 초안이다 (FR-08)."""
+
+    __tablename__ = "report"
+    __table_args__ = (
+        CheckConstraint("report_type IN ('QUALITY','HANDOVER')", name="ck_report_type"),
+    )
+
+    report_id: Mapped[int] = _pk()
+    report_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    period_from: Mapped[dt.date | None] = mapped_column(Date)
+    period_to: Mapped[dt.date | None] = mapped_column(Date)
+    draft_content: Mapped[str] = mapped_column(Text, nullable=False)
+    final_content: Mapped[str | None] = mapped_column(Text)
+    # [{"source_type": "KNOWHOW"|"INSPECTION"|"ACTION", "source_id": "..."}]
+    citations: Mapped[list | None] = mapped_column(JSONB)
+    confirmed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[dt.datetime] = _now()

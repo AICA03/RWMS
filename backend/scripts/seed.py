@@ -1,0 +1,105 @@
+"""시드 데이터. 없으면 로그인조차 안 되는 것들이다 (설계서 8장).
+
+  python scripts/seed.py            # 스키마 만들고 시드
+  python scripts/seed.py --reset    # 전부 지우고 다시
+
+비밀번호는 코드에 넣지 않는다 (BR-04). 환경변수 SEED_PASSWORD로 받고,
+없으면 무작위로 만들어 화면에 한 번만 찍는다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import secrets
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import bcrypt  # noqa: E402
+from sqlalchemy import func, select  # noqa: E402
+
+from app.db.models import AppUser, Process  # noqa: E402
+from app.db.session import SessionLocal, create_all  # noqa: E402
+
+# REQUIREMENTS_v2 A-7 시연 구성. A·B라인 각 3공정.
+PROCESSES = [
+    ("A", 1, "A라인 1공정"),
+    ("A", 2, "A라인 2공정"),
+    ("A", 3, "A라인 3공정"),
+    ("B", 1, "B라인 1공정"),
+    ("B", 2, "B라인 2공정"),
+    ("B", 3, "B라인 3공정"),
+]
+
+# (사번, 이름, 역할, 담당 [(라인, 공정번호)...])
+USERS = [
+    ("W0001", "김길동", "WORKER", [("A", 1), ("A", 2)]),
+    ("W0002", "크리스티나", "WORKER", [("A", 3)]),
+    ("W0003", "박수진", "WORKER", [("B", 1)]),
+    ("W0004", "독고수진", "WORKER", [("B", 2), ("B", 3)]),
+    ("M0001", "관리자", "MANAGER", []),
+]
+
+
+def seed(reset: bool) -> None:
+    create_all(drop=reset)
+
+    password = os.getenv("SEED_PASSWORD")
+    generated = password is None
+    if generated:
+        password = secrets.token_urlsafe(9)
+    # passlib 을 쓰지 않는다. 1.7.4 가 bcrypt 5.x 의 백엔드 탐지에서 깨진다.
+    pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+
+    with SessionLocal() as s:
+        # 공정 — 이미 있으면 건드리지 않는다.
+        by_key: dict[tuple[str, int], int] = {}
+        for line, no, name in PROCESSES:
+            row = s.scalar(
+                select(Process).where(Process.line_code == line, Process.process_no == no)
+            )
+            if row is None:
+                row = Process(line_code=line, process_no=no, name=name)
+                s.add(row)
+                s.flush()
+            by_key[(line, no)] = row.process_id
+
+        # 사용자
+        for login_id, name, role, assigned in USERS:
+            row = s.scalar(select(AppUser).where(AppUser.login_id == login_id))
+            pids = [by_key[k] for k in assigned]
+            if row is None:
+                s.add(
+                    AppUser(
+                        login_id=login_id,
+                        password_hash=pw_hash,
+                        name=name,
+                        role=role,
+                        process_ids=pids,
+                    )
+                )
+            else:
+                # 담당은 관리자가 바꿀 수 있으므로(FR-26) 시드로 덮지 않는다.
+                pass
+
+        s.commit()
+
+        n_proc = s.scalar(select(func.count()).select_from(Process))
+        n_user = s.scalar(select(func.count()).select_from(AppUser))
+        print(f"공정 {n_proc}개, 사용자 {n_user}명")
+
+    if generated:
+        print()
+        print("=" * 56)
+        print(f"  시드 비밀번호 (전원 공통): {password}")
+        print("  이 값은 다시 표시되지 않는다. 팀에 따로 전달한다.")
+        print("  고정하려면 SEED_PASSWORD 환경변수를 쓴다.")
+        print("=" * 56)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reset", action="store_true", help="테이블을 전부 지우고 다시 만든다")
+    seed(ap.parse_args().reset)

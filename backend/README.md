@@ -1,0 +1,217 @@
+# backend — DB 계층
+
+[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.3(테이블 11개)을 코드로
+옮긴 것이다. **스키마의 진실은 `app/db/models.py`** 이고, 문서와 다르면 코드가
+기준이다. 대신 컬럼을 바꾸면 설계서도 같이 고친다 (BR-05, BR-14).
+
+아직 API는 없다. DB 스키마·시드·적재까지다.
+
+## 구성
+
+| 파일 | 내용 |
+|---|---|
+| `docker-compose.yml` | PostgreSQL 16 + pgvector |
+| `app/db/models.py` | 테이블 11개 |
+| `app/db/session.py` | 연결과 스키마 생성 |
+| `app/db/access.py` | **접근 제어.** 모든 판정 조회가 여기를 거친다 |
+| `scripts/seed.py` | 공정 6 + 사용자 5 |
+| `scripts/load_intel.py` | `manifest.csv` → `weld_sample` 4,040행 |
+| `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 18항목 |
+| `scripts/make_demo_inspections.py` | **시연용** 판정·TASK 생성 (모델 결과 아님) |
+
+## 실행
+
+```bash
+cd backend
+pip install -r requirements.txt
+docker compose up -d
+python scripts/seed.py
+python scripts/load_intel.py --root "$WELD_DATA_ROOT"
+python scripts/smoke_test.py
+```
+
+접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 `.env`에
+`DATABASE_URL`을 넣는다.
+
+**`localhost` 대신 `127.0.0.1`을 쓴다.** 이유는 아래 "알려진 문제"에 있다.
+
+### 시드 비밀번호
+
+**코드에 비밀번호를 넣지 않는다** (BR-04). `SEED_PASSWORD`가 없으면 무작위로
+만들어 화면에 한 번만 찍는다. 고정하려면:
+
+```bash
+SEED_PASSWORD=... python scripts/seed.py
+```
+
+### 분할 파일
+
+`manifest.csv`의 원본 `SPLIT`은 비지도용이라 지도학습에 부적합하다. 배치 단위
+분할 파일이 있으면 넘긴다 (BR-02).
+
+```bash
+python scripts/load_intel.py --split-file ../ml/splits/v2_661717_s42.json
+```
+
+파일은 `{"splits": {"train": [...], "val": [...], "test": [...]}}` 형태이고
+목록이 배치 ID(`DIRECTORY`)다. 최상위에 바로 `train`/`val`/`test` 를 둔
+형태도 받는다. `by` 가 `DIRECTORY` 가 아니면 BR-02 위반이라 중단한다.
+
+**적재 후 배치 교집합을 직접 센다.** 한 배치가 여러 분할에 걸쳐 있으면
+그대로 출력한다. 안 넘기면 원본 `SPLIT`이 들어가는데, 그건 비지도용이라
+236개 중 216개가 걸친다.
+
+## Docker가 안 되는 환경 — WSL로 대체
+
+계정 경로에 한글이 있으면 Docker Desktop이 뜨지 않는다(아래 "알려진 문제").
+그때는 WSL에 PostgreSQL을 직접 올린다. **2026-09-21에 이 경로로 검증했다.**
+
+```powershell
+wsl --install -d Ubuntu --no-launch
+wsl -d Ubuntu -u root -- apt-get update
+wsl -d Ubuntu -u root -- apt-get install -y postgresql postgresql-18-pgvector
+```
+
+배포판 안에서 (`wsl -d Ubuntu -u root`):
+
+```bash
+CONF=/etc/postgresql/18/main
+sed -i "s/^#\?listen_addresses.*/listen_addresses = '*'/" $CONF/postgresql.conf
+echo "host all all 0.0.0.0/0 scram-sha-256" >> $CONF/pg_hba.conf
+
+# systemd 를 켜면 postgresql 이 배포판 부팅 때 자동으로 뜬다
+printf '[boot]\nsystemd=true\n' > /etc/wsl.conf
+
+su - postgres -c "psql -c \"CREATE ROLE fp LOGIN PASSWORD 'fp'\""
+su - postgres -c "createdb -O fp fp"
+su - postgres -c "psql -d fp -c 'CREATE EXTENSION vector'"
+```
+
+`%USERPROFILE%\.wslconfig` 에:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+vmIdleTimeout=2147483647
+```
+
+설정을 바꾼 뒤 `wsl --shutdown` 으로 한 번 내렸다 올린다.
+
+## 시연용 판정 데이터
+
+화면과 질의를 붙여 보려면 `inspection` 계열에 데이터가 있어야 한다. 모델이
+아직 안 붙었으므로 임시로 만들어 둘 수 있다.
+
+```bash
+python scripts/make_demo_inspections.py --limit 800
+python scripts/make_demo_inspections.py --clear      # 지울 때
+```
+
+> **이것은 모델 추론 결과가 아니다.** `manifest.csv`의 정답 라벨에서 그럴듯한
+> 확률을 역으로 지어낸 것이다. **성능 수치의 근거로 쓰면 안 된다** (BR-13).
+> 모델이 붙으면 `--clear` 로 지우고 진짜 추론 결과로 바꾼다.
+
+만든 행은 `inspection.env_note = 'DEMO_GENERATED'` 로 표시해 두어 `--clear` 가
+정확히 그것만 지운다. 시드와 `weld_sample` 적재분은 건드리지 않는다.
+
+시드를 고정했으므로(BR-09) 같은 `--limit` 이면 같은 데이터가 나온다.
+
+## 마이그레이션을 쓰지 않는다
+
+시연 전까지 지켜야 할 운영 데이터가 없다. 스키마를 바꾸면 다시 만들고 시드를
+재적재한다.
+
+```bash
+python scripts/seed.py --reset
+```
+
+운영 데이터가 생기는 시점에 다시 판단한다 (설계서 7장).
+
+## 접근 제어 — 구현할 때 반드시 읽을 것
+
+FR-22·NFR-13이 **필수(M)** 이고 수용 기준이 "화면과 **데이터 요청 모두**에서
+담당 외 작업의 무단 조회·변경 차단"이다.
+
+**엔드포인트마다 손으로 조건을 붙이지 않는다.** 반드시 한 군데를 빠뜨리고,
+빠뜨린 곳은 조용히 열려 있는다. `app/db/access.py`의 함수를 거친다.
+
+```python
+from app.db.access import Principal, scope_inspections, require_process
+
+stmt = select(Inspection).where(Inspection.inspection_id == target)
+stmt = scope_inspections(stmt, who)      # 조회
+require_process(who, process_id)         # 쓰기 직전
+```
+
+`Principal`은 **로그인 시점에 확정**해 세션에 싣는다. 근무 중에 관리자가 담당을
+바꿔도 그 세션에는 반영되지 않는다. 재로그인해야 한다 (설계서 3.10).
+
+`scope_inspections`(공정 범위)와 `scope_statistics`(라인 범위)는 **다르다.**
+라인 통계를 볼 수 있다고 그 라인의 모든 공정 상세를 열 수 있는 것이 아니다.
+
+## 검증 기록
+
+2026-09-21, WSL2 Ubuntu 26.04 + PostgreSQL 18.6 + pgvector 0.8.1에서 확인했다.
+
+| 항목 | 결과 |
+|---|---|
+| 스키마 생성 | 11테이블 |
+| 시드 | 공정 6 · 사용자 5 |
+| 적재 | **샘플 4,040행 / 배치 236개** (4.2초) |
+| 분할 | 팀 파일 `v2_661717_s42.json` 적용. TRAIN 154배치/2,634 · VAL 41/709 · TEST 41/697 |
+| BR-02 | **여러 분할에 걸친 배치 0개** |
+| 이미지 총계 | **20,185장** — 5장짜리 4,037 + 0장 3개. 문서 기록과 일치 |
+| `smoke_test.py` | **18항목 전부 통과** |
+
+`smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
+보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
+**통계의 라인 범위와 상세의 공정 범위가 실제로 다른지**, CHECK 제약이 잘못된
+코드값을 거부하는지, 판정 1건당 TASK가 1개인지, **확인해도 완료가 아닌지**,
+확인된 TASK도 미처리 목록에 남는지, 복합 결함이 두 행으로 동시에 참이 되는지.
+
+시험이 만든 데이터는 끝나면 스스로 지운다. 시드와 적재분은 건드리지 않는다.
+
+### 실측으로 고친 것
+
+`sample_id`가 설계서의 `VARCHAR(64)`를 넘었다. `manifest.csv`의 `SUBDIRS`가
+**최대 78자**다. `sample_id`·`batch_id`를 128로 넓히고 설계서도 고쳤다.
+
+## 알려진 문제
+
+### Docker Desktop이 안 뜬다 — 계정 경로에 한글
+
+```
+remove ...\Docker\run\sailor-ingest.sock:
+The file cannot be accessed by the system.
+```
+
+`C:\Users\<한글이름>` 처럼 **비ASCII 경로**에서 Docker가 AF_UNIX 소켓을 만들면
+Error 1920이 나고 그 파일은 어떤 방법으로도 못 지운다. `Remove-Item`·`del`·
+`rmdir`·`fsutil reparsepoint delete`·**재부팅** 전부 실패한다. 폴더를 통째로
+이름 바꿔 비워도 **새로 만든 소켓이 즉시 같은 상태가 된다.**
+
+Docker 설정으로 우회할 수 없다. WSL을 쓰거나 ASCII 계정을 새로 만들어야 한다.
+
+### `localhost`로 붙으면 16초씩 걸린다
+
+WSL2 미러 네트워킹에서 `::1`이 응답하지 않는다. psycopg가 IPv6를 먼저 시도하다
+타임아웃을 먹는다. **`127.0.0.1`을 쓰면 0.02초다.**
+
+### 배포판이 저절로 내려간다
+
+WSL은 안에 프로세스가 없으면 배포판을 종료한다. systemd로 postgresql이 떠
+있어도 마찬가지다. **Windows에서 127.0.0.1:5432로 붙는 것은 배포판을 깨우지
+못한다** — `wsl.exe` 명령만 깨운다.
+
+Windows 쪽에서 붙잡아 둔다. 로그인할 때마다 한 번 실행하면 된다.
+
+```powershell
+Start-Process wsl.exe -ArgumentList '-d','Ubuntu','-u','root','--exec','/bin/sleep','infinity' -WindowStyle Hidden
+```
+
+배포판 안에도 `wsl-keepalive.service`를 걸어 두었다.
+
+### passlib은 쓰지 않는다
+
+passlib 1.7.4가 bcrypt 5.x의 백엔드 탐지에서 깨진다
+(`password cannot be longer than 72 bytes`). `bcrypt`를 직접 쓴다.
