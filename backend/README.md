@@ -116,6 +116,28 @@ python scripts/make_demo_inspections.py --clear      # 지울 때
 
 시드를 고정했으므로(BR-09) 같은 `--limit` 이면 같은 데이터가 나온다.
 
+### 이미 만든 DB에 제약을 추가할 때
+
+`create_all()`은 **없는 테이블만 만든다.** 이미 있는 테이블의 제약은 손대지
+않으므로, `models.py`에 `CheckConstraint`를 추가해도 돌아가는 DB에는 안 붙는다.
+`smoke_test.py`가 "들어가 버렸다"로 잡아낸다.
+
+둘 중 하나를 한다.
+
+```bash
+python scripts/seed.py --reset     # 스키마를 다시 만든다 (적재·시연 데이터 날아감)
+```
+
+```sql
+-- 또는 제약만 붙인다. 운영 데이터를 지키고 싶을 때
+ALTER TABLE action_record ADD CONSTRAINT ck_action_result_status
+  CHECK (result_status IS NULL OR result_status IN
+         ('NORMAL','PARTIAL_IMPROVED','SAME','OTHER_DEFECT'));
+```
+
+2026-09-22에 `result_status` 제약을 두 번째 방법으로 붙였다. 4,040행 적재분과
+시연 판정 800건을 다시 만들지 않으려고 그렇게 했다.
+
 ## 마이그레이션을 쓰지 않는다
 
 시연 전까지 지켜야 할 운영 데이터가 없다. 스키마를 바꾸면 다시 만들고 시드를
@@ -161,7 +183,7 @@ require_process(who, process_id)         # 쓰기 직전
 | 분할 | 팀 파일 `v2_661717_s42.json` 적용. TRAIN 154배치/2,634 · VAL 41/709 · TEST 41/697 |
 | BR-02 | **여러 분할에 걸친 배치 0개** |
 | 이미지 총계 | **20,185장** — 5장짜리 4,037 + 0장 3개. 문서 기록과 일치 |
-| `smoke_test.py` | **18항목 전부 통과** |
+| `smoke_test.py` | **23항목 전부 통과** (09-22 재검증) |
 
 `smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
 보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
