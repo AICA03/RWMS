@@ -14,6 +14,19 @@ step() { local n="$1"; shift; note "START $n"; local t=$(date +%s)
   else note "FAIL  $n ($(( $(date +%s) - t ))초)"; fi; }
 
 cd "$PIPE" || exit 1
+
+# ⓪ 환경이 준비될 때까지 기다린다.
+#    파드가 재생성되면 자동 복구(init.sh)가 패키지를 다시 깐다. 그 전에 큐를 던지면
+#    전부 "No module named yaml" 로 0초 만에 실패한다 — 09-21 11:52 에 실제로 그랬고
+#    3시간 반을 흘려보냈다. 로그에는 FAIL 이 찍히지만 원인이 큐가 아니라 환경이다.
+for i in $(seq 1 60); do
+  if python3 -c 'import yaml, torch, ultralytics' 2>/dev/null; then
+    note "환경 준비됨 (${i}회 확인)"; break
+  fi
+  [ "$i" = 60 ] && { note "FAIL 환경이 30분 안에 준비되지 않았다 — 중단"; exit 1; }
+  sleep 30
+done
+
 note "R3 시작/재개 — GPU $(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader)"
 
 # ① 먼저 workers 가 결과를 바꾸는지 검증한다.
