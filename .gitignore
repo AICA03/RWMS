@@ -153,3 +153,4 @@ work/draw_seed_boxes.py
 work/audio_noise_robust.py
 work/*.json
 work/*_log.txt
+work/ncloud_cost.log
