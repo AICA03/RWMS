@@ -26,8 +26,15 @@ mkdir -p "$STATE"
 VERSIONS="11 26 8"     # v11 먼저 — 시간이 모자라면 한 계열이라도 온전히 남는다
 SCALES="n s m l x"
 FOLDS="0 1 2 3 4"
-GPU_NEED_MIB=10000     # 이 장치는 우리 전용이 아니다. 띄우기 전에 여유를 잰다
 GPU_WAIT_MAX=12        # 5분 x 12 = 최대 1시간까지 기다린다
+# 이 장치는 우리 전용이 아니다(09-18 조사). 띄우기 전에 여유를 잰다.
+# 기준은 실측이다 — yolo26x · batch 128 · 480x224 가 최대 20,146MiB 를 썼다.
+gpu_need() {
+    case "$1" in
+        l | x) echo 22000 ;;
+        *) echo 12000 ;;
+    esac
+}
 
 started=$(date '+%Y-%m-%d %H:%M:%S')
 current="준비 중"
@@ -64,13 +71,14 @@ wait_for_env() {
 }
 
 wait_for_gpu() {
+    need=$(gpu_need "$1")
     for i in $(seq 1 $GPU_WAIT_MAX); do
         used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1)
         total=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1)
         [ -z "${used:-}" ] && return 0          # 못 재면 그냥 진행한다
         free=$((total - used))
-        [ "$free" -ge "$GPU_NEED_MIB" ] && return 0
-        current="GPU 여유 대기 (${free}MiB < ${GPU_NEED_MIB}MiB) $i/$GPU_WAIT_MAX"; write_status
+        [ "$free" -ge "$need" ] && return 0
+        current="GPU 여유 대기 (${free}MiB < ${need}MiB) $i/$GPU_WAIT_MAX"; write_status
         echo "$(stamp) GPU 여유 ${free}MiB — 5분 뒤 다시 본다 ($i/$GPU_WAIT_MAX)"
         sleep 300
     done
@@ -98,7 +106,7 @@ for f in $FOLDS; do
     fi
 
     current="$id"; write_status
-    wait_for_gpu
+    wait_for_gpu "$sc"
 
     # 분할 폴더는 이미 있으면 그대로 쓴다 (prepare_cls 가 표시 파일로 판단한다)
     if ! python3 src/prepare_cls.py --config "$cfg" >> "$STATE/grid9_prepare.log" 2>&1; then
