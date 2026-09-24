@@ -48,3 +48,18 @@ def _load_raw(path: Path) -> dict:
 def load_config(path) -> dict:
     """config 파일을 읽어 base를 합치고 환경변수를 채운 dict를 돌려준다."""
     return _expand(_load_raw(Path(path)))
+
+
+def prepared_dir(cfg: dict) -> Path:
+    """학습 폴더 경로. 분할 파일 이름에 제외 클래스를 덧붙인다.
+
+    제외 클래스가 다르면 같은 분할 파일이라도 다른 폴더여야 한다. 이름이 같으면
+    prepare_cls가 표시 파일을 보고 "이미 준비됨"으로 넘어가 10클래스 폴더로 9클래스
+    학습을 돌리게 된다 — 오류 없이 조용히 틀린다.
+    """
+    data = cfg["data"]
+    stem = Path(data["split"]["file"]).stem
+    dropped = sorted((data.get("exclude") or {}).get("classes") or [])
+    if dropped:
+        stem += "-no" + "-".join(dropped)
+    return Path(cfg["paths"]["prepared_root"]) / stem

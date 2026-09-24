@@ -9,7 +9,7 @@ import os
 import time
 from pathlib import Path
 
-from config import load_config
+from config import load_config, prepared_dir
 from transforms import build_transform, size_pair
 
 WEIGHTS = {"8": "yolov8{scale}-cls.pt", "11": "yolo11{scale}-cls.pt", "26": "yolo26{scale}-cls.pt"}
@@ -47,7 +47,7 @@ def main() -> None:
 
     from ultralytics import YOLO
 
-    dataset = Path(cfg["paths"]["prepared_root"]) / Path(data_cfg["split"]["file"]).stem
+    dataset = prepared_dir(cfg)
     run_dir = Path(cfg["paths"]["runs_root"]) / cfg["exp"]["id"]
     weights_dir = Path(cfg["paths"]["weights_dir"])
     weights_dir.mkdir(parents=True, exist_ok=True)

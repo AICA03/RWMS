@@ -16,7 +16,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from config import load_config
+from config import load_config, prepared_dir
 
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = ("train", "val", "test")
@@ -44,7 +44,7 @@ def main() -> None:
     if sha256(root / data["manifest"]) != split["manifest_sha256"]:
         raise SystemExit("manifest가 분할 파일을 만들 때와 다르다 — 분할을 새로 만들어야 한다")
 
-    out = Path(cfg["paths"]["prepared_root"]) / split_path.stem
+    out = prepared_dir(cfg)
     split_sha = sha256(split_path)
     marker = out / "split_sha256.txt"
     if marker.exists():
@@ -61,9 +61,13 @@ def main() -> None:
         # 목록 형식: "<경로>\t<오류 내용>" — 첫 칸만 경로다
         bad_lines = [line.split()[0] for line in Path(bad_list).read_text(encoding="utf-8").splitlines() if line.strip()]
 
+    # 통째로 빼는 클래스. 2026-09-23 팀 결정으로 Warping을 뺀 9클래스 실험을 돌린다.
+    dropped_classes = set((data.get("exclude") or {}).get("classes") or [])
+
     part_of = {batch: part for part in PARTS for batch in split["splits"][part]}
     tmp = out.with_name(f"{out.name}.partial-{int(time.time())}")  # 실패해도 다음 실행과 겹치지 않게
     rows, skipped, no_images, unassigned = [], Counter(), 0, 0
+    dropped = Counter()
     with open(root / data["manifest"], encoding="utf-8-sig", newline="") as f:
         for rec in csv.DictReader(f):
             part = part_of.get(rec["DIRECTORY"])
@@ -73,6 +77,11 @@ def main() -> None:
             img_dir = root / rec["SUBDIRS"] / "images"
             if not img_dir.is_dir():
                 no_images += 1
+                continue
+            if rec["CATEGORY"] in dropped_classes:
+                # 분할 파일과 대조하려면 뺀 장수를 세어 둬야 한다. 분할 파일의 총계는
+                # 손상 이미지도 센 값이므로 여기서도 거르지 않고 전부 센다
+                dropped[part] += sum(1 for _ in img_dir.glob("*.jpg"))
                 continue
             sample = Path(rec["SUBDIRS"]).name
             dst_dir = tmp / PART_DIR[part] / rec["CATEGORY"]
@@ -98,7 +107,7 @@ def main() -> None:
 
     counts = Counter(r["part"] for r in rows)
     for part in PARTS:
-        expected = split["totals"][part]["images"] - skipped[part]
+        expected = split["totals"][part]["images"] - skipped[part] - dropped[part]
         if counts[part] != expected:
             raise SystemExit(f"{part} 이미지 수가 분할 파일과 다르다: {counts[part]} != {expected} (서버 데이터 확인 필요)")
     with open(tmp / "index.csv", "w", encoding="utf-8", newline="") as f:
@@ -111,6 +120,7 @@ def main() -> None:
         f"준비 완료: {out} | "
         + " · ".join(f"{p} {counts[p]}" for p in PARTS)
         + f" | 제외: 손상 이미지 {sum(skipped.values())}장, 이미지 없는 샘플 {no_images}개, 미배정 샘플 {unassigned}개"
+        + (f", 제외 클래스 {sorted(dropped_classes)} {sum(dropped.values())}장" if dropped_classes else "")
     )
 
 

@@ -37,6 +37,10 @@ data:
   exclude:
     samples_without_images: true  # 이미지 폴더가 없는 3샘플
     bad_images_list: /data/work/bad_images.txt   # 전송 중 잘린 JPG 1장
+    classes: []                   # 학습·평가에서 통째로 빼는 CATEGORY.
+                                  # 9클래스 실험은 [Warping] — 2026-09-23 팀 결정
+                                  # (이미지·오디오·센서 세 채널 모두 0.76~0.82로 검출 불가).
+                                  # 값이 있으면 준비 폴더 이름이 달라진다 (config.prepared_dir)
   imgsz: null                     # 4단계 비교 축. 정수(정사각) 또는 [높이, 너비](비정사각)
   resize_mode: null               # 4단계 비교 축 (stretch 늘리기 | native 원본비율 | pad 패딩).
                                   # 중앙 크롭은 결함을 잘라 쓰지 않는다. native는 imgsz가 비정사각이어야 한다

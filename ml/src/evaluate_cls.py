@@ -26,7 +26,7 @@ from PIL import Image
 from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, precision_recall_curve, roc_auc_score
 from torch.utils.data import DataLoader, Dataset
 
-from config import load_config
+from config import load_config, prepared_dir
 from transforms import build_transform, size_pair
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -248,7 +248,7 @@ def evaluate_one(cfg: dict, seed: int, checkpoint: str) -> None:
     """한 시드를 평가하고 metrics.json 을 쓴다."""
     data_cfg, eval_cfg = cfg["data"], cfg["eval"]
 
-    prepared = Path(cfg["paths"]["prepared_root"]) / Path(data_cfg["split"]["file"]).stem
+    prepared = prepared_dir(cfg)
     run_dir = Path(cfg["paths"]["runs_root"]) / cfg["exp"]["id"] / ("seed%d" % seed)
     weights = run_dir / "weights" / ("%s.pt" % checkpoint)
     if not weights.exists():
