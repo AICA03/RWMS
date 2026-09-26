@@ -58,6 +58,17 @@ def main() -> None:
     # 우리 transform이 정하므로(dataset.torch_transforms를 통째로 교체한다), 여기에는 긴 변을 넘긴다.
     ul_imgsz = max(size_pair(data_cfg["imgsz"]))
 
+    # 6단계 비교 축. ultralytics .train() 에 그대로 넘긴다.
+    # 아래에서 이름으로 넘기는 인자와 겹치면 어느 값이 이겼는지 알 수 없으므로 막는다.
+    hparams = dict(train_cfg.get("hparams") or {})
+    named = {
+        "trainer", "data", "epochs", "imgsz", "batch", "workers", "patience", "amp",
+        "seed", "deterministic", "pretrained", "project", "name", "exist_ok", "plots",
+    }
+    clash = sorted(named & set(hparams))
+    if clash:
+        raise SystemExit("train.hparams 가 이미 넘기는 인자와 겹친다: %s" % clash)
+
     runs = []
     for seed in cfg["seed"]:
         start, t0 = dt.datetime.now().astimezone(), time.time()
@@ -77,6 +88,7 @@ def main() -> None:
             name=f"seed{seed}",
             exist_ok=True,
             plots=True,
+            **hparams,
         )
         end = dt.datetime.now().astimezone()
         runs.append(
@@ -86,6 +98,7 @@ def main() -> None:
                 "end": end.isoformat(timespec="seconds"),
                 "train_seconds": round(time.time() - t0, 1),
                 "pretrained_weights": weights,
+                "hparams": hparams,
                 "weights": str(run_dir / f"seed{seed}" / "weights" / "best.pt"),
             }
         )

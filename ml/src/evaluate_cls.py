@@ -256,6 +256,11 @@ def evaluate_one(cfg: dict, seed: int, checkpoint: str) -> None:
     out_dir = run_dir if checkpoint == "best" else run_dir / ("eval_%s" % checkpoint)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # 조기 종료가 통제되지 않아 같은 조건이 조각·시드에 따라 11~30에폭으로 벌어진다.
+    # 보고서에서 그 잡음을 읽을 수 있게 실제로 돈 에폭 수를 남긴다.
+    results_csv = run_dir / "results.csv"
+    epochs_ran = (sum(1 for _ in results_csv.open(encoding="utf-8")) - 1) if results_csv.exists() else None
+
     rows = read_index(prepared, eval_cfg["part"])
     if not rows:
         raise SystemExit("평가할 이미지가 없다: %s / %s" % (prepared, eval_cfg["part"]))
@@ -339,6 +344,9 @@ def evaluate_one(cfg: dict, seed: int, checkpoint: str) -> None:
             "augment": data_cfg["augment"]["enabled"],
             "model": "yolo%s%s-cls" % (cfg["model"]["version"], cfg["model"]["scale"]),
             "epochs": cfg["train"]["epochs"],
+            "epochs_ran": epochs_ran,
+            "patience": cfg["train"]["patience"],
+            "hparams": cfg["train"].get("hparams") or {},
             "batch": cfg["train"]["batch"],
             "amp": cfg["train"]["amp"],
             "threshold": eval_cfg["threshold"],
