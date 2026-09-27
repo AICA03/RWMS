@@ -64,7 +64,7 @@ exp:
   base: exp-0000
   note: "2차 HP · {title} · yolo{version}{scale}-cls{fold_note}"
 
-seed: [42]
+seed: {seeds}
 
 model:
   version: "{version}"
@@ -92,7 +92,7 @@ train:
 
 
 def render(exp_id: str, title: str, question: str, version: str, scale: str, fold: int,
-           epochs: int, batch: int, hparams: dict, fold_note: str) -> str:
+           epochs: int, batch: int, hparams: dict, fold_note: str, seeds=(42,)) -> str:
     lines = []
     for key in sorted(hparams):
         value = hparams[key]
@@ -102,6 +102,7 @@ def render(exp_id: str, title: str, question: str, version: str, scale: str, fol
     return HEADER.format(
         exp_id=exp_id, title=title, question=question, version=version, scale=scale,
         fold=fold, epochs=epochs, batch=batch, labels=LABELS, fold_note=fold_note,
+        seeds="[%s]" % ", ".join(str(s) for s in seeds),
         hparams="\n".join(lines),
     )
 
@@ -111,9 +112,38 @@ def main() -> None:
     parser.add_argument("--version", required=True)
     parser.add_argument("--scale", required=True)
     parser.add_argument("--stage", type=int, default=None, help="비우면 1·2·3단계와 점검용을 모두 만든다")
+    parser.add_argument("--promote", default=None,
+                        help="선별에서 이긴 후보 이름. 그 조건을 5조각(hp4-<이름>-f0..4)으로 만든다")
+    parser.add_argument("--seeds", default="42",
+                        help="--promote 와 함께. 쉼표로 구분한 학습 시드. 42 가 아니면 "
+                             "exp.id 는 그대로 두고 파일명만 -seeds 를 붙여, 같은 실행 폴더에 "
+                             "seed42 옆으로 쌓는다 (v2.3 B-6 의 시드 3개 요구)")
     args = parser.parse_args()
     v, s = args.version, args.scale
     written = []
+
+    if args.promote:
+        picked = [c for c in CANDIDATES if c[0] == args.promote]
+        if not picked:
+            raise SystemExit("모르는 후보 이름: %s" % args.promote)
+        name, _stage, hp_over, train_over, question = picked[0]
+        hp = dict(BASE_HP)
+        hp.update(hp_over)
+        seeds = [int(x) for x in args.seeds.split(",")]
+        extra = seeds != [42]
+        for f in range(5):
+            exp_id = "hp4-%s-f%d" % (name, f)
+            filename = "%s%s.yaml" % (exp_id, "-seeds" if extra else "")
+            OUT.joinpath(filename).write_text(
+                render(exp_id, "4단계 확정 · %s%s" % (name, " · 시드 추가" if extra else ""),
+                       question, v, s, f,
+                       train_over.get("epochs", 30), train_over.get("batch", 128), hp,
+                       " · fold %d 확정" % f, seeds),
+                encoding="utf-8")
+            written.append(filename[:-5])
+        print("config %d개 작성 (yolo%s%s-cls · %s · 시드 %s): %s"
+              % (len(written), v, s, name, seeds, " ".join(written)))
+        return
 
     # 점검용 — 1에폭. hparams 가 정말 ultralytics 에 닿는지만 본다
     if args.stage in (None, 1):
