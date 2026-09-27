@@ -114,6 +114,10 @@ def main() -> None:
     parser.add_argument("--stage", type=int, default=None, help="비우면 1·2·3단계와 점검용을 모두 만든다")
     parser.add_argument("--promote", default=None,
                         help="선별에서 이긴 후보 이름. 그 조건을 5조각(hp4-<이름>-f0..4)으로 만든다")
+    parser.add_argument("--clean", action="store_true",
+                        help="깨끗한 조건(patience 0 · 30에폭 · HP 변경 없음)으로 hpc-v<버전><스케일>-f0..4 "
+                             "를 만든다. 1차 순위가 체크포인트 선택 잡음에 오염돼 있어, 상위 대안 "
+                             "조건을 같은 깨끗한 조건에서 다시 재려는 용도다")
     parser.add_argument("--seeds", default="42",
                         help="--promote 와 함께. 쉼표로 구분한 학습 시드. 42 가 아니면 "
                              "exp.id 는 그대로 두고 파일명만 -seeds 를 붙여, 같은 실행 폴더에 "
@@ -121,6 +125,22 @@ def main() -> None:
     args = parser.parse_args()
     v, s = args.version, args.scale
     written = []
+
+    if args.clean:
+        seeds = [int(x) for x in args.seeds.split(",")]
+        extra = seeds != [42]
+        for f in range(5):
+            exp_id = "hpc-v%s%s-f%d" % (v, s, f)
+            filename = "%s%s.yaml" % (exp_id, "-seeds" if extra else "")
+            OUT.joinpath(filename).write_text(
+                render(exp_id, "깨끗한 조건 재측정%s" % (" · 시드 추가" if extra else ""),
+                       "체크포인트 선택 잡음을 없애면 이 조건이 0.95 를 넘나",
+                       v, s, f, 30, 128, dict(BASE_HP), " · fold %d" % f, seeds),
+                encoding="utf-8")
+            written.append(filename[:-5])
+        print("config %d개 작성 (yolo%s%s-cls · 깨끗한 조건 · 시드 %s): %s"
+              % (len(written), v, s, seeds, " ".join(written)))
+        return
 
     if args.promote:
         picked = [c for c in CANDIDATES if c[0] == args.promote]
