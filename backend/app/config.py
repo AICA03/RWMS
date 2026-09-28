@@ -10,3 +10,7 @@ SESSION_TTL_HOURS = float(os.getenv("SESSION_TTL_HOURS", "8"))
 # 세션 쿠키. HttpOnly라 스크립트가 못 읽는다. 로컬 HTTP라 Secure 는 기본 끔.
 COOKIE_NAME = "wd_session"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0") == "1"
+
+# Intel 원본 폴더. weld_sample 의 미디어 경로가 이 아래 상대 경로다 (scripts/load_intel.py).
+# 없으면 사진 응답이 404 다 — 판정 자체는 된다.
+WELD_DATA_ROOT = os.getenv("WELD_DATA_ROOT") or None

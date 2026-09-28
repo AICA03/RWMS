@@ -188,3 +188,27 @@ def test_knowhow_rejects_unknown_defect_code(people):
     w = _client(people, "worker")
     assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C10"]}).status_code == 422
     assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C09"]}).status_code == 201
+
+
+def test_sample_image_is_served_as_jpeg(people, monkeypatch):
+    """FR-04 근거 사진 — 로그인한 사람에게 파일 그대로. 없는 순번은 404, 쿠키 없으면 401."""
+    from pathlib import Path
+
+    from app.api import samples as samples_api
+
+    root = (
+        Path(__file__).resolve().parents[2] / "intel_weld_full/raid/intel_robotic_welding_dataset"
+    )
+    if not root.is_dir():
+        pytest.skip("Intel 원본 폴더가 없다")
+    monkeypatch.setattr(samples_api, "WELD_DATA_ROOT", str(root))
+
+    w = _client(people, "worker")
+    insp = _make_inspection(people, w)
+    assert insp["image_urls"] and insp["image_urls"][0].endswith("/images/0")
+    r = w.get(insp["image_urls"][0])
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/jpeg"
+    assert r.content[:2] == b"\xff\xd8", "JPEG 매직 바이트"
+    assert w.get(f"/api/samples/{people['sample_id']}/images/99").status_code == 404
+    assert TestClient(create_app()).get(insp["image_urls"][0]).status_code == 401

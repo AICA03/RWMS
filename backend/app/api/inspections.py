@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
+from app.api.samples import image_urls
 from app.db.access import require_process, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, WeldSample
 from app.schemas.inspections import (
@@ -33,6 +34,7 @@ router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 def _to_out(
     inspection: Inspection,
     defects: list[InspectionDefect],
+    sample: WeldSample | None,
     stub_note: str | None = None,
 ) -> InspectionOut:
     return InspectionOut(
@@ -62,6 +64,7 @@ def _to_out(
             )
             for d in defects
         ],
+        image_urls=image_urls(sample) if sample is not None else [],
         stub_note=stub_note,
     )
 
@@ -112,7 +115,7 @@ def create_inspection(
     db.commit()
     db.refresh(inspection)
 
-    return _to_out(inspection, defect_rows, stub_note=result.note)
+    return _to_out(inspection, defect_rows, sample, stub_note=result.note)
 
 
 @router.get("", response_model=list[InspectionOut])
@@ -135,8 +138,17 @@ def list_inspections(
     by_inspection: dict[int, list[InspectionDefect]] = {}
     for d in defects:
         by_inspection.setdefault(d.inspection_id, []).append(d)
+    samples = {
+        smp.sample_id: smp
+        for smp in db.scalars(
+            select(WeldSample).where(WeldSample.sample_id.in_({i.sample_id for i in inspections}))
+        )
+    }
 
-    return [_to_out(i, by_inspection.get(i.inspection_id, [])) for i in inspections]
+    return [
+        _to_out(i, by_inspection.get(i.inspection_id, []), samples.get(i.sample_id))
+        for i in inspections
+    ]
 
 
 @router.get("/{inspection_id}", response_model=InspectionOut)
@@ -155,7 +167,7 @@ def get_inspection(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects)
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
 
 
 @router.patch("/{inspection_id}/severity", response_model=InspectionOut)
@@ -180,7 +192,7 @@ def update_severity(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects)
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
 
 
 @router.post(
