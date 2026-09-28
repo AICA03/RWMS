@@ -122,6 +122,8 @@ class UserSession(Base):
 
     session_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("app_user.user_id"), nullable=False)
+    # 로그인 시점의 담당 공정. 근무 중 담당이 바뀌어도 이 세션에는 반영되지 않는다 (설계서 3.11)
+    process_ids: Mapped[list[int] | None] = mapped_column(ARRAY(BigInteger))
     issued_at: Mapped[dt.datetime] = _now()
     expires_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, index=True
