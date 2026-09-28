@@ -38,21 +38,28 @@ class Principal:
         return self.role == ROLE_MANAGER
 
 
-def scope_inspections(stmt: Select, who: Principal) -> Select:
-    """판정 계열 조회에 담당 공정 조건을 건다.
+def scope_by_process(stmt: Select, process_column, who: Principal) -> Select:
+    """공정 컬럼을 가진 어떤 조회에든 담당 공정 조건을 건다. **규칙은 이 함수 하나다.**
 
-    작업자에게 담당 공정 밖은 **예외 없이** 막힌다. 심각도 판정과 조치 기록도
-    마찬가지다. 예외가 없으므로 조건이 하나로 끝난다.
-
-    호출하는 쪽은 stmt가 Inspection을 이미 참조하고 있어야 한다.
+    작업자에게 담당 공정 밖은 **예외 없이** 막힌다. 관리자는 전체다.
+    `process_column`은 `Inspection.process_id`·`SupervisorCall.process_id`처럼
+    stmt가 이미 참조하는 컬럼이다.
     """
     if who.is_manager:
         return stmt
     if not who.process_ids:
         # 담당이 없는 작업자는 아무것도 못 본다. 빈 IN 절은 모두 거짓이라
         # 그대로 두면 되지만, 의도를 드러내려고 명시한다.
-        return stmt.where(Inspection.process_id.in_([]))
-    return stmt.where(Inspection.process_id.in_(who.process_ids))
+        return stmt.where(process_column.in_([]))
+    return stmt.where(process_column.in_(who.process_ids))
+
+
+def scope_inspections(stmt: Select, who: Principal) -> Select:
+    """판정 계열 조회에 담당 공정 조건을 건다. 심각도 판정과 조치 기록도 마찬가지다.
+
+    호출하는 쪽은 stmt가 Inspection을 이미 참조하고 있어야 한다.
+    """
+    return scope_by_process(stmt, Inspection.process_id, who)
 
 
 def scope_statistics(stmt: Select, who: Principal) -> Select:
@@ -74,4 +81,5 @@ def require_process(who: Principal, process_id: int) -> None:
     if who.is_manager:
         return
     if process_id not in who.process_ids:
-        raise AccessDenied(f"user {who.user_id} is not assigned to process {process_id}")
+        # 응답 본문에 그대로 나가므로 사용자·공정 ID를 적지 않는다
+        raise AccessDenied("담당 공정 밖 작업입니다")

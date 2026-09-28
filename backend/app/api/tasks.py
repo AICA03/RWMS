@@ -1,15 +1,13 @@
 """공정 단위 TASK(FR-24). 결함·판단보류 판정에만 생긴다(`inspections.py`의
-`create_inspection`) — 정상 판정은 TASK가 없다. 해제 경로는 명시적 확인
+`create_inspection`) — 정상 판정은 TASK가 없다. 확인 경로는 명시적 확인
 (`acknowledge`, 이 파일)과 조치기록 저장(`inspections.py`의 `create_action`,
-`ack_source="ACTION_SAVED"`) 둘뿐이다(ADR-005).
+`ack_source="ACTION_SAVED"`) 둘뿐이다(설계서 3.5 · REQUIREMENTS_v2 B-8.5).
 
-⚠️ TASK 완료 기준은 팀도 아직 미확정이다(설계서 "미확정" — 재검사 후
-추가조치가 필요할 때 최종완료를 어떻게 판단할지). `complete_task`는 "지금
-담당자가 완료로 표시"하는 최소 구현이다.
+TASK 완료 기준은 "작업자의 완료 버튼"으로 확정(설계서 11장). 재검사 뒤 완료를
+다시 열어줄지는 미정(설계서 10장). `complete_task`는 확인된 TASK만 완료한다.
 
-Task 테이블엔 process_id가 없어(inspection_id로만 연결) 접근제어는
-`app.db.access`를 그대로 못 쓰고, Inspection과 조인해 같은 규칙을 직접
-적용한다.
+Task 테이블엔 process_id가 없어 Inspection과 조인한 뒤 `scope_inspections`를
+그대로 건다.
 """
 
 from __future__ import annotations
@@ -22,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbDep, current_user
-from app.db.access import require_process
+from app.db.access import require_process, scope_inspections
 from app.db.models import Inspection, Task
 from app.schemas.tasks import TaskOut
 
@@ -64,10 +62,7 @@ def list_tasks(
     stmt = select(Task, Inspection.process_id).join(
         Inspection, Task.inspection_id == Inspection.inspection_id
     )
-    if not who.principal.is_manager:
-        if not who.principal.process_ids:
-            return []
-        stmt = stmt.where(Inspection.process_id.in_(who.principal.process_ids))
+    stmt = scope_inspections(stmt, who.principal)
     if task_status is not None:
         stmt = stmt.where(Task.status == task_status)
     stmt = stmt.order_by(Task.created_at.desc())
@@ -104,8 +99,15 @@ def complete_task(
     task, process_id = _get_task_with_process(db, task_id)
     require_process(who.principal, process_id)
 
-    task.completed_by = who.user.user_id
-    task.completed_at = dt.datetime.now(dt.timezone.utc)
-    db.commit()
-    db.refresh(task)
+    # 확인(ACKNOWLEDGED) 경로는 확인 스위치와 조치 저장 둘뿐이다 (설계서 3.5).
+    # 완료가 세 번째 경로가 되면 안 되므로 NEW 인 채로는 완료하지 못한다.
+    if task.status != "ACKNOWLEDGED":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "확인 처리되지 않은 TASK는 완료할 수 없습니다"
+        )
+    if task.completed_at is None:
+        task.completed_by = who.user.user_id
+        task.completed_at = dt.datetime.now(dt.timezone.utc)
+        db.commit()
+        db.refresh(task)
     return _to_out(task, process_id)

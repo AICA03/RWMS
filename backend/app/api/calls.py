@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
-from app.db.access import require_process
+from app.db.access import require_process, scope_by_process
 from app.db.models import SupervisorCall
 from app.schemas.calls import CallCreate, CallOut
 
@@ -43,10 +43,7 @@ def list_calls(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> list[SupervisorCall]:
     stmt = select(SupervisorCall).order_by(SupervisorCall.requested_at.desc())
-    if not who.principal.is_manager:
-        if not who.principal.process_ids:
-            return []
-        stmt = stmt.where(SupervisorCall.process_id.in_(who.principal.process_ids))
+    stmt = scope_by_process(stmt, SupervisorCall.process_id, who.principal)
     return list(db.scalars(stmt))
 
 

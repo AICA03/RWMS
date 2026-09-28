@@ -96,7 +96,7 @@ def create_inspection(
     db.flush()  # inspection_id 확보(아직 커밋 전)
 
     if inspection.status in ("DEFECT", "HOLD"):
-        # 결함·판단보류 판정만 TASK가 생긴다(설계서 3.5, ADR-005) — 정상은 안 만듦.
+        # 결함·판단보류 판정만 TASK가 생긴다(설계서 3.5, FR-24) — 정상은 안 만듦.
         db.add(Task(inspection_id=inspection.inspection_id))
 
     defect_rows = [
@@ -207,7 +207,7 @@ def create_action(
     )
     db.add(action)
 
-    # 조치기록 저장은 TASK 해제 경로 2가지 중 하나다(ADR-005) — 아직 확인 안 된
+    # 조치기록 저장은 TASK 확인 경로 2가지 중 하나다(설계서 3.5) — 아직 확인 안 된
     # TASK만 여기서 자동으로 넘긴다.
     task = db.scalar(select(Task).where(Task.inspection_id == inspection_id))
     if task is not None and task.status == "NEW":

@@ -1,7 +1,8 @@
-"""품질 보고서·인수인계(FR-08·FR-25). 생성은 관리자만 — `사용자_시나리오.md`
-(Well-Welding, 시나리오10)가 이렇게 가정했지만, `USER_SCENARIOS_v2.md`(US-15)는
-"보고서 기능이 허용된 사용자"로 아직 열어둔 질문이다(B-9 대기). 팀 결정이
-나오면 `_require_manager` 조건만 바꾸면 된다.
+"""품질 보고서·인수인계(FR-08·FR-25). 3차 MVP 코드다.
+
+생성은 관리자만으로 잠정. `USER_SCENARIOS_v2.md`(US-15)는 "보고서 기능이 허용된
+사용자"로 아직 열어둔 질문이다(REQUIREMENTS_v2 B-9 대기). 팀 결정이 나오면
+`_require_manager` 조건만 바꾸면 된다.
 """
 
 from __future__ import annotations

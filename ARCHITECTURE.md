@@ -252,7 +252,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/samples` | 원본 샘플 목록 | 로그인 | 1차 · 완료 |
 | `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회 | 로그인 · 담당 공정 | 1차 · 완료. 목록 필터(기간·상태·결함)는 미착수 |
 | `PATCH /api/inspections/{id}/severity` · `POST …/actions` | 심각도 입력 · 조치·재검사 기록 | 담당 공정 | 1차 · 완료 |
-| `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK | 담당 공정 | 1차 · 완료. 확인 없이 완료되는 문제 수정 예정 |
+| `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
 | `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
 | 샘플 이미지 파일 응답 | 화면이 근거 사진을 보게 (FR-04) | 로그인 | 1차 · 미착수 |
 | 스트림 시뮬레이션 시작·정지, 새 판정 폴링 | FR-05 · FR-11 | 로그인 | 1차 · 미착수 |

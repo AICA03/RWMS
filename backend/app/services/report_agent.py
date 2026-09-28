@@ -1,6 +1,6 @@
-"""ReportAgent — 유일한 LLM Agent(ADR-001 2026-09-08 개정, Well-Welding 차터).
-Supervisor 라우팅이나 프레임워크(LangChain 등) 없이 Anthropic SDK를 직접
-호출한다(ADR-004 Q3).
+"""ReportAgent — 유일한 LLM Agent(ARCHITECTURE.md "자동화 수준"). 3차 MVP 코드다.
+Supervisor 라우팅이나 프레임워크(LangChain 등) 없이 SDK를 직접 호출한다
+(노션 9/17 아키텍처 회의 Q3). 제공자는 미정이라 지금의 Anthropic 은 잠정이다.
 
 검색은 defect_codes 배열 1차 필터까지만 한다 — embedding 2차 검색(pgvector,
 `intfloat/multilingual-e5-base`)은 아직 안 붙였다(`app/api/knowhow.py` 참고,
@@ -119,8 +119,7 @@ def draft_handover_report(db: Session, principal: Principal) -> tuple[str, list[
         .join(Inspection, Task.inspection_id == Inspection.inspection_id)
         .where(Task.completed_at.is_(None))
     )
-    if not principal.is_manager:
-        stmt = stmt.where(Inspection.process_id.in_(principal.process_ids or []))
+    stmt = scope_inspections(stmt, principal)
     rows = db.execute(stmt).all()
 
     citations = [
