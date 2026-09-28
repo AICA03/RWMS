@@ -227,7 +227,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | ~~DB 스키마~~ | **확정 (2026-09-21)** — PostgreSQL + pgvector · 11테이블. [데이터베이스_설계서.md](데이터베이스_설계서.md) |
 | ~~노하우 벡터 저장소~~ | **확정** — 별도 저장소를 두지 않고 `knowhow.embedding vector(768)`. 모델은 `intfloat/multilingual-e5-base`, 1차 필터는 `knowhow.defect_codes` |
 | 프론트엔드 구조 | React + TypeScript + Vite, `frontend/`에 초기 환경 구성 (2026-09-17). 업무 화면·API 연동 미구현. [실행 안내](frontend/README.md) |
-| 오디오·센서 모델 | **방식 확정 (2026-09-17)** — 지도학습. 원 논문의 비지도 이상탐지(오토인코더)가 아니다. 구현은 미착수 |
+| 오디오·센서 모델 | **방식 확정 (2026-09-17)** — 지도학습. 원 논문의 비지도 이상탐지(오토인코더)가 아니다. 실측 근거는 신성우 실험(지도 AUC 오디오 0.94 · 센서 0.92, 비지도 0.51 · 0.82) — [HANDOFF_SSW.md](HANDOFF_SSW.md). 코드는 이 저장소에 아직 없다 |
 | ~~LLM 프레임워크~~ | **확정 (2026-09-17)** — 쓰지 않는다. Agent가 ReportAgent 하나뿐이라 SDK 직접 호출 + 벡터 검색 함수 직접 작성. **제공자(Anthropic/OpenAI)는 미정** |
 | ~~입력 소스 어댑터 구현 시점 (FR-12)~~ | **확정 (2026-09-17)** — MVP 이후. 지금은 스트림 시뮬레이션 직접 연결 |
 | 세션 만료 시간 (NFR-12) | 미정 — 방식은 `user_session` 테이블로 확정 |
