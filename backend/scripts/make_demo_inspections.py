@@ -50,12 +50,13 @@ CATEGORY_TO_CODES = {
     "Excessive_Penetration": ["C06"],
     "Lack_of_Fusion": ["C07"],
     "Burnthrough": ["C08"],
-    "Warping": ["C09"],
+    # 변형은 09-23 제거(C09 결번). 출력 헤드가 없으므로 정상과 같이 흘러간다
+    "Warping": [],
     "Crater_Cracks": ["C10"],
     # 별도 클래스를 두지 않고 두 라벨을 동시에 1로 둔다 (A-1-1)
     "Porosity_w_Excessive_Penetration": ["C01", "C06"],
 }
-ALL_CODES = [f"C{i:02d}" for i in range(1, 11)]
+ALL_CODES = [f"C{i:02d}" for i in range(1, 11) if i != 9]
 THRESHOLD = 0.800
 HOLD_RATE = 0.06  # 채널 불일치로 판단 보류가 되는 비율
 
