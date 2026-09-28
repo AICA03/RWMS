@@ -6,94 +6,11 @@
 
 from __future__ import annotations
 
-import secrets
-
-import bcrypt
 import pytest
+from conftest import login_as as _client  # 공용 픽스처·헬퍼는 conftest.py 에 있다
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select
 
-from app.db.models import (
-    ActionRecord,
-    AppUser,
-    Inspection,
-    InspectionDefect,
-    Knowhow,
-    Process,
-    SupervisorCall,
-    Task,
-    UserSession,
-    WeldSample,
-)
-from app.db.session import SessionLocal
 from app.main import create_app
-
-
-@pytest.fixture()
-def people():
-    """담당 작업자(공정 0) · 타공정 작업자(공정 3) · 관리자. 끝나면 만든 행 전부 삭제."""
-    pw = secrets.token_urlsafe(9)
-    pw_hash = bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
-    with SessionLocal() as s:
-        procs = list(s.scalars(select(Process.process_id).order_by(Process.process_id)))
-        assert len(procs) >= 4, "시드가 없다. scripts/seed.py 를 먼저 돌린다"
-        users = {
-            "worker": AppUser(
-                login_id="ta_w_" + secrets.token_hex(3),
-                password_hash=pw_hash,
-                name="담당",
-                role="WORKER",
-                process_ids=[procs[0]],
-            ),
-            "other": AppUser(
-                login_id="ta_o_" + secrets.token_hex(3),
-                password_hash=pw_hash,
-                name="타공정",
-                role="WORKER",
-                process_ids=[procs[3]],
-            ),
-            "manager": AppUser(
-                login_id="ta_m_" + secrets.token_hex(3),
-                password_hash=pw_hash,
-                name="관리자",
-                role="MANAGER",
-                process_ids=[],
-            ),
-        }
-        s.add_all(users.values())
-        s.commit()
-        sample_id = s.scalar(select(WeldSample.sample_id).order_by(WeldSample.sample_id).limit(1))
-        ctx = {
-            "pw": pw,
-            "ids": {k: u.user_id for k, u in users.items()},
-            "logins": {k: u.login_id for k, u in users.items()},
-            "p_mine": procs[0],
-            "p_other": procs[3],
-            "sample_id": sample_id,
-            "inspections": [],
-        }
-    yield ctx
-    with SessionLocal() as s:
-        uids = list(ctx["ids"].values())
-        iids = ctx["inspections"]
-        s.execute(delete(SupervisorCall).where(SupervisorCall.requested_by.in_(uids)))
-        s.execute(delete(Knowhow).where(Knowhow.author_id.in_(uids)))
-        s.execute(delete(ActionRecord).where(ActionRecord.inspection_id.in_(iids)))
-        s.execute(delete(Task).where(Task.inspection_id.in_(iids)))
-        s.execute(delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(iids)))
-        s.execute(delete(Inspection).where(Inspection.inspection_id.in_(iids)))
-        s.execute(delete(UserSession).where(UserSession.user_id.in_(uids)))
-        s.execute(delete(AppUser).where(AppUser.user_id.in_(uids)))
-        s.commit()
-
-
-def _client(people, who: str) -> TestClient:
-    c = TestClient(create_app())
-    r = c.post(
-        "/api/auth/login", json={"login_id": people["logins"][who], "password": people["pw"]}
-    )
-    assert r.status_code == 200, r.text
-    return c
 
 
 def _make_inspection(people, client) -> dict:

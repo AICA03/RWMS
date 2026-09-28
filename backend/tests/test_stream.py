@@ -1,0 +1,78 @@
+"""스트림 시뮬레이션(FR-05) — 짧은 간격으로 3건만 돌려 본다. 만든 판정은 끝에 지운다."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+from conftest import login_as as _client
+from sqlalchemy import delete, func, select
+
+from app.db.models import ActionRecord, Inspection, InspectionDefect, Task
+from app.db.session import SessionLocal
+from app.services import stream as stream_service
+
+
+@pytest.fixture()
+def fresh_runner(monkeypatch):
+    r = stream_service.StreamRunner()
+    monkeypatch.setattr(stream_service, "runner", r)
+    from app.api import stream as stream_api
+
+    monkeypatch.setattr(stream_api, "runner", r)
+    yield r
+    r.stop()
+    ids = r.status.created_ids
+    with SessionLocal() as s:
+        s.execute(delete(ActionRecord).where(ActionRecord.inspection_id.in_(ids)))
+        s.execute(delete(Task).where(Task.inspection_id.in_(ids)))
+        s.execute(delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(ids)))
+        s.execute(delete(Inspection).where(Inspection.inspection_id.in_(ids)))
+        s.commit()
+
+
+def _wait_done(client, timeout=10.0):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        st = client.get("/api/stream/status").json()
+        if not st["running"]:
+            return st
+        time.sleep(0.05)
+    raise AssertionError("스트림이 제때 끝나지 않았다")
+
+
+def test_worker_cannot_start_stream(people, fresh_runner):
+    r = _client(people, "worker").post("/api/stream/start", json={"interval_sec": 1})
+    assert r.status_code == 403
+
+
+def test_stream_judges_limit_then_stops_and_polling_returns_new_ones(people, fresh_runner):
+    m = _client(people, "manager")
+    # 시연 판정은 inspected_at 이 무작위라 "가장 최근"이 가장 큰 id 가 아니다. id 최댓값을 기준으로 잡는다
+    with SessionLocal() as s:
+        since = s.scalar(select(func.max(Inspection.inspection_id))) or 0
+
+    r = m.post("/api/stream/start", json={"interval_sec": 0.05, "limit": 3})
+    assert r.status_code == 201 or r.status_code == 200
+    assert r.json()["running"] is True
+    assert m.post("/api/stream/start", json={"interval_sec": 1}).status_code == 409
+
+    st = _wait_done(m)
+    assert st["judged"] == 3 and st["error"] is None
+    assert st["last_inspection_id"] is not None
+
+    new = m.get(f"/api/inspections?since_id={since}").json()
+    ids = [i["inspection_id"] for i in new]
+    assert ids == sorted(ids), "폴링은 오래된 순"
+    assert set(fresh_runner.status.created_ids) <= set(ids)
+    assert all(i["image_urls"] for i in new if i["sample_id"])
+    # 다음 폴링은 마지막 id 뒤만
+    assert m.get(f"/api/inspections?since_id={st['last_inspection_id']}").json() == []
+
+
+def test_stop_ends_a_running_stream(people, fresh_runner):
+    m = _client(people, "manager")
+    m.post("/api/stream/start", json={"interval_sec": 30})
+    time.sleep(0.2)
+    st = m.post("/api/stream/stop").json()
+    assert st["running"] is False and st["judged"] >= 1

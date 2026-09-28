@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import datetime as dt
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -26,7 +25,8 @@ from app.schemas.inspections import (
     InspectionOut,
     SeverityUpdate,
 )
-from app.services.ml_bridge import DEFECT_NAMES, classify_image
+from app.services.inspections import judge_sample
+from app.services.ml_bridge import DEFECT_NAMES
 
 router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
@@ -81,41 +81,8 @@ def create_inspection(
     if sample is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
 
-    image_paths = [Path(p) for p in (sample.image_paths or [])]
-    result = classify_image(image_paths)
-
-    inspection = Inspection(
-        sample_id=sample.sample_id,
-        process_id=payload.process_id,
-        status=result.status,
-        threshold=result.threshold if result.threshold is not None else 0.800,
-        is_conflict=False,
-        image_score=result.image_score,
-        image_missing=not image_paths,
-        audio_missing=True,
-        sensor_missing=True,
-    )
-    db.add(inspection)
-    db.flush()  # inspection_id 확보(아직 커밋 전)
-
-    if inspection.status in ("DEFECT", "HOLD"):
-        # 결함·판단보류 판정만 TASK가 생긴다(설계서 3.5, FR-24) — 정상은 안 만듦.
-        db.add(Task(inspection_id=inspection.inspection_id))
-
-    defect_rows = [
-        InspectionDefect(
-            inspection_id=inspection.inspection_id,
-            defect_code=d.defect_code,
-            probability=d.probability,
-            is_over_threshold=d.is_over_threshold,
-        )
-        for d in result.defects
-    ]
-    db.add_all(defect_rows)
-    db.commit()
-    db.refresh(inspection)
-
-    return _to_out(inspection, defect_rows, sample, stub_note=result.note)
+    judged = judge_sample(db, sample, payload.process_id)
+    return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)
 
 
 @router.get("", response_model=list[InspectionOut])
@@ -124,9 +91,15 @@ def list_inspections(
     who: Annotated[CurrentUser, Depends(current_user)],
     limit: int = 50,
     offset: int = 0,
+    since_id: int | None = None,
 ) -> list[InspectionOut]:
+    """목록. `since_id` 를 주면 그 뒤에 생긴 판정만 오래된 순으로 — 화면이 새 판정을 받아 가는 폴링용."""
     stmt = scope_inspections(select(Inspection), who.principal)
-    stmt = stmt.order_by(Inspection.inspected_at.desc()).offset(offset).limit(min(limit, 200))
+    if since_id is not None:
+        stmt = stmt.where(Inspection.inspection_id > since_id).order_by(Inspection.inspection_id)
+    else:
+        stmt = stmt.order_by(Inspection.inspected_at.desc())
+    stmt = stmt.offset(offset).limit(min(limit, 200))
     inspections = list(db.scalars(stmt))
     if not inspections:
         return []

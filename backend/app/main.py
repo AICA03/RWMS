@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, calls, inspections, knowhow, reports, samples, tasks
+from app.api import auth, calls, inspections, knowhow, reports, samples, stream, tasks
 from app.db.access import AccessDenied
 
 
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
     app.include_router(inspections.router)
     app.include_router(tasks.router)
     app.include_router(calls.router)
+    app.include_router(stream.router)
     app.include_router(knowhow.router)
     app.include_router(reports.router)
 

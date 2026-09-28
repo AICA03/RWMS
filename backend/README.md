@@ -82,6 +82,21 @@ python -m pytest tests -q            # API 테스트
 
 `sample_id` 에 `/` 가 들어 있어(`배치/샘플`) 경로 파라미터를 `:path` 로 받는다.
 
+### 스트림 시뮬레이션 — `/api/stream` (FR-05) · 새 판정 폴링 (FR-11)
+
+현장에서 샘플이 순서대로 들어오는 것을 백엔드 안의 스레드 하나가 흉내 낸다.
+관리자가 `POST /api/stream/start {interval_sec, limit}` 로 켜면 N초마다 다음 샘플을
+`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞은 전체, 공정은 6공정 라운드로빈
+(설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
+러너는 프로세스에 하나라 이미 돌고 있으면 409.
+
+화면은 `GET /api/inspections?since_id=<마지막 id>` 를 주기적으로 불러 새 판정만 받는다.
+결과는 오래된 순이고 담당 공정 범위가 걸린다. 새로 온 것 중 DEFECT·HOLD 가 알림음의
+대상이다 (B-8.4). 실카메라로 바꿀 때는 `app/services/stream.py` 를 입력 소스 어댑터로
+교체한다 (FR-12, MVP 이후).
+
+`POST /api/inspections` 와 스트림이 같은 `app/services/inspections.judge_sample` 을 쓴다.
+
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
 | 메서드 · 경로 | 하는 일 | 응답 |
@@ -297,6 +312,7 @@ require_process(who, process_id)  # 쓰기 직전
 | `tests/test_auth.py` | **9항목 전부 통과** (09-28) — 로그인 성공·실패 동일 응답·쿠키 HttpOnly·로그아웃 폐기·만료 거부·담당 스냅숏 |
 | `tests/test_access_api.py` | **8항목 전부 통과** (09-28) — 타공정 작업자 403/404 · 관리자 200 · TASK 목록 범위 · 확인 전 완료 409 · 조치 저장 시 자동 확인 · 호출 접수 관리자 전용 · 노하우 코드 검증 |
 | `tests/test_judgement.py` · `test_ml_bridge.py` | **16항목 전부 통과** (09-28) — 판정 규칙과 모델 배선, 가짜 모델 |
+| `tests/test_stream.py` | **3항목 전부 통과** (09-28) — 작업자 403 · limit 만큼 판정 후 정지 · `since_id` 폴링 오래된 순 · 정지 |
 
 `smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
 보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
