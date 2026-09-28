@@ -23,7 +23,7 @@ _작성 2026-08-26 · 저장소 루트 배치 2026-09-09 · 초안 원본: `문�
 
 ```
 작업 시작 전 프로젝트 루트의 CONVENTION.md, PROJECT_CONTEXT.md,
-ARCHITECTURE.md, README.md, HANDOFF.md를 확인할 것.
+ARCHITECTURE.md, README.md, HANDOFF_*.md를 확인할 것.
 
 지정된 작업 범위를 벗어난 파일은 수정하지 말 것.
 문서와 실제 코드가 다르면 임의로 판단하지 말고 차이를 먼저 보고할 것.

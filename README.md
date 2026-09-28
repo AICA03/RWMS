@@ -17,7 +17,7 @@
 | 1 | [CONVENTION.md](CONVENTION.md) | 커밋·브랜치·데이터·코드·실험 규칙 |
 | 2 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적·범위·데이터·성공 기준 |
 | 3 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조·Agent·채널 설계 |
-| 4 | [HANDOFF.md](HANDOFF.md) | 최근 진행 상황 |
+| 4 | `HANDOFF_*.md` — [HANDOFF_KKS.md](HANDOFF_KKS.md) (DB·백엔드·문서) · [HANDOFF_SSW.md](HANDOFF_SSW.md) (분류기·오디오/센서) | 최근 진행 상황. 운영 방식은 [HANDOFF.md](HANDOFF.md) |
 
 ---
 
@@ -218,11 +218,11 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 | [CONVENTION.md](CONVENTION.md) | 개발 규칙 |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적·범위·데이터 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조 |
-| [HANDOFF.md](HANDOFF.md) | 일일 인수인계 |
+| [HANDOFF.md](HANDOFF.md) | 인수인계 운영 방식. 실제 내용은 `HANDOFF_*.md` (담당자별) |
 | [AGENTS.md](AGENTS.md) | Codex 지침 |
 | [CLAUDE.md](CLAUDE.md) | Claude 지침 |
 | [모델_실험_결과.md](모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
-| [데이터베이스_설계서.md](데이터베이스_설계서.md) | **v1.3 · 11테이블** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector |
+| [데이터베이스_설계서.md](데이터베이스_설계서.md) | **v1.5 · 11테이블 · 결함 코드 9종** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector. 실행·시드·API는 [backend/README.md](backend/README.md) |
 | [GPU서버_사용법.md](GPU서버_사용법.md) | GIST GPU 서버 접속·실행·복구 |
 
 **정의서·명세서·가이드 등 문서 자료는 저장소에 넣지 않는다.** 노션과 공유

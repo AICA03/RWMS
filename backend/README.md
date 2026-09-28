@@ -1,6 +1,6 @@
 # backend — DB 계층 + API
 
-[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.4(테이블 11개)을 코드로
+[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.5(테이블 11개)을 코드로
 옮긴 것이다. **스키마의 진실은 `app/db/models.py`** 이고, 문서와 다르면 코드가
 기준이다. 대신 컬럼을 바꾸면 설계서도 같이 고친다 (BR-05, BR-14).
 
@@ -68,11 +68,8 @@ python -m pytest tests -q            # API 테스트
 | `SESSION_TTL_HOURS` | `8` | 세션 만료 시간. 확정값은 미정이라 열어 뒀다 |
 | `COOKIE_SECURE` | `0` | `1` 이면 HTTPS 에서만 쿠키를 보낸다 |
 
-이미 만든 DB 에 `user_session.process_ids` 가 없으면:
-
-```sql
-ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
-```
+이미 만든 DB 에 `user_session.process_ids` 가 없으면 아래 "이미 만든 DB 를 최신
+스키마로 따라잡기"를 본다.
 
 접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 `.env`에
 `DATABASE_URL`을 넣는다.
@@ -160,27 +157,59 @@ python scripts/make_demo_inspections.py --clear      # 지울 때
 
 시드를 고정했으므로(BR-09) 같은 `--limit` 이면 같은 데이터가 나온다.
 
-### 이미 만든 DB에 제약을 추가할 때
+### 이미 만든 DB 를 최신 스키마로 따라잡기
 
-`create_all()`은 **없는 테이블만 만든다.** 이미 있는 테이블의 제약은 손대지
-않으므로, `models.py`에 `CheckConstraint`를 추가해도 돌아가는 DB에는 안 붙는다.
-`smoke_test.py`가 "들어가 버렸다"로 잡아낸다.
+`create_all()`은 **없는 테이블만 만든다.** 이미 있는 테이블의 컬럼·제약은 손대지
+않으므로, `models.py`가 바뀌어도 돌아가는 DB에는 안 반영된다. `smoke_test.py`가
+"들어가 버렸다"로 잡아낸다.
 
-둘 중 하나를 한다.
+**09-22 이전에 DB 를 만든 사람은 아래 중 하나를 한다.** 가장 쉬운 건 다시 만드는 것이다.
 
 ```bash
-python scripts/seed.py --reset     # 스키마를 다시 만든다 (적재·시연 데이터 날아감)
+python scripts/seed.py --reset                      # 스키마를 다시 만든다 (적재·시연 데이터 날아감)
+python scripts/load_intel.py --root "$WELD_DATA_ROOT"
+python scripts/make_demo_inspections.py --limit 800
+python scripts/smoke_test.py
 ```
 
+적재분을 지키고 싶으면 아래 SQL 을 **위에서부터 순서대로** 실행한다. 이미 적용된 줄은
+`IF NOT EXISTS`·`IF EXISTS` 덕에 그냥 넘어간다. 시연 판정은 마지막에 다시 만든다.
+
 ```sql
--- 또는 제약만 붙인다. 운영 데이터를 지키고 싶을 때
+-- 09-22 · 재검사 결과 코드 4값 (설계서 4장)
+ALTER TABLE action_record DROP CONSTRAINT IF EXISTS ck_action_result_status;
 ALTER TABLE action_record ADD CONSTRAINT ck_action_result_status
   CHECK (result_status IS NULL OR result_status IN
          ('NORMAL','PARTIAL_IMPROVED','SAME','OTHER_DEFECT'));
+
+-- 09-28 · 변형(Warping) 제거, 결함 코드 C01~C09 (설계서 v1.4)
+--   옛 C09=Warping 행은 지우고, 옛 C10=Crater_Cracks 는 C09 로 당긴다.
+--   C10 이 남아 있을 때만 실행된다 — 이미 당긴 DB 에서 다시 돌려도 크레이터 균열이 지워지지 않는다
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C10') THEN
+    DELETE FROM inspection_defect WHERE defect_code = 'C09';
+    UPDATE inspection_defect SET defect_code = 'C09' WHERE defect_code = 'C10';
+    UPDATE knowhow SET defect_codes = array_replace(array_remove(defect_codes, 'C09'), 'C10', 'C09');
+  END IF;
+END $$;
+ALTER TABLE inspection_defect DROP CONSTRAINT IF EXISTS ck_inspection_defect_code;
+ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
+  CHECK (defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09'));
+
+-- 09-28 · 세션에 로그인 시점 담당 공정을 싣는다 (설계서 v1.5)
+ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
 ```
 
-2026-09-22에 `result_status` 제약을 두 번째 방법으로 붙였다. 4,040행 적재분과
-시연 판정 800건을 다시 만들지 않으려고 그렇게 했다.
+```bash
+# 시연 판정은 옛 코드로 만들어졌으니 다시 만든다
+python scripts/make_demo_inspections.py --clear
+python scripts/make_demo_inspections.py --limit 800
+python scripts/smoke_test.py
+```
+
+**새 스키마 변경이 생기면 이 목록의 맨 아래에 SQL 을 추가한다.** 마이그레이션 도구를
+안 쓰는 대신 이 목록이 그 역할을 한다.
 
 ## 마이그레이션을 쓰지 않는다
 

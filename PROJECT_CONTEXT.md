@@ -409,7 +409,8 @@ REQUIREMENTS_v2 문구로는 위반이다. **어느 쪽이 정본인지 스크�
 | [CONVENTION.md](CONVENTION.md) | 팀이 어떻게 일하는가 — 커밋·브랜치·데이터·코드·실험 규칙 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조 — 구성요소·처리 단계·채널 설계 |
 | [README.md](README.md) | 환경설정·실행·테스트 |
-| [HANDOFF.md](HANDOFF.md) | 일일 인수인계 |
+| `HANDOFF_*.md` | 담당자별 인수인계 — [HANDOFF_KKS.md](HANDOFF_KKS.md) · [HANDOFF_SSW.md](HANDOFF_SSW.md). 운영 방식은 [HANDOFF.md](HANDOFF.md) |
+| [데이터베이스_설계서.md](데이터베이스_설계서.md) | DB 설계 v1.5 — 11테이블 · 결함 코드 9종 · 접근 제어 |
 | [모델_실험_결과.md](모델_실험_결과.md) | 이미지 채널 실험 5건의 측정값과 결론 |
 | `요구사항_정의서_명세서_v2.3_정본.docx` | **원본 근거 (v2.3 정본)** |
 | `문서/클래스_명세서.docx` | 클래스 정의 상세 |
