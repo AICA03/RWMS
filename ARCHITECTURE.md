@@ -221,8 +221,10 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 
 | 항목 | 상태 |
 |---|---|
-| 탐지 모델 공통 인터페이스 (`BaseDetector`, `DetectionResult` 등) | 미정 |
-| 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | 미정 |
+| ~~MVP 단계~~ | **확정 (2026-09-28)** — 1차 이미지 분류 · 2차 오디오/센서 · 3차 보고서·노하우·인수인계. [REQUIREMENTS_v2.md](REQUIREMENTS_v2.md) A-5 "MVP 단계" |
+| ~~모델 실행 위치~~ | **확정 (2026-09-28, 방법 A)** — 백엔드 프로세스 안에서 돈다. `MODEL_WEIGHTS`로 가중치를 올리고 `backend/app/services/ml_bridge.py`가 추론. 추론 서버를 따로 둘 때는 이 파일만 바꾼다 |
+| ~~탐지 모델 공통 인터페이스~~ | **1차 확정** — `ml_bridge.ChannelResult` (status · image_score · threshold · defects 9행). 오디오·센서는 2차에서 같은 모양으로 |
+| 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | **1차분 확정** — 이미지 단독. 복합 폴더 확률은 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. `backend/app/services/judgement.py`. 채널 불일치는 2차 |
 | ~~API 스펙~~ | **코드가 계약 (2026-09-28)** — 백엔드 앱의 `/docs`(OpenAPI)가 기준. 별도 계약 문서를 두지 않는다. 요약은 아래 "API 요약" 표 |
 | ~~백엔드 폴더 구조~~ | **확정 (2026-09-28)** — `app/api`(라우터) · `app/schemas`(pydantic) · `app/services`(규칙·DB). [backend/README.md](backend/README.md) |
 | ~~인증 API~~ | **완료 (2026-09-28)** — 로그인·로그아웃·내 정보. HttpOnly 쿠키 세션. `tests/test_auth.py` 9항목 통과 |
@@ -244,13 +246,20 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 
 상세(요청·응답 모양)는 백엔드 `/docs`가 기준이다. 여기는 무엇이 있고 누가 쓰는지만 적는다.
 
-| 메서드 · 경로 | 하는 일 | 접근 | 상태 |
+| 메서드 · 경로 | 하는 일 | 접근 | 단계 · 상태 |
 |---|---|---|---|
-| `POST /api/auth/login` | 사번·비밀번호 → 세션 쿠키 | 누구나 | 완료 |
-| `POST /api/auth/logout` | 세션 폐기 | 누구나 | 완료 |
-| `GET /api/auth/me` | 로그인한 사람과 담당 공정 | 로그인 | 완료 |
-| 판정 목록·상세 (S-03) | 접근 제어 적용 | 로그인 · 담당 공정 | 미착수 |
-| 일별 통계 (S-01) | 라인 범위 | 로그인 · 담당 라인 | 미착수 |
+| `POST /api/auth/login` · `logout` · `GET /api/auth/me` | 사번 로그인, 세션 쿠키, 내 정보와 담당 공정 | 누구나 / 로그인 | 1차 · 완료 |
+| `GET /api/samples` | 원본 샘플 목록 | 로그인 | 1차 · 완료 |
+| `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회 | 로그인 · 담당 공정 | 1차 · 완료. 목록 필터(기간·상태·결함)는 미착수 |
+| `PATCH /api/inspections/{id}/severity` · `POST …/actions` | 심각도 입력 · 조치·재검사 기록 | 담당 공정 | 1차 · 완료 |
+| `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
+| `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
+| 샘플 이미지 파일 응답 | 화면이 근거 사진을 보게 (FR-04) | 로그인 | 1차 · 미착수 |
+| 스트림 시뮬레이션 시작·정지, 새 판정 폴링 | FR-05 · FR-11 | 로그인 | 1차 · 미착수 |
+| 일별 통계 (S-01) | 라인 범위 | 담당 라인 / 관리자 | 1차 · 미착수 |
+| 근무자 관리 (FR-26) | `app_user.process_ids` 편집 | 관리자 | 1차 · 미착수 |
+| `POST /api/knowhow` · `GET` | 노하우 등록·조회 | 로그인 | 3차 · 코드 있음, 손대지 않음 |
+| `POST /api/reports/quality` · `handover` · `GET` · `PATCH …/confirm` | 보고서·인수인계 초안(LLM)·확정 | 관리자 | 3차 · 코드 있음, 손대지 않음 |
 
 ---
 

@@ -43,7 +43,35 @@ uvicorn app.main:app --reload        # http://127.0.0.1:8000/docs
 python -m pytest tests -q            # API 테스트
 ```
 
+## 이미지 채널 모델 (1차 MVP 핵심)
+
+**모델은 이 백엔드 프로세스 안에서 돈다** (2026-09-28 결정, 방법 A). `MODEL_WEIGHTS`
+에 김대호 채택 모델(`yolo26l-cls` × 480×224 × `last.pt`)의 경로를 주면 서버가 뜰 때
+한 번 올리고 `POST /api/inspections` 마다 직접 추론한다. **가중치가 없으면 더미**라
+항상 판단 보류(HOLD)를 돌려주고 `stub_note` 에 이유를 적는다 — 모델 없이도 화면·API
+배선을 만질 수 있다.
+
+| 파일 | 역할 |
+|---|---|
+| `app/services/ml_bridge.py` | 이미지 읽기 → 학습과 같은 변환(`Resize((224,480))` + `ToTensor`) → 모델 → softmax. 추론 서버를 따로 두게 되면 여기만 바꾼다 |
+| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `MODEL_WEIGHTS` | 없음 = 더미 | `.pt` 경로. 저장소에 넣지 않는다 |
+| `MODEL_IMGSZ` | `224x480` | 높이x너비. 학습과 같아야 한다 |
+| `MODEL_DEVICE` | `cpu` | `cuda` 가능 |
+| `DISPLAY_THRESHOLD` | `0.80` | 표시 임계값. 팀 미확정 (30차 스윕 참고) |
+
+`tests/test_judgement.py` 11항목 · `tests/test_ml_bridge.py` 5항목이 가짜 모델로 규칙과
+배선을 확인한다. 실제 로더는 ImageNet 사전학습 `yolo26n-cls.pt` 로 Intel 이미지 5장을
+통과시켜 확인했다 (09-28). **`last.pt` 가 나오면 경로만 넣으면 된다.**
+
 ## API
+
+**단계별 어느 API 가 있는지는 [ARCHITECTURE.md](../ARCHITECTURE.md) "API 요약"** 에 있다.
+1차 MVP 는 이미지 분류 · 판정 · 조치 · TASK · 호출까지다. 노하우·보고서 라우터는 3차
+코드라 등록만 돼 있고 1차에서는 손대지 않는다.
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
@@ -258,6 +286,8 @@ require_process(who, process_id)  # 쓰기 직전
 | 이미지 총계 | **20,185장** — 5장짜리 4,037 + 0장 3개. 문서 기록과 일치 |
 | `smoke_test.py` | **23항목 전부 통과** (09-28 재검증) |
 | `tests/test_auth.py` | **9항목 전부 통과** (09-28) — 로그인 성공·실패 동일 응답·쿠키 HttpOnly·로그아웃 폐기·만료 거부·담당 스냅숏 |
+| `tests/test_access_api.py` | **8항목 전부 통과** (09-28) — 타공정 작업자 403/404 · 관리자 200 · TASK 목록 범위 · 확인 전 완료 409 · 조치 저장 시 자동 확인 · 호출 접수 관리자 전용 · 노하우 코드 검증 |
+| `tests/test_judgement.py` · `test_ml_bridge.py` | **16항목 전부 통과** (09-28) — 판정 규칙과 모델 배선, 가짜 모델 |
 
 `smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
 보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
