@@ -97,6 +97,16 @@ python -m pytest tests -q            # API 테스트
 
 `POST /api/inspections` 와 스트림이 같은 `app/services/inspections.judge_sample` 을 쓴다.
 
+### 통계 — `GET /api/stats` (S-01 · FR-10) · 이력 필터 (FR-14)
+
+`?date_from=&date_to=` (포함, 기본 오늘). 상태별 건수 · 결함별 빈도(임계값을 넘은 것만) ·
+일별 추세 · 확인 필요 TASK(NEW). **여기만 라인 범위다** — 작업자는 담당 공정이 속한
+라인 전체, 관리자는 전 라인 (설계서 5장). 날짜는 `Asia/Seoul` 기준 하루다.
+
+`GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
+로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더. 결함 코드
+필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
+
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
 | 메서드 · 경로 | 하는 일 | 응답 |
@@ -313,6 +323,7 @@ require_process(who, process_id)  # 쓰기 직전
 | `tests/test_access_api.py` | **8항목 전부 통과** (09-28) — 타공정 작업자 403/404 · 관리자 200 · TASK 목록 범위 · 확인 전 완료 409 · 조치 저장 시 자동 확인 · 호출 접수 관리자 전용 · 노하우 코드 검증 |
 | `tests/test_judgement.py` · `test_ml_bridge.py` | **16항목 전부 통과** (09-28) — 판정 규칙과 모델 배선, 가짜 모델 |
 | `tests/test_stream.py` | **3항목 전부 통과** (09-28) — 작업자 403 · limit 만큼 판정 후 정지 · `since_id` 폴링 오래된 순 · 정지 |
+| `tests/test_stats.py` | **5항목 전부 통과** (09-28) — 오늘 기본값 · 라인 범위(A라인 작업자만 잡힘) · 기간 역전 422 · 상태/결함/기간 필터와 총건수 헤더 · 공정 필터는 담당 범위 안에서만 |
 
 `smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
 보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
