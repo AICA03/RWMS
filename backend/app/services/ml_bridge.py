@@ -1,47 +1,50 @@
-"""이미지 채널 판정 연결점.
+"""이미지 채널 연결점 — 사진을 모델에 넣고 판정을 돌려준다.
 
-지금은 실제 모델이 없다 — 이 backend는 아직 ML 의존성(torch·ultralytics
-등)을 쓰지 않는다(`requirements.txt` 참고). 그래서 `classify_image()`는
-항상 판단보류(HOLD)로 응답하는 더미다. 실제 추론을 붙이기로 결정되면 이
-파일 안만 바꾸면 된다 — `app/api/inspections.py`는 이 함수의 반환 모양만
-보고 짜여 있어서 안 건드려도 된다.
+**모델은 백엔드 프로세스 안에서 돈다** (2026-09-28 결정, 방법 A). 서버가 뜰 때
+`MODEL_WEIGHTS` 의 `.pt` 를 한 번 올리고, 요청마다 이 프로세스가 직접 추론한다.
+나중에 추론 서버를 따로 두게 되면 이 파일의 `Classifier` 만 HTTP 호출로 바꾸면
+된다 — `app/api/inspections.py` 는 `ChannelResult` 모양만 본다.
 
-결함 코드는 `데이터베이스_설계서.md` 4장(v1.4, 2026-09-28 확정) 표 그대로.
+`MODEL_WEIGHTS` 가 없으면 **더미**다. 모델 없이도 API 배선을 만질 수 있게 항상
+판단 보류(HOLD)를 돌려주고 그 이유를 `note` 에 적는다.
+
+판정 규칙(복합 펼치기 · 5장 평균 · 임계값)은 `judgement.py` 에 있다. 여기는
+이미지 읽기와 모델 호출만 한다. 입력 변환은 학습과 같다 —
+`Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음). ml/src/transforms.py 의
+`native` 모드다.
 """
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol, Sequence
 
-DEFECT_NAMES: dict[str, str] = {
-    "C01": "Porosity",
-    "C02": "Spatter",
-    "C03": "Undercut",
-    "C04": "Overlap",
-    "C05": "Excessive_Convexity",
-    "C06": "Excessive_Penetration",
-    "C07": "Lack_of_Fusion",
-    "C08": "Burnthrough",
-    "C09": "Crater_Cracks",
-}
+from app.services.judgement import (
+    DEFECT_NAMES,
+    DefectProbability,
+    average_scores,
+    decide,
+    scores_from_softmax,
+)
 
+__all__ = ["DEFECT_NAMES", "ChannelResult", "DefectProbability", "classify_image"]
 
-@dataclass
-class DefectProbability:
-    """`inspection_defect` 한 행에 대응 — 임계값 미만도 포함해서 전부 담는다."""
-
-    defect_code: str
-    name: str
-    probability: float
-    is_over_threshold: bool
+# 가중치 경로. 김대호 채택 조건 yolo26l-cls × 480×224 × last.pt (29차).
+MODEL_WEIGHTS: str | None = os.getenv("MODEL_WEIGHTS") or None
+# 입력 크기 "높이x너비". 학습과 같아야 한다.
+MODEL_IMGSZ = os.getenv("MODEL_IMGSZ", "224x480")
+MODEL_DEVICE = os.getenv("MODEL_DEVICE", "cpu")
+# 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
+DISPLAY_THRESHOLD = float(os.getenv("DISPLAY_THRESHOLD", "0.80"))
 
 
 @dataclass
 class ChannelResult:
-    """이미지 채널 판정 1건 — `inspection` 테이블의 image_* 컬럼에 대응."""
+    """이미지 채널 판정 1건 — `inspection` 의 image_* 컬럼과 `inspection_defect` 행들."""
 
-    status: str  # "NORMAL" | "DEFECT" | "HOLD"(더미·판단 보류)
+    status: str  # NORMAL | DEFECT | HOLD
     image_score: float | None
     threshold: float | None
     is_stub: bool
@@ -49,20 +52,86 @@ class ChannelResult:
     note: str | None = None
 
 
-def classify_image(image_paths: list[Path]) -> ChannelResult:
-    """샘플의 이미지로 결함 여부를 판정한다. 지금은 항상 더미 응답."""
-    if not image_paths:
+class Classifier(Protocol):
+    """모델 어댑터. 테스트는 가짜를, 운영은 `YoloClassifier` 를 끼운다."""
+
+    names: dict[int, str]
+
+    def predict(self, paths: Sequence[Path]) -> list[list[float]]:
+        """이미지마다 softmax 한 줄 (모델 클래스 순서)."""
+
+
+class YoloClassifier:
+    """ultralytics 분류 모델. torch·ultralytics 는 여기서만 import 한다."""
+
+    def __init__(self, weights: str, imgsz: str, device: str) -> None:
+        import torch
+        from torchvision import transforms as T
+        from ultralytics import YOLO
+
+        height, width = (int(v) for v in imgsz.lower().split("x"))
+        self._torch = torch
+        self._device = torch.device(device)
+        yolo = YOLO(weights)
+        self.names = {int(k): str(v) for k, v in yolo.names.items()}
+        self._model = yolo.model.float().to(self._device).eval()
+        self._transform = T.Compose([T.Resize((height, width)), T.ToTensor()])
+
+    def predict(self, paths: Sequence[Path]) -> list[list[float]]:
+        from PIL import Image
+
+        tensors = []
+        for p in paths:
+            with Image.open(p) as im:
+                tensors.append(self._transform(im.convert("RGB")))
+        batch = self._torch.stack(tensors).to(self._device)
+        with self._torch.no_grad():
+            out = self._model(batch)
+            if isinstance(out, (list, tuple)):
+                out = out[0]
+            if out.min() < 0 or out.max() > 1:
+                out = out.softmax(1)  # 버전에 따라 로짓이 나온다 (ml/src/evaluate_cls.py)
+        return out.cpu().tolist()
+
+
+_classifier: Classifier | None = None
+
+
+def _get_classifier() -> Classifier | None:
+    """가중치가 설정돼 있으면 한 번만 올려 둔다. 없으면 None (더미)."""
+    global _classifier
+    if _classifier is None and MODEL_WEIGHTS:
+        _classifier = YoloClassifier(MODEL_WEIGHTS, MODEL_IMGSZ, MODEL_DEVICE)
+    return _classifier
+
+
+def classify_image(image_paths: Sequence[Path]) -> ChannelResult:
+    """샘플의 이미지(최대 5장)로 이미지 채널을 판정한다."""
+    model = _get_classifier()
+    if model is None:
         return ChannelResult(
             status="HOLD",
             image_score=None,
             threshold=None,
             is_stub=True,
+            note="ML 모델 미연결 — MODEL_WEIGHTS 가 없다. 가중치(last.pt) 경로를 설정하면 실제 판정.",
+        )
+    if not image_paths:
+        j = decide(None, DISPLAY_THRESHOLD)
+        return ChannelResult(
+            status=j.status,
+            image_score=None,
+            threshold=j.threshold,
+            is_stub=False,
             note="이미지 없음 — image_missing 처리 대상",
         )
+    rows = model.predict(list(image_paths))
+    per_image = [scores_from_softmax(model.names, row) for row in rows]
+    j = decide(average_scores(per_image), DISPLAY_THRESHOLD)
     return ChannelResult(
-        status="HOLD",
-        image_score=None,
-        threshold=None,
-        is_stub=True,
-        note="ML 모델 미연결 — backend가 아직 ML 의존성을 안 씀. 연결 방식은 팀 결정 필요.",
+        status=j.status,
+        image_score=j.image_score,
+        threshold=j.threshold,
+        is_stub=False,
+        defects=list(j.defects),
     )
