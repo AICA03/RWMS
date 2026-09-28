@@ -8,13 +8,14 @@
 from __future__ import annotations
 
 import datetime as dt
-from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import exists, func, select
 
 from app.api.deps import CurrentUser, DbDep, current_user
+from app.api.samples import image_urls
+from app.api.stats import local_date
 from app.db.access import require_process, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, WeldSample
 from app.schemas.inspections import (
@@ -25,7 +26,8 @@ from app.schemas.inspections import (
     InspectionOut,
     SeverityUpdate,
 )
-from app.services.ml_bridge import DEFECT_NAMES, classify_image
+from app.services.inspections import judge_sample
+from app.services.ml_bridge import DEFECT_NAMES
 
 router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
@@ -33,6 +35,7 @@ router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 def _to_out(
     inspection: Inspection,
     defects: list[InspectionDefect],
+    sample: WeldSample | None,
     stub_note: str | None = None,
 ) -> InspectionOut:
     return InspectionOut(
@@ -62,6 +65,7 @@ def _to_out(
             )
             for d in defects
         ],
+        image_urls=image_urls(sample) if sample is not None else [],
         stub_note=stub_note,
     )
 
@@ -78,52 +82,53 @@ def create_inspection(
     if sample is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
 
-    image_paths = [Path(p) for p in (sample.image_paths or [])]
-    result = classify_image(image_paths)
-
-    inspection = Inspection(
-        sample_id=sample.sample_id,
-        process_id=payload.process_id,
-        status=result.status,
-        threshold=result.threshold if result.threshold is not None else 0.800,
-        is_conflict=False,
-        image_score=result.image_score,
-        image_missing=not image_paths,
-        audio_missing=True,
-        sensor_missing=True,
-    )
-    db.add(inspection)
-    db.flush()  # inspection_id 확보(아직 커밋 전)
-
-    if inspection.status in ("DEFECT", "HOLD"):
-        # 결함·판단보류 판정만 TASK가 생긴다(설계서 3.5, FR-24) — 정상은 안 만듦.
-        db.add(Task(inspection_id=inspection.inspection_id))
-
-    defect_rows = [
-        InspectionDefect(
-            inspection_id=inspection.inspection_id,
-            defect_code=d.defect_code,
-            probability=d.probability,
-            is_over_threshold=d.is_over_threshold,
-        )
-        for d in result.defects
-    ]
-    db.add_all(defect_rows)
-    db.commit()
-    db.refresh(inspection)
-
-    return _to_out(inspection, defect_rows, stub_note=result.note)
+    judged = judge_sample(db, sample, payload.process_id)
+    return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)
 
 
 @router.get("", response_model=list[InspectionOut])
 def list_inspections(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
+    response: Response,
     limit: int = 50,
     offset: int = 0,
+    since_id: int | None = None,
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+    status_: Annotated[str | None, Query(alias="status", pattern="^(NORMAL|DEFECT|HOLD)$")] = None,
+    defect_code: Annotated[str | None, Query(pattern="^C0[1-9]$")] = None,
+    process_id: int | None = None,
 ) -> list[InspectionOut]:
+    """목록 (FR-14). 기간·상태·결함 유형·공정으로 거르고 페이지로 자른다.
+    전체 건수는 `X-Total-Count` 헤더. `since_id` 를 주면 그 뒤에 생긴 판정만
+    오래된 순으로 — 화면이 새 판정을 받아 가는 폴링용."""
     stmt = scope_inspections(select(Inspection), who.principal)
-    stmt = stmt.order_by(Inspection.inspected_at.desc()).offset(offset).limit(min(limit, 200))
+    day = local_date(Inspection.inspected_at)
+    if date_from is not None:
+        stmt = stmt.where(day >= date_from)
+    if date_to is not None:
+        stmt = stmt.where(day <= date_to)
+    if status_ is not None:
+        stmt = stmt.where(Inspection.status == status_)
+    if process_id is not None:
+        stmt = stmt.where(Inspection.process_id == process_id)
+    if defect_code is not None:
+        # 결함 유형 필터는 inspection_defect 를 EXISTS 로 탄다 (설계서 6장)
+        stmt = stmt.where(
+            exists().where(
+                InspectionDefect.inspection_id == Inspection.inspection_id,
+                InspectionDefect.defect_code == defect_code,
+                InspectionDefect.is_over_threshold.is_(True),
+            )
+        )
+    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+    response.headers["X-Total-Count"] = str(total or 0)
+    if since_id is not None:
+        stmt = stmt.where(Inspection.inspection_id > since_id).order_by(Inspection.inspection_id)
+    else:
+        stmt = stmt.order_by(Inspection.inspected_at.desc())
+    stmt = stmt.offset(offset).limit(min(limit, 200))
     inspections = list(db.scalars(stmt))
     if not inspections:
         return []
@@ -135,8 +140,17 @@ def list_inspections(
     by_inspection: dict[int, list[InspectionDefect]] = {}
     for d in defects:
         by_inspection.setdefault(d.inspection_id, []).append(d)
+    samples = {
+        smp.sample_id: smp
+        for smp in db.scalars(
+            select(WeldSample).where(WeldSample.sample_id.in_({i.sample_id for i in inspections}))
+        )
+    }
 
-    return [_to_out(i, by_inspection.get(i.inspection_id, [])) for i in inspections]
+    return [
+        _to_out(i, by_inspection.get(i.inspection_id, []), samples.get(i.sample_id))
+        for i in inspections
+    ]
 
 
 @router.get("/{inspection_id}", response_model=InspectionOut)
@@ -155,7 +169,7 @@ def get_inspection(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects)
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
 
 
 @router.patch("/{inspection_id}/severity", response_model=InspectionOut)
@@ -180,7 +194,7 @@ def update_severity(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects)
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
 
 
 @router.post(

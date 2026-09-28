@@ -73,6 +73,48 @@ python -m pytest tests -q            # API 테스트
 1차 MVP 는 이미지 분류 · 판정 · 조치 · TASK · 호출까지다. 노하우·보고서 라우터는 3차
 코드라 등록만 돼 있고 1차에서는 손대지 않는다.
 
+### 근거 사진 — `GET /api/samples/{sample_id}/images/{n}` (FR-04)
+
+사진은 DB 에 없고 `WELD_DATA_ROOT` 아래 파일이다. 이 주소가 n 번째(0~4, 촬영 각도
+순번) JPEG 를 그대로 돌려준다. 판정·샘플 응답의 `image_urls` 에 이 주소가 들어 있어
+화면은 `<img src>` 에 넣기만 하면 된다. 로그인 쿠키가 없으면 401, 없는 순번은 404,
+`WELD_DATA_ROOT` 가 없으면 404. 원본 폴더 밖 경로는 어떤 경우에도 내보내지 않는다.
+
+`sample_id` 에 `/` 가 들어 있어(`배치/샘플`) 경로 파라미터를 `:path` 로 받는다.
+
+### 스트림 시뮬레이션 — `/api/stream` (FR-05) · 새 판정 폴링 (FR-11)
+
+현장에서 샘플이 순서대로 들어오는 것을 백엔드 안의 스레드 하나가 흉내 낸다.
+관리자가 `POST /api/stream/start {interval_sec, limit}` 로 켜면 N초마다 다음 샘플을
+`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞은 전체, 공정은 6공정 라운드로빈
+(설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
+러너는 프로세스에 하나라 이미 돌고 있으면 409.
+
+화면은 `GET /api/inspections?since_id=<마지막 id>` 를 주기적으로 불러 새 판정만 받는다.
+결과는 오래된 순이고 담당 공정 범위가 걸린다. 새로 온 것 중 DEFECT·HOLD 가 알림음의
+대상이다 (B-8.4). 실카메라로 바꿀 때는 `app/services/stream.py` 를 입력 소스 어댑터로
+교체한다 (FR-12, MVP 이후).
+
+`POST /api/inspections` 와 스트림이 같은 `app/services/inspections.judge_sample` 을 쓴다.
+
+### 통계 — `GET /api/stats` (S-01 · FR-10) · 이력 필터 (FR-14)
+
+`?date_from=&date_to=` (포함, 기본 오늘). 상태별 건수 · 결함별 빈도(임계값을 넘은 것만) ·
+일별 추세 · 확인 필요 TASK(NEW). **여기만 라인 범위다** — 작업자는 담당 공정이 속한
+라인 전체, 관리자는 전 라인 (설계서 5장). 날짜는 `Asia/Seoul` 기준 하루다.
+
+`GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
+로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더. 결함 코드
+필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
+
+### 근무자 관리 — `/api/users` · `/api/processes` (S-11 · FR-26)
+
+관리자만 `GET /api/users` 로 등록 근무자와 담당 공정을 보고 `PATCH /api/users/{id}`
+`{process_ids}` 로 담당을 고친다. 원소가 실제 공정인지 여기서 검증한다 (배열이라 FK 가
+없다, 설계서 7장). `GET /api/processes` 는 A1~B3 목록이라 로그인만 하면 된다.
+**담당을 바꿔도 그 사람의 살아 있는 세션에는 반영되지 않는다** — 재로그인해야 한다
+(설계서 3.11). 계정 발급·비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
 | 메서드 · 경로 | 하는 일 | 응답 |
@@ -288,6 +330,9 @@ require_process(who, process_id)  # 쓰기 직전
 | `tests/test_auth.py` | **9항목 전부 통과** (09-28) — 로그인 성공·실패 동일 응답·쿠키 HttpOnly·로그아웃 폐기·만료 거부·담당 스냅숏 |
 | `tests/test_access_api.py` | **8항목 전부 통과** (09-28) — 타공정 작업자 403/404 · 관리자 200 · TASK 목록 범위 · 확인 전 완료 409 · 조치 저장 시 자동 확인 · 호출 접수 관리자 전용 · 노하우 코드 검증 |
 | `tests/test_judgement.py` · `test_ml_bridge.py` | **16항목 전부 통과** (09-28) — 판정 규칙과 모델 배선, 가짜 모델 |
+| `tests/test_stream.py` | **3항목 전부 통과** (09-28) — 작업자 403 · limit 만큼 판정 후 정지 · `since_id` 폴링 오래된 순 · 정지 |
+| `tests/test_users.py` | **5항목 전부 통과** (09-28) — 작업자 403 · 공정 목록 · 해시 미노출 · 담당 편집과 없는 공정 422 · 살아 있는 세션 불변 |
+| `tests/test_stats.py` | **5항목 전부 통과** (09-28) — 오늘 기본값 · 라인 범위(A라인 작업자만 잡힘) · 기간 역전 422 · 상태/결함/기간 필터와 총건수 헤더 · 공정 필터는 담당 범위 안에서만 |
 
 `smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
 보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
