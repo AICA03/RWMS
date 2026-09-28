@@ -77,7 +77,7 @@ WHERE s.category = 'Porosity_w_Excessive_Penetration'
 GROUP BY i.inspection_id, s.category
 LIMIT 10;
 
--- 판정 한 건의 결함 10종 전체. 임계값 미만도 저장하는 것을 본다.
+-- 판정 한 건의 결함 9종 전체 (C01~C09). 임계값 미만도 저장하는 것을 본다.
 SELECT defect_code AS 코드, probability AS 확률, is_over_threshold AS 초과
 FROM inspection_defect
 WHERE inspection_id = (SELECT inspection_id FROM inspection WHERE status = 'DEFECT' LIMIT 1)
