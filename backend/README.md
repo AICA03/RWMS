@@ -1,22 +1,33 @@
-# backend — DB 계층
+# backend — DB 계층 + API
 
-[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.3(테이블 11개)을 코드로
+[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.4(테이블 11개)을 코드로
 옮긴 것이다. **스키마의 진실은 `app/db/models.py`** 이고, 문서와 다르면 코드가
 기준이다. 대신 컬럼을 바꾸면 설계서도 같이 고친다 (BR-05, BR-14).
 
-아직 API는 없다. DB 스키마·시드·적재까지다.
+**API 스펙의 진실은 앱이 만드는 `/docs`(OpenAPI)** 다. 별도 계약 문서를 두지
+않는다. [ARCHITECTURE.md](../ARCHITECTURE.md)에는 엔드포인트 요약 표만 있다.
 
 ## 구성
 
+세 층으로 나눈다 (2026-09-28 결정). **라우터는 HTTP 만, 서비스는 규칙과 DB 만,
+스키마는 모양만** 안다.
+
 | 파일 | 내용 |
 |---|---|
-| `docker-compose.yml` | PostgreSQL 16 + pgvector |
+| `app/main.py` | FastAPI 앱. 라우터를 모은다 |
+| `app/api/<도메인>.py` | 라우터. 요청을 받고 서비스를 부르고 응답을 만든다 |
+| `app/api/deps.py` | 라우터가 주입받는 것 — DB 세션, 로그인한 사람 |
+| `app/schemas/<도메인>.py` | 요청·응답 모양 (pydantic). 화면이 보는 계약 |
+| `app/services/<도메인>.py` | 규칙과 DB 질의. HTTP 를 모른다 |
+| `app/config.py` | 환경 변수로 여는 설정 |
 | `app/db/models.py` | 테이블 11개 |
 | `app/db/session.py` | 연결과 스키마 생성 |
 | `app/db/access.py` | **접근 제어.** 모든 판정 조회가 여기를 거친다 |
+| `tests/` | API 테스트 (pytest). 로컬 DB 를 그대로 쓴다 |
+| `docker-compose.yml` | PostgreSQL 16 + pgvector |
 | `scripts/seed.py` | 공정 6 + 사용자 5 |
 | `scripts/load_intel.py` | `manifest.csv` → `weld_sample` 4,040행 |
-| `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 18항목 |
+| `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 23항목 |
 | `scripts/make_demo_inspections.py` | **시연용** 판정·TASK 생성 (모델 결과 아님) |
 
 ## 실행
@@ -28,6 +39,39 @@ docker compose up -d
 python scripts/seed.py
 python scripts/load_intel.py --root "$WELD_DATA_ROOT"
 python scripts/smoke_test.py
+uvicorn app.main:app --reload        # http://127.0.0.1:8000/docs
+python -m pytest tests -q            # API 테스트
+```
+
+## API
+
+### 인증 — `/api/auth` (FR-20 · NFR-12)
+
+| 메서드 · 경로 | 하는 일 | 응답 |
+|---|---|---|
+| `POST /api/auth/login` | 사번·비밀번호 확인 → `user_session` 행 + **HttpOnly 쿠키** `wd_session` | 200 사용자 / 401 |
+| `POST /api/auth/logout` | 세션 `revoked_at` 기록 + 쿠키 삭제. 세션이 없어도 성공 | 204 |
+| `GET /api/auth/me` | 쿠키의 세션이 살아 있으면 사용자 | 200 / 401 |
+
+- 로그인 실패는 사번이 없든 비밀번호가 틀리든 **같은 401·같은 문구**다. 계정 존재 여부를
+  응답으로 알 수 없게 한다.
+- 세션에는 **로그인 시점의 `process_ids`** 를 싣는다 (설계서 3.11). 근무 중 담당이
+  바뀌어도 그 세션에는 반영되지 않는다. `/me` 가 돌려주는 `process_ids` 가 그 값이다.
+- 만료·폐기·위조 세션은 전부 같은 401 이다.
+- 쿠키는 `HttpOnly` · `SameSite=Lax`. 로컬 HTTP 라 `Secure` 는 기본 꺼져 있다.
+  프론트와 같은 오리진에서 쓰거나, 개발 중엔 Vite 프록시로 `/api` 를 넘긴다.
+
+환경 변수:
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `SESSION_TTL_HOURS` | `8` | 세션 만료 시간. 확정값은 미정이라 열어 뒀다 |
+| `COOKIE_SECURE` | `0` | `1` 이면 HTTPS 에서만 쿠키를 보낸다 |
+
+이미 만든 DB 에 `user_session.process_ids` 가 없으면:
+
+```sql
+ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
 ```
 
 접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 `.env`에
@@ -183,7 +227,8 @@ require_process(who, process_id)  # 쓰기 직전
 | 분할 | 팀 파일 `v2_661717_s42.json` 적용. TRAIN 154배치/2,634 · VAL 41/709 · TEST 41/697 |
 | BR-02 | **여러 분할에 걸친 배치 0개** |
 | 이미지 총계 | **20,185장** — 5장짜리 4,037 + 0장 3개. 문서 기록과 일치 |
-| `smoke_test.py` | **23항목 전부 통과** (09-22 재검증) |
+| `smoke_test.py` | **23항목 전부 통과** (09-28 재검증) |
+| `tests/test_auth.py` | **9항목 전부 통과** (09-28) — 로그인 성공·실패 동일 응답·쿠키 HttpOnly·로그아웃 폐기·만료 거부·담당 스냅숏 |
 
 `smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
 보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
