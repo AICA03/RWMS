@@ -24,6 +24,13 @@ RUNS = "/data/runs/fp_output"
 GRID = [0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
 
 
+def parse_grid(spec: str) -> list:
+    """`시작,끝,간격` 을 임계값 목록으로. 부동소수 오차가 표에 새지 않게 소수 둘째로 맞춘다."""
+    start, stop, step = (float(x) for x in spec.split(","))
+    n = int(round((stop - start) / step))
+    return [round(start + i * step, 4) for i in range(n + 1)]
+
+
 def pool(prefix: str, seed: int, checkpoint: str):
     sub = "" if checkpoint == "best" else "/eval_%s" % checkpoint
     scores, truth, labels = [], [], None
@@ -72,7 +79,12 @@ def main() -> None:
     parser.add_argument("prefix")
     parser.add_argument("--seeds", default="42")
     parser.add_argument("--checkpoint", default="last", choices=["best", "last"])
+    parser.add_argument("--grid", default=None,
+                        help="`시작,끝,간격` (예: 0.01,0.30,0.01). 비우면 0.20~0.90 을 0.10 간격으로")
+    parser.add_argument("--reference", type=float, default=0.80,
+                        help="누적 교환비의 기준 임계값. 현행 운용값이 기본")
     args = parser.parse_args()
+    grid = parse_grid(args.grid) if args.grid else list(GRID)
 
     seeds = [int(x) for x in args.seeds.split(",")]
     runs = [(s, pool(args.prefix, s, args.checkpoint)) for s in seeds]
@@ -86,8 +98,10 @@ def main() -> None:
     print("평가 %d장 = 결함 %d + 정상 %d · 라벨 %d종\n"
           % (len(truth), int((truth.sum(1) > 0).sum()), int((truth.sum(1) == 0).sum()), len(labels)))
 
+    if args.reference not in grid:
+        grid = sorted(set(grid + [args.reference]))
     table = {}
-    for th in GRID:
+    for th in grid:
         vals = [at(*runs[i][1][:3], th) for i in range(len(runs))]
         table[th] = vals
 
@@ -96,38 +110,48 @@ def main() -> None:
 
     print("%-7s %12s %11s %14s %14s %12s"
           % ("임계값", "macroF1", "microF1", "미검(건/율)", "과검(건/율)", "2분류정확도"))
-    for th in GRID:
-        mark = " ←현행" if abs(th - 0.80) < 1e-9 else ""
+    for th in grid:
+        mark = " ←기준" if abs(th - args.reference) < 1e-9 else ""
         print("%-7.2f %12.4f %11.4f %7.0f / %.4f %7.0f / %.4f %12.4f%s"
               % (th, avg(th, "macro_f1"), avg(th, "micro_f1"),
                  avg(th, "miss"), avg(th, "miss_rate"),
                  avg(th, "over"), avg(th, "over_rate"), avg(th, "binary_acc"), mark))
 
-    best_f1 = max(GRID, key=lambda t: avg(t, "macro_f1"))
-    best_acc = max(GRID, key=lambda t: avg(t, "binary_acc"))
-    span = avg(best_f1, "macro_f1") - min(avg(t, "macro_f1") for t in GRID)
+    best_f1 = max(grid, key=lambda t: avg(t, "macro_f1"))
+    best_acc = max(grid, key=lambda t: avg(t, "binary_acc"))
+    span = avg(best_f1, "macro_f1") - min(avg(t, "macro_f1") for t in grid)
     print("\nmacro F1 최고 임계값 %.2f (%.4f) · 2분류 정확도 최고 %.2f (%.4f)"
           % (best_f1, avg(best_f1, "macro_f1"), best_acc, avg(best_acc, "binary_acc")))
     print("macro F1 의 전 구간 폭 %.4f — 이 폭이 작으면 **임계값은 목표 지표로 고를 수 없다**" % span)
 
     print("\n교환비 — 임계값을 한 칸 내려 미검 1건을 줄이는 데 내주는 과검")
     print("%-16s %10s %10s %10s" % ("구간", "미검 감소", "과검 증가", "교환비"))
-    for hi, lo in zip(GRID[1:][::-1], GRID[:-1][::-1]):
+    for hi, lo in zip(grid[1:][::-1], grid[:-1][::-1]):
         d_miss = avg(hi, "miss") - avg(lo, "miss")
         d_over = avg(lo, "over") - avg(hi, "over")
         ratio = ("%.1f : 1" % (d_over / d_miss)) if d_miss > 0 else "-"
         print("%-16s %10.0f %10.0f %10s" % ("%.2f → %.2f" % (hi, lo), d_miss, d_over, ratio))
 
+    ref = args.reference
+    print("\n누적 교환비 — 기준 %.2f 에서 그 임계값까지 내렸을 때" % ref)
+    print("%-8s %10s %10s %12s" % ("임계값", "미검 감소", "과검 증가", "과검/미검"))
+    for th in [t for t in grid if t < ref]:
+        d_miss = avg(ref, "miss") - avg(th, "miss")
+        d_over = avg(th, "over") - avg(ref, "over")
+        ratio = ("%.2f" % (d_over / d_miss)) if d_miss > 0 else "-"
+        print("%-8.2f %10.0f %10.0f %12s" % (th, d_miss, d_over, ratio))
+
     print("\n클래스별 F1 (임계값별 · 시드 평균)")
-    header = "  %-24s" % "클래스" + "".join("%8.2f" % t for t in GRID)
-    print(header)
-    order = sorted(labels, key=lambda l: np.mean([v["per_class"][l] for v in table[0.80]]))
+    # 0.01 간격이면 열이 너무 많다. 최대 10열만 고르게 뽑아 보인다
+    show = grid if len(grid) <= 10 else [grid[i] for i in range(0, len(grid), max(1, len(grid) // 9))]
+    print("  %-24s" % "클래스" + "".join("%8.2f" % t for t in show))
+    order = sorted(labels, key=lambda l: np.mean([v["per_class"][l] for v in table[ref]]))
     for lab in order:
-        row = "".join("%8.4f" % float(np.mean([v["per_class"][lab] for v in table[t]])) for t in GRID)
+        row = "".join("%8.4f" % float(np.mean([v["per_class"][lab] for v in table[t]])) for t in show)
         print("  %-24s%s" % (lab, row))
 
     print("\n정상(Good) 쪽 — mAP·macro F1 어디에도 드러나지 않는 값이다")
-    print("  정상 이미지 %d장. 과검율은 위 표의 «과검» 열이다." % table[0.80][0]["n_good"])
+    print("  정상 이미지 %d장. 과검율은 위 표의 «과검» 열이다." % table[ref][0]["n_good"])
     print("  임계값을 내리면 결함을 덜 놓치는 대신 정상을 결함이라 부르는 일이 늘어난다.")
     print("  **어느 쪽이 비싼지는 지표가 아니라 운영이 정한다** — 이 표는 그 선택을 위한 것이다.")
 
