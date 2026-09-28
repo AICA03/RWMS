@@ -188,7 +188,7 @@ class Inspection(Base):
 class InspectionDefect(Base):
     """결함 9종의 확률. 다중 라벨이라 행으로 쌓는다 (설계서 3.3).
 
-    C09(Warping)는 2026-09-23 제거됐고 결번이다. CHECK 로 막는다.
+    변형(Warping)은 2026-09-23 제거됐다. 코드는 C01~C09 (설계서 4장). CHECK 로 막는다.
 
     임계값 미만도 저장한다. 임계값을 바꿔 재판정할 때 모델을 다시 돌리지
     않기 위해서다.
@@ -197,7 +197,7 @@ class InspectionDefect(Base):
     __tablename__ = "inspection_defect"
     __table_args__ = (
         CheckConstraint(
-            "defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C10')",
+            "defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09')",
             name="ck_inspection_defect_code",
         ),
     )
