@@ -1266,6 +1266,8 @@ window.__API = (function(){
     setInterval(function(){
       var x = new XMLHttpRequest(); x.open('GET', '/api/inspections?since_id='+api.maxId, true);
       x.onload = function(){ if (x.status !== 200) return; var list; try { list = JSON.parse(x.responseText); } catch(e){ return; }
+        // 한 번에 10건 넘게 오면 새 도착이 아니라 DB 가 바뀐 것(시연 이력 재생성 등) — 팝업을 퍼붓지 말고 새로 읽는다
+        if (list.length >= 10){ console.log('[v80-api] 판정 '+list.length+'건이 한꺼번에 — DB 가 바뀌어 새로고침'); location.reload(); return; }
         list.sort(function(a, b){ return a.inspection_id - b.inspection_id; });
         list.forEach(function(it, i){ api.maxId = Math.max(api.maxId, it.inspection_id); var rec = api.toRecord(it);
           setTimeout(function(){ if (window.__pushRecord) window.__pushRecord(rec); }, i * 500); });
