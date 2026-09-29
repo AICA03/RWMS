@@ -84,3 +84,23 @@ def test_composite_flags_two_codes(monkeypatch):
     monkeypatch.setattr(ml_bridge, "_classifier", FakeModel([[0.05, 0.0, 0.95]]))
     r = ml_bridge.classify_image([Path("a.jpg")])
     assert sorted(d.defect_code for d in r.defects if d.is_over_threshold) == ["C01", "C06"]
+
+
+def test_category_stub_fakes_probabilities_from_label(monkeypatch):
+    """MODEL_STUB=category — 가중치 없이 정답 라벨에서 확률을 지어낸다 (시연용, 모델 결과 아님)."""
+    monkeypatch.setattr(ml_bridge, "MODEL_STUB", "category")
+    r = ml_bridge.classify_image([Path("a.jpg")], category_hint="Spatter")
+    assert r.is_stub and r.status == "DEFECT"
+    over = [d.defect_code for d in r.defects if d.is_over_threshold]
+    assert over == ["C02"]
+    assert "모델 결과 아님" in (r.note or "")
+    again = ml_bridge.classify_image([Path("a.jpg")], category_hint="Spatter")
+    assert [d.probability for d in again.defects] == [d.probability for d in r.defects], (
+        "같은 샘플이면 같은 값"
+    )
+    good = ml_bridge.classify_image([Path("b.jpg")], category_hint="Good")
+    assert good.status == "NORMAL"
+    comp = ml_bridge.classify_image(
+        [Path("c.jpg")], category_hint="Porosity_w_Excessive_Penetration"
+    )
+    assert sorted(d.defect_code for d in comp.defects if d.is_over_threshold) == ["C01", "C06"]

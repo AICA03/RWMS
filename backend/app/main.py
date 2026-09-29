@@ -5,8 +5,11 @@ API 스펙은 이 앱이 만드는 /docs (OpenAPI) 가 기준이다. 별도 계�
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import (
     auth,
@@ -35,6 +38,11 @@ def create_app() -> FastAPI:
     app.include_router(users.router)
     app.include_router(knowhow.router)
     app.include_router(reports.router)
+
+    # 시연용 단일 파일 UI (frontend/prototype). 같은 오리진이라 세션 쿠키가 그대로 먹는다.
+    ui_dir = Path(__file__).resolve().parents[2] / "frontend" / "prototype"
+    if ui_dir.is_dir():
+        app.mount("/ui", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 
     @app.exception_handler(AccessDenied)
     def handle_access_denied(request: Request, exc: AccessDenied) -> JSONResponse:

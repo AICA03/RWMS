@@ -19,6 +19,17 @@ class InspectionCreate(BaseModel):
     process_id: int
 
 
+class ActionOut(BaseModel):
+    action_id: int
+    inspection_id: int
+    content: str
+    result_status: str | None
+    performed_by: int
+    performed_at: dt.datetime
+
+    model_config = {"from_attributes": True}
+
+
 class InspectionOut(BaseModel):
     inspection_id: int
     sample_id: str
@@ -41,6 +52,8 @@ class InspectionOut(BaseModel):
     # ml_bridge가 더미(HOLD)로 응답했을 때만 채워짐 — DB 컬럼이 아니라 그 이유를
     # 화면에 바로 보여주기 위한 응답 전용 필드.
     stub_note: str | None = None
+    # 조치·재검사 기록 (FR-06). 오래된 순
+    actions: list[ActionOut] = []
 
 
 class SeverityUpdate(BaseModel):
@@ -55,14 +68,3 @@ class ActionCreate(BaseModel):
     result_status: str | None = Field(
         default=None, pattern="^(NORMAL|PARTIAL_IMPROVED|SAME|OTHER_DEFECT)$"
     )
-
-
-class ActionOut(BaseModel):
-    action_id: int
-    inspection_id: int
-    content: str
-    result_status: str | None
-    performed_by: int
-    performed_at: dt.datetime
-
-    model_config = {"from_attributes": True}

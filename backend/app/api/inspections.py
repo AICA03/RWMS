@@ -37,6 +37,7 @@ def _to_out(
     defects: list[InspectionDefect],
     sample: WeldSample | None,
     stub_note: str | None = None,
+    actions: list[ActionRecord] | None = None,
 ) -> InspectionOut:
     return InspectionOut(
         inspection_id=inspection.inspection_id,
@@ -67,6 +68,7 @@ def _to_out(
         ],
         image_urls=image_urls(sample) if sample is not None else [],
         stub_note=stub_note,
+        actions=[ActionOut.model_validate(a) for a in (actions or [])],
     )
 
 
@@ -146,9 +148,21 @@ def list_inspections(
             select(WeldSample).where(WeldSample.sample_id.in_({i.sample_id for i in inspections}))
         )
     }
+    actions_by: dict[int, list[ActionRecord]] = {}
+    for a in db.scalars(
+        select(ActionRecord)
+        .where(ActionRecord.inspection_id.in_(ids))
+        .order_by(ActionRecord.performed_at)
+    ):
+        actions_by.setdefault(a.inspection_id, []).append(a)
 
     return [
-        _to_out(i, by_inspection.get(i.inspection_id, []), samples.get(i.sample_id))
+        _to_out(
+            i,
+            by_inspection.get(i.inspection_id, []),
+            samples.get(i.sample_id),
+            actions=actions_by.get(i.inspection_id),
+        )
         for i in inspections
     ]
 
@@ -169,7 +183,14 @@ def get_inspection(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
+    actions = list(
+        db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id == inspection_id)
+            .order_by(ActionRecord.performed_at)
+        )
+    )
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
 
 
 @router.patch("/{inspection_id}/severity", response_model=InspectionOut)
@@ -194,7 +215,14 @@ def update_severity(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
+    actions = list(
+        db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id == inspection_id)
+            .order_by(ActionRecord.performed_at)
+        )
+    )
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
 
 
 @router.post(

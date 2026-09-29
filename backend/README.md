@@ -67,6 +67,35 @@ python -m pytest tests -q            # API 테스트
 배선을 확인한다. 실제 로더는 ImageNet 사전학습 `yolo26n-cls.pt` 로 Intel 이미지 5장을
 통과시켜 확인했다 (09-28). **`last.pt` 가 나오면 경로만 넣으면 된다.**
 
+## 시연용 UI — 프로토타입을 백엔드에 붙여서 (2026-09-29)
+
+React 프론트가 끝나기 전 시연 영상용이다. `frontend/prototype/welding-defect-v80.html`
+(박수진 v80)에 백엔드 연동 스크립트를 끼웠다. **화면·차트 코드는 v80 그대로**이고 데이터
+출처만 바뀐다.
+
+```bash
+cd backend
+MODEL_STUB=category WELD_DATA_ROOT=/절대경로/intel_robotic_welding_dataset uvicorn app.main:app
+# → http://127.0.0.1:8000/ui/welding-defect-v80.html
+```
+
+| 화면 동작 | 백엔드 |
+|---|---|
+| 로그인·로그아웃 | `/api/auth/*`. 성공하면 새로고침해 데이터를 다시 받는다 |
+| 분석 결과·판정 이력·통계·근무자 조회 | 페이지 로드 때 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`·`/api/users` 를 받아 목 데이터 모양(`RECORDS`)으로 바꿔 넣는다 |
+| 근거 사진 | `image_urls` — 자리표시 무늬 대신 실제 사진 |
+| 조치 기록 저장 | `POST /api/inspections/{id}/actions`. 사람 판정은 `[판정:결함] 메모` 꼴로 `content` 앞에 붙인다. TASK 자동 확인은 서버가 한다 |
+| 확인 스위치 · 관리자 호출 | `PATCH /api/tasks/{id}/acknowledge` · `POST /api/calls` |
+| 「시연 · 새 결과 도착」 | `POST /api/stream/start` (4초 간격 3건, **관리자만**). 도착은 3초 폴링 `?since_id=` 이 받아 팝업·알림음을 띄운다 |
+
+- 앱이 같은 오리진(`/ui`)에서 UI 를 주므로 세션 쿠키가 그대로 간다. CORS 설정 없음.
+- 백엔드 세션이 없거나 서버가 없으면 **목 데이터로 그대로 동작**한다 (콘솔에 `[v80-api]` 로그).
+- `MODEL_STUB=category` — 가중치가 없을 때 정답 라벨에서 그럴듯한 확률을 지어낸다.
+  **모델 결과가 아니다.** 시연 영상용이고 성능 근거로 쓰면 안 된다 (BR-13). 안 주면 더미는 항상 HOLD.
+- 판정 응답에 `actions`(조치 기록 목록)가 들어간다. 이 연동에 필요해 추가했다.
+- 시연 계정: `SEED_PASSWORD=<팀 공통값> python scripts/seed.py --set-password` 로 시드 5명
+  (`W0001`~`W0004`·`M0001`) 비밀번호를 맞춘다. 플래그가 없으면 기존 계정은 건드리지 않는다. 화면의 "시연용 계정" 안내문(20240001 등)은 목 계정이라 백엔드에는 없다.
+
 ## API
 
 **단계별 어느 API 가 있는지는 [ARCHITECTURE.md](../ARCHITECTURE.md) "API 요약"** 에 있다.

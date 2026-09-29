@@ -38,6 +38,10 @@ MODEL_IMGSZ = os.getenv("MODEL_IMGSZ", "224x480")
 MODEL_DEVICE = os.getenv("MODEL_DEVICE", "cpu")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(os.getenv("DISPLAY_THRESHOLD", "0.80"))
+# 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
+# 그럴듯한 확률을 지어낸다 (scripts/make_demo_inspections.py 와 같은 규칙). 시연 영상용이며
+# **모델 결과가 아니다** — 성능 근거로 쓰면 안 된다 (BR-13).
+MODEL_STUB = os.getenv("MODEL_STUB", "hold")
 
 
 @dataclass
@@ -105,9 +109,40 @@ def _get_classifier() -> Classifier | None:
     return _classifier
 
 
-def classify_image(image_paths: Sequence[Path]) -> ChannelResult:
-    """샘플의 이미지(최대 5장)로 이미지 채널을 판정한다."""
+def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
+    """정답 라벨에서 확률을 지어낸다. 같은 샘플이면 같은 값 (시드 고정, BR-09)."""
+    import random
+
+    from app.services.judgement import DEFECT_CODES, ImageScores
+
+    composite = {"Porosity_w_Excessive_Penetration": ("Porosity", "Excessive_Penetration")}
+    present = composite.get(category or "", (category,))
+    rng = random.Random(seed_key)
+    labels = {
+        name: round(rng.uniform(0.82, 0.985), 4)
+        if name in present
+        else round(rng.uniform(0.005, 0.22), 4)
+        for name in DEFECT_CODES
+    }
+    j = decide(ImageScores(labels=labels, anomaly=max(labels.values())), DISPLAY_THRESHOLD)
+    return ChannelResult(
+        status=j.status,
+        image_score=j.image_score,
+        threshold=j.threshold,
+        is_stub=True,
+        defects=list(j.defects),
+        note="MODEL_STUB=category — 정답 라벨에서 지어낸 확률. 모델 결과 아님",
+    )
+
+
+def classify_image(image_paths: Sequence[Path], category_hint: str | None = None) -> ChannelResult:
+    """샘플의 이미지(최대 5장)로 이미지 채널을 판정한다.
+
+    `category_hint` 는 더미 방식 "category" 에서만 쓴다. 실제 모델은 보지 않는다.
+    """
     model = _get_classifier()
+    if model is None and MODEL_STUB == "category" and image_paths:
+        return _stub_by_category(category_hint, str(image_paths[0]))
     if model is None:
         return ChannelResult(
             status="HOLD",

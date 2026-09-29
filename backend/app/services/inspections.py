@@ -26,7 +26,7 @@ class Judged:
 def judge_sample(db: Session, sample: WeldSample, process_id: int) -> Judged:
     """샘플을 판정하고 커밋한다. 결함·판단 보류면 TASK 도 만든다 (설계서 3.5, FR-24)."""
     image_paths = [Path(p) for p in (sample.image_paths or [])]
-    result = classify_image(image_paths)
+    result = classify_image(image_paths, category_hint=sample.category)
 
     inspection = Inspection(
         sample_id=sample.sample_id,

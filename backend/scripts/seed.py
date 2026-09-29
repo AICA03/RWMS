@@ -43,7 +43,7 @@ USERS = [
 ]
 
 
-def seed(reset: bool) -> None:
+def seed(reset: bool, set_password: bool = False) -> None:
     create_all(drop=reset)
 
     password = os.getenv("SEED_PASSWORD")
@@ -82,7 +82,9 @@ def seed(reset: bool) -> None:
                 )
             else:
                 # 담당은 관리자가 바꿀 수 있으므로(FR-26) 시드로 덮지 않는다.
-                pass
+                # 비밀번호만 --set-password 일 때 새 값으로 맞춘다 (팀 공통 시연 값 통일용).
+                if set_password:
+                    row.password_hash = pw_hash
 
         s.commit()
 
@@ -102,4 +104,10 @@ def seed(reset: bool) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true", help="테이블을 전부 지우고 다시 만든다")
-    seed(ap.parse_args().reset)
+    ap.add_argument(
+        "--set-password",
+        action="store_true",
+        help="이미 있는 시드 계정의 비밀번호도 SEED_PASSWORD 로 맞춘다",
+    )
+    args = ap.parse_args()
+    seed(args.reset, args.set_password)
