@@ -125,8 +125,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 현장에서 샘플이 순서대로 들어오는 것을 백엔드 안의 스레드 하나가 흉내 낸다.
 로그인한 사람이 `POST /api/stream/start {interval_sec, limit}` 로 켜면 (시연 조작이라 역할을 안 가른다) N초마다 다음 샘플을
-`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞은 전체, 공정은 6공정 라운드로빈
-(설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
+`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞되 **3건마다 정상 1건**을 끼운다(원본은 정상 20%라 그대로면
+결함만 이어진다 — 시연용 비율이지 현장 비율이 아니다). 공정은 6공정 라운드로빈(설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
 러너는 프로세스에 하나라 이미 돌고 있으면 409.
 
 화면은 `GET /api/inspections?since_id=<마지막 id>` 를 주기적으로 불러 새 판정만 받는다.

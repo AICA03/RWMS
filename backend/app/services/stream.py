@@ -4,7 +4,8 @@
 화면은 `GET /api/inspections?since_id=` 로 새 판정을 받아 간다 (FR-11 알림의 재료).
 
 - 러너는 프로세스에 하나다. 시작하면 돌고, 정지하거나 `limit` 만큼 판정하면 멈춘다.
-- 샘플 순서는 시드 42 로 섞은 `weld_sample` 전체다. 알파벳순이면 한 결함이 몰려 나온다.
+- 샘플 순서는 시드 42 로 섞되 **3건에 1건은 정상(Good)** 이 오게 끼운다. 원본은 정상이 20%뿐이라
+  그대로 흘리면 결함만 이어져 시연이 단조롭다. 이 비율은 시연용이지 현장 비율이 아니다.
 - 공정은 6공정에 라운드로빈이다 (설계서 8장 — Intel 데이터에 공정 개념이 없다).
 - 입력 소스 어댑터(FR-12)는 MVP 이후다 (노션 9/17 Q5). 실카메라로 바꿀 때 이 파일을 어댑터로 교체한다.
 """
@@ -23,6 +24,7 @@ from app.db.session import SessionLocal
 from app.services.inspections import judge_sample
 
 SHUFFLE_SEED = 42
+GOOD_EVERY = 3  # 시연 순서: 3건마다 정상 1건
 
 
 @dataclass
@@ -36,6 +38,29 @@ class StreamStatus:
     stopped_at: dt.datetime | None = None
     error: str | None = None
     created_ids: list[int] = field(default_factory=list, repr=False)
+
+
+def demo_order(rows: list[tuple[str, str | None]]) -> list[str]:
+    """시연 순서. 정상과 결함을 따로 섞은 뒤 GOOD_EVERY 건마다 정상 1건을 끼운다.
+
+    정상이 먼저 바닥나면 나머지는 결함만, 결함이 먼저 바닥나면 정상만 이어진다.
+    """
+    rng = random.Random(SHUFFLE_SEED)
+    good = [sid for sid, cat in rows if cat == "Good"]
+    bad = [sid for sid, cat in rows if cat != "Good"]
+    rng.shuffle(good)
+    rng.shuffle(bad)
+    out: list[str] = []
+    gi = bi = 0
+    while gi < len(good) or bi < len(bad):
+        take_good = (len(out) % GOOD_EVERY == GOOD_EVERY - 1 and gi < len(good)) or bi >= len(bad)
+        if take_good:
+            out.append(good[gi])
+            gi += 1
+        else:
+            out.append(bad[bi])
+            bi += 1
+    return out
 
 
 class StreamRunner:
@@ -72,13 +97,13 @@ class StreamRunner:
     def _run(self) -> None:
         try:
             with SessionLocal() as db:
-                sample_ids = list(
-                    db.scalars(select(WeldSample.sample_id).order_by(WeldSample.sample_id))
-                )
+                rows = db.execute(
+                    select(WeldSample.sample_id, WeldSample.category).order_by(WeldSample.sample_id)
+                ).all()
                 procs = list(db.scalars(select(Process.process_id).order_by(Process.process_id)))
-            if not sample_ids or not procs:
+            if not rows or not procs:
                 raise RuntimeError("샘플이나 공정이 없다. seed.py · load_intel.py 를 먼저 돌린다")
-            random.Random(SHUFFLE_SEED).shuffle(sample_ids)
+            sample_ids = demo_order([(sid, cat) for sid, cat in rows])
 
             i = 0
             while not self._stop.is_set():

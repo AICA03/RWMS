@@ -83,3 +83,13 @@ def test_stop_ends_a_running_stream(people, fresh_runner):
     time.sleep(0.2)
     st = m.post("/api/stream/stop").json()
     assert st["running"] is False and st["judged"] >= 1
+
+
+def test_demo_order_mixes_a_good_every_third():
+    from app.services.stream import demo_order
+
+    rows = [(f"g{i}", "Good") for i in range(10)] + [(f"b{i}", "Porosity") for i in range(20)]
+    order = demo_order(rows)
+    assert sorted(order) == sorted(sid for sid, _ in rows), "빠지거나 겹치는 샘플이 없다"
+    kinds = ["G" if s.startswith("g") else "B" for s in order[:15]]
+    assert kinds == ["B", "B", "G"] * 5
