@@ -1262,12 +1262,16 @@ window.__API = (function(){
     var fF = document.getElementById('fFrom'), fT = document.getElementById('fTo');
     if (RECORDS.length && fF && fT){ fT.value = RECORDS[0].date; fF.value = RECORDS[RECORDS.length-1].date; }
     // 새 판정 폴링 — 스트림이 만든 것을 받아 화면에 올린다 (FR-05·11)
+    // 1초 폴링 — 서버가 판정한 뒤 화면·소리까지 1초 안. 한 번에 여러 건이면 0.5초씩 띄워 소리가 겹치지 않게
     setInterval(function(){
       var x = new XMLHttpRequest(); x.open('GET', '/api/inspections?since_id='+api.maxId, true);
       x.onload = function(){ if (x.status !== 200) return; var list; try { list = JSON.parse(x.responseText); } catch(e){ return; }
-        list.forEach(function(it){ api.maxId = Math.max(api.maxId, it.inspection_id); var rec = api.toRecord(it); if (window.__pushRecord) window.__pushRecord(rec); }); };
+        list.sort(function(a, b){ return a.inspection_id - b.inspection_id; });
+        list.forEach(function(it, i){ api.maxId = Math.max(api.maxId, it.inspection_id); var rec = api.toRecord(it);
+          setTimeout(function(){ if (window.__pushRecord) window.__pushRecord(rec); }, i * 500); });
+        if (list.length) api.refreshStatus(); };
       x.send();
-    }, 3000);
+    }, 1000);
     document.addEventListener('DOMContentLoaded', function(){
       var sel = document.getElementById('demoArrive'); if (!sel) return;
       sel.innerHTML = '<option value="">시연 · 새 결과 도착 ▾</option>'
@@ -1278,7 +1282,7 @@ window.__API = (function(){
       var st = document.createElement('span'); st.id = 'apiStreamStatus'; st.className = 'mono';
       st.style.cssText = 'font-size:14px; margin-left:8px; white-space:nowrap; color:#9aa3b2;'; st.textContent = '○ 대기';
       sel.insertAdjacentElement('afterend', st);
-      api.refreshStatus(); setInterval(api.refreshStatus, 3000);
+      api.refreshStatus(); setInterval(api.refreshStatus, 1000);
     });
     console.log('[v80-api] 백엔드 연동: 판정 '+RECORDS.length+'건, 사용자 '+api.user.no);
   } else {
@@ -1337,12 +1341,12 @@ var PAST = {
   function beep(kind){ if(window.AUTH_USER && window.AUTH_USER.role === 'admin') return;
     try{
       var AC = window.AudioContext||window.webkitAudioContext; if(!AC) return; var ac = beep.ac || (beep.ac = new AC());
-      var t = ac.currentTime, times = kind==='ok' ? [0] : [0, 0.22];
+      var t = ac.currentTime + 0.05, times = kind==='ok' ? [0] : [0, 0.32];
       times.forEach(function(off){
         var o = ac.createOscillator(), g = ac.createGain();
         o.type = kind==='ok' ? 'sine' : 'square'; o.frequency.value = kind==='ok' ? 660 : 880;
-        g.gain.setValueAtTime(0.0001, t+off); g.gain.exponentialRampToValueAtTime(kind==='ok'?0.12:0.2, t+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+off+(kind==='ok'?0.35:0.15));
-        o.connect(g); g.connect(ac.destination); o.start(t+off); o.stop(t+off+0.4);
+        g.gain.setValueAtTime(0.0001, t+off); g.gain.exponentialRampToValueAtTime(kind==='ok'?0.18:0.28, t+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+off+(kind==='ok'?0.6:0.26));
+        o.connect(g); g.connect(ac.destination); o.start(t+off); o.stop(t+off+0.7);
       });
     }catch(e){}
   }
@@ -1956,7 +1960,8 @@ var PAST = {
   // 브라우저는 사용자가 한 번 클릭하기 전엔 소리를 막는다. 첫 조작 때 오디오를 깨워 둔다
   ['click', 'keydown', 'touchstart'].forEach(function(ev){
     document.addEventListener(ev, function prime(){
-      try { var AC = window.AudioContext || window.webkitAudioContext; if (AC){ beep.ac = beep.ac || new AC(); beep.ac.resume(); } } catch(e){}
+      try { var AC = window.AudioContext || window.webkitAudioContext; if (AC){ beep.ac = beep.ac || new AC(); beep.ac.resume();
+        if (!beep.warm){ var o = beep.ac.createOscillator(), g = beep.ac.createGain(); o.frequency.value = 30; g.gain.value = 0.001; o.connect(g); g.connect(beep.ac.destination); o.start(); beep.warm = o; } } } catch(e){}
     }, { once: true, capture: true });
   });
   window.__pushRecord = function(r){
