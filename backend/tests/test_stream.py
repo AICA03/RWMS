@@ -72,7 +72,9 @@ def test_stream_judges_limit_then_stops_and_polling_returns_new_ones(people, fre
     ids = [i["inspection_id"] for i in new]
     assert ids == sorted(ids), "폴링은 오래된 순"
     assert set(fresh_runner.status.created_ids) <= set(ids)
-    assert all(i["image_urls"] for i in new if i["sample_id"])
+    # 판정 단위는 사진 1장 — 응답의 근거 사진도 그 1장뿐이고 순번이 함께 온다
+    assert all(len(i["image_urls"]) == 1 for i in new if i["sample_id"])
+    assert all(i["image_urls"][0].endswith(f"/images/{i['image_no']}") for i in new)
     # 다음 폴링은 마지막 id 뒤만
     assert m.get(f"/api/inspections?since_id={st['last_inspection_id']}").json() == []
 

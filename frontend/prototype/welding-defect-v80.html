@@ -1352,7 +1352,8 @@ var PAST = {
       });
     }catch(e){}
   }
-  var img = 1, NIMG = 5;
+  // v80-api: 판정 단위가 사진 1장이라(2026-09-29) 백엔드 연동이면 근거 사진도 1장이다
+  var img = 1, NIMG = (window.__API && window.__API.on) ? 1 : 5;
   var $ = function(id){ return document.getElementById(id); };
   var rec = function(id){ for (var i=0;i<RECORDS.length;i++) if (RECORDS[i].id===id) return RECORDS[i]; return null; };
   function sorted(r){

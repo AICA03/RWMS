@@ -121,7 +121,7 @@ Excessive_Penetration(0.86)은 해상도·백본·뷰 결합 어느 것으로도
 | 분할 | 배치(DIRECTORY) 단위 | BR-02 |
 | 불균형 보정 | `pos_weight` 또는 class weight | 약 5:1 |
 | 평가 단위 | **이미지 1장** | 정의서 B-6. 서비스 입력 단위가 1장 |
-| 뷰 결합 | 샘플 5장 평균 — **보조 지표로만** | +0.006. 보고 시 집계 방식 명시 |
+| 뷰 결합 | 샘플 5장 평균 — **보조 지표로만** | +0.006. 보고 시 집계 방식 명시. 서비스 판정도 1장 단위 (09-29) |
 
 **현재 성능** — 결함 10종 다중 라벨, 384×672 기준 macro F1 **0.9414**
 (임계값 0.5) / **0.9452** (임계값 0.8). 목표는 F1 0.95다.
@@ -224,7 +224,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | ~~MVP 단계~~ | **확정 (2026-09-28)** — 1차 이미지 분류 · 2차 오디오/센서 · 3차 보고서·노하우·인수인계. [REQUIREMENTS_v2.md](REQUIREMENTS_v2.md) A-5 "MVP 단계" |
 | ~~모델 실행 위치~~ | **확정 (2026-09-28, 방법 A)** — 백엔드 프로세스 안에서 돈다. `MODEL_WEIGHTS`로 가중치를 올리고 `backend/app/services/ml_bridge.py`가 추론. 추론 서버를 따로 둘 때는 이 파일만 바꾼다 |
 | ~~탐지 모델 공통 인터페이스~~ | **1차 확정** — `ml_bridge.ChannelResult` (status · image_score · threshold · defects 9행). 오디오·센서는 2차에서 같은 모양으로 |
-| 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | **1차분 확정** — 이미지 단독. 복합 폴더 확률은 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. `backend/app/services/judgement.py`. 채널 불일치는 2차 |
+| 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | **1차분 확정** — 이미지 단독. 복합 폴더 확률은 두 라벨에 더함 · **판정 단위 사진 1장**(09-29, 현장 카메라 1대 · 설계서 v1.6 `inspection.image_no`) · 라벨 하나라도 임계값 이상이면 DEFECT · 사진 없으면 HOLD. `backend/app/services/judgement.py`. 채널 불일치는 2차 |
 | ~~API 스펙~~ | **코드가 계약 (2026-09-28)** — 백엔드 앱의 `/docs`(OpenAPI)가 기준. 별도 계약 문서를 두지 않는다. 요약은 아래 "API 요약" 표 |
 | ~~백엔드 폴더 구조~~ | **확정 (2026-09-28)** — `app/api`(라우터) · `app/schemas`(pydantic) · `app/services`(규칙·DB). [backend/README.md](backend/README.md) |
 | ~~인증 API~~ | **완료 (2026-09-28)** — 로그인·로그아웃·내 정보. HttpOnly 쿠키 세션. `tests/test_auth.py` 9항목 통과 |

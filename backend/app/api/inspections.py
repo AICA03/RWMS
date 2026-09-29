@@ -32,6 +32,14 @@ from app.services.ml_bridge import DEFECT_NAMES
 router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
 
+def _photo_of(inspection: Inspection, sample: WeldSample | None) -> list[str]:
+    """판정에 쓴 사진 1장의 주소. 순번이 없거나 범위 밖이면 빈 목록."""
+    if sample is None or inspection.image_no is None:
+        return []
+    urls = image_urls(sample)
+    return [urls[inspection.image_no]] if 0 <= inspection.image_no < len(urls) else []
+
+
 def _to_out(
     inspection: Inspection,
     defects: list[InspectionDefect],
@@ -47,6 +55,7 @@ def _to_out(
         threshold=float(inspection.threshold) if inspection.threshold is not None else None,
         is_conflict=inspection.is_conflict,
         inspected_at=inspection.inspected_at,
+        image_no=inspection.image_no,
         image_score=float(inspection.image_score) if inspection.image_score is not None else None,
         image_missing=inspection.image_missing,
         audio_score=float(inspection.audio_score) if inspection.audio_score is not None else None,
@@ -66,7 +75,7 @@ def _to_out(
             )
             for d in defects
         ],
-        image_urls=image_urls(sample) if sample is not None else [],
+        image_urls=_photo_of(inspection, sample),
         stub_note=stub_note,
         actions=[ActionOut.model_validate(a) for a in (actions or [])],
     )
@@ -84,7 +93,10 @@ def create_inspection(
     if sample is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
 
-    judged = judge_sample(db, sample, payload.process_id)
+    try:
+        judged = judge_sample(db, sample, payload.process_id, payload.image_no)
+    except ValueError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
     return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)
 
 

@@ -54,7 +54,7 @@ python -m pytest tests -q            # API 테스트
 | 파일 | 역할 |
 |---|---|
 | `app/services/ml_bridge.py` | 이미지 읽기 → 학습과 같은 변환(`Resize((224,480))` + `ToTensor`) → 모델 → softmax. 추론 서버를 따로 두게 되면 여기만 바꾼다 |
-| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
+| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · **판정 단위는 사진 1장**(평균 없음, 09-29) · 라벨 하나라도 임계값 이상이면 DEFECT · 사진 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
@@ -142,7 +142,9 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ### 근거 사진 — `GET /api/samples/{sample_id}/images/{n}` (FR-04)
 
 사진은 DB 에 없고 `WELD_DATA_ROOT` 아래 파일이다. 이 주소가 n 번째(0~4, 촬영 각도
-순번) JPEG 를 그대로 돌려준다. 판정·샘플 응답의 `image_urls` 에 이 주소가 들어 있어
+순번) JPEG 를 그대로 돌려준다. 샘플 응답의 `image_urls` 는 5장 전부, **판정 응답의
+`image_urls` 는 판정에 쓴 그 1장**(`image_no`)이다 — 판정 단위가 사진 1장이라서다
+(2026-09-29, 설계서 v1.6). `POST /api/inspections` 는 `image_no`(0~4, 생략하면 0)를 받는다.
 화면은 `<img src>` 에 넣기만 하면 된다. 로그인 쿠키가 없으면 401, 없는 순번은 404,
 `WELD_DATA_ROOT` 가 없으면 404. 원본 폴더 밖 경로는 어떤 경우에도 내보내지 않는다.
 
@@ -335,6 +337,9 @@ ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
 
 -- 09-28 · 세션에 로그인 시점 담당 공정을 싣는다 (설계서 v1.5)
 ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
+
+-- 09-29 · 판정 단위 사진 1장 (설계서 v1.6). 옛 판정은 NULL 로 남는다 (5장 평균 시절 값)
+ALTER TABLE inspection ADD COLUMN IF NOT EXISTS image_no SMALLINT;
 
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id

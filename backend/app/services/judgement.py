@@ -4,11 +4,12 @@
 
 1. 소프트맥스 11클래스(Good + 결함 9 + 복합) → 결함 라벨 9개 점수.
    복합 폴더(기공+과용입)의 확률은 두 라벨에 **더한다** (ml/src/evaluate_cls.py 와 같다).
-2. 이미지 5장이면 라벨별 점수를 **산술평균**한다 (설계서 3.2).
+2. **판정 단위는 사진 1장**이다 (2026-09-29 결정 — 현장은 샘플당 카메라 1대라 Intel 의
+   5장은 각각 별개의 판정으로 흘린다. 설계서 v1.6 3.2). 평균하지 않는다.
 3. 라벨 점수가 하나라도 임계값 이상이면 DEFECT, 전부 미만이면 NORMAL.
    이미지가 없으면 HOLD. 채널 불일치는 2차(오디오·센서)에서 붙는다.
 
-이상 점수(`inspection.image_score`)는 1 − P(Good) 의 평균이다 (28차 보고서의
+이상 점수(`inspection.image_score`)는 1 − P(Good) 이다 (28차 보고서의
 이상탐지 AUC 정의). Good 헤드가 없는 모델이면 라벨 점수의 최댓값을 쓴다.
 """
 
@@ -88,18 +89,8 @@ def scores_from_softmax(names: Mapping[int, str], probs: Sequence[float]) -> Ima
     return ImageScores(labels=labels, anomaly=anomaly)
 
 
-def average_scores(per_image: Sequence[ImageScores]) -> ImageScores:
-    """이미지 여러 장의 점수를 산술평균한다 (설계서 3.2). 빈 목록은 넣지 않는다."""
-    if not per_image:
-        raise ValueError("평균할 이미지 점수가 없다")
-    n = len(per_image)
-    labels = {name: sum(s.labels.get(name, 0.0) for s in per_image) / n for name in DEFECT_CODES}
-    anomaly = sum(s.anomaly for s in per_image) / n
-    return ImageScores(labels=labels, anomaly=anomaly)
-
-
 def decide(scores: ImageScores | None, threshold: float) -> Judgement:
-    """샘플 점수 하나를 판정으로. `scores` 가 None 이면 이미지가 없는 것 → HOLD."""
+    """사진 1장의 점수를 판정으로. `scores` 가 None 이면 이미지가 없는 것 → HOLD."""
     if scores is None:
         return Judgement(status="HOLD", image_score=None, threshold=threshold)
     defects = [

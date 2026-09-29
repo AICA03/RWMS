@@ -8,8 +8,8 @@
 `MODEL_WEIGHTS` 가 없으면 **더미**다. 모델 없이도 API 배선을 만질 수 있게 항상
 판단 보류(HOLD)를 돌려주고 그 이유를 `note` 에 적는다.
 
-판정 규칙(복합 펼치기 · 5장 평균 · 임계값)은 `judgement.py` 에 있다. 여기는
-이미지 읽기와 모델 호출만 한다. 입력 변환은 학습과 같다 —
+판정 규칙(복합 펼치기 · 임계값)은 `judgement.py` 에 있다. 여기는 이미지 읽기와
+모델 호출만 한다. **판정 단위는 사진 1장**이다 (2026-09-29). 입력 변환은 학습과 같다 —
 `Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음). ml/src/transforms.py 의
 `native` 모드다.
 """
@@ -25,7 +25,6 @@ from app.env import env
 from app.services.judgement import (
     DEFECT_NAMES,
     DefectProbability,
-    average_scores,
     decide,
     scores_from_softmax,
 )
@@ -136,14 +135,14 @@ def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
     )
 
 
-def classify_image(image_paths: Sequence[Path], category_hint: str | None = None) -> ChannelResult:
-    """샘플의 이미지(최대 5장)로 이미지 채널을 판정한다.
+def classify_image(image_path: Path | None, category_hint: str | None = None) -> ChannelResult:
+    """사진 1장으로 이미지 채널을 판정한다. `None` 이면 사진이 없는 것 → HOLD.
 
     `category_hint` 는 더미 방식 "category" 에서만 쓴다. 실제 모델은 보지 않는다.
     """
     model = _get_classifier()
-    if model is None and MODEL_STUB == "category" and image_paths:
-        return _stub_by_category(category_hint, str(image_paths[0]))
+    if model is None and MODEL_STUB == "category" and image_path is not None:
+        return _stub_by_category(category_hint, str(image_path))
     if model is None:
         return ChannelResult(
             status="HOLD",
@@ -152,7 +151,7 @@ def classify_image(image_paths: Sequence[Path], category_hint: str | None = None
             is_stub=True,
             note="ML 모델 미연결 — MODEL_WEIGHTS 가 없다. 가중치(last.pt) 경로를 설정하면 실제 판정.",
         )
-    if not image_paths:
+    if image_path is None:
         j = decide(None, DISPLAY_THRESHOLD)
         return ChannelResult(
             status=j.status,
@@ -161,9 +160,8 @@ def classify_image(image_paths: Sequence[Path], category_hint: str | None = None
             is_stub=False,
             note="이미지 없음 — image_missing 처리 대상",
         )
-    rows = model.predict(list(image_paths))
-    per_image = [scores_from_softmax(model.names, row) for row in rows]
-    j = decide(average_scores(per_image), DISPLAY_THRESHOLD)
+    row = model.predict([image_path])[0]
+    j = decide(scores_from_softmax(model.names, row), DISPLAY_THRESHOLD)
     return ChannelResult(
         status=j.status,
         image_score=j.image_score,

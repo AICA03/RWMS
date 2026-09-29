@@ -172,6 +172,8 @@ def generate(limit: int, days: int) -> None:
             # 배치를 6공정에 라운드로빈으로 배정한다 (설계서 8장)
             pid = procs[idx % len(procs)]
 
+            # 판정 단위는 사진 1장 — 샘플의 5장 중 하나를 고른다 (사진 없는 샘플은 HOLD 재료)
+            image_no = rng.randrange(len(smp.image_paths)) if smp.image_paths else None
             insp = Inspection(
                 sample_id=smp.sample_id,
                 process_id=pid,
@@ -180,8 +182,9 @@ def generate(limit: int, days: int) -> None:
                 is_conflict=hold,
                 inspected_at=now
                 - dt.timedelta(days=rng.uniform(0, days), hours=rng.uniform(0, 24)),
+                image_no=image_no,
                 image_score=img,
-                image_missing=not smp.image_paths,
+                image_missing=image_no is None,
                 audio_score=aud,
                 audio_missing=smp.audio_path is None,
                 sensor_score=sen,

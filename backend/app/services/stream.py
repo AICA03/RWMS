@@ -1,10 +1,11 @@
 """스트림 시뮬레이션 (FR-05) — 샘플이 현장에서 순서대로 들어오는 것처럼 흉내 낸다.
 
-백엔드 안의 스레드 하나가 N초마다 다음 샘플을 골라 `judge_sample` 로 판정한다.
+백엔드 안의 스레드 하나가 N초마다 다음 **사진 1장**을 골라 `judge_sample` 로 판정한다
+(판정 단위는 사진 1장 — 2026-09-29. Intel 샘플의 5장은 각각 별개 건으로 흘린다).
 화면은 `GET /api/inspections?since_id=` 로 새 판정을 받아 간다 (FR-11 알림의 재료).
 
 - 러너는 프로세스에 하나다. 시작하면 돌고, 정지하거나 `limit` 만큼 판정하면 멈춘다.
-- 샘플 순서는 시드 42 로 섞되 **3건에 1건은 정상(Good)** 이 오게 끼운다. 원본은 정상이 20%뿐이라
+- 사진 순서는 시드 42 로 섞되 **3건에 1건은 정상(Good)** 이 오게 끼운다. 원본은 정상이 20%뿐이라
   그대로 흘리면 결함만 이어져 시연이 단조롭다. 이 비율은 시연용이지 현장 비율이 아니다.
 - 공정은 시드 고정 무작위다. 라운드로빈(6)과 정상 간격(3)이 맞물리면 정상이 A3·B3에만
   떨어져 다른 공정 담당자는 정상을 한 번도 못 본다 (2026-09-29에 실제로 겪음).
@@ -17,6 +18,7 @@ import datetime as dt
 import random
 import threading
 from dataclasses import dataclass, field
+from typing import TypeVar
 
 from sqlalchemy import select
 
@@ -24,6 +26,7 @@ from app.db.models import Process, WeldSample
 from app.db.session import SessionLocal
 from app.services.inspections import judge_sample
 
+K = TypeVar("K")
 SHUFFLE_SEED = 42
 GOOD_EVERY = 3  # 시연 순서: 3건마다 정상 1건
 
@@ -42,8 +45,9 @@ class StreamStatus:
     created_ids: list[int] = field(default_factory=list, repr=False)
 
 
-def demo_order(rows: list[tuple[str, str | None]]) -> list[str]:
+def demo_order(rows: list[tuple[K, str | None]]) -> list[K]:
     """시연 순서. 정상과 결함을 따로 섞은 뒤 GOOD_EVERY 건마다 정상 1건을 끼운다.
+    `rows` 는 (키, 원본 CATEGORY). 키는 무엇이든 된다 — 스트림은 (sample_id, image_no) 를 쓴다.
 
     정상이 먼저 바닥나면 나머지는 결함만, 결함이 먼저 바닥나면 정상만 이어진다.
     """
@@ -52,7 +56,7 @@ def demo_order(rows: list[tuple[str, str | None]]) -> list[str]:
     bad = [sid for sid, cat in rows if cat != "Good"]
     rng.shuffle(good)
     rng.shuffle(bad)
-    out: list[str] = []
+    out: list[K] = []
     gi = bi = 0
     while gi < len(good) or bi < len(bad):
         take_good = (len(out) % GOOD_EVERY == GOOD_EVERY - 1 and gi < len(good)) or bi >= len(bad)
@@ -103,26 +107,33 @@ class StreamRunner:
         try:
             with SessionLocal() as db:
                 rows = db.execute(
-                    select(WeldSample.sample_id, WeldSample.category).order_by(WeldSample.sample_id)
+                    select(
+                        WeldSample.sample_id, WeldSample.category, WeldSample.image_paths
+                    ).order_by(WeldSample.sample_id)
                 ).all()
                 procs = list(db.scalars(select(Process.process_id).order_by(Process.process_id)))
             if self.status.process_ids:
                 procs = [p for p in procs if p in self.status.process_ids]
             if not rows or not procs:
                 raise RuntimeError("샘플이나 공정이 없다. seed.py · load_intel.py 를 먼저 돌린다")
-            sample_ids = demo_order([(sid, cat) for sid, cat in rows])
+            # 샘플 하나의 사진 5장이 각각 한 건이다. 사진이 없는 샘플은 흘리지 않는다
+            units = demo_order(
+                [((sid, n), cat) for sid, cat, paths in rows for n in range(len(paths or []))]
+            )
+            if not units:
+                raise RuntimeError("사진이 있는 샘플이 없다")
             proc_rng = random.Random(SHUFFLE_SEED + 1)
 
             i = 0
             while not self._stop.is_set():
                 if self.status.limit is not None and self.status.judged >= self.status.limit:
                     break
-                sample_id = sample_ids[i % len(sample_ids)]
+                sample_id, image_no = units[i % len(units)]
                 process_id = proc_rng.choice(procs)
                 i += 1
                 with SessionLocal() as db:
                     sample = db.get(WeldSample, sample_id)
-                    judged = judge_sample(db, sample, process_id)
+                    judged = judge_sample(db, sample, process_id, image_no)
                     with self._lock:
                         self.status.judged += 1
                         self.status.last_inspection_id = judged.inspection.inspection_id
