@@ -1783,7 +1783,8 @@ var PAST = {
     if (dTab === 'img'){
       // v80-api: 백엔드 사진이 있으면 자리표시 무늬 대신 실제 사진 (보고 있는 각도 img)
       var dUrl = window.__API && window.__API.on ? window.__API.imageUrl(r, img) : null;
-      var dBg = dUrl ? 'background:url(' + JSON.stringify(dUrl) + ') center/contain no-repeat #111;' : 'background-image:repeating-linear-gradient(45deg,#e9e9ec 0 6px,#f6f6f7 6px 12px);';
+      // style="..." 속성 안이라 큰따옴표를 쓰면 속성이 끊긴다 — 작은따옴표로
+      var dBg = dUrl ? "background:url('" + dUrl + "') center/contain no-repeat #111;" : 'background-image:repeating-linear-gradient(45deg,#e9e9ec 0 6px,#f6f6f7 6px 12px);';
       $('dTabBody').innerHTML =
           '<div style="flex:1; position:relative; min-height:' + (dUrl ? '260' : '128') + 'px; ' + dBg + '">'
         +   '<span id="dZoom" class="hit" style="position:absolute; top:10px; right:10px; width:30px; height:30px; border:1px solid var(--secondary); background:#222d3b; display:flex; align-items:center; justify-content:center;">'
