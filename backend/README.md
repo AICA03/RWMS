@@ -73,9 +73,17 @@ React 프론트가 끝나기 전 시연 영상용이다. `frontend/prototype/wel
 (박수진 v80)에 백엔드 연동 스크립트를 끼웠다. **화면·차트 코드는 v80 그대로**이고 데이터
 출처만 바뀐다.
 
+저장소 루트 `.env` 에 (`.env.example` 을 복사해서) 이 두 줄을 채우고 서버를 띄운다. 터미널 종류와
+무관하다 — 백엔드가 시작할 때 `.env` 를 읽는다 (`app/env.py`).
+
+```
+WELD_DATA_ROOT=C:/절대경로/intel_weld_full/raid/intel_robotic_welding_dataset
+MODEL_STUB=category
+```
+
 ```bash
 cd backend
-MODEL_STUB=category WELD_DATA_ROOT=/절대경로/intel_robotic_welding_dataset uvicorn app.main:app
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 # → http://127.0.0.1:8000/ui/welding-defect-v80.html
 ```
 
@@ -172,7 +180,7 @@ MODEL_STUB=category WELD_DATA_ROOT=/절대경로/intel_robotic_welding_dataset u
 이미 만든 DB 에 `user_session.process_ids` 가 없으면 아래 "이미 만든 DB 를 최신
 스키마로 따라잡기"를 본다.
 
-접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 `.env`에
+접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 저장소 루트(또는 `backend/`) `.env`에
 `DATABASE_URL`을 넣는다.
 
 **`localhost` 대신 `127.0.0.1`을 쓴다.** 이유는 아래 "알려진 문제"에 있다.

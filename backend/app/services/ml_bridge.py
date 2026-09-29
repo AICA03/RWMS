@@ -16,11 +16,12 @@
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, Sequence
 
+import app.env  # noqa: F401 — .env 를 먼저 올린다
+from app.env import env
 from app.services.judgement import (
     DEFECT_NAMES,
     DefectProbability,
@@ -32,16 +33,16 @@ from app.services.judgement import (
 __all__ = ["DEFECT_NAMES", "ChannelResult", "DefectProbability", "classify_image"]
 
 # 가중치 경로. 김대호 채택 조건 yolo26l-cls × 480×224 × last.pt (29차).
-MODEL_WEIGHTS: str | None = os.getenv("MODEL_WEIGHTS") or None
+MODEL_WEIGHTS: str | None = env("MODEL_WEIGHTS")
 # 입력 크기 "높이x너비". 학습과 같아야 한다.
-MODEL_IMGSZ = os.getenv("MODEL_IMGSZ", "224x480")
-MODEL_DEVICE = os.getenv("MODEL_DEVICE", "cpu")
+MODEL_IMGSZ = env("MODEL_IMGSZ", "224x480")
+MODEL_DEVICE = env("MODEL_DEVICE", "cpu")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
-DISPLAY_THRESHOLD = float(os.getenv("DISPLAY_THRESHOLD", "0.80"))
+DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
 # 그럴듯한 확률을 지어낸다 (scripts/make_demo_inspections.py 와 같은 규칙). 시연 영상용이며
 # **모델 결과가 아니다** — 성능 근거로 쓰면 안 된다 (BR-13).
-MODEL_STUB = os.getenv("MODEL_STUB", "hold")
+MODEL_STUB = env("MODEL_STUB", "hold")
 
 
 @dataclass
