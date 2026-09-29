@@ -788,7 +788,7 @@ body .topnav .navitem[aria-current=page],body .topnav>#navDashboard[aria-current
     <div style="flex:1; width:100%; min-height:0; border:1px solid var(--muted); background-image:repeating-linear-gradient(45deg,#5a5a62 0 10px,#6a6a72 10px 20px); display:flex; align-items:center; justify-content:center;">
       <span id="iBig" style="font-size:15px; color:var(--divider); background:rgba(24,24,27,0.6); padding:6px 14px;"></span>
     </div>
-    <div id="vThumbs" style="display:flex; gap:10px; margin-top:14px; flex-shrink:0;"></div>
+    <div id="vThumbs" style="display:none; gap:10px; margin-top:14px; flex-shrink:0;"></div>
     <span style="font-size:15px; color:var(--disabled); margin-top:10px; flex-shrink:0;">썸네일을 눌러 다른 이미지를 봅니다 · ESC 또는 바깥을 눌러 닫습니다</span>
   </div>
 </div></div>
@@ -1621,7 +1621,7 @@ var PAST = {
     $('mainLabel').textContent = '용접부 이미지';
     var r = rec(cur);
     $('iLabel').textContent = r.id + ' · ' + r.line + ' · ' + r.date + ' ' + r.time;
-    $('iBig').textContent = '용접부 이미지 ' + img + ' / ' + NIMG;
+    $('iBig').textContent = '용접부 이미지';
   }
   function row2(a,b){
     return '<div style="display:flex; justify-content:space-between; font-size:15px; padding-top:6px; border-top:1px solid var(--surface);">'
