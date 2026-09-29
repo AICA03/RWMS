@@ -505,7 +505,7 @@ body .topnav .navitem[aria-current=page],body .topnav>#navDashboard[aria-current
         <!-- 왼쪽: 이미지 -->
         <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-width:0;">
           <div style="flex:1; position:relative; border:1px solid var(--border); background-image:repeating-linear-gradient(45deg,#e9e9ec 0 6px,var(--surface) 6px 12px); display:flex; align-items:center; justify-content:center; min-height:0;">
-            <span id="mainLabel" style="font-size:15px; color:var(--muted); background:#222d3b; padding:4px 10px; border:1px solid var(--border);">용접부 이미지 1 / 5</span>
+            <span id="mainLabel" style="font-size:15px; color:var(--muted); background:#222d3b; padding:4px 10px; border:1px solid var(--border);">용접부 이미지</span>
             <span id="zoom" class="hit" style="position:absolute; top:8px; right:8px; width:26px; height:26px; border:1px solid var(--secondary); background:#222d3b; display:flex; align-items:center; justify-content:center;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#bcbcbb" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><path d="M16 16l5 5"></path></svg>
             </span>
@@ -1618,7 +1618,7 @@ var PAST = {
     }
     $('thumbs').innerHTML = main;
     $('vThumbs').innerHTML = view;
-    $('mainLabel').textContent = '용접부 이미지 ' + img + ' / ' + NIMG;
+    $('mainLabel').textContent = '용접부 이미지';
     var r = rec(cur);
     $('iLabel').textContent = r.id + ' · ' + r.line + ' · ' + r.date + ' ' + r.time;
     $('iBig').textContent = '용접부 이미지 ' + img + ' / ' + NIMG;
