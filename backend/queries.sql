@@ -119,11 +119,11 @@ FROM app_user u
 LEFT JOIN process p ON p.process_id = ANY(u.process_ids)
 GROUP BY u.user_id ORDER BY u.login_id;
 
--- 김길동(W0001, A1·A2 담당) 이 볼 수 있는 판정만
+-- 김길동(20240001, A1·A2 담당) 이 볼 수 있는 판정만
 SELECT count(*) AS 김길동이_보는_판정
 FROM inspection i
 WHERE i.process_id = ANY(
-  (SELECT process_ids FROM app_user WHERE login_id = 'W0001')::bigint[]
+  (SELECT process_ids FROM app_user WHERE login_id = '20240001')::bigint[]
 );
 
 -- 관리자는 전부

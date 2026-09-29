@@ -93,8 +93,10 @@ MODEL_STUB=category WELD_DATA_ROOT=/절대경로/intel_robotic_welding_dataset u
 - `MODEL_STUB=category` — 가중치가 없을 때 정답 라벨에서 그럴듯한 확률을 지어낸다.
   **모델 결과가 아니다.** 시연 영상용이고 성능 근거로 쓰면 안 된다 (BR-13). 안 주면 더미는 항상 HOLD.
 - 판정 응답에 `actions`(조치 기록 목록)가 들어간다. 이 연동에 필요해 추가했다.
-- 시연 계정: `SEED_PASSWORD=<팀 공통값> python scripts/seed.py --set-password` 로 시드 5명
-  (`W0001`~`W0004`·`M0001`) 비밀번호를 맞춘다. 플래그가 없으면 기존 계정은 건드리지 않는다. 화면의 "시연용 계정" 안내문(20240001 등)은 목 계정이라 백엔드에는 없다.
+- 시연 계정은 **UI 로그인 안내와 같은 사번**이다 (2026-09-29 맞춤): `20240001` 김길동 A1·2 ·
+  `20240002` 크리스티나 A3 · `20240003` 박수진 B1 · `20240004` 독고수진 B2·3 · `20150031` 관리자.
+  비밀번호는 UI 안내문의 값으로 `SEED_PASSWORD=<그 값> python scripts/seed.py --set-password`
+  로 맞춘다 (문서에는 적지 않는다, BR-04). 플래그가 없으면 기존 계정은 건드리지 않는다.
 
 ## API
 
@@ -298,6 +300,12 @@ ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
 
 -- 09-28 · 세션에 로그인 시점 담당 공정을 싣는다 (설계서 v1.5)
 ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
+
+-- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
+UPDATE app_user SET login_id = CASE login_id
+  WHEN 'W0001' THEN '20240001' WHEN 'W0002' THEN '20240002' WHEN 'W0003' THEN '20240003'
+  WHEN 'W0004' THEN '20240004' WHEN 'M0001' THEN '20150031' ELSE login_id END
+  WHERE login_id IN ('W0001','W0002','W0003','W0004','M0001');
 ```
 
 ```bash
