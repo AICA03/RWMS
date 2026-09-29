@@ -12,6 +12,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.config import WELD_DATA_ROOT
 from app.db.models import Inspection, InspectionDefect, Task, WeldSample
 from app.services.ml_bridge import classify_image
 
@@ -25,7 +26,9 @@ class Judged:
 
 def judge_sample(db: Session, sample: WeldSample, process_id: int) -> Judged:
     """샘플을 판정하고 커밋한다. 결함·판단 보류면 TASK 도 만든다 (설계서 3.5, FR-24)."""
-    image_paths = [Path(p) for p in (sample.image_paths or [])]
+    # weld_sample.image_paths 는 WELD_DATA_ROOT 기준 상대경로다 (scripts/load_intel.py)
+    root = Path(WELD_DATA_ROOT) if WELD_DATA_ROOT else Path(".")
+    image_paths = [root / p for p in (sample.image_paths or [])]
     result = classify_image(image_paths, category_hint=sample.category)
 
     inspection = Inspection(

@@ -63,9 +63,28 @@ python -m pytest tests -q            # API 테스트
 | `MODEL_DEVICE` | `cpu` | `cuda` 가능 |
 | `DISPLAY_THRESHOLD` | `0.80` | 표시 임계값. 팀 미확정 (30차 스윕 참고) |
 
-`tests/test_judgement.py` 11항목 · `tests/test_ml_bridge.py` 5항목이 가짜 모델로 규칙과
-배선을 확인한다. 실제 로더는 ImageNet 사전학습 `yolo26n-cls.pt` 로 Intel 이미지 5장을
-통과시켜 확인했다 (09-28). **`last.pt` 가 나오면 경로만 넣으면 된다.**
+`tests/test_judgement.py` 11항목 · `tests/test_ml_bridge.py` 6항목이 가짜 모델로 규칙과
+배선을 확인한다.
+
+**실제 가중치 연결 (2026-09-29).** 김대호 공유 묶음(노션 9/28 `adopted_v26l_0928.zip` ·
+9/29 `candidate_v11x_0929.zip`)을 저장소 루트 `model/` 에 푼다 (`.gitignore` 로 통째로 제외 —
+Intel 파생물이라 저장소·공개 URL 에 올리지 않는다, BR-01). 묶음의 `SHA256SUMS.txt` 를 맞춰 보고
+`.env` 의 `MODEL_WEIGHTS` 에 `.pt` 절대경로를 적은 뒤 **서버를 다시 띄운다** (`.env` 는 시작할 때만
+읽는다). 묶음 README 가 권하는 조각은 중앙값 **f4** 다.
+
+```
+MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l_0928_f4.pt
+```
+
+- 묶음의 `predict.py` 와 `ml_bridge.py` 는 같은 전처리(`Resize((224,480))`+`ToTensor`, 크롭 없음) ·
+  같은 11→9 환산(복합 확률을 Porosity·Excessive_Penetration 양쪽에 더함)이다. v26l f4 로 정상·용락·
+  기공·스패터 샘플 4건을 두 경로로 돌려 확률이 소수 셋째 자리까지 같음을 확인했다 (09-29).
+  `YOLO(pt).predict()` 를 직접 쓰면 중앙 크롭이 걸려 60장 중 43장의 top1 이 뒤집힌다 (31차 ②).
+- CPU 로 5장 판정에 약 0.5초 (ultralytics 8.4.127 · torch 2.13). `MODEL_DEVICE=cuda` 도 된다.
+- 가중치가 있으면 `MODEL_STUB` 은 무시된다. 판정 응답 `stub_note` 가 `null` 이면 실제 모델 결과다.
+- **v11x 로 바꾸기**: 9/29 묶음을 `model/` 에 풀고 `MODEL_WEIGHTS` 경로만 바꾼다. 클래스 순서·전처리는
+  같다 (31차 부수 발견 ②). 31차 기준 v11x 0.9502 는 시드 1개 · 기준선과 동률이라 **채택 확정이
+  아니다** — 32차(시드 3개) 결과가 나오면 그때 갈아 끼운다.
 
 ## 시연용 UI — 프로토타입을 백엔드에 붙여서 (2026-09-29)
 
@@ -100,6 +119,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 - 백엔드 세션이 없거나 서버가 없으면 **목 데이터로 그대로 동작**한다 (콘솔에 `[v80-api]` 로그).
 - `MODEL_STUB=category` — 가중치가 없을 때 정답 라벨에서 그럴듯한 확률을 지어낸다.
   **모델 결과가 아니다.** 시연 영상용이고 성능 근거로 쓰면 안 된다 (BR-13). 안 주면 더미는 항상 HOLD.
+  `MODEL_WEIGHTS` 를 주면(위 절) 시연도 실제 모델을 거친다.
 - 판정 응답에 `actions`(조치 기록 목록)가 들어간다. 이 연동에 필요해 추가했다.
 - 시연 계정은 **UI 로그인 안내와 같은 사번**이다 (2026-09-29 맞춤): `20240001` 김길동 A1·2 ·
   `20240002` 크리스티나 A3 · `20240003` 박수진 B1 · `20240004` 독고수진 B2·3 · `20150031` 관리자.

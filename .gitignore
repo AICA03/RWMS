@@ -13,6 +13,8 @@ data/
 !.env.example
 
 # ── 모델 가중치 ────────────────────────────────────────────────────
+# 김대호 공유 묶음(adopted_*·candidate_*)은 model/ 에 푼다. Intel 파생물이라 통째로 제외 (BR-01)
+model/
 *.pt
 *.pth
 *.onnx
