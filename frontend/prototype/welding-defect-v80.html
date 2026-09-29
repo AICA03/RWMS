@@ -1949,13 +1949,23 @@ var PAST = {
   }
   // 시연: 새 결과 도착 → 큐 뒤에 추가 + 알림음 + 배너. 보고 있는 화면은 바꾸지 않음
   // v80-api: 백엔드가 있으면 스트림 시뮬레이션(4초 간격 3건)을 켜고, 도착은 폴링이 __pushRecord 로 올린다
+  // 브라우저는 사용자가 한 번 클릭하기 전엔 소리를 막는다. 첫 조작 때 오디오를 깨워 둔다
+  ['click', 'keydown', 'touchstart'].forEach(function(ev){
+    document.addEventListener(ev, function prime(){
+      try { var AC = window.AudioContext || window.webkitAudioContext; if (AC){ beep.ac = beep.ac || new AC(); beep.ac.resume(); } } catch(e){}
+    }, { once: true, capture: true });
+  });
   window.__pushRecord = function(r){
     if (rec(r.id)) return;
     r.model = r.st; RECORDS.unshift(r);
     try { labelDemo(); } catch(e){}
-    if (!inScope(r)) return;
-    renderLog(); renderBanner(); renderNotify(); renderPopups();
-    if (r.st !== 'ok'){ beep(r.st); arrive(r.st, r); }
+    var mine = inScope(r);
+    if (!mine){ alertLine(r.id + ' ' + where(r) + ' 도착 — 담당 외 공정이라 이 계정에는 알림 없음'); return; }
+    // 원래 v80 규칙: 정상은 정상음만, 결함·보류는 주의음 + 팝업 (관리자는 무음)
+    if (!beep.ac || beep.ac.state === 'running') beep(r.st === 'ok' ? 'ok' : 'alert');
+    renderLog(); renderNotify(); renderBanner(); renderCard(); renderPopups();
+    try { render(); } catch(e){}
+    if (r.st !== 'ok') arrive(r.st, r);
     if (window.prototypeStatScope) window.prototypeStatScope();
   };
   $('demoArrive').addEventListener('change', function(){
