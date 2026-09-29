@@ -94,7 +94,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 | 근거 사진 | `image_urls` — 자리표시 무늬 대신 실제 사진 |
 | 조치 기록 저장 | `POST /api/inspections/{id}/actions`. 사람 판정은 `[판정:결함] 메모` 꼴로 `content` 앞에 붙인다. TASK 자동 확인은 서버가 한다 |
 | 확인 스위치 · 관리자 호출 | `PATCH /api/tasks/{id}/acknowledge` · `POST /api/calls` |
-| 「시연 · 새 결과 도착」 | `POST /api/stream/start` (4초 간격 3건, **관리자만**). 도착은 3초 폴링 `?since_id=` 이 받아 팝업·알림음을 띄운다 |
+| 「시연 · 새 결과 도착 ▾」 | 시연 조작판. **▶ 시작(10초·30초·5초 간격) · ■ 정지**, 옆에 `● 판정 중 3/30` 상태 표시. `POST /api/stream/start|stop` — 로그인한 누구나. 도착은 3초 폴링 `?since_id=` 이 받아 팝업·알림음을 띄운다 |
 
 - 앱이 같은 오리진(`/ui`)에서 UI 를 주므로 세션 쿠키가 그대로 간다. CORS 설정 없음.
 - 백엔드 세션이 없거나 서버가 없으면 **목 데이터로 그대로 동작**한다 (콘솔에 `[v80-api]` 로그).
@@ -124,7 +124,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ### 스트림 시뮬레이션 — `/api/stream` (FR-05) · 새 판정 폴링 (FR-11)
 
 현장에서 샘플이 순서대로 들어오는 것을 백엔드 안의 스레드 하나가 흉내 낸다.
-관리자가 `POST /api/stream/start {interval_sec, limit}` 로 켜면 N초마다 다음 샘플을
+로그인한 사람이 `POST /api/stream/start {interval_sec, limit}` 로 켜면 (시연 조작이라 역할을 안 가른다) N초마다 다음 샘플을
 `judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞은 전체, 공정은 6공정 라운드로빈
 (설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
 러너는 프로세스에 하나라 이미 돌고 있으면 409.

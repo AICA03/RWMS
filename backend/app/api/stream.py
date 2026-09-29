@@ -1,7 +1,7 @@
 """스트림 시뮬레이션 조작 (FR-05).
 
-POST /api/stream/start   N초마다 다음 샘플을 판정. 관리자만
-POST /api/stream/stop    정지. 관리자만
+POST /api/stream/start   N초마다 다음 샘플을 판정. 로그인한 누구나 (시연 조작이라 역할을 안 가른다)
+POST /api/stream/stop    정지. 로그인한 누구나
 GET  /api/stream/status  진행 상황. 로그인
 
 새 판정을 받아 가는 쪽은 `GET /api/inspections?since_id=` 다.
@@ -33,14 +33,10 @@ def _out(s: StreamStatus) -> StreamStatusOut:
     )
 
 
-def _require_manager(who: CurrentUser) -> None:
-    if not who.principal.is_manager:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "스트림 조작은 관리자만 할 수 있습니다")
-
-
 @router.post("/start", response_model=StreamStatusOut)
-def start(body: StreamStart, who: Annotated[CurrentUser, Depends(current_user)]) -> StreamStatusOut:
-    _require_manager(who)
+def start(
+    body: StreamStart, _who: Annotated[CurrentUser, Depends(current_user)]
+) -> StreamStatusOut:
     try:
         return _out(runner.start(body.interval_sec, body.limit))
     except RuntimeError as e:
@@ -48,8 +44,7 @@ def start(body: StreamStart, who: Annotated[CurrentUser, Depends(current_user)])
 
 
 @router.post("/stop", response_model=StreamStatusOut)
-def stop(who: Annotated[CurrentUser, Depends(current_user)]) -> StreamStatusOut:
-    _require_manager(who)
+def stop(_who: Annotated[CurrentUser, Depends(current_user)]) -> StreamStatusOut:
     return _out(runner.stop())
 
 

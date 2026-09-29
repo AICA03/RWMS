@@ -1231,7 +1231,19 @@ window.__API = (function(){
   };
   api.ack = function(r){ if (r._api && r._api.task_id){ var x = xhr('PATCH', '/api/tasks/'+r._api.task_id+'/acknowledge'); if (x.status !== 200) alert('확인 처리 실패 ('+x.status+')'); } };
   api.call = function(r){ if (!r._api) return; var pid = null; Object.keys(procs).forEach(function(k){ var pr = procs[k]; if (pr.line+'라인' === r.line && String(pr.no) === r.proc) pid = +k; }); var x = xhr('POST', '/api/calls', {process_id: pid, inspection_id: r._api.id}); if (x.status !== 201) alert('관리자 호출 실패 ('+x.status+')'); };
-  api.streamStart = function(){ var x = xhr('POST', '/api/stream/start', {interval_sec: 4, limit: 3}); if (x.status === 409) alert('이미 도착 시뮬레이션이 돌고 있습니다'); else if (x.status !== 200) alert('스트림 시작 실패 ('+x.status+') — 관리자만 켤 수 있습니다'); };
+  api.streamStart = function(interval, limit){ var x = xhr('POST', '/api/stream/start', {interval_sec: interval, limit: limit}); if (x.status === 409) alert('이미 도착 시뮬레이션이 돌고 있습니다. 먼저 정지하세요.'); else if (x.status !== 200) alert('스트림 시작 실패 ('+x.status+')'); api.refreshStatus(); };
+  api.streamStop = function(){ var x = xhr('POST', '/api/stream/stop'); if (x.status !== 200) alert('정지 실패 ('+x.status+')'); api.refreshStatus(); };
+  // 드롭다운 값 → 동작. 목 시절 항목(ng1·hold·ok·other)은 API 모드에서 쓰지 않는다
+  api.demoSelect = function(v){ if (v === 'start10') api.streamStart(10, 30); else if (v === 'start30') api.streamStart(30, 20); else if (v === 'start5') api.streamStart(5, 12); else if (v === 'stop') api.streamStop(); };
+  api.refreshStatus = function(){
+    var el = document.getElementById('apiStreamStatus'); if (!el) return;
+    var x = new XMLHttpRequest(); x.open('GET', '/api/stream/status', true);
+    x.onload = function(){ if (x.status !== 200) return; var st; try { st = JSON.parse(x.responseText); } catch(e){ return; }
+      if (st.running){ el.textContent = '● 판정 중 ' + st.judged + '/' + (st.limit || '∞') + ' · ' + st.interval_sec + '초마다'; el.style.color = '#ff8077'; }
+      else if (st.judged){ el.textContent = '○ 정지됨 · ' + st.judged + '건 판정'; el.style.color = '#9aa3b2'; }
+      else { el.textContent = '○ 대기'; el.style.color = '#9aa3b2'; } };
+    x.send();
+  };
   api.imageUrl = function(r, n){ return (r._api && r._api.image_urls[n-1]) || null; };
 
   if (api.on){
@@ -1256,6 +1268,18 @@ window.__API = (function(){
         list.forEach(function(it){ api.maxId = Math.max(api.maxId, it.inspection_id); var rec = api.toRecord(it); if (window.__pushRecord) window.__pushRecord(rec); }); };
       x.send();
     }, 3000);
+    document.addEventListener('DOMContentLoaded', function(){
+      var sel = document.getElementById('demoArrive'); if (!sel) return;
+      sel.innerHTML = '<option value="">시연 · 새 결과 도착 ▾</option>'
+        + '<option value="start10">▶ 시작 — 10초마다 1건 (30건)</option>'
+        + '<option value="start30">▶ 시작 — 30초마다 1건 (20건)</option>'
+        + '<option value="start5">▶ 빠르게 — 5초마다 1건 (12건)</option>'
+        + '<option value="stop">■ 정지</option>';
+      var st = document.createElement('span'); st.id = 'apiStreamStatus'; st.className = 'mono';
+      st.style.cssText = 'font-size:14px; margin-left:8px; white-space:nowrap; color:#9aa3b2;'; st.textContent = '○ 대기';
+      sel.insertAdjacentElement('afterend', st);
+      api.refreshStatus(); setInterval(api.refreshStatus, 3000);
+    });
     console.log('[v80-api] 백엔드 연동: 판정 '+RECORDS.length+'건, 사용자 '+api.user.no);
   } else {
     console.log('[v80-api] 백엔드 세션 없음 — 목 데이터로 동작' + (api.reachable ? '' : ' (서버 연결 안 됨)'));
@@ -1936,7 +1960,7 @@ var PAST = {
   };
   $('demoArrive').addEventListener('change', function(){
     var sel = this.value; this.value = ''; if (!sel) return;
-    if (window.__API && window.__API.on){ window.__API.streamStart(); return; }
+    if (window.__API && window.__API.on){ window.__API.demoSelect(sel); return; }
     var u = window.AUTH_USER, admin = !u || u.role === 'admin';
     var opt = this.querySelector('option[value="'+sel+'"]');
     var slot = (opt && opt.dataset.slot) || (sel === 'other' ? otherSlot(u, admin) : nextSlot(mySlots(u, admin)));

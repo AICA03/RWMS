@@ -255,7 +255,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
 | `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
-| `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈 | 관리자 / 로그인 | 1차 · 완료 |
+| `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈. 시연 조작이라 역할을 안 가른다 | 로그인 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
 | `GET /api/stats?date_from&date_to` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 확인 필요 TASK. 기본 오늘 | **라인** 범위 / 관리자 | 1차 · 완료 |
 | `GET /api/users` · `PATCH /api/users/{id}` · `GET /api/processes` | 근무자 관리 (S-11·FR-26). 등록 근무자와 담당 공정 조회, 담당 편집. 살아 있는 세션엔 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
