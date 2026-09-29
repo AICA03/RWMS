@@ -1216,7 +1216,7 @@ window.__API = (function(){
     return r;
   }
   function scopeOf(pids){ var sc = {}; (pids||[]).forEach(function(id){ var pr = procs[id]; if (!pr) return; (sc[pr.line] = sc[pr.line] || []).push(String(pr.no)); }); Object.keys(sc).forEach(function(l){ sc[l].sort(); }); return sc; }
-  function userOf(u){ return { no:u.login_id, name:u.name, pw:null, role:u.role==='MANAGER'?'admin':'worker', scope:u.role==='MANAGER'?null:scopeOf(u.process_ids), _id:u.user_id }; }
+  function userOf(u){ return { no:u.login_id, name:u.name, pw:null, role:u.role==='MANAGER'?'admin':'worker', scope:u.role==='MANAGER'?null:scopeOf(u.process_ids), _id:u.user_id, _pids:(u.process_ids||[]).slice() }; }
 
   var me = xhr('GET', '/api/auth/me');
   var api = { on: me.status === 200, reachable: me.status !== 0, user: null, maxId: 0 };
@@ -1231,7 +1231,7 @@ window.__API = (function(){
   };
   api.ack = function(r){ if (r._api && r._api.task_id){ var x = xhr('PATCH', '/api/tasks/'+r._api.task_id+'/acknowledge'); if (x.status !== 200) alert('확인 처리 실패 ('+x.status+')'); } };
   api.call = function(r){ if (!r._api) return; var pid = null; Object.keys(procs).forEach(function(k){ var pr = procs[k]; if (pr.line+'라인' === r.line && String(pr.no) === r.proc) pid = +k; }); var x = xhr('POST', '/api/calls', {process_id: pid, inspection_id: r._api.id}); if (x.status !== 201) alert('관리자 호출 실패 ('+x.status+')'); };
-  api.streamStart = function(interval, limit){ var x = xhr('POST', '/api/stream/start', {interval_sec: interval, limit: limit}); if (x.status === 409) alert('이미 도착 시뮬레이션이 돌고 있습니다. 먼저 정지하세요.'); else if (x.status !== 200) alert('스트림 시작 실패 ('+x.status+')'); api.refreshStatus(); };
+  api.streamStart = function(interval, limit){ var body = {interval_sec: interval, limit: limit}; if (api.user && api.user.role !== 'admin') body.process_ids = api.user._pids || []; var x = xhr('POST', '/api/stream/start', body); if (x.status === 409) alert('이미 도착 시뮬레이션이 돌고 있습니다. 먼저 정지하세요.'); else if (x.status !== 200) alert('스트림 시작 실패 ('+x.status+')'); api.refreshStatus(); };
   api.streamStop = function(){ var x = xhr('POST', '/api/stream/stop'); if (x.status !== 200) alert('정지 실패 ('+x.status+')'); api.refreshStatus(); };
   // 드롭다운 값 → 동작. 목 시절 항목(ng1·hold·ok·other)은 API 모드에서 쓰지 않는다
   api.demoSelect = function(v){ if (v === 'start10') api.streamStart(10, 30); else if (v === 'start30') api.streamStart(30, 20); else if (v === 'start5') api.streamStart(5, 12); else if (v === 'stop') api.streamStop(); };
@@ -1960,6 +1960,7 @@ var PAST = {
     r.model = r.st; RECORDS.unshift(r);
     try { labelDemo(); } catch(e){}
     var mine = inScope(r);
+    console.log('[v80-api] 도착', r.id, r.st, r.line + r.proc, mine ? '담당' : '담당 외', '오디오:', beep.ac ? beep.ac.state : '없음');
     if (!mine){ alertLine(r.id + ' ' + where(r) + ' 도착 — 담당 외 공정이라 이 계정에는 알림 없음'); return; }
     // 원래 v80 규칙: 정상은 정상음만, 결함·보류는 주의음 + 팝업 (관리자는 무음)
     if (!beep.ac || beep.ac.state === 'running') beep(r.st === 'ok' ? 'ok' : 'alert');

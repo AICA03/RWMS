@@ -77,6 +77,24 @@ def test_stream_judges_limit_then_stops_and_polling_returns_new_ones(people, fre
     assert m.get(f"/api/inspections?since_id={st['last_inspection_id']}").json() == []
 
 
+def test_stream_can_be_limited_to_given_processes(people, fresh_runner):
+    m = _client(people, "manager")
+    m.post(
+        "/api/stream/start",
+        json={"interval_sec": 0.05, "limit": 4, "process_ids": [people["p_other"]]},
+    )
+    _wait_done(m)
+    with SessionLocal() as s:
+        procs = set(
+            s.scalars(
+                select(Inspection.process_id).where(
+                    Inspection.inspection_id.in_(fresh_runner.status.created_ids)
+                )
+            )
+        )
+    assert procs == {people["p_other"]}
+
+
 def test_stop_ends_a_running_stream(people, fresh_runner):
     m = _client(people, "manager")
     m.post("/api/stream/start", json={"interval_sec": 30})

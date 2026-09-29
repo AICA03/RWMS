@@ -38,6 +38,7 @@ class StreamStatus:
     started_at: dt.datetime | None = None
     stopped_at: dt.datetime | None = None
     error: str | None = None
+    process_ids: list[int] = field(default_factory=list)  # 비면 전 공정
     created_ids: list[int] = field(default_factory=list, repr=False)
 
 
@@ -72,7 +73,9 @@ class StreamRunner:
         self.status = StreamStatus()
 
     # ── 조작 ──────────────────────────────────────────────────────
-    def start(self, interval_sec: float, limit: int | None) -> StreamStatus:
+    def start(
+        self, interval_sec: float, limit: int | None, process_ids: list[int] | None = None
+    ) -> StreamStatus:
         with self._lock:
             if self.status.running:
                 raise RuntimeError("이미 돌고 있다")
@@ -81,6 +84,7 @@ class StreamRunner:
                 running=True,
                 interval_sec=interval_sec,
                 limit=limit,
+                process_ids=list(process_ids or []),
                 started_at=dt.datetime.now(dt.timezone.utc),
             )
             self._thread = threading.Thread(target=self._run, name="stream-sim", daemon=True)
@@ -102,6 +106,8 @@ class StreamRunner:
                     select(WeldSample.sample_id, WeldSample.category).order_by(WeldSample.sample_id)
                 ).all()
                 procs = list(db.scalars(select(Process.process_id).order_by(Process.process_id)))
+            if self.status.process_ids:
+                procs = [p for p in procs if p in self.status.process_ids]
             if not rows or not procs:
                 raise RuntimeError("샘플이나 공정이 없다. seed.py · load_intel.py 를 먼저 돌린다")
             sample_ids = demo_order([(sid, cat) for sid, cat in rows])

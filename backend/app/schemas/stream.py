@@ -12,6 +12,8 @@ class StreamStart(BaseModel):
     interval_sec: float = Field(default=5.0, gt=0, le=600)
     # None 이면 정지할 때까지 돈다
     limit: int | None = Field(default=None, ge=1, le=10000)
+    # 이 공정들로만 보낸다. 비우면 전 공정. 시연에서 작업자 화면은 자기 담당 공정만 넣는다
+    process_ids: list[int] | None = None
 
 
 class StreamStatusOut(BaseModel):

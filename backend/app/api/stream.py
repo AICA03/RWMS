@@ -38,7 +38,7 @@ def start(
     body: StreamStart, _who: Annotated[CurrentUser, Depends(current_user)]
 ) -> StreamStatusOut:
     try:
-        return _out(runner.start(body.interval_sec, body.limit))
+        return _out(runner.start(body.interval_sec, body.limit, body.process_ids))
     except RuntimeError as e:
         raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
 
