@@ -6,7 +6,8 @@
 - 러너는 프로세스에 하나다. 시작하면 돌고, 정지하거나 `limit` 만큼 판정하면 멈춘다.
 - 샘플 순서는 시드 42 로 섞되 **3건에 1건은 정상(Good)** 이 오게 끼운다. 원본은 정상이 20%뿐이라
   그대로 흘리면 결함만 이어져 시연이 단조롭다. 이 비율은 시연용이지 현장 비율이 아니다.
-- 공정은 6공정에 라운드로빈이다 (설계서 8장 — Intel 데이터에 공정 개념이 없다).
+- 공정은 시드 고정 무작위다. 라운드로빈(6)과 정상 간격(3)이 맞물리면 정상이 A3·B3에만
+  떨어져 다른 공정 담당자는 정상을 한 번도 못 본다 (2026-09-29에 실제로 겪음).
 - 입력 소스 어댑터(FR-12)는 MVP 이후다 (노션 9/17 Q5). 실카메라로 바꿀 때 이 파일을 어댑터로 교체한다.
 """
 
@@ -104,13 +105,14 @@ class StreamRunner:
             if not rows or not procs:
                 raise RuntimeError("샘플이나 공정이 없다. seed.py · load_intel.py 를 먼저 돌린다")
             sample_ids = demo_order([(sid, cat) for sid, cat in rows])
+            proc_rng = random.Random(SHUFFLE_SEED + 1)
 
             i = 0
             while not self._stop.is_set():
                 if self.status.limit is not None and self.status.judged >= self.status.limit:
                     break
                 sample_id = sample_ids[i % len(sample_ids)]
-                process_id = procs[i % len(procs)]
+                process_id = proc_rng.choice(procs)
                 i += 1
                 with SessionLocal() as db:
                     sample = db.get(WeldSample, sample_id)
