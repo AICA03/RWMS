@@ -1279,6 +1279,23 @@ window.__API = (function(){
         if (list.length) api.refreshStatus(); };
       x.send();
     }, 1000);
+    if (api.user.role === 'admin'){
+      var knownCalls = {}; Object.keys(callBy).forEach(function(k){ knownCalls[callBy[k].call_id] = true; });
+      setInterval(function(){
+        var x = new XMLHttpRequest(); x.open('GET', '/api/calls', true);
+        x.onload = function(){ if (x.status !== 200) return; var list; try { list = JSON.parse(x.responseText); } catch(e){ return; }
+          list.forEach(function(c){ if (knownCalls[c.call_id] || !c.inspection_id) return; knownCalls[c.call_id] = true;
+            var id = 'W-'+c.inspection_id, have = RECORDS.some(function(r){ return r.id === id; });
+            if (!have){ var g = xhr('GET', '/api/inspections/'+c.inspection_id); if (g.status !== 200) return; RECORDS.unshift(api.toRecord(g.json)); }
+            var call = { by: users[c.requested_by] || ('#'+c.requested_by), at: kst(c.requested_at).join(' '), _id: c.call_id, seen: !!c.seen_at };
+            if (window.prototypeReceiveAdminCall) window.prototypeReceiveAdminCall({ id: id, callAdmin: call });
+            else RECORDS.forEach(function(r){ if (r.id === id) r.callAdmin = call; });
+            if (window.renderAdminCallNotifications) window.renderAdminCallNotifications();
+            console.log('[v80-api] 관리자 호출 도착', id, call.by);
+          }); };
+        x.send();
+      }, 3000);
+    }
     document.addEventListener('DOMContentLoaded', function(){
       var sel = document.getElementById('demoArrive'); if (!sel) return;
       sel.innerHTML = '<option value="">시연 · 새 결과 도착 ▾</option>'
@@ -2896,6 +2913,7 @@ body.admin-mode #hCall{display:none!important}
  }
  if(channel)channel.onmessage=e=>receive(e.data);
  window.prototypeSendAdminCall=r=>{if(window.AUTH_USER?.role==='worker'&&channel)channel.postMessage(r);};
+ window.prototypeReceiveAdminCall=receive; // v82-api: 백엔드 폴링이 관리자에게 호출을 넣는 입구
 })();
 </script>
 
