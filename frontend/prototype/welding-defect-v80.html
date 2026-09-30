@@ -1240,7 +1240,18 @@ window.__API = (function(){
   api.streamStart = function(interval, limit){ var body = {interval_sec: interval, limit: limit}; if (api.user && api.user.role !== 'admin') body.process_ids = api.user._pids || []; var x = xhr('POST', '/api/stream/start', body); if (x.status === 409) alert('이미 도착 시뮬레이션이 돌고 있습니다. 먼저 정지하세요.'); else if (x.status !== 200) alert('스트림 시작 실패 ('+x.status+')'); api.refreshStatus(); };
   api.streamStop = function(){ var x = xhr('POST', '/api/stream/stop'); if (x.status !== 200) alert('정지 실패 ('+x.status+')'); api.refreshStatus(); };
   // 드롭다운 값 → 동작. 목 시절 항목(ng1·hold·ok·other)은 API 모드에서 쓰지 않는다
-  api.demoSelect = function(v){ if (v === 'start10') api.streamStart(10, 30); else if (v === 'start30') api.streamStart(30, 20); else if (v === 'start5') api.streamStart(5, 12); else if (v === 'stop') api.streamStop(); };
+  // 촬영용 단건 도착 (09-30): 실제 모델을 거쳐 내 담당 공정으로 1건. 사진 5장 모두 기대대로 판정되는 샘플만 골라 뒀다
+  api.DEMO_OK = ['13_good_weld_butt/12-31-22-0018-00','13_good_weld_butt/12-31-22-0019-00','1_good_weld_1_02-09-23_Fe410/04-01-23-0001-00','1_good_weld_1_02-09-23_Fe410/04-01-23-0002-00'];
+  api.DEMO_NG = ['7_spatter/12-31-22-0001-09','porosity_weld_10_10-30-22_plane_plate/10-30-22-0161-03','13_undercut_1_03-20-23_BSK46/04-03-23-0001-05','14_overlap_2_03-22-23_Fe410/04-01-23-0001-06','14_burn_through/12-31-22-0003-02','10_crater_cracks_7_03-20-23_Fe410/04-03-23-0010-11','lack_of_fusion_10_11-21-22_butt/11-21-22-0161-07','7_spatter/12-31-22-0002-09','porosity_weld_10_10-30-22_plane_plate/10-30-22-0162-03','5_burn_through/12-31-22-0001-02'];
+  api.arriveOne = function(kind){
+    var list = kind === 'ok' ? api.DEMO_OK : api.DEMO_NG, key = 'wd_demo_' + kind;
+    var n = 0; try { n = +(sessionStorage.getItem(key) || 0); sessionStorage.setItem(key, String(n + 1)); } catch(e){}
+    var pids = (api.user && api.user.role !== 'admin' && api.user._pids && api.user._pids.length) ? api.user._pids : Object.keys(procs).map(Number);
+    var body = { sample_id: list[n % list.length], image_no: n % 5, process_id: pids[n % pids.length] };
+    var x = xhr('POST', '/api/inspections', body);
+    if (x.status !== 201) alert('도착 실패 ('+x.status+')');
+  };
+  api.demoSelect = function(v){ if (v === 'arrive_ok') api.arriveOne('ok'); else if (v === 'arrive_ng') api.arriveOne('ng'); else if (v === 'start10') api.streamStart(10, 30); else if (v === 'start30') api.streamStart(30, 20); else if (v === 'start5') api.streamStart(5, 12); else if (v === 'stop') api.streamStop(); };
   api.refreshStatus = function(){
     var el = document.getElementById('apiStreamStatus'); if (!el) return;
     var x = new XMLHttpRequest(); x.open('GET', '/api/stream/status', true);
@@ -1275,6 +1286,10 @@ window.__API = (function(){
         // 한 번에 10건 넘게 오면 새 도착이 아니라 DB 가 바뀐 것(시연 이력 재생성 등) — 팝업을 퍼붓지 말고 새로 읽는다
         if (list.length >= 10){ console.log('[v80-api] 판정 '+list.length+'건이 한꺼번에 — DB 가 바뀌어 새로고침'); location.reload(); return; }
         list.sort(function(a, b){ return a.inspection_id - b.inspection_id; });
+        // 도착 건의 TASK 는 로드 때 받은 taskBy 에 없다 — 확인 처리(api.ack)가 task_id 를 써야 하니 여기서 채운다 (09-30 촬영 중 발견)
+        if (list.some(function(it){ return it.status !== 'NORMAL'; })){
+          (xhr('GET', '/api/tasks').json || []).forEach(function(t){ if (!taskBy[t.inspection_id]) taskBy[t.inspection_id] = t; });
+        }
         list.forEach(function(it, i){ api.maxId = Math.max(api.maxId, it.inspection_id); var rec = api.toRecord(it);
           setTimeout(function(){ if (window.__pushRecord) window.__pushRecord(rec); }, i * 500); });
         if (list.length) api.refreshStatus(); };
@@ -1300,6 +1315,8 @@ window.__API = (function(){
     document.addEventListener('DOMContentLoaded', function(){
       var sel = document.getElementById('demoArrive'); if (!sel) return;
       sel.innerHTML = '<option value="">시연 · 새 결과 도착 ▾</option>'
+        + '<option value="arrive_ok">▶ 정상 1건 도착</option>'
+        + '<option value="arrive_ng">▶ 결함 1건 도착</option>'
         + '<option value="start10">▶ 시작 — 10초마다 1건 (30건)</option>'
         + '<option value="start30">▶ 시작 — 30초마다 1건 (20건)</option>'
         + '<option value="start5">▶ 빠르게 — 5초마다 1건 (12건)</option>'
