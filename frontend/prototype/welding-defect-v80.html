@@ -2014,6 +2014,14 @@ var PAST = {
   // 시연: 새 결과 도착 → 큐 뒤에 추가 + 알림음 + 배너. 보고 있는 화면은 바꾸지 않음
   // v80-api: 백엔드가 있으면 스트림 시뮬레이션(4초 간격 3건)을 켜고, 도착은 폴링이 __pushRecord 로 올린다
   // 브라우저는 사용자가 한 번 클릭하기 전엔 소리를 막는다. 첫 조작 때 오디오를 깨워 둔다
+  // 로그인하면 문서가 새로고침되는데, 새 문서는 사용자 조작이 없어 브라우저가 소리를 막는다(관리자 호출 알림음도 같다).
+  // 첫 클릭 전까지 안내를 띄운다 — 2026-09-30 "관리자 탭에서 알림음이 안 울린다" 원인
+  if (window.__API && window.__API.on && !(navigator.userActivation && navigator.userActivation.hasBeenActive)){
+    var tip = document.createElement('div'); tip.id = 'audioTip'; tip.textContent = '🔔 화면을 한 번 클릭하면 알림음이 켜집니다';
+    tip.style.cssText = 'position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#1f2733; color:#e5e7eb; border:1px solid #4c8dff; border-radius:8px; padding:10px 16px; font-size:14px; z-index:9999; box-shadow:0 8px 24px #0008; pointer-events:none;';
+    document.body.appendChild(tip);
+    ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ tip.remove(); }, { once: true, capture: true }); });
+  }
   ['click', 'keydown', 'touchstart'].forEach(function(ev){
     document.addEventListener(ev, function prime(){
       try { var AC = window.AudioContext || window.webkitAudioContext; if (AC){ beep.ac = beep.ac || new AC(); beep.ac.resume();
