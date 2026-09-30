@@ -1971,6 +1971,9 @@ var PAST = {
     if (rec(r.id)) return;
     r.model = r.st; RECORDS.unshift(r);
     try { labelDemo(); } catch(e){}
+    // 도착 날짜가 이력 필터·통계 기준일보다 뒤면 넓힌다 — 아니면 탭을 옮겨도 새로고침 전까지 안 보인다
+    var fT = $('fTo'); if (fT && r.date > fT.value) fT.value = r.date;
+    if (window.prototypeBumpDate) window.prototypeBumpDate(r.date);
     var mine = inScope(r);
     console.log('[v80-api] 도착', r.id, r.st, r.line + r.proc, mine ? '담당' : '담당 외', '오디오:', beep.ac ? beep.ac.state : '없음');
     if (!mine){ alertLine(r.id + ' ' + where(r) + ' 도착 — 담당 외 공정이라 이 계정에는 알림 없음'); return; }
@@ -2287,8 +2290,11 @@ e.stopImmediatePropagation();const row=t.closest('[data-go]');const hist=t.close
 const colors={ok:'#65d69a',ng:'#ff8077',hold:'#efb858',total:'#c5c0ff'};const names={ok:'정상',ng:'결함',hold:'판단 보류',total:'전체 판정'};const bgs={ok:'#1d3026',ng:'#352522',hold:'#332c1f'};
 const today=new Date();today.setHours(12,0,0,0);const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const shiftDate=(d,n)=>{const copy=new Date(d);copy.setDate(copy.getDate()+n);return copy;};
 // 시연 기준일 = 목 데이터의 마지막 날짜. 관리자·작업자가 같은 기준을 쓴다.
-const allDates=RECORDS.map(r=>r.date).sort(),spanFrom=allDates[0],demoDate=allDates[allDates.length-1];
-const demoDay=new Date(demoDate+'T12:00:00');
+let allDates=RECORDS.map(r=>r.date).sort(),spanFrom=allDates[0],demoDate=allDates[allDates.length-1];
+let demoDay=new Date(demoDate+'T12:00:00');
+// v80-api: 스트림 도착이 기준일보다 뒤면(자정을 넘겼거나 시연 이력이 어제 것이면) 기준일을 옮기고 다시 그린다.
+// 안 옮기면 새로고침 전까지 '오늘 작업'·결함 차트·이력 필터에 새 판정이 안 잡힌다 (2026-09-30 보고)
+window.prototypeBumpDate=function(d){if(!d||d<=demoDate)return;demoDate=d;demoDay=new Date(d+'T12:00:00');to=demoDate;if($('dashTo'))$('dashTo').value=to;if($('defectPeriod')&&$('defectPeriod').value!=='custom')defectPreset();if(window.prototypeStatScope)window.prototypeStatScope();};
 const shiftOK=r=>{if(shift==='all')return true;const h=+String(r.time||'12:00').slice(0,2),isDay=h>=6&&h<18;return shift==='day'?isDay:!isDay;};
 const dayList=(a,b)=>{const out=[];let d=new Date(a+'T12:00:00');const z=new Date(b+'T12:00:00');while(d<=z&&out.length<400){out.push(iso(d));d=shiftDate(d,1);}return out;};
 let shift='all',from=spanFrom,to=demoDate;
