@@ -411,6 +411,7 @@ body .topnav .navitem[aria-current=page],body .topnav>#navDashboard[aria-current
 <style id="v19-arrive">
 #ovArrive>.box{--hz:#e5262d;width:560px;background:var(--surface-soft);border:4px solid var(--hz);border-radius:10px;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--hz) 28%,transparent),0 20px 80px #0009}
 #ovArrive.hold>.box{--hz:#f7c21b}
+#ovArrive.call>.box{--hz:#4c8dff}
 #ovArrive .hz-head{display:flex;align-items:center;gap:14px;padding:18px 22px;background:var(--hz);color:#111}
 #ovArrive .hz-head b{font-size:26px;font-weight:800;letter-spacing:.04em}#ovArrive .hz-head i{font-style:normal;font-size:24px;line-height:1}
 #ovArrive .hz-head #arTime{font-size:16px;font-weight:600;margin-left:auto}
@@ -767,8 +768,8 @@ body .topnav .navitem[aria-current=page],body .topnav>#navDashboard[aria-current
   <div class="hz-body">
     <div class="hz-row"><span>작업</span><span class="mono" id="arId"></span></div>
     <div class="hz-row"><span>라인 · 공정</span><span id="arWhere" style="font-size:20px; font-weight:700;"></span></div>
-    <div class="hz-row"><span>검출 결함</span><span id="arDefects"></span></div>
-    <div style="font-size:14px; color:var(--muted);">TASK에 추가됨 · 보던 화면은 유지됩니다 (작성 중인 조치는 저장 후 이동)</div>
+    <div class="hz-row"><span id="arDefLabel">검출 결함</span><span id="arDefects"></span></div>
+    <div id="arNote" style="font-size:14px; color:var(--muted);">TASK에 추가됨 · 보던 화면은 유지됩니다 (작성 중인 조치는 저장 후 이동)</div>
   </div>
   <div class="hz-foot"><span style="flex:1;"></span><button type="button" data-close>나중에</button><button type="button" class="go" id="arGo">분석 결과 &rarr;</button></div>
 </div></div>
@@ -2033,7 +2034,8 @@ var PAST = {
     if (!beep.ac || beep.ac.state === 'running') beep(r.st === 'ok' ? 'ok' : 'alert');
     renderLog(); renderNotify(); renderBanner(); renderCard(); renderPopups();
     try { render(); } catch(e){}
-    if (r.st !== 'ok') arrive(r.st, r);
+    var isAdmin = window.AUTH_USER && window.AUTH_USER.role === 'admin';
+    if (r.st !== 'ok' && !isAdmin) arrive(r.st, r); // 관리자는 결함 팝업 대신 호출 팝업만 (arriveCall)
     if (window.prototypeStatScope) window.prototypeStatScope();
   };
   $('demoArrive').addEventListener('change', function(){
@@ -2065,11 +2067,27 @@ var PAST = {
     $('arTitle').textContent = st==='hold' ? '판단 보류' : '결함 검출';
     $('arTime').textContent = r.time + ' 도착';
     $('arId').textContent = r.id; $('arWhere').textContent = where(r);
+    $('arDefLabel').textContent = '검출 결함';
     $('arDefects').textContent = over.map(function(d){ return d+' '+r.p[d]+'%'; }).join(' · ') + (st==='hold' ? ' — 기준 초과 '+over.length+'건, 판단 보류' : '');
+    $('arNote').textContent = 'TASK에 추가됨 · 보던 화면은 유지됩니다 (작성 중인 조치는 저장 후 이동)';
     $('arGo').dataset.id = r.id;
     $('ovArrive').className = 'ov ' + st;
     open('ovArrive');
   }
+  // 관리자 팝업은 결함 검출이 아니라 「관리자 호출」이다 (2026-09-30). 작업자가 호출을 누르면 이 팝업이 뜬다
+  function arriveCall(r){
+    if (!r || !r.callAdmin) return;
+    $('arTitle').textContent = '관리자 호출';
+    $('arTime').textContent = String(r.callAdmin.at || '').slice(11, 16) + ' 호출';
+    $('arId').textContent = r.id; $('arWhere').textContent = where(r);
+    $('arDefLabel').textContent = '호출자';
+    $('arDefects').textContent = r.callAdmin.by || '';
+    $('arNote').textContent = '호출 목록에 추가됨 · 종 알림에서 「확인」으로 접수합니다';
+    $('arGo').dataset.id = r.id;
+    $('ovArrive').className = 'ov call';
+    open('ovArrive');
+  }
+  window.__arriveCall = arriveCall;
   $('arGo').addEventListener('click', function(){ close('ovArrive'); window.prototypeOpen(this.dataset.id); });
   // 로그인 후 진입: 작업자 = 담당 공정 큐 맨 앞(없으면 최신 담당 건), 관리자 = 통계
   window.AUTH_HOOKS.push(function(){
@@ -2909,6 +2927,7 @@ body.admin-mode #hCall{display:none!important}
   if(existing?.callAdmin?.at===r.callAdmin.at&&!existing.callAdmin.demo)return;
   if(existing)existing.callAdmin=r.callAdmin;else RECORDS.unshift(r);
   window.dispatchEvent(new Event('prototype-admin-call'));
+  if(window.__arriveCall)window.__arriveCall(existing||r); // v82-api: 관리자에게 호출 팝업
   if(context?.state==='running'){const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);source.start();}
  }
  if(channel)channel.onmessage=e=>receive(e.data);
