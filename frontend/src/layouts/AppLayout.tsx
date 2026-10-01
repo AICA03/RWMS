@@ -1,82 +1,232 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { getSession, logout } from '../auth/session'
-import { RECORDS } from '../mocks/records'
-import styles from './AppLayout.module.css'
-
-// 좌측 메뉴. 노하우·보고서는 프로토타입(v9)과 같이 아직 진입 불가.
-const MENU = [
-  { to: '/dashboard', label: '대시보드' },
-  { to: '/result', label: '분석 결과' },
-  { to: '/history', label: '판정 이력' },
-  { to: '/knowhow', label: '노하우', disabled: true },
-  { to: '/report', label: '보고서', badge: '3차', disabled: true },
-]
+import { logout, useSession } from '../auth/session'
+import { usePreview } from '../v82/PreviewContext'
+import { DemoArrival } from '../v82/DemoArrival'
+import { Notifications } from '../v82/Notifications'
 
 export default function AppLayout() {
-  const navigate = useNavigate()
-  const user = getSession()
-  const unread = RECORDS.filter((r) => r.notify && !r.read).length
-
-  const onLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
+  const { user } = useSession(),
+    navigate = useNavigate(),
+    preview = usePreview()
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [notifying, setNotifying] = useState(false)
+  const manager = user?.role === 'MANAGER'
+  const account = preview.data?.users.find((u) => u.no === user?.login_id)
+  const calls =
+    preview.data?.records.filter((r) =>
+      manager
+        ? r.callAdmin && !r.callAdmin.completed && !preview.ack.includes(r.id)
+        : r.model !== 'ok' &&
+          !r.memo &&
+          account?.scope?.[r.line[0]]?.includes(r.proc),
+    ) ?? []
+  async function signOut() {
+    setBusy(true)
+    setError('')
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '로그아웃하지 못했습니다.')
+    } finally {
+      setBusy(false)
+    }
   }
-
   return (
-    <div className={styles.shell}>
-      <header className={styles.topbar}>
-        <span className={styles.brand} aria-label="용접 품질 관리" />
-        <div className={styles.topbarRight}>
-          <span>{user?.name}</span>
-          <button
-            type="button"
-            className={styles.bell}
-            aria-label={`알림 ${unread}건`}
+    <div className={`v82-app ${manager ? 'admin-mode' : ''}`}>
+      <div id="shell">
+        <div id="frame">
+          <header
+            className="topbar"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexShrink: 0,
+            }}
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-            </svg>
-            <span className={styles.badge}>{unread}</span>
-          </button>
-          <button type="button" className={styles.logout} onClick={onLogout}>
-            로그아웃
-          </button>
-        </div>
-      </header>
-
-      <div className={styles.body}>
-        <nav className={styles.sidebar} aria-label="주 메뉴">
-          {MENU.map((m) =>
-            m.disabled ? (
-              <span key={m.to} className={styles.navDisabled}>
-                {m.label}
-                {m.badge && <small>{m.badge}</small>}
-              </span>
-            ) : (
-              <NavLink
-                key={m.to}
-                to={m.to}
-                className={({ isActive }) =>
-                  isActive ? `${styles.nav} ${styles.navActive}` : styles.nav
-                }
+            <div className="brand">
+              <svg
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {m.label}
+                <path d="M3 26h26v3H3z" />
+                <rect
+                  x="12"
+                  y="6"
+                  width="8"
+                  height="6"
+                  rx="1.2"
+                  fill="var(--bg)"
+                />
+                <path d="M16 12v4l3 3M17.5 20.5l3-3M19 19l2 2M9 25v-3h7l3 3" />
+                <g stroke="#f2c777" strokeWidth="1.5">
+                  <path d="M23 18.5l1-1.5M24 21h2M22.5 23l1 1.5" />
+                </g>
+              </svg>
+              <span>용접 품질 관리</span>
+            </div>
+            <nav className="topnav" aria-label="주 메뉴">
+              <NavLink className="navitem" to="/result">
+                분석 결과
               </NavLink>
-            ),
-          )}
-        </nav>
-        <main className={styles.main}>
-          <Outlet />
-        </main>
+              <NavLink className="navitem" to="/history">
+                판정 이력
+              </NavLink>
+              <NavLink className="navitem" to="/dashboard">
+                통계
+              </NavLink>
+              <span className="navitem" aria-disabled="true">
+                노하우
+              </span>
+              <span className="navitem" aria-disabled="true">
+                보고서 <small>3차</small>
+              </span>
+              {manager && (
+                <NavLink className="navitem" to="/workers">
+                  근무자 관리
+                </NavLink>
+              )}
+            </nav>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 18,
+                fontSize: 16,
+                color: 'var(--secondary)',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              <DemoArrival />
+              <span
+                id="userName"
+                style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+              >
+                <span style={{ color: 'var(--ink)' }}>{user?.name}</span>
+                <span className="mono">{user?.login_id}</span>
+                <span
+                  style={{
+                    border: '1px solid var(--border)',
+                    padding: '2px 8px',
+                    fontSize: 15,
+                  }}
+                >
+                  {manager
+                    ? '관리자 · 전체'
+                    : account?.scope
+                      ? Object.entries(account.scope)
+                          .map(
+                            ([line, procs]) =>
+                              line + '라인 ' + procs.join('·') + '공정',
+                          )
+                          .join(' / ')
+                      : '작업자'}
+                </span>
+              </span>
+              <button
+                id="bell"
+                type="button"
+                aria-expanded={notifying}
+                aria-controls="notify"
+                onClick={() => setNotifying(!notifying)}
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  border: 0,
+                  padding: 0,
+                  background: 'transparent',
+                  color: 'inherit',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 700,
+                    letterSpacing: '.02em',
+                  }}
+                >
+                  TASK
+                </span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#bcbcbb"
+                  strokeWidth="1.6"
+                >
+                  <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
+                </svg>
+                {calls.length > 0 && (
+                  <span
+                    id="badge"
+                    style={{
+                      position: 'absolute',
+                      top: -5,
+                      right: -7,
+                      minWidth: 15,
+                      height: 15,
+                      padding: '0 3px',
+                      background: '#ff8077',
+                      color: '#222d3b',
+                      borderRadius: 8,
+                      fontSize: 15,
+                      fontWeight: 700,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {calls.length}
+                  </span>
+                )}
+              </button>
+              <button
+                id="logoutBtn"
+                type="button"
+                onClick={signOut}
+                disabled={busy}
+              >
+                {busy ? '로그아웃 중…' : '로그아웃'}
+              </button>
+            </div>
+          </header>
+          {error && <p role="alert">{error}</p>}
+          <main className="workspace">
+            <div className="back-row">
+              <button
+                className="back-button"
+                onClick={() => navigate(-1)}
+                aria-label="이전 화면으로 돌아가기"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                >
+                  <path d="m12 5-7 7 7 7M5 12h15" />
+                </svg>
+                돌아가기
+              </button>
+            </div>
+            <Outlet />
+          </main>
+          {notifying && <Notifications close={() => setNotifying(false)} />}
+        </div>
       </div>
     </div>
   )

@@ -1,27 +1,85 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
+import { homePath, refreshSession, useSession } from './auth/session'
 import AppLayout from './layouts/AppLayout'
-import DashboardPage from './pages/DashboardPage'
-import HistoryPage from './pages/HistoryPage'
 import LoginPage from './pages/LoginPage'
-import ResultPage from './pages/ResultPage'
+import AdminDashboard from './v82/AdminDashboard'
+import { PreviewProvider } from './v82/PreviewContext'
+import './v82/v82.css'
+import AnalysisPage from './v82/AnalysisPage'
+import HistoryPage from './v82/HistoryPage'
+import WorkerDashboard from './v82/WorkerDashboard'
+import WorkersPage from './v82/WorkersPage'
 
-// 화면 이동 규칙: 로그인 성공 → /dashboard, 미로그인 → /login, 메뉴 클릭 → 해당 경로.
+function Home() {
+  const { user } = useSession()
+  return <Navigate to={user ? homePath(user) : '/login'} replace />
+}
+function SessionRoutes() {
+  const { phase, message, user } = useSession()
+  useEffect(() => {
+    void refreshSession()
+  }, [])
+  if (phase === 'checking')
+    return (
+      <main className="session-state" role="status">
+        로그인 상태를 확인하고 있습니다.
+      </main>
+    )
+  if (phase === 'error')
+    return (
+      <main className="session-state">
+        <h1>서버 연결을 확인해 주세요</h1>
+        <p role="alert">{message}</p>
+        <button type="button" onClick={() => void refreshSession()}>
+          다시 시도
+        </button>
+      </main>
+    )
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Home />} />
+          <Route path="result" element={<AnalysisPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route
+            path="dashboard"
+            element={
+              <>
+                {user?.role === 'MANAGER' ? (
+                  <AdminDashboard />
+                ) : (
+                  <WorkerDashboard />
+                )}
+              </>
+            }
+          />
+          <Route element={<RequireAuth managerOnly />}>
+            <Route path="workers" element={<WorkersPage />} />
+          </Route>
+          <Route
+            path="*"
+            element={
+              <section className="page-placeholder">
+                <h1>페이지를 찾을 수 없습니다</h1>
+                <a href="/">첫 화면으로 이동</a>
+              </section>
+            }
+          />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route element={<RequireAuth />}>
-          <Route element={<AppLayout />}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/result" element={<ResultPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-          </Route>
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <PreviewProvider>
+        <SessionRoutes />
+      </PreviewProvider>
     </BrowserRouter>
   )
 }
