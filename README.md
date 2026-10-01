@@ -17,7 +17,7 @@
 | 1 | [CONVENTION.md](CONVENTION.md) | 커밋·브랜치·데이터·코드·실험 규칙 |
 | 2 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적·범위·데이터·성공 기준 |
 | 3 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조·Agent·채널 설계 |
-| 4 | [HANDOFF.md](HANDOFF.md) | 최근 진행 상황 |
+| 4 | `HANDOFF_*.md` — [HANDOFF_KKS.md](HANDOFF_KKS.md) (DB·백엔드·문서) · [HANDOFF_SSW.md](HANDOFF_SSW.md) (분류기·오디오/센서) | 최근 진행 상황. 운영 방식은 [HANDOFF.md](HANDOFF.md) |
 
 ---
 
@@ -121,11 +121,21 @@ python work/detect_curve.py --epochs 100
 pytest -q
 ```
 
-포매터와 린터를 함께 돌린다.
+포매터와 린터를 함께 돌린다. 설정은 `pyproject.toml`, 규칙 설명은
+[CODE_STYLE.md](CODE_STYLE.md).
 
 ```bash
-ruff format . && ruff check .
+ruff format . && ruff check . --fix
 ```
+
+프론트엔드는 따로 돈다.
+
+```bash
+cd frontend && npm run format && npm run lint && npm run typecheck
+```
+
+**처음 적용할 때 남의 폴더를 포맷하지 않는다.** 자기 폴더만 한 커밋으로
+(CODE_STYLE.md 6장).
 
 ---
 
@@ -208,14 +218,25 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 | [CONVENTION.md](CONVENTION.md) | 개발 규칙 |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적·범위·데이터 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조 |
-| [HANDOFF.md](HANDOFF.md) | 일일 인수인계 |
+| [HANDOFF.md](HANDOFF.md) | 인수인계 운영 방식. 실제 내용은 `HANDOFF_*.md` (담당자별) |
 | [AGENTS.md](AGENTS.md) | Codex 지침 |
 | [CLAUDE.md](CLAUDE.md) | Claude 지침 |
 | [모델_실험_결과.md](모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
-| [데이터베이스_설계서.md](데이터베이스_설계서.md) | ERD · 테이블 정의서 · CRUD 매트릭스 |
+| [데이터베이스_설계서.md](데이터베이스_설계서.md) | **v1.5 · 11테이블 · 결함 코드 9종** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector. 실행·시드·API는 [backend/README.md](backend/README.md) |
 | [GPU서버_사용법.md](GPU서버_사용법.md) | GIST GPU 서버 접속·실행·복구 |
 
 **정의서·명세서·가이드 등 문서 자료는 저장소에 넣지 않는다.** 노션과 공유
-드라이브로 관리한다. 기준 문서는 `요구사항_정의서_명세서_v2.3_정본.docx`다.
+드라이브로 관리한다.
+
+기준 문서는 두 개다.
+
+| 문서 | 무엇을 정하는가 |
+|---|---|
+| `요구사항_정의서_명세서_v2.3_정본.docx` (2026-09-14) | 데이터 경계(BR-01) · 측정 정의(B-6) · 모델 조건 |
+| `REQUIREMENTS_v2.md` (2026-09-18) | 계정·역할·담당 공정 · TASK · 화면(B-7) · FR/NFR/AIR |
+| `USER_SCENARIOS_v2.md` (2026-09-18) | 화면별 사용자 흐름 US-01~US-17 |
+
+두 기준 문서가 **BR-01과 B-6에서 서로 다르다.** 어느 쪽을 따르는지는
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)의 "확인이 필요한 사항"을 먼저 읽는다.
 
 노션 허브: https://humane-spoon-f29.notion.site/3b01122f259380a992f1e2e5d125ad99

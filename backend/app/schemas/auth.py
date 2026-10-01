@@ -1,0 +1,22 @@
+"""인증 API 의 요청·응답 모양. 화면(S-09 로그인)이 보는 계약이다."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class LoginRequest(BaseModel):
+    login_id: str = Field(min_length=1, max_length=50, description="회사가 발급한 사번")
+    password: str = Field(min_length=1)
+
+
+class UserOut(BaseModel):
+    """로그인한 사람. 비밀번호 해시는 절대 내보내지 않는다."""
+
+    user_id: int
+    login_id: str
+    name: str
+    org: str | None = None
+    role: str
+    # 세션에 실린 담당 공정. app_user 의 현재 값이 아니라 로그인 시점 값이다 (설계서 3.11)
+    process_ids: list[int]
