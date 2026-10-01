@@ -1,0 +1,139 @@
+"""인증 API 테스트 공통 준비.
+
+로컬 PostgreSQL(`DATABASE_URL`)을 그대로 쓴다. smoke_test.py 와 같은 방식이다.
+테스트 계정은 매번 만들고 끝나면 지운다. 시드 계정은 건드리지 않는다.
+"""
+
+from __future__ import annotations
+
+import secrets
+import sys
+from pathlib import Path
+
+import bcrypt
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import delete, select
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.db.models import (  # noqa: E402
+    ActionRecord,
+    AppUser,
+    Inspection,
+    InspectionDefect,
+    Knowhow,
+    Process,
+    SupervisorCall,
+    Task,
+    UserSession,
+    WeldSample,
+)
+from app.db.session import SessionLocal  # noqa: E402
+from app.main import create_app  # noqa: E402
+
+
+@pytest.fixture()
+def client() -> TestClient:
+    return TestClient(create_app())
+
+
+@pytest.fixture()
+def worker():
+    """담당 공정이 두 개인 작업자 계정. 비밀번호는 무작위다."""
+    login_id = "test_" + secrets.token_hex(4)
+    password = secrets.token_urlsafe(9)
+    pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+    with SessionLocal() as s:
+        procs = list(s.scalars(select(Process.process_id).order_by(Process.process_id)))
+        assert len(procs) >= 2, "시드가 없다. scripts/seed.py 를 먼저 돌린다"
+        user = AppUser(
+            login_id=login_id,
+            password_hash=pw_hash,
+            name="테스트 작업자",
+            role="WORKER",
+            process_ids=procs[:2],
+        )
+        s.add(user)
+        s.commit()
+        info = {
+            "login_id": login_id,
+            "password": password,
+            "user_id": user.user_id,
+            "process_ids": procs[:2],
+        }
+    yield info
+    with SessionLocal() as s:
+        s.execute(delete(UserSession).where(UserSession.user_id == info["user_id"]))
+        s.execute(delete(AppUser).where(AppUser.user_id == info["user_id"]))
+        s.commit()
+
+
+@pytest.fixture()
+def people():
+    """담당 작업자(공정 0) · 타공정 작업자(공정 3) · 관리자. 끝나면 만든 행 전부 삭제.
+
+    `people["inspections"]` 에 테스트가 만든 판정 id 를 넣어 두면 같이 지운다.
+    """
+    pw = secrets.token_urlsafe(9)
+    pw_hash = bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
+    with SessionLocal() as s:
+        procs = list(s.scalars(select(Process.process_id).order_by(Process.process_id)))
+        assert len(procs) >= 4, "시드가 없다. scripts/seed.py 를 먼저 돌린다"
+        users = {
+            "worker": AppUser(
+                login_id="ta_w_" + secrets.token_hex(3),
+                password_hash=pw_hash,
+                name="담당",
+                role="WORKER",
+                process_ids=[procs[0]],
+            ),
+            "other": AppUser(
+                login_id="ta_o_" + secrets.token_hex(3),
+                password_hash=pw_hash,
+                name="타공정",
+                role="WORKER",
+                process_ids=[procs[3]],
+            ),
+            "manager": AppUser(
+                login_id="ta_m_" + secrets.token_hex(3),
+                password_hash=pw_hash,
+                name="관리자",
+                role="MANAGER",
+                process_ids=[],
+            ),
+        }
+        s.add_all(users.values())
+        s.commit()
+        sample_id = s.scalar(select(WeldSample.sample_id).order_by(WeldSample.sample_id).limit(1))
+        ctx = {
+            "pw": pw,
+            "ids": {k: u.user_id for k, u in users.items()},
+            "logins": {k: u.login_id for k, u in users.items()},
+            "p_mine": procs[0],
+            "p_other": procs[3],
+            "sample_id": sample_id,
+            "inspections": [],
+        }
+    yield ctx
+    with SessionLocal() as s:
+        uids = list(ctx["ids"].values())
+        iids = ctx["inspections"]
+        s.execute(delete(SupervisorCall).where(SupervisorCall.requested_by.in_(uids)))
+        s.execute(delete(Knowhow).where(Knowhow.author_id.in_(uids)))
+        s.execute(delete(ActionRecord).where(ActionRecord.inspection_id.in_(iids)))
+        s.execute(delete(Task).where(Task.inspection_id.in_(iids)))
+        s.execute(delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(iids)))
+        s.execute(delete(Inspection).where(Inspection.inspection_id.in_(iids)))
+        s.execute(delete(UserSession).where(UserSession.user_id.in_(uids)))
+        s.execute(delete(AppUser).where(AppUser.user_id.in_(uids)))
+        s.commit()
+
+
+def login_as(people, who: str) -> TestClient:
+    c = TestClient(create_app())
+    r = c.post(
+        "/api/auth/login", json={"login_id": people["logins"][who], "password": people["pw"]}
+    )
+    assert r.status_code == 200, r.text
+    return c

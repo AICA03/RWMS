@@ -23,7 +23,7 @@ _작성 2026-08-26 · 저장소 루트 배치 2026-09-09 · 초안 원본: `문�
 
 ```
 작업 시작 전 프로젝트 루트의 CONVENTION.md, PROJECT_CONTEXT.md,
-ARCHITECTURE.md, README.md, HANDOFF.md를 확인할 것.
+ARCHITECTURE.md, README.md, HANDOFF_*.md를 확인할 것.
 
 지정된 작업 범위를 벗어난 파일은 수정하지 말 것.
 문서와 실제 코드가 다르면 임의로 판단하지 말고 차이를 먼저 보고할 것.
@@ -100,7 +100,7 @@ __pycache__/
 
 | 규칙 | 근거 |
 |---|---|
-| **Intel 데이터셋을 공개 저장소·공개 URL에 재배포하지 않는다** | Intel Research Use License. 비공개 연산 환경 복제는 허용 (BR-01, v2.3) |
+| **Intel 데이터셋을 공개 저장소·공개 URL에 재배포하지 않는다** | Intel Research Use License. 비공개 연산 환경 복제는 허용 (BR-01, v2.3). **[확인 필요] `REQUIREMENTS_v2.md`의 BR-01은 `git·클라우드 등 외부에 올리지 않는다`로 더 좁다 — PROJECT_CONTEXT "두 원본 문서가 서로 다른 지점" 참조** |
 | **상업적 목적으로 사용하지 않는다** | 위와 동일 |
 | **LLM 프롬프트에 원본 데이터 파일을 첨부하지 않는다** | 위와 동일 |
 | **학습·검증·시험 분할은 배치(DIRECTORY) 단위로만 한다** | 샘플 단위 무작위 분할은 같은 배치가 나뉘어 데이터 누수가 발생한다 |
@@ -116,14 +116,21 @@ __pycache__/
 
 ### 3.1 스타일
 
+**상세는 [CODE_STYLE.md](CODE_STYLE.md).** 설정은 `pyproject.toml`(파이썬)과
+`frontend/.prettierrc.json`·`.oxlintrc.json`(프론트)에 있다. 규칙을 바꾸려면 설정
+파일을 바꾼다.
+
 | 항목 | 규칙 |
 |---|---|
-| 포매터 | `ruff format` (커밋 전 실행) |
-| 린터 | `ruff check` |
-| 타입 힌트 | 공개 함수·메서드에는 붙인다 |
-| 네이밍 | 클래스 `PascalCase`, 함수·변수 `snake_case`, 상수 `UPPER_SNAKE` |
+| 파이썬 — 커밋 전 | `ruff format . && ruff check . --fix` |
+| 프론트 — 커밋 전 | `cd frontend && npm run format && npm run lint && npm run typecheck` |
+| 줄 길이 | 100 (`pyproject.toml`) |
+| 대상 파이썬 | **3.8** — 파드 버전. 모든 모듈에 `from __future__ import annotations` |
+| 타입 힌트 | `backend/app/`·`ml/src/`의 공개 함수·메서드. 일회성 스크립트는 제외 |
+| 네이밍 | 클래스 `PascalCase`, 함수·변수 `snake_case`, 상수 `UPPER_SNAKE`. 테스트 함수명은 한국어 허용 |
 | 주석 | 무엇을 하는지가 아니라 **왜 그렇게 했는지**를 적는다 |
-| 문서화 | 클래스와 공개 메서드에 한 줄 docstring |
+| 문서화 | 모듈 첫 줄 docstring(스크립트는 사용법 포함), 클래스와 공개 메서드에 한 줄 |
+| **적용** | **남의 폴더를 포맷하지 않는다.** 자기 폴더를 한 커밋으로, 이후엔 고치는 파일만 (CODE_STYLE 6장) |
 
 ### 3.2 수정 범위
 

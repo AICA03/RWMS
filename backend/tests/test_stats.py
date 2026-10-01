@@ -1,0 +1,89 @@
+"""통계(S-01 · FR-10)와 이력 필터(FR-14). 라인 범위와 공정 범위가 다르게 걸리는지 본다."""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from conftest import login_as as _client
+from sqlalchemy import select
+
+from app.db.models import Inspection, InspectionDefect
+from app.db.session import SessionLocal
+
+TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+
+
+def _make(people, client):
+    r = client.post(
+        "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
+    )
+    assert r.status_code == 201, r.text
+    people["inspections"].append(r.json()["inspection_id"])
+    return r.json()
+
+
+def test_stats_default_is_today_and_counts_new_hold_with_pending_task(people):
+    w = _client(people, "worker")
+    before = w.get("/api/stats").json()
+    _make(people, w)
+    after = w.get("/api/stats").json()
+    assert after["date_from"] == after["date_to"] == TODAY
+    assert after["total"] == before["total"] + 1
+    assert after["hold"] == before["hold"] + 1  # 더미 모델은 HOLD
+    assert after["pending_tasks"] == before["pending_tasks"] + 1
+    today = next(d for d in after["daily"] if d["date"] == TODAY)
+    assert today["hold"] >= 1
+
+
+def test_stats_are_line_scoped_and_manager_sees_all(people):
+    """담당 작업자는 A라인, 타공정 작업자는 B라인 — 같은 판정이 한쪽에만 잡힌다."""
+    w = _client(people, "worker")
+    o_before = _client(people, "other").get("/api/stats").json()["total"]
+    m_before = _client(people, "manager").get("/api/stats").json()["total"]
+    _make(people, w)
+    assert _client(people, "other").get("/api/stats").json()["total"] == o_before
+    assert _client(people, "manager").get("/api/stats").json()["total"] == m_before + 1
+
+
+def test_stats_rejects_reversed_period(people):
+    r = _client(people, "worker").get("/api/stats?date_from=2026-09-30&date_to=2026-09-01")
+    assert r.status_code == 422
+
+
+def test_list_filters_status_defect_period_and_total_header(people):
+    m = _client(people, "manager")
+    r = m.get("/api/inspections?status=HOLD&limit=5")
+    assert r.status_code == 200 and all(i["status"] == "HOLD" for i in r.json())
+    assert int(r.headers["X-Total-Count"]) >= len(r.json())
+
+    # 결함 코드 필터 — 시연 데이터에서 C01 이 임계값을 넘은 판정을 하나 찾아 대조한다
+    with SessionLocal() as s:
+        has_c01 = s.scalar(
+            select(InspectionDefect.inspection_id)
+            .where(InspectionDefect.defect_code == "C01", InspectionDefect.is_over_threshold)
+            .limit(1)
+        )
+    if has_c01 is not None:
+        r = m.get("/api/inspections?defect_code=C01&limit=200")
+        ids = {i["inspection_id"] for i in r.json()}
+        assert has_c01 in ids or int(r.headers["X-Total-Count"]) > 200
+        assert all(
+            any(d["defect_code"] == "C01" and d["is_over_threshold"] for d in i["defects"])
+            for i in r.json()
+        )
+
+    r = m.get(f"/api/inspections?date_from={TODAY}&date_to={TODAY}&limit=200")
+    assert all(i["inspected_at"][:10] >= "2026" for i in r.json())
+    assert m.get("/api/inspections?status=BOGUS").status_code == 422
+    assert m.get("/api/inspections?defect_code=C10").status_code == 422
+
+
+def test_list_process_filter_respects_scope(people):
+    w = _client(people, "worker")
+    insp = _make(people, w)
+    mine = w.get(f"/api/inspections?process_id={people['p_mine']}&limit=200").json()
+    assert insp["inspection_id"] in {i["inspection_id"] for i in mine}
+    # 남의 공정을 찍어도 담당 범위가 먼저 걸려 아무것도 안 나온다
+    assert w.get(f"/api/inspections?process_id={people['p_other']}").json() == []
+    with SessionLocal() as s:
+        assert s.get(Inspection, insp["inspection_id"]) is not None

@@ -1,0 +1,20 @@
+# 에디터가 같은 규칙으로 저장하게 한다. VS Code·PyCharm·Vim 전부 이 파일을 읽는다.
+# frontend/.editorconfig 와 같은 값이다. 거기서만 지키던 것을 저장소 전체로 넓혔다.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.py]
+indent_size = 4
+
+[*.{ts,tsx,js,json,css,yml,yaml,toml}]
+indent_size = 2
+
+[*.md]
+# 줄 끝 공백 두 칸이 줄바꿈이다. 지우면 안 된다.
+trim_trailing_whitespace = false
