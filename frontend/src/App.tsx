@@ -1,10 +1,85 @@
-function App() {
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import RequireAuth from './auth/RequireAuth'
+import { homePath, refreshSession, useSession } from './auth/session'
+import AppLayout from './layouts/AppLayout'
+import LoginPage from './pages/LoginPage'
+import AdminDashboard from './v82/AdminDashboard'
+import { PreviewProvider } from './v82/PreviewContext'
+import './v82/v82.css'
+import AnalysisPage from './v82/AnalysisPage'
+import HistoryPage from './v82/HistoryPage'
+import WorkerDashboard from './v82/WorkerDashboard'
+import WorkersPage from './v82/WorkersPage'
+
+function Home() {
+  const { user } = useSession()
+  return <Navigate to={user ? homePath(user) : '/login'} replace />
+}
+function SessionRoutes() {
+  const { phase, message, user } = useSession()
+  useEffect(() => {
+    void refreshSession()
+  }, [])
+  if (phase === 'checking')
+    return (
+      <main className="session-state" role="status">
+        로그인 상태를 확인하고 있습니다.
+      </main>
+    )
+  if (phase === 'error')
+    return (
+      <main className="session-state">
+        <h1>서버 연결을 확인해 주세요</h1>
+        <p role="alert">{message}</p>
+        <button type="button" onClick={() => void refreshSession()}>
+          다시 시도
+        </button>
+      </main>
+    )
   return (
-    <main>
-      <h1>FP 프론트엔드</h1>
-      <p>초기 환경입니다. 업무 화면은 아직 구현하지 않았습니다.</p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Home />} />
+          <Route path="result" element={<AnalysisPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route
+            path="dashboard"
+            element={
+              <>
+                {user?.role === 'MANAGER' ? (
+                  <AdminDashboard />
+                ) : (
+                  <WorkerDashboard />
+                )}
+              </>
+            }
+          />
+          <Route element={<RequireAuth managerOnly />}>
+            <Route path="workers" element={<WorkersPage />} />
+          </Route>
+          <Route
+            path="*"
+            element={
+              <section className="page-placeholder">
+                <h1>페이지를 찾을 수 없습니다</h1>
+                <a href="/">첫 화면으로 이동</a>
+              </section>
+            }
+          />
+        </Route>
+      </Route>
+    </Routes>
   )
 }
-
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <PreviewProvider>
+        <SessionRoutes />
+      </PreviewProvider>
+    </BrowserRouter>
+  )
+}

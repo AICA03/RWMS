@@ -1,0 +1,72 @@
+.stage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.brand {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--focus);
+  margin-bottom: 12px;
+}
+.card h1 {
+  font-size: 30px;
+}
+.sub {
+  margin: -8px 0 8px;
+  color: var(--secondary);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--secondary);
+}
+.field input {
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.submit {
+  min-height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 700;
+}
+.submit:hover {
+  background: var(--focus);
+}
+.submit:disabled,
+.field input:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.error {
+  margin: 0;
+  padding: 12px;
+  background: var(--ng-bg);
+  color: var(--ng-text);
+  border-radius: 6px;
+}
+.help {
+  margin: 0;
+  font-size: 14px;
+  color: var(--secondary);
+}
