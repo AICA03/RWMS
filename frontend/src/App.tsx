@@ -11,6 +11,7 @@ import AnalysisPage from './v82/AnalysisPage'
 import HistoryPage from './v82/HistoryPage'
 import WorkerDashboard from './v82/WorkerDashboard'
 import WorkersPage from './v82/WorkersPage'
+import { KnowhowPage, DocumentsPage } from './v82/StageThree'
 
 function Home() {
   const { user } = useSession()
@@ -45,6 +46,7 @@ function SessionRoutes() {
           <Route index element={<Home />} />
           <Route path="result" element={<AnalysisPage />} />
           <Route path="history" element={<HistoryPage />} />
+          <Route path="knowhow" element={<KnowhowPage />} />
           <Route
             path="dashboard"
             element={
@@ -59,6 +61,11 @@ function SessionRoutes() {
           />
           <Route element={<RequireAuth managerOnly />}>
             <Route path="workers" element={<WorkersPage />} />
+            <Route path="reports" element={<DocumentsPage kind="quality" />} />
+            <Route
+              path="handover"
+              element={<DocumentsPage kind="handover" />}
+            />
           </Route>
           <Route
             path="*"
