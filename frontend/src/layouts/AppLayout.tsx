@@ -3,6 +3,8 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/PreviewContext'
 import { DemoArrival } from '../v82/DemoArrival'
+import { StageThreeProvider } from '../v82/StageThree'
+import { isPreview } from '../v82/data'
 import { Notifications } from '../v82/Notifications'
 
 export default function AppLayout() {
@@ -85,12 +87,32 @@ export default function AppLayout() {
               <NavLink className="navitem" to="/dashboard">
                 통계
               </NavLink>
-              <span className="navitem" aria-disabled="true">
-                노하우
-              </span>
-              <span className="navitem" aria-disabled="true">
-                보고서 <small>3차</small>
-              </span>
+              {isPreview() ? (
+                <NavLink className="navitem" to="/knowhow">
+                  노하우
+                </NavLink>
+              ) : (
+                <span className="navitem" aria-disabled="true">
+                  노하우
+                </span>
+              )}
+              {isPreview() && manager ? (
+                <NavLink
+                  className={({ isActive }) =>
+                    'navitem ' +
+                    (isActive || location.pathname === '/handover'
+                      ? 'active'
+                      : '')
+                  }
+                  to="/reports"
+                >
+                  보고서
+                </NavLink>
+              ) : (
+                <span className="navitem" aria-disabled="true">
+                  보고서 <small>3차</small>
+                </span>
+              )}
               {manager && (
                 <NavLink className="navitem" to="/workers">
                   근무자 관리
@@ -223,7 +245,9 @@ export default function AppLayout() {
                 돌아가기
               </button>
             </div>
-            <Outlet />
+            <StageThreeProvider key={user?.login_id}>
+              <Outlet />
+            </StageThreeProvider>
           </main>
           {notifying && <Notifications close={() => setNotifying(false)} />}
         </div>
