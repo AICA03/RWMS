@@ -1,3 +1,5 @@
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useSession } from '../auth/session'
@@ -19,7 +21,7 @@ export default function AnalysisPage() {
     [edit, setEdit] = useState(false),
     [memo, setMemo] = useState<string | undefined>(),
     [judge, setJudge] = useState<string | undefined>(),
-    [notice, setNotice] = useState('')
+    [notice, setNotice] = useNotice()
   const account = preview.data?.users.find((u) => u.no === user?.login_id)
   const rows =
     preview.data?.records.filter(
@@ -141,7 +143,7 @@ export default function AnalysisPage() {
   function save() {
     const verdict = judge ?? record!.memo?.judge
     if (!verdict) {
-      setNotice('판정 결과를 먼저 선택하세요')
+      setNotice('판정 결과를 먼저 선택하세요', 'warning')
       return
     }
     preview.updateRecord(record!.id, {
@@ -157,12 +159,15 @@ export default function AnalysisPage() {
     setEdit(false)
     setMemo(undefined)
     setJudge(undefined)
-    setNotice('저장됨')
+    setNotice('저장되었습니다', 'success')
     if (!edit && pending[0]?.id === record!.id) {
       const next = pending.find((r) => r.id !== record!.id)
       if (next) {
         navigate('/result?inspection_id=' + next.id)
-        setNotice('저장됨 · 다음 대기 건 ' + next.id + '으로 이동')
+        setNotice(
+          '저장되었습니다 · 다음 대기 건 ' + next.id + '으로 이동',
+          'success',
+        )
       }
     }
   }
@@ -257,25 +262,7 @@ export default function AnalysisPage() {
           }
         }}
       />
-      {notice && (
-        <div
-          className="alert show"
-          role="status"
-          style={{
-            position: 'fixed',
-            bottom: 24,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            padding: '12px 24px',
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            zIndex: 150,
-          }}
-          onClick={() => setNotice('')}
-        >
-          {notice}
-        </div>
-      )}
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </>
   )
 }

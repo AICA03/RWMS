@@ -1,3 +1,5 @@
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { apiRequest } from '../api/client'
@@ -46,7 +48,7 @@ function Workers() {
     [clock, setClock] = useState(''),
     [accountOpen, setAccountOpen] = useState(false),
     [shiftOpen, setShiftOpen] = useState(false),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useNotice(),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
   const [shifts, setShifts] = useState<Shift[]>(() => {
@@ -155,7 +157,7 @@ function Workers() {
         setAccountOpen(false)
         setInputs((f) => ({ ...f, wmNo: '', wmName: '', wmPassword: '' }))
         setProcs([])
-        setNotice(account.name + ' 계정을 추가했습니다.')
+        setNotice(account.name + ' 계정을 추가했습니다.', 'success')
       } catch (e) {
         setError(e instanceof Error ? e.message : '계정을 추가하지 못했습니다.')
       } finally {
@@ -227,7 +229,7 @@ function Workers() {
       setDay(date)
       setMonth(date.slice(0, 7))
       setShiftOpen(false)
-      setNotice('근무 예정을 저장했습니다.')
+      setNotice('근무 예정을 저장했습니다.', 'success')
     }
   }
   const fields = Object.fromEntries(
@@ -247,7 +249,7 @@ function Workers() {
     children: shiftOpen ? error : '',
     role: 'alert',
   } as never
-  fields.wmStatus = { children: notice, role: 'status' } as never
+  fields.wmStatus = { children: '', role: 'status' } as never
   return (
     <>
       <ReferenceView
@@ -322,6 +324,7 @@ function Workers() {
           }
         }}
       />
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </>
   )
 }

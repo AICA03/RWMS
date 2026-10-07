@@ -1,3 +1,5 @@
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useSession } from '../auth/session'
@@ -25,7 +27,7 @@ export default function HistoryPage() {
       fJudge: params.get('judge') ?? '전체',
     }),
     [selection, setSelection] = useState<Record<string, boolean>>({}),
-    [notice, setNotice] = useState('')
+    [notice, setNotice] = useNotice()
   const account = data?.users.find((u) => u.no === user?.login_id)
   const html = useMemo(
     () =>
@@ -79,7 +81,8 @@ export default function HistoryPage() {
             setNotice(
               filters.fFrom > filters.fTo
                 ? '시작일과 종료일을 확인해 주세요.'
-                : '조회했습니다',
+                : '',
+              'warning',
             )
             return
           }
@@ -99,7 +102,7 @@ export default function HistoryPage() {
           }
         }}
       />
-      {notice && <p role="status">{notice}</p>}
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </>
   )
 }

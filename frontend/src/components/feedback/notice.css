@@ -1,0 +1,71 @@
+.react-notice {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  margin: 0;
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 15px 42px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #243244;
+  font:
+    15px/1.55 'Malgun Gothic',
+    sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 24px #0005;
+  z-index: 100000;
+  animation: notice-in 0.18s ease-out;
+}
+.react-notice[data-tone='success'] {
+  background: #213b32;
+  border-color: #6bb697;
+  color: #b2e6c9;
+}
+.react-notice[data-tone='warning'] {
+  background: #393322;
+  border-color: #d6aa54;
+  color: #f3d698;
+}
+.react-notice[data-tone='error'] {
+  background: #3d292d;
+  border-color: #dd8181;
+  color: #ffc0ba;
+}
+.react-notice > button {
+  position: absolute;
+  right: 8px;
+  top: 9px;
+  display: flex;
+  padding: 7px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.react-notice > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-notice {
+    animation: none;
+  }
+}
+@media print {
+  .react-notice {
+    display: none !important;
+  }
+}

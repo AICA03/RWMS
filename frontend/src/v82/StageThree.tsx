@@ -1,3 +1,5 @@
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
 import {
   createContext,
   useContext,
@@ -233,7 +235,7 @@ function Knowhow() {
     [query, setQuery] = useState(''),
     [defect, setDefect] = useState(''),
     [creating, setCreating] = useState(false),
-    [notice, setNotice] = useState('')
+    [notice, setNotice] = useNotice()
   const [form, setForm] = useState({
     title: '',
     source: '',
@@ -313,11 +315,7 @@ function Knowhow() {
           검색 결과 <strong>{filtered.length}</strong>건
         </span>
       </div>
-      {notice && (
-        <p className="s3-notice" role="status">
-          {notice}
-        </p>
-      )}
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
       <div className="s3-knowledge-layout">
         <aside className="s3-list" aria-label="노하우 목록">
           <div className="s3-section-title">
@@ -392,6 +390,7 @@ function Knowhow() {
                 setDefect('')
                 setNotice(
                   '노하우를 저장했습니다. 문서 생성 시 근거로 선택할 수 있습니다.',
+                  'success',
                 )
               }}
             >
@@ -588,7 +587,7 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
     [reviewed, setReviewed] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [notice, setNotice] = useState('')
+    [notice, setNotice] = useNotice()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(
     () => () => {
@@ -733,6 +732,7 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
       confirming
         ? '문서를 확정했습니다. TASK 상태는 변경되지 않습니다.'
         : '초안 수정을 저장했습니다.',
+      'success',
     )
   }
   const settings = (
@@ -1186,11 +1186,7 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
               {error}
             </p>
           )}
-          {notice && (
-            <p className="s3-notice" role="status">
-              {notice}
-            </p>
-          )}
+          <NoticeToast notice={notice} onClose={() => setNotice('')} />
           {current && (
             <footer className="s3-doc-footer">
               {current.confirmed ? (
