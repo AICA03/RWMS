@@ -1,3 +1,5 @@
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
 import { useMemo, useState } from 'react'
 import { useSession } from '../auth/session'
 import { usePreview } from './PreviewContext'
@@ -18,7 +20,7 @@ export default function WorkerDashboard() {
     }),
     [range, setRange] = useState<string[]>([]),
     [defectRange, setDefectRange] = useState<string[]>([]),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useNotice(),
     [hover, setHover] = useState<{ index: number } | null>(null)
   const html = useMemo(
     () =>
@@ -107,7 +109,7 @@ export default function WorkerDashboard() {
             from = values[(prefix + 'From') as keyof typeof values],
             to = values[(prefix + 'To') as keyof typeof values]
           if (!from || !to || from > to) {
-            setNotice('시작일이 종료일보다 늦습니다.')
+            setNotice('시작일이 종료일보다 늦습니다.', 'warning')
             return
           }
           setNotice('')
@@ -126,7 +128,7 @@ export default function WorkerDashboard() {
         onMouseLeave={() => setHover(null)}
         onBlur={() => setHover(null)}
       />
-      {notice && <p role="alert">{notice}</p>}
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </>
   )
 }
