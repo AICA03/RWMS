@@ -295,3 +295,7 @@ _역할 분담 확정 후 채운다._
 | RAG·보고서 (ReportAgent) | | `feature/rag` |
 | 프론트엔드 | | `feature/ui` |
 | 백엔드·DB | | `feature/backend` |
+
+### 프론트엔드 최종 프로토타입 비교 경로 (2026-10-07)
+
+`/prototype-v43`는 React가 독립 iframe으로 최종 HTML을 실행하는 비교용 경로다. 기존 세션/API 및 React 업무 화면은 사용하지 않으며 실제 컴포넌트 이관 완료를 의미하지 않는다. 원본은 `frontend/src/prototype/reference-v43.html`, 래퍼는 `PrototypePreview.tsx`에 있다.

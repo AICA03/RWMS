@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import { homePath, refreshSession, useSession } from './auth/session'
@@ -12,6 +12,8 @@ import HistoryPage from './v82/HistoryPage'
 import WorkerDashboard from './v82/WorkerDashboard'
 import WorkersPage from './v82/WorkersPage'
 import { KnowhowPage, DocumentsPage } from './v82/StageThree'
+
+const PrototypePreview = lazy(() => import('./prototype/PrototypePreview'))
 
 function Home() {
   const { user } = useSession()
@@ -82,6 +84,13 @@ function SessionRoutes() {
   )
 }
 export default function App() {
+  if (window.location.pathname === '/prototype-v43') {
+    return (
+      <Suspense fallback={<p role="status">화면을 불러오고 있습니다.</p>}>
+        <PrototypePreview />
+      </Suspense>
+    )
+  }
   return (
     <BrowserRouter>
       <PreviewProvider>
