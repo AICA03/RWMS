@@ -12,6 +12,8 @@ import HistoryPage from './v82/HistoryPage'
 import WorkerDashboard from './v82/WorkerDashboard'
 import WorkersPage from './v82/WorkersPage'
 import { KnowhowPage, DocumentsPage } from './v82/StageThree'
+import { isPreview } from './v82/data'
+const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
 
 const PrototypePreview = lazy(() => import('./prototype/PrototypePreview'))
 
@@ -39,6 +41,12 @@ function SessionRoutes() {
           다시 시도
         </button>
       </main>
+    )
+  if (user && isPreview())
+    return (
+      <Suspense fallback={<p role="status">화면을 불러오고 있습니다.</p>}>
+        <FinalHtmlScreen />
+      </Suspense>
     )
   return (
     <Routes>
