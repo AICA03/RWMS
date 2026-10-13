@@ -44,6 +44,120 @@ let code =
   `// Generated from the approved final HTML. Edit the source or generator, not this file.\nexport function startFinalRuntime(environment) {\nconst {document,window,sessionStorage,localStorage,setTimeout,clearTimeout,setInterval,clearInterval,requestAnimationFrame,cancelAnimationFrame,MutationObserver}=environment;\nlet AUTH_SEED=[];const AUTH_HOOKS=[];window.AUTH_HOOKS=AUTH_HOOKS;\nObject.defineProperties(window,{RECORDS:{get:()=>RECORDS},DEFECTS:{get:()=>DEFECTS}});\n` +
   scripts.join('\n;\n') +
   `\nreturn { window, activate(){window.AUTH_USER=environment.account;window.AUTH_HOOKS.forEach(f=>f(true));window.prototypeStatScope?.()} };\n}\n`
+// ── 백엔드 어댑터 연결 (2026-10-13, 김광수) ─────────────────────────────────
+// environment.api (src/final-html/api-bridge.ts) 가 있으면 HTML 의 목 동작을 API 로 잇는다.
+// 없으면(미리보기) 원본 그대로 돈다. 앵커가 원본에서 사라지거나 둘 이상이면 생성이 멈춘다 —
+// 최종 HTML 이 바뀌었을 때 조용히 연결이 끊기는 것을 막기 위해서다.
+function patch(label, before, after) {
+  const n = code.split(before).length - 1
+  if (n !== 1)
+    throw Error(
+      `api-bridge patch "${label}": anchor found ${n} times (expected 1)`,
+    )
+  code = code.replace(before, after)
+}
+// 1. 판정 목록 — 목 RECORDS 대신 백엔드 판정
+patch(
+  'records',
+  'var RECORDS = [',
+  'var RECORDS = environment.api ? environment.api.records : [',
+)
+// 2. 근거 사진 — 판정 단위가 사진 1장이라 연동이면 1장
+patch(
+  'nimg',
+  'var img = 1, NIMG = 5;',
+  'var img = 1, NIMG = environment.api ? 1 : 5;',
+)
+// 3. 새 판정 도착 입구 — React 쪽 폴링이 window.__pushRecord 로 넣는다 (v80 어댑터와 같은 규칙:
+//    담당 외는 토스트만, 정상은 소리만, 결함·보류는 소리 + 팝업, 관리자는 팝업 없음)
+patch(
+  'push',
+  '  // 새 결과 도착 팝업(FR-11 주의음과 동시',
+  `  window.__pushRecord = function(r){
+    if (rec(r.id)) return;
+    r.model = r.st; RECORDS.unshift(r);
+    try { labelDemo(); } catch(e){}
+    var fT = $('fTo'); if (fT && r.date > fT.value) fT.value = r.date;
+    if (window.prototypeBumpDate) window.prototypeBumpDate(r.date);
+    var mine = inScope(r);
+    if (!mine){ alertLine(r.id + ' ' + where(r) + ' 도착 — 담당 외 공정이라 이 계정에는 알림 없음'); return; }
+    beep(r.st === 'ok' ? 'ok' : 'alert');
+    renderLog(); renderNotify(); renderBanner(); renderCard(); renderPopups();
+    try { render(); } catch(e){}
+    var isAdmin = window.AUTH_USER && window.AUTH_USER.role === 'admin';
+    if (r.st !== 'ok' && !isAdmin) arrive(r.st, r);
+    if (window.prototypeStatScope) window.prototypeStatScope();
+  };
+  // 새 결과 도착 팝업(FR-11 주의음과 동시`,
+)
+// 4. 시연 드롭다운 — 연동이면 실제 모델을 거친 단건 도착·스트림으로 바꾼다
+patch(
+  'demo-options',
+  "  $('demoArrive').addEventListener('change', function(){\n    var sel = this.value; this.value = ''; if (!sel) return;\n",
+  `  if (environment.api){
+    $('demoArrive').innerHTML = '<option value="" hidden>시연 · 새 결과 도착 ▾</option>'
+      + '<option value="arrive_ok">▶ 정상 1건 도착</option><option value="arrive_ng">▶ 결함 1건 도착</option>'
+      + '<option value="start10">▶ 시작 — 10초마다 1건 (30건)</option><option value="start30">▶ 시작 — 30초마다 1건 (20건)</option>'
+      + '<option value="start5">▶ 빠르게 — 5초마다 1건 (12건)</option><option value="stop">■ 정지</option>';
+    var apiStatus = document.createElement('span'); apiStatus.id = 'apiStreamStatus'; apiStatus.className = 'mono';
+    apiStatus.style.cssText = 'font-size:14px; margin-left:8px; white-space:nowrap; color:#9aa3b2;'; apiStatus.textContent = '○ 대기';
+    $('demoArrive').insertAdjacentElement('afterend', apiStatus);
+    var refreshStatus = function(){ environment.api.streamStatus().then(function(t){ apiStatus.textContent = t; apiStatus.style.color = t.charAt(0) === '●' ? '#ff8077' : '#9aa3b2'; }).catch(function(){}); };
+    refreshStatus(); setInterval(refreshStatus, 1000);
+  }
+  $('demoArrive').addEventListener('change', function(){
+    var sel = this.value; this.value = ''; if (!sel) return;
+    if (environment.api){ environment.api.demoSelect(sel).catch(function(e){ alertLine(e.message); }); return; }
+`,
+)
+// 5. TASK 일방향 확인 — 백엔드 TASK 확인 처리 (PATCH /api/tasks/{id}/acknowledge)
+patch(
+  'ack',
+  '    r.confirmed = { by: who(), at: stampNow() };',
+  '    if (environment.api) environment.api.ack(r).catch(function(e){ alertLine(e.message); });\n    r.confirmed = { by: who(), at: stampNow() };',
+)
+// 6. 통계 기준일 — 도착한 판정이 기준일보다 뒤면 기준일을 옮긴다 (안 옮기면 새로고침 전까지 안 보인다)
+patch(
+  'date-let',
+  "const allDates=RECORDS.map(r=>r.date).sort(),spanFrom=allDates[0],demoDate=allDates[allDates.length-1];\nconst demoDay=new Date(demoDate+'T12:00:00');",
+  "const allDates=RECORDS.map(r=>r.date).sort(),spanFrom=allDates[0];let demoDate=allDates[allDates.length-1];\nlet demoDay=new Date(demoDate+'T12:00:00');",
+)
+patch(
+  'date-bump',
+  "let shift='all',from=spanFrom,to=demoDate;",
+  "let shift='all',from=spanFrom,to=demoDate;\nwindow.prototypeBumpDate=function(d){if(!d||d<=demoDate)return;demoDate=d;demoDay=new Date(d+'T12:00:00');to=demoDate;if($('dashTo'))$('dashTo').value=to;if($('defectPeriod')&&$('defectPeriod').value!=='custom')defectPreset();if(window.prototypeStatScope)window.prototypeStatScope();};",
+)
+// 7. 판정·조치 저장 — 백엔드 조치 기록(FR-06)이 먼저, 실패하면 화면 저장도 하지 않는다
+patch(
+  'save',
+  "msg('저장 중…');await log('저장 시도',r.id,'시도');",
+  "msg('저장 중…');await log('저장 시도',r.id,'시도');if(environment.api){try{await environment.api.saveAction(r,chosen,text,reason);}catch(e){msg('저장에 실패하였습니다. '+e.message);await log('판정 저장 실패',r.id,'실패',{message:e.message});busy=false;document.body.removeAttribute('aria-busy');return false;}}",
+)
+// 8. 관리자 호출 요청·확인 — 백엔드 호출(FR-27)이 먼저. 완료는 백엔드 API 가 없어 화면 저장만
+patch(
+  'call',
+  'try{await locked(()=>{const db=read(),prev=db.records[id]||{',
+  'try{if(environment.api)await environment.api.callAction(r,action);await locked(()=>{const db=read(),prev=db.records[id]||{',
+)
+// 9. 관리자 호출 수신 입구 — React 쪽 폴링이 다른 브라우저의 호출을 넣는다
+patch(
+  'receive',
+  ' window.prototypeSendAdminCall=r=>',
+  ' window.prototypeReceiveAdminCall=receive;\n window.prototypeSendAdminCall=r=>',
+)
+// 10. 근거 사진 — 연동이면 빗금 자리 대신 실제 사진 (/api/samples/…/images/n, 세션 쿠키로 받는다)
+patch(
+  'image',
+  "$('iBig').textContent = '용접부 이미지';",
+  `$('iBig').textContent = '용접부 이미지';
+    var apiUrl = environment.api ? environment.api.imageUrl(r, img) : null;
+    [[$('mainLabel'), $('mainLabel').parentElement], [$('iBig'), $('iBig').parentElement]].forEach(function(pair){
+      var label = pair[0], box = pair[1]; if (!box) return;
+      box.style.backgroundImage = apiUrl ? 'url("' + apiUrl + '")' : '';
+      box.style.backgroundSize = apiUrl ? 'contain' : ''; box.style.backgroundRepeat = apiUrl ? 'no-repeat' : ''; box.style.backgroundPosition = apiUrl ? 'center' : '';
+      label.style.display = apiUrl ? 'none' : '';
+    });`,
+)
 code = code
   .replace(/body\.admin-mode/g, '.v43-body.admin-mode')
   .replace(/body\.mvp3-view-active/g, '.v43-body.mvp3-view-active')

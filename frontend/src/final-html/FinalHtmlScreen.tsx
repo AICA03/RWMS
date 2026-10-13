@@ -4,7 +4,9 @@ import { logout, useSession } from '../auth/session'
 import { apiRequest } from '../api/client'
 import type { Worker } from '../v82/data'
 import { usePreview } from '../v82/PreviewContext'
+import { isPreview } from '../v82/data'
 import source from '../prototype/reference-v43.html?raw'
+import { createBridge, type Bridge } from './api-bridge'
 import { createEnvironment } from './environment'
 import { startFinalRuntime } from './runtime'
 
@@ -29,7 +31,42 @@ export default function FinalHtmlScreen() {
   useEffect(() => {
     previewRef.current = preview
   }, [preview])
-  const ready = Boolean(preview.data)
+  // 실제 모드: 미리보기 고정 데이터 대신 백엔드 어댑터(api-bridge)가 판정·계정을 준다
+  const live = !isPreview()
+  // 어댑터는 로그인 계정에 묶인다 — 계정이 바뀌면 옛 어댑터를 쓰지 않도록 login_id 와 함께 둔다
+  const [loaded, setLoaded] = useState<{
+    login: string
+    bridge: Bridge | null
+    error: string
+  } | null>(null)
+  const bridge =
+    loaded && loaded.login === user?.login_id ? loaded.bridge : null
+  const bridgeError =
+    loaded && loaded.login === user?.login_id ? loaded.error : ''
+  useEffect(() => {
+    if (!live || !user) return
+    let cancelled = false
+    const login = user.login_id
+    createBridge(user)
+      .then((b) => {
+        if (!cancelled) setLoaded({ login, bridge: b, error: '' })
+      })
+      .catch((e: unknown) => {
+        if (!cancelled)
+          setLoaded({
+            login,
+            bridge: null,
+            error:
+              e instanceof Error
+                ? e.message
+                : '판정 데이터를 불러오지 못했습니다.',
+          })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [live, user])
+  const ready = live ? Boolean(bridge) : Boolean(preview.data)
   const host = useRef<HTMLDivElement>(null),
     go = useRef<((path: string, search: string) => void) | null>(null)
   const initial = useRef(location),
@@ -40,8 +77,11 @@ export default function FinalHtmlScreen() {
   }, [navigate])
   useEffect(() => {
     const snapshot = previewRef.current.data
-    const account = snapshot?.users.find((u) => u.no === user?.login_id)
-    if (!host.current || !account || !snapshot) return
+    const account = live
+      ? bridge?.account
+      : snapshot?.users.find((u) => u.no === user?.login_id)
+    const accounts = live ? bridge?.accounts : snapshot?.users
+    if (!host.current || !account || !accounts) return
     const root =
       host.current.shadowRoot ?? host.current.attachShadow({ mode: 'open' })
     const parsed = new DOMParser().parseFromString(source, 'text/html')
@@ -69,13 +109,18 @@ export default function FinalHtmlScreen() {
       const runtime = startFinalRuntime({
         ...env,
         account,
-        accounts: snapshot.users,
+        accounts,
+        api: live ? bridge : null,
         createAccount: async (input: {
           no: string
           name: string
           password: string
           scope: Record<string, string[]>
         }) => {
+          if (live)
+            throw new Error(
+              '계정 추가는 서버 관리자 작업입니다. 화면에서는 지원하지 않습니다.',
+            )
           const account = await apiRequest<Worker>('/__preview/accounts', {
             method: 'POST',
             body: JSON.stringify(input),
@@ -92,6 +137,17 @@ export default function FinalHtmlScreen() {
         .querySelector('.topbar .brand')
         ?.insertAdjacentHTML('afterbegin', logo)
       runtime.activate()
+      // 실제 모드: 새 판정(1초)·관리자 호출(3초) 폴링을 화면 수명에 묶는다
+      const stopPolling: (() => void)[] = []
+      if (live && bridge) {
+        stopPolling.push(
+          bridge.pollNew((r) => runtime.window.__pushRecord?.(r)),
+          bridge.pollCalls((r) => {
+            runtime.window.prototypeReceiveAdminCall?.(r)
+            runtime.window.renderAdminCallNotifications?.()
+          }),
+        )
+      }
       const apply = (path: string, search: string) => {
         const navId =
           routes[path] ??
@@ -123,6 +179,7 @@ export default function FinalHtmlScreen() {
       })
       return () => {
         observer.disconnect()
+        stopPolling.forEach((stop) => stop())
         go.current = null
         dispose()
       }
@@ -134,15 +191,17 @@ export default function FinalHtmlScreen() {
         ),
       )
     }
-  }, [user?.login_id, ready])
+  }, [user?.login_id, ready, live, bridge])
   useEffect(() => {
     go.current?.(location.pathname, location.search)
   }, [location.pathname, location.search])
   return (
     <>
       <div ref={host} data-final-html="v4-3" />
-      {(error || preview.error) && <p role="alert">{error || preview.error}</p>}
-      {!preview.data && !error && (
+      {(error || preview.error || bridgeError) && (
+        <p role="alert">{error || preview.error || bridgeError}</p>
+      )}
+      {!ready && !error && !bridgeError && (
         <p role="status">화면을 불러오고 있습니다.</p>
       )}
     </>
