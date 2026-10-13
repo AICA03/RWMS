@@ -39,18 +39,18 @@ npm run dev
 백엔드에서 읽고, 화면의 동작을 API 로 잇습니다. 미리보기(`npm run preview:ui`)는 그대로
 고정 데이터로 돕니다.
 
-| 화면 동작                    | API                                            |
-| ---------------------------- | ---------------------------------------------- |
-| 로그인·로그아웃·세션 확인    | `/api/auth/*` (기존)                           |
-| 판정 목록·통계·이력          | `GET /api/inspections` (최대 2,000건) → 화면이 집계 |
-| 새 판정 도착 (1초 폴링)      | `GET /api/inspections?since_id=`               |
-| 근거 사진                    | `image_urls` (`/api/samples/…/images/n`)       |
-| 판정·조치 저장               | `POST /api/inspections/{id}/actions`           |
-| TASK 일방향 확인             | `PATCH /api/tasks/{id}/acknowledge`            |
-| 관리자 호출 요청 / 확인      | `POST /api/calls` / `PATCH /api/calls/{id}/seen` |
-| 관리자 호출 수신 (3초 폴링)  | `GET /api/calls` (관리자만)                    |
-| 근무자 관리 목록             | `GET /api/users`, `GET /api/processes`         |
-| 시연 드롭다운 (단건 도착·스트림) | `POST /api/inspections`, `/api/stream/*`   |
+| 화면 동작                        | API                                                 |
+| -------------------------------- | --------------------------------------------------- |
+| 로그인·로그아웃·세션 확인        | `/api/auth/*` (기존)                                |
+| 판정 목록·통계·이력              | `GET /api/inspections` (최대 2,000건) → 화면이 집계 |
+| 새 판정 도착 (1초 폴링)          | `GET /api/inspections?since_id=`                    |
+| 근거 사진                        | `image_urls` (`/api/samples/…/images/n`)            |
+| 판정·조치 저장                   | `POST /api/inspections/{id}/actions`                |
+| TASK 일방향 확인                 | `PATCH /api/tasks/{id}/acknowledge`                 |
+| 관리자 호출 요청 / 확인          | `POST /api/calls` / `PATCH /api/calls/{id}/seen`    |
+| 관리자 호출 수신 (3초 폴링)      | `GET /api/calls` (관리자만)                         |
+| 근무자 관리 목록                 | `GET /api/users`, `GET /api/processes`              |
+| 시연 드롭다운 (단건 도착·스트림) | `POST /api/inspections`, `/api/stream/*`            |
 
 연결은 `scripts/sync-final-html.cjs`가 원본 HTML 의 정해진 지점 10곳을 `environment.api` 호출로
 바꾸는 방식입니다. 원본 HTML 이 바뀌어 지점이 사라지거나 둘 이상 생기면 **빌드가 멈춥니다**
