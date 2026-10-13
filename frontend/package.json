@@ -10,12 +10,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run sync:final-html && tsc -b && vite build",
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:ui": "npm run build && node preview/server.cjs",
+    "sync:final-html": "node scripts/sync-final-html.cjs"
   },
   "dependencies": {
     "react": "^19.2.8",

@@ -1,0 +1,73 @@
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+const expiredListeners = new Set<() => void>()
+export function onSessionExpired(listener: () => void) {
+  expiredListeners.add(listener)
+  return () => {
+    expiredListeners.delete(listener)
+  }
+}
+
+/** HttpOnly 쿠키는 브라우저가 관리한다. 토큰이나 비밀번호를 저장하지 않는다. */
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const headers = new Headers(options.headers)
+  if (options.body && !(options.body instanceof FormData))
+    headers.set('Content-Type', 'application/json')
+  const timeout = AbortSignal.timeout(15_000)
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeout])
+    : timeout
+  let response: Response
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      ...options,
+      headers,
+      signal,
+      credentials: 'include',
+    })
+  } catch (error) {
+    if (options.signal?.aborted) throw error
+    throw new ApiError(
+      0,
+      '서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.',
+    )
+  }
+  if (!response.ok) {
+    if (response.status === 401 && path !== '/api/auth/login')
+      expiredListeners.forEach((listener) => listener())
+    const messages: Record<number, string> = {
+      401:
+        path === '/api/auth/login'
+          ? '사번 또는 비밀번호가 맞지 않습니다.'
+          : '로그인이 만료되었습니다. 다시 로그인해 주세요.',
+      403: '이 작업에 대한 권한이 없습니다.',
+      404: '요청한 정보를 찾을 수 없습니다.',
+      422: '입력한 내용을 확인해 주세요.',
+    }
+    throw new ApiError(
+      response.status,
+      messages[response.status] ??
+        '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    )
+  }
+  if (response.status === 204) return undefined as T
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiError(
+      response.status,
+      '서버 응답을 확인할 수 없습니다. 다시 시도해 주세요.',
+    )
+  }
+}

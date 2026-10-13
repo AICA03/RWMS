@@ -1,66 +1,72 @@
 .stage {
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-xl);
+  display: grid;
+  place-items: center;
+  padding: 24px;
 }
-
 .card {
   width: 100%;
-  max-width: 400px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
+  max-width: 420px;
+  padding: 36px;
   border-radius: 10px;
-  padding: 28px;
+  background: var(--surface-soft);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-md);
+  gap: 20px;
 }
-
+.brand {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--focus);
+  margin-bottom: 12px;
+}
+.card h1 {
+  font-size: 30px;
+}
 .sub {
-  margin: 0;
+  margin: -8px 0 8px;
   color: var(--secondary);
 }
-
-.error {
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--ng-border);
-  background: var(--ng-bg);
-  color: var(--ng-text);
-  border-radius: 6px;
-}
-
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-xs);
+  gap: 8px;
   color: var(--secondary);
-  font-size: 15px;
 }
-
 .field input {
-  height: var(--control-h);
-  padding: 0 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
 }
-
 .submit {
-  height: var(--btn-h);
+  min-height: 48px;
   border: 0;
   border-radius: 6px;
   background: var(--primary);
   color: var(--bg);
   font-weight: 700;
 }
-
-.demo {
+.submit:hover {
+  background: var(--focus);
+}
+.submit:disabled,
+.field input:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.error {
   margin: 0;
-  font-size: 13px;
-  color: var(--muted);
+  padding: 12px;
+  background: var(--ng-bg);
+  color: var(--ng-text);
+  border-radius: 6px;
+}
+.help {
+  margin: 0;
+  font-size: 14px;
+  color: var(--secondary);
 }

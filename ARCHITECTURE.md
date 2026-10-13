@@ -295,3 +295,11 @@ _역할 분담 확정 후 채운다._
 | RAG·보고서 (ReportAgent) | | `feature/rag` |
 | 프론트엔드 | | `feature/ui` |
 | 백엔드·DB | | `feature/backend` |
+
+### 프론트엔드 최종 프로토타입 비교 경로 (2026-10-07)
+
+`/prototype-v43`는 React가 독립 iframe으로 최종 HTML을 실행하는 비교용 경로다. 기존 세션/API 및 React 업무 화면은 사용하지 않으며 실제 컴포넌트 이관 완료를 의미하지 않는다. 원본은 `frontend/src/prototype/reference-v43.html`, 래퍼는 `PrototypePreview.tsx`에 있다.
+
+### 프론트엔드 최종 HTML 호환 화면 (2026-10-07)
+
+ui-preview 실행에서 서버 세션 인증을 통과한 사용자는 FinalHtmlScreen을 사용한다. React가 인증·경로·생명주기를 관리하고, 원본 v4-3 화면의 마크업·스타일·행동은 Shadow DOM에 격리한 호환 모듈로 유지한다. 소스 HTML에서 빌드 시 런타임을 추출하며 실행 중 eval/iframe은 사용하지 않는다. 화면별 선언형 React 이관 및 업무 저장 API 연결 완료를 의미하지 않는다. 브라우저 저장소는 fp-final-html: 키를 사용하며 실제 API 계약·기존 일반 실행 경로는 변경하지 않는다.

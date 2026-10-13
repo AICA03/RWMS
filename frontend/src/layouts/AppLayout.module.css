@@ -1,148 +1,133 @@
 .shell {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
-
 .topbar {
-  height: var(--topbar-h);
+  min-height: 84px;
+  padding: 16px 40px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
+  gap: 28px;
 }
-
 .brand {
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--secondary);
-}
-
-.topbarRight {
   display: flex;
+  gap: 10px;
   align-items: center;
-  gap: 18px;
-  font-size: 16px;
-  color: var(--secondary);
-}
-
-.bell {
-  position: relative;
-  display: flex;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--secondary);
-}
-
-.badge {
-  position: absolute;
-  top: -7px;
-  right: -9px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 3px;
-  background: var(--ng);
-  color: var(--surface-soft);
-  border-radius: 8px;
-  font-size: 11px;
+  white-space: nowrap;
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.brand svg {
+  color: var(--focus);
+}
+.navigation {
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.logout {
-  border: 1px solid var(--border);
-  background: none;
-  color: var(--secondary);
-  padding: 4px 10px;
-  border-radius: 6px;
-}
-
-.logout:hover {
-  background: var(--surface);
-}
-
-.body {
   flex: 1;
-  display: flex;
-  min-height: 0;
-}
-
-.sidebar {
-  width: var(--sidebar-w);
-  background: var(--surface-soft);
-  border-right: 1px solid var(--border);
-  padding: 14px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex-shrink: 0;
-}
-
-.nav,
-.navDisabled {
-  padding: 12px 18px;
-  font-size: 17px;
-  border-left: 3px solid transparent;
-  text-decoration: none;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
-
+.nav,
+.disabled {
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink);
+}
 .nav:hover {
-  background: var(--surface);
+  background: var(--surface-soft);
 }
-
-.navActive {
+.active {
   background: var(--surface);
   color: var(--focus);
-  border-left-color: var(--focus);
-  font-weight: 700;
 }
-
-.navDisabled {
-  color: var(--disabled-soft);
+.disabled {
+  color: var(--muted);
   cursor: not-allowed;
 }
-
-.navDisabled small {
-  font-size: 13px;
+.account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
 }
-
+.account small {
+  display: block;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.account button {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--secondary);
+  border-radius: 6px;
+}
+.account button:hover {
+  background: var(--surface);
+}
+.account button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
 .main {
-  flex: 1;
-  min-width: 0;
-  padding: var(--sp-xxl);
+  width: 100%;
+  max-width: 1440px;
+  margin: auto;
+  padding: 24px 40px 40px;
 }
-
-@media (max-width: 850px) {
-  .body {
-    flex-direction: column;
+.error {
+  color: var(--ng-text);
+  background: var(--ng-bg);
+  margin: 0 40px;
+  padding: 12px;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  z-index: 10;
+}
+.skip:focus {
+  top: 8px;
+}
+@media (max-width: 1200px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 20px 24px;
+    gap: 16px;
   }
-  .sidebar {
-    width: auto;
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+  .navigation {
+    order: 3;
+    flex-basis: 100%;
   }
-  .nav,
-  .navDisabled {
-    border-left: 0;
-    border-bottom: 3px solid transparent;
-    white-space: nowrap;
-  }
-  .navActive {
-    border-bottom-color: var(--focus);
+  .account {
+    margin-left: auto;
   }
   .main {
-    padding: var(--sp-lg);
+    padding: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    padding: 16px;
+  }
+  .main {
+    padding: 24px 16px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .account {
+    gap: 8px;
+  }
+  .nav,
+  .disabled {
+    padding: 10px;
   }
 }

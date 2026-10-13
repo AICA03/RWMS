@@ -1,54 +1,98 @@
-// 목 인증 세션. 계정은 상수, 세션은 sessionStorage. 프로토타입(v9) S-09 흐름과 동일.
-// 실제 인증(NFR-12 비밀번호 해시 등)은 백엔드 담당이며, API 확정 후 이 파일만 교체한다.
+import { useSyncExternalStore } from 'react'
+import { ApiError, apiRequest, onSessionExpired } from '../api/client'
 
-export type SessionUser = { id: string; name: string }
+export type SessionUser = {
+  user_id: number
+  login_id: string
+  name: string
+  org: string | null
+  role: 'MANAGER' | 'WORKER'
+  process_ids: number[]
+}
+type Session = {
+  phase: 'checking' | 'ready' | 'error'
+  user: SessionUser | null
+  message: string
+}
+let session: Session = { phase: 'checking', user: null, message: '' }
+let generation = 0
+const listeners = new Set<() => void>()
+function publish(next: Session) {
+  session = next
+  listeners.forEach((listener) => listener())
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+export function useSession() {
+  return useSyncExternalStore(subscribe, () => session)
+}
+export function homePath(user: SessionUser) {
+  return user.role === 'MANAGER' ? '/dashboard' : '/result'
+}
+function validateUser(user: SessionUser): SessionUser {
+  if (user.role !== 'MANAGER' && user.role !== 'WORKER')
+    throw new Error(
+      '지원하지 않는 사용자 역할입니다. 관리자에게 문의해 주세요.',
+    )
+  return user
+}
+onSessionExpired(() => {
+  generation++
+  publish({
+    phase: 'ready',
+    user: null,
+    message: session.user
+      ? '로그인이 만료되었습니다. 다시 로그인해 주세요.'
+      : '',
+  })
+})
 
-type StoredSession = SessionUser & { exp: number }
-
-const KEY = 'wd_session'
-const SESSION_MS = 8 * 60 * 60 * 1000
-
-/** 시연용 계정 · 사번 / 비밀번호 */
-export const SEED_ACCOUNTS = [
-  { id: '20240137', pw: '1234', name: '박수진' },
-  { id: '20230052', pw: '1234', name: '김소민' },
-]
-
-export function getSession(): SessionUser | null {
-  try {
-    const raw = sessionStorage.getItem(KEY)
-    if (!raw) return null
-    const s = JSON.parse(raw) as StoredSession
-    if (s.exp < Date.now()) {
-      sessionStorage.removeItem(KEY)
-      return null
+/** 초기 진입·새로고침 때 서버 세션을 확인한다. StrictMode 중복 호출도 합친다. */
+let pending: Promise<void> | null = null
+export function refreshSession(): Promise<void> {
+  if (pending) return pending
+  const version = generation
+  publish({ ...session, phase: 'checking' })
+  pending = (async () => {
+    try {
+      const user = validateUser(await apiRequest<SessionUser>('/api/auth/me'))
+      if (version === generation) publish({ phase: 'ready', user, message: '' })
+    } catch (error) {
+      if (version !== generation) return
+      if (error instanceof ApiError && error.status === 401)
+        publish({ phase: 'ready', user: null, message: '' })
+      else
+        publish({
+          phase: 'error',
+          user: null,
+          message:
+            error instanceof Error
+              ? error.message
+              : '로그인 상태를 확인하지 못했습니다.',
+        })
+    } finally {
+      pending = null
     }
-    return { id: s.id, name: s.name }
-  } catch {
-    return null
-  }
+  })()
+  return pending
 }
-
-export function login(id: string, pw: string): SessionUser | null {
-  const user = SEED_ACCOUNTS.find((a) => a.id === id && a.pw === pw)
-  if (!user) return null
-  const s: StoredSession = {
-    id: user.id,
-    name: user.name,
-    exp: Date.now() + SESSION_MS,
-  }
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(s))
-  } catch {
-    /* 저장 불가 환경에서는 로그인 상태가 유지되지 않는다 */
-  }
-  return { id: user.id, name: user.name }
+export async function login(loginId: string, password: string) {
+  const user = validateUser(
+    await apiRequest<SessionUser>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ login_id: loginId, password }),
+    }),
+  )
+  generation++
+  publish({ phase: 'ready', user, message: '' })
+  return user
 }
-
-export function logout() {
-  try {
-    sessionStorage.removeItem(KEY)
-  } catch {
-    /* noop */
-  }
+export async function logout() {
+  await apiRequest<void>('/api/auth/logout', { method: 'POST' })
+  generation++
+  publish({ phase: 'ready', user: null, message: '' })
 }
