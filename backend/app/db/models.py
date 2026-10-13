@@ -306,6 +306,9 @@ class SupervisorCall(Base):
     )
     requested_at: Mapped[dt.datetime] = _now()
     seen_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # 관리자 처리 완료 (10-13, 설계서 v1.7). 확인(seen) 뒤에만 완료할 수 있다 — API 가 지킨다
+    completed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # ── 지식·산출물 ────────────────────────────────────────────────────

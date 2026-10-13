@@ -101,6 +101,20 @@ def test_only_manager_marks_call_seen_and_calls_are_scoped(people):
     )
 
 
+def test_call_complete_requires_manager_and_seen_first(people):
+    """호출 완료 (10-13): 작업자 403 · 확인 전 409 · 확인 뒤 200 · 다시 눌러도 같은 시각."""
+    w = _client(people, "worker")
+    m = _client(people, "manager")
+    call_id = w.post("/api/calls", json={"process_id": people["p_mine"]}).json()["call_id"]
+    assert w.patch(f"/api/calls/{call_id}/complete").status_code == 403
+    assert m.patch(f"/api/calls/{call_id}/complete").status_code == 409
+    m.patch(f"/api/calls/{call_id}/seen")
+    done = m.patch(f"/api/calls/{call_id}/complete").json()
+    assert done["completed_at"] is not None and done["completed_by"] == people["ids"]["manager"]
+    assert m.patch(f"/api/calls/{call_id}/complete").json()["completed_at"] == done["completed_at"]
+    assert m.patch("/api/calls/999999/complete").status_code == 404
+
+
 def test_knowhow_rejects_unknown_defect_code(people):
     w = _client(people, "worker")
     assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C10"]}).status_code == 422

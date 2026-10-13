@@ -39,6 +39,8 @@ type CallOut = {
   process_id: number
   requested_at: string
   seen_at: string | null
+  completed_by: number | null
+  completed_at: string | null
 }
 type ProcessOut = { process_id: number; line_code: string; process_no: number }
 type UserOut = {
@@ -176,6 +178,13 @@ export type Bridge = {
   demoSelect: (value: string) => Promise<void>
   streamStatus: () => Promise<string>
   imageUrl: (r: Row, n: number) => string | null
+  /** 작업자 계정 발급 — 화면의 scope {A:['1','2']} 를 process_ids 로 바꿔 보낸다 */
+  createAccount: (input: {
+    no: string
+    name: string
+    password: string
+    scope: { [line: string]: string[] }
+  }) => Promise<Account>
 }
 
 async function pageAll(): Promise<InspectionOut[]> {
@@ -278,6 +287,14 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
     at: kst(c.requested_at).join(' '),
     ...(c.seen_at
       ? { acknowledged: { by: '관리자', at: kst(c.seen_at).join(' ') } }
+      : {}),
+    ...(c.completed_at
+      ? {
+          completed: {
+            by: users[c.completed_by!] || '관리자',
+            at: kst(c.completed_at).join(' '),
+          },
+        }
       : {}),
     _id: c.call_id,
   })
@@ -430,8 +447,11 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
           const id = r.callAdmin?._id ?? callBy[r._api.id]?.call_id
           if (!id) throw new Error('호출 번호를 찾지 못했습니다')
           await apiRequest(`/api/calls/${id}/seen`, { method: 'PATCH' })
+        } else if (action === 'complete') {
+          const id = r.callAdmin?._id ?? callBy[r._api.id]?.call_id
+          if (!id) throw new Error('호출 번호를 찾지 못했습니다')
+          await apiRequest(`/api/calls/${id}/complete`, { method: 'PATCH' })
         }
-        // 'complete' — 백엔드에 호출 완료 API 가 없다 (FR-27 은 요청·확인까지). 화면 저장만 한다
       } catch (e) {
         throw fail(
           { request: '관리자 호출', ack: '호출 확인', complete: '호출 완료' }[
@@ -502,5 +522,37 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
       return st.judged ? `○ 정지됨 · ${st.judged}건 판정` : '○ 대기'
     },
     imageUrl: (r, n) => r._api.image_urls[n - 1] || null,
+    async createAccount(input) {
+      const process_ids = Object.entries(input.scope).flatMap(([line, nos]) =>
+        nos.map((no) =>
+          Number(
+            Object.entries(procs).find(
+              ([, pr]) => pr.line === line && pr.no === no,
+            )?.[0],
+          ),
+        ),
+      )
+      if (process_ids.some((id) => !id))
+        throw new Error('담당 공정을 찾지 못했습니다')
+      try {
+        const u = await apiRequest<UserOut>('/api/users', {
+          method: 'POST',
+          body: JSON.stringify({
+            login_id: input.no,
+            name: input.name,
+            password: input.password,
+            process_ids,
+          }),
+        })
+        users[u.user_id] = `${u.login_id} ${u.name}`
+        const account = accountOf(u)
+        accounts.push(account)
+        return account
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 409)
+          throw new Error('이미 등록된 사번입니다')
+        throw fail('계정 추가', e)
+      }
+    },
   }
 }

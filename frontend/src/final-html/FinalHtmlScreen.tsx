@@ -117,10 +117,7 @@ export default function FinalHtmlScreen() {
           password: string
           scope: Record<string, string[]>
         }) => {
-          if (live)
-            throw new Error(
-              '계정 추가는 서버 관리자 작업입니다. 화면에서는 지원하지 않습니다.',
-            )
+          if (live && bridge) return bridge.createAccount(input)
           const account = await apiRequest<Worker>('/__preview/accounts', {
             method: 'POST',
             body: JSON.stringify(input),

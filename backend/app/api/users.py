@@ -2,9 +2,10 @@
 
 GET   /api/processes           공정 목록 (A1~B3). 담당 편집 화면의 선택지
 GET   /api/users               등록 근무자와 담당 공정
+POST  /api/users               작업자 계정 발급 (10-13 — 근무자 관리 화면의 계정 추가)
 PATCH /api/users/{user_id}     담당 공정 편집
 
-계정 발급·비밀번호 초기화·사용 중지는 범위 밖이다 (REQUIREMENTS_v2 A-5 후순위).
+비밀번호 초기화·사용 중지는 범위 밖이다 (REQUIREMENTS_v2 A-5 후순위).
 담당을 바꿔도 그 사람의 **살아 있는 세션에는 반영되지 않는다** — 세션이 로그인
 시점 담당을 들고 있다 (설계서 3.11). 재로그인해야 한다.
 """
@@ -13,12 +14,13 @@ from __future__ import annotations
 
 from typing import Annotated
 
+import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.db.models import AppUser, Process
-from app.schemas.users import ProcessOut, UserOut, UserUpdate
+from app.schemas.users import ProcessOut, UserCreate, UserOut, UserUpdate
 
 router = APIRouter(tags=["users"])
 
@@ -51,6 +53,41 @@ def list_users(db: DbDep, who: Annotated[CurrentUser, Depends(current_user)]) ->
     return [_to_out(u) for u in db.scalars(select(AppUser).order_by(AppUser.login_id))]
 
 
+def _checked_process_ids(db: DbDep, process_ids: list[int]) -> list[int]:
+    """배열이라 FK 가 없다. 원소가 실제 공정인지 여기서 검증한다 (설계서 7장)."""
+    wanted = sorted(set(process_ids))
+    known = set(db.scalars(select(Process.process_id).where(Process.process_id.in_(wanted))))
+    unknown = [p for p in wanted if p not in known]
+    if unknown:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"없는 공정입니다: {unknown}")
+    return wanted
+
+
+@router.post("/api/users", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def create_user(
+    body: UserCreate,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> UserOut:
+    """작업자 계정 발급 (10-13). 관리자만. 사번이 겹치면 409."""
+    _require_manager(who)
+    if db.scalar(select(AppUser.user_id).where(AppUser.login_id == body.login_id)) is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "이미 등록된 사번입니다")
+    user = AppUser(
+        login_id=body.login_id,
+        password_hash=bcrypt.hashpw(body.password.encode("utf-8"), bcrypt.gensalt()).decode(
+            "ascii"
+        ),
+        name=body.name.strip(),
+        role="WORKER",
+        process_ids=_checked_process_ids(db, body.process_ids),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return _to_out(user)
+
+
 @router.patch("/api/users/{user_id}", response_model=UserOut)
 def update_user(
     user_id: int,
@@ -63,14 +100,7 @@ def update_user(
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "근무자를 찾을 수 없습니다")
 
-    # 배열이라 FK 가 없다. 원소가 실제 공정인지 여기서 검증한다 (설계서 7장)
-    wanted = sorted(set(body.process_ids))
-    known = set(db.scalars(select(Process.process_id).where(Process.process_id.in_(wanted))))
-    unknown = [p for p in wanted if p not in known]
-    if unknown:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"없는 공정입니다: {unknown}")
-
-    user.process_ids = wanted
+    user.process_ids = _checked_process_ids(db, body.process_ids)
     db.commit()
     db.refresh(user)
     return _to_out(user)

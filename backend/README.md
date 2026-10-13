@@ -195,7 +195,12 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 `{process_ids}` 로 담당을 고친다. 원소가 실제 공정인지 여기서 검증한다 (배열이라 FK 가
 없다, 설계서 7장). `GET /api/processes` 는 A1~B3 목록이라 로그인만 하면 된다.
 **담당을 바꿔도 그 사람의 살아 있는 세션에는 반영되지 않는다** — 재로그인해야 한다
-(설계서 3.11). 계정 발급·비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+(설계서 3.11). `POST /api/users` `{login_id(8자리), name, password, process_ids}` 로 작업자
+계정을 발급한다 (10-13, 근무자 관리 화면의 계정 추가). 관리자 계정은 만들지 않고, 사번이
+겹치면 409. 비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+
+관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
+/api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
@@ -354,6 +359,10 @@ ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
 
 -- 09-29 · 판정 단위 사진 1장 (설계서 v1.6). 옛 판정은 NULL 로 남는다 (5장 평균 시절 값)
 ALTER TABLE inspection ADD COLUMN IF NOT EXISTS image_no SMALLINT;
+
+-- 10-13 · 관리자 호출 처리 완료 (설계서 v1.7). 확인(seen_at) 뒤에만 API 가 채운다
+ALTER TABLE supervisor_call ADD COLUMN IF NOT EXISTS completed_by BIGINT REFERENCES app_user(user_id);
+ALTER TABLE supervisor_call ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
 
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id
