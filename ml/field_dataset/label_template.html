@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현장 사진 라벨링</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f4f4;color:#222}
+header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ccc;padding:10px 16px;
+  display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+header input[type=text]{width:90px} header input[type=number]{width:64px}
+.help{flex-basis:100%;color:#666;font-size:12px}
+.bar{flex-basis:100%;height:6px;background:#e5e5e5;border-radius:3px;overflow:hidden}
+.bar div{height:100%;background:#2e7d32;width:0}
+main{padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:2px solid #bbb;border-radius:8px;padding:8px;font-size:13px}
+.card.done{border-color:#2e7d32;background:#f1f8f1}
+.card img{width:100%;height:190px;object-fit:contain;background:#ddd;border-radius:4px;cursor:pointer}
+.id{font-weight:bold;font-size:15px} .f{color:#777;font-size:11px;word-break:break-all}
+.row{display:flex;gap:6px;margin-top:5px} .row select{flex:1} .row input{flex:1}
+.stat{margin-top:5px;color:#555;font-size:12px}
+.stat b{color:#c62828} .stat b.has{color:#1e88e5}
+button{cursor:pointer}
+
+/* ── 편집기 ── */
+#editor{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
+#editor[hidden]{display:none}
+.ebar{background:#fff;padding:7px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.ebar .spacer{flex:1}
+.ebar select{max-width:170px} .ebar input{flex:1;min-width:140px}
+.hint{color:#888;font-size:12px}
+.mode{border:1px solid #999;background:#eee;border-radius:4px;padding:4px 10px}
+.mode.on.box{background:#c62828;border-color:#c62828;color:#fff}
+.mode.on.crop{background:#1e88e5;border-color:#1e88e5;color:#fff}
+.ewrap{flex:1;display:flex;overflow:auto;padding:8px}
+#cv{background:#111;touch-action:none;cursor:crosshair;margin:auto}
+</style></head><body>
+<header>
+  <label>이름 <input type="text" id="who" placeholder="홍길동"></label>
+  <label>맡은 번호 <input type="number" id="from" min="1"> ~ <input type="number" id="to" min="1"></label>
+  <label><input type="checkbox" id="todo"> 안 한 것만</label>
+  <span id="count"></span>
+  <button id="save">CSV 내려받기</button>
+  <button id="load">CSV 불러오기</button>
+  <input type="file" id="loadFile" accept=".csv" multiple hidden>
+  <span class="help">사진을 클릭하면 큰 화면에서 <b style="color:#c62828">바운딩 박스</b>(비드마다 하나)와
+    <b style="color:#1e88e5">자르기</b>(사진당 하나)를 그릴 수 있습니다. 라벨을 고르면 카드가 초록색이 됩니다.
+    <b>박스를 그리면 4:3 자르기가 자동 제안</b>되니 확인 후 필요하면 고치기만 하면 됩니다 (자르기를 직접 수정하면 그때부터 자동 제안이 덮어쓰지 않음).</span>
+  <div class="bar"><div id="fill"></div></div>
+</header>
+<main id="grid"></main>
+
+<div id="editor" hidden>
+  <div class="ebar">
+    <span class="id" id="einfo"></span>
+    <button id="mBox" class="mode box on">바운딩 박스</button>
+    <button id="mCrop" class="mode crop">자르기</button>
+    <button id="delBox" disabled>선택 박스 삭제</button>
+    <button id="clrCrop">자르기 해제</button>
+    <span class="hint">드래그 = 그리기 · 클릭 = 선택 · 선택 후 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 자르기 = 4:3 고정 · Delete = 삭제 · 휠 = 확대/축소, 더블클릭 = 100% · ← → = 사진 이동 · Esc = 닫기</span>
+    <span class="spacer"></span>
+    <button id="prev">◀ 이전</button>
+    <button id="next">다음 ▶</button>
+    <button id="close">닫기 ✕</button>
+  </div>
+  <div class="ewrap"><canvas id="cv"></canvas></div>
+  <div class="ebar">
+    <label>라벨 <select id="el1"></select></label>
+    <label>추가 <select id="el2"></select></label>
+    <input id="ememo" placeholder="메모 (선택)">
+    <span id="estat" class="stat"></span>
+  </div>
+</div>
+
+<script src="items.js"></script>
+<script>
+// ───────── 라벨 목록: 항목 추가는 이 배열에만 하면 된다 (순서 = 화면 순서) ─────────
+const LABELS = ['정상', '기공', '크레이터 크랙', '용락', '과볼록', '편용접', '기타', '작업 누락', '수정 작업', '라벨', '비드가 아닌 것', '삭제 요망'];
+
+const KEY = 'field-labels:' + SHEET;
+document.title = '현장 사진 라벨링 — ' + SHEET;
+let state = {who: '', from: 1, to: ITEMS.length, todo: false, labels: {}};
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(4, '0');
+$('who').value = state.who; $('from').value = state.from; $('to').value = state.to; $('todo').checked = state.todo;
+for (const id of ['who', 'from', 'to', 'todo']) {
+  $(id).addEventListener('input', () => {
+    state.who = $('who').value.trim(); state.from = +$('from').value || 1;
+    state.to = +$('to').value || ITEMS.length; state.todo = $('todo').checked;
+    persist(); render();
+  });
+}
+
+// 저장된 항목을 항상 같은 모양으로 꺼낸다 (편집용 복사본)
+function entry(id) {
+  const e = state.labels[id] || {};
+  return {label: e.label || '', label2: e.label2 || '', memo: e.memo || '',
+          boxes: (e.boxes || []).map(b => b.slice()), crop: e.crop ? e.crop.slice() : null,
+          cropAuto: !!e.cropAuto};
+}
+function setEntry(id, e) {
+  if (e.label || e.label2 || e.memo || e.boxes.length || e.crop) {
+    e.who = state.who; state.labels[id] = e;
+  } else delete state.labels[id];
+  persist();
+}
+
+function options(selected, blank) {
+  return `<option value="">${blank}</option>` +
+    LABELS.map(s => `<option value="${s}"${s === selected ? ' selected' : ''}>${s}</option>`).join('');
+}
+function statText(e) {
+  return `박스 <b${e.boxes.length ? '' : ' class="has"'}>${e.boxes.length}개</b> · 자르기 <b class="has">${e.crop ? '✔' : '—'}</b>`;
+}
+
+function card(it) {
+  const e = entry(it.id);
+  const el = document.createElement('div');
+  el.className = 'card' + (e.label ? ' done' : '');
+  el.innerHTML = `
+    <div><span class="id">#${it.id}</span> <span class="f">${it.file}</span></div>
+    <img loading="lazy" src="thumbs/${pad(it.id)}.jpg" title="클릭: 박스·자르기 그리기">
+    <div class="row"><select class="l1">${options(e.label, '— 라벨 선택 —')}</select></div>
+    <div class="row"><select class="l2">${options(e.label2, '추가 결함 (없으면 비움)')}</select></div>
+    <div class="row"><input class="memo" placeholder="메모 (선택)" value="${e.memo.replace(/"/g, '&quot;')}"></div>
+    <div class="stat">${statText(e)}</div>`;
+  const save = () => {
+    const en = entry(it.id);
+    en.label = el.querySelector('.l1').value; en.label2 = el.querySelector('.l2').value;
+    en.memo = el.querySelector('.memo').value;
+    setEntry(it.id, en);
+    el.classList.toggle('done', !!en.label);
+    el.querySelector('.stat').innerHTML = statText(en);
+    progress();
+  };
+  for (const c of ['.l1', '.l2']) el.querySelector(c).onchange = save;
+  el.querySelector('.memo').oninput = save;
+  el.querySelector('img').onclick = () => openEditor(it);
+  return el;
+}
+
+function mine() { return ITEMS.filter(it => it.id >= state.from && it.id <= state.to); }
+function progress() {
+  const m = mine(), done = m.filter(it => (state.labels[it.id] || {}).label).length;
+  $('count').textContent = `내 범위 ${m.length}장 중 ${done}장 라벨 완료 (전체 ${ITEMS.length}장)`;
+  $('fill').style.width = (m.length ? 100 * done / m.length : 0) + '%';
+}
+function render() {
+  const grid = $('grid'); grid.innerHTML = '';
+  for (const it of mine()) if (!state.todo || !(state.labels[it.id] || {}).label) grid.appendChild(card(it));
+  progress();
+}
+
+// ───────── CSV ─────────
+$('save').onclick = () => {
+  if (!state.who) { alert('맨 위에 이름을 적어 주세요.'); $('who').focus(); return; }
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  // boxes·crop 좌표는 [x,y,w,h], 회전 적용된 원본 기준 0~1 비율
+  const lines = ['id,file,label,label2,memo,boxes,crop,labeler'];
+  for (const it of ITEMS) {
+    const l = state.labels[it.id];
+    if (!l) continue;
+    lines.push([it.id, q(it.file), q(l.label), q(l.label2), q(l.memo),
+      q(JSON.stringify(l.boxes || [])), q(l.crop ? JSON.stringify(l.crop) : ''), q(l.who || state.who)].join(','));
+  }
+  if (lines.length === 1) { alert('아직 작업한 내용이 없습니다.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type: 'text/csv'}));
+  a.download = `labels_${state.who}.csv`; a.click();
+};
+
+// ───────── CSV 불러오기 (팀원 작업물 적용) ─────────
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+$('load').onclick = () => $('loadFile').click();
+$('loadFile').addEventListener('change', async ev => {
+  let applied = 0, skipped = 0;
+  for (const f of ev.target.files) {
+    const rows = parseCSV(await f.text());
+    const head = rows.shift() || [];
+    const col = n => head.indexOf(n);
+    if (col('id') < 0 || col('file') < 0) { alert(f.name + ': 이 도구의 CSV 형식이 아닙니다.'); continue; }
+    for (const r of rows) {
+      const id = +r[col('id')];
+      const it = ITEMS.find(x => x.id === id);
+      const g = n => col(n) >= 0 ? (r[col(n)] || '') : '';
+      if (!it || it.file !== g('file')) { skipped++; continue; }   // 다른 패키지의 CSV 방지
+      let boxes = [], crop = null;
+      try { boxes = g('boxes') ? JSON.parse(g('boxes')) : []; } catch (e2) {}
+      try { crop = g('crop') ? JSON.parse(g('crop')) : null; } catch (e2) {}
+      const en = {label: g('label'), label2: g('label2'), memo: g('memo'), boxes, crop, who: g('labeler')};
+      if (en.label || en.label2 || en.memo || boxes.length || crop) { state.labels[id] = en; applied++; }
+    }
+  }
+  persist(); render();
+  alert('적용 ' + applied + '건 완료.' + (skipped ? ' 건너뜀 ' + skipped + '건 — 이 패키지의 사진이 아닙니다 (다른 패키지 CSV인지 확인).' : ''));
+  ev.target.value = '';
+});
+
+// ───────── 편집기 (바운딩 박스 / 자르기) ─────────
+const cv = $('cv'), ctx = cv.getContext('2d');
+let ed = null;  // {list, idx, it, img, mode:'box'|'crop', sel, drag}
+
+$('el1').innerHTML = options('', '— 라벨 선택 —');
+$('el2').innerHTML = options('', '추가 결함 (없으면 비움)');
+
+function openEditor(it) {
+  const list = mine();
+  ed = {list, idx: list.findIndex(x => x.id === it.id), it, img: null, mode: 'box', sel: -1, drag: null};
+  $('editor').hidden = false;
+  setMode('box');
+  loadCurrent();
+}
+function loadCurrent() {
+  ed.it = ed.list[ed.idx]; ed.sel = -1; ed.drag = null;
+  const e = entry(ed.it.id);
+  $('einfo').textContent = `#${ed.it.id}  ${ed.it.file}  (${ed.idx + 1}/${ed.list.length})`;
+  $('el1').value = e.label; $('el2').value = e.label2; $('ememo').value = e.memo;
+  updateEditorBar();
+  const img = new Image();
+  img.onload = () => {
+    ed.img = img;
+    const maxW = innerWidth * 0.95, maxH = innerHeight - 130;
+    const s = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
+    ed.fitW = Math.max(1, Math.round(img.naturalWidth * s));
+    ed.fitH = Math.max(1, Math.round(img.naturalHeight * s));
+    ed.zoom = 1;
+    applyZoom();
+  };
+  img.src = 'large/' + pad(ed.it.id) + '.jpg';
+}
+function updateEditorBar() {
+  const e = entry(ed.it.id);
+  $('estat').innerHTML = statText(e);
+  $('delBox').disabled = ed.sel < 0;
+}
+const HANDLES = [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5]];
+const CURSORS = {'0,0': 'nwse-resize', '1,1': 'nwse-resize', '1,0': 'nesw-resize', '0,1': 'nesw-resize',
+                 '0.5,0': 'ns-resize', '0.5,1': 'ns-resize', '0,0.5': 'ew-resize', '1,0.5': 'ew-resize'};
+function pxRect(b) { return {x: b[0] * cv.width, y: b[1] * cv.height, w: b[2] * cv.width, h: b[3] * cv.height}; }
+function inside(r, p, pad) { const t = pad || 0; return p.x >= r.x - t && p.x <= r.x + r.w + t && p.y >= r.y - t && p.y <= r.y + r.h + t; }
+function handleAt(r, p) {
+  for (const [hx, hy] of HANDLES)
+    if (Math.abs(p.x - (r.x + hx * r.w)) <= 9 && Math.abs(p.y - (r.y + hy * r.h)) <= 9) return {hx, hy};
+  return null;
+}
+const CROP_AR = 4 / 3;   // 자르기 박스 비율 고정: 가로 4 : 세로 3 (픽셀 기준)
+const CROP_MARGIN = 1.15; // 자동 자르기: 박스 긴 변보다 15% 크게
+// 박스를 중심 공유로 감싸는 4:3 자르기 제안 (입력·출력 모두 0~1 비율)
+function autoCropN(b) {
+  const bp = pxRect(b);
+  let w = Math.max(bp.w, bp.h * CROP_AR) * CROP_MARGIN;
+  w = Math.min(w, cv.width, cv.height * CROP_AR);
+  const h = w / CROP_AR;
+  let x = bp.x + bp.w / 2 - w / 2, y = bp.y + bp.h / 2 - h / 2;
+  x = Math.max(0, Math.min(x, cv.width - w));
+  y = Math.max(0, Math.min(y, cv.height - h));
+  return [x / cv.width, y / cv.height, w / cv.width, h / cv.height].map(v => Math.round(v * 1e4) / 1e4);
+}
+// 드래그 범위를 덮는 4:3 사각형 (캔버스 밖으로 나가면 비율 유지한 채 축소)
+function cropRectFromDrag(d) {
+  let w = Math.max(Math.abs(d.x1 - d.x0), Math.abs(d.y1 - d.y0) * CROP_AR);
+  const maxW = d.x1 >= d.x0 ? cv.width - d.x0 : d.x0;
+  const maxH = d.y1 >= d.y0 ? cv.height - d.y0 : d.y0;
+  w = Math.min(w, maxW, maxH * CROP_AR);
+  const h = w / CROP_AR;
+  return {x: d.x1 >= d.x0 ? d.x0 : d.x0 - w, y: d.y1 >= d.y0 ? d.y0 : d.y0 - h, w, h};
+}
+// 지금 이동·크기 조절 대상: 박스 모드 = 선택된 박스, 자르기 모드 = 자르기 영역
+function activeRect() {
+  const e = entry(ed.it.id);
+  if (ed.mode === 'box') return ed.sel >= 0 ? e.boxes[ed.sel] : null;
+  return e.crop;
+}
+function drawHandles(r, color, cornersOnly) {
+  ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.fillStyle = '#fff';
+  for (const [hx, hy] of (cornersOnly ? HANDLES.slice(0, 4) : HANDLES)) {
+    ctx.fillRect(r.x + hx * r.w - 5, r.y + hy * r.h - 5, 10, 10);
+    ctx.strokeRect(r.x + hx * r.w - 5, r.y + hy * r.h - 5, 10, 10);
+  }
+}
+function redraw() {
+  if (!ed || !ed.img) return;
+  ctx.drawImage(ed.img, 0, 0, cv.width, cv.height);
+  const e = entry(ed.it.id);
+  e.boxes.forEach((b, i) => {
+    const sel = ed.mode === 'box' && i === ed.sel;
+    const r = sel && ed.edit ? ed.edit.r : pxRect(b);
+    ctx.lineWidth = sel ? 4 : 2; ctx.strokeStyle = '#ff1744'; ctx.setLineDash([]);
+    if (sel) { ctx.fillStyle = 'rgba(255,23,68,.15)'; ctx.fillRect(r.x, r.y, r.w, r.h); }
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    if (sel) drawHandles(r, '#ff1744');
+  });
+  if (e.crop) {
+    const r = ed.mode === 'crop' && ed.edit ? ed.edit.r : pxRect(e.crop);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#2196f3'; ctx.setLineDash([8, 6]);
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.setLineDash([]);
+    if (ed.mode === 'crop') drawHandles(r, '#2196f3', true);
+  }
+  if (ed.drag) {
+    const d = ed.drag;
+    ctx.lineWidth = 2;
+    if (ed.mode === 'box') {
+      ctx.strokeStyle = '#ff1744'; ctx.setLineDash([]);
+      ctx.strokeRect(Math.min(d.x0, d.x1), Math.min(d.y0, d.y1), Math.abs(d.x1 - d.x0), Math.abs(d.y1 - d.y0));
+    } else {
+      const c = cropRectFromDrag(d);
+      ctx.strokeStyle = '#2196f3'; ctx.setLineDash([8, 6]);
+      ctx.strokeRect(c.x, c.y, c.w, c.h);
+    }
+    ctx.setLineDash([]);
+  }
+}
+function setMode(m) {
+  ed.mode = m; ed.sel = -1;
+  $('mBox').classList.toggle('on', m === 'box');
+  $('mCrop').classList.toggle('on', m === 'crop');
+  updateEditorBar(); redraw();
+}
+$('mBox').onclick = () => setMode('box');
+$('mCrop').onclick = () => setMode('crop');
+
+function applyZoom() {
+  cv.width = Math.round(ed.fitW * ed.zoom);
+  cv.height = Math.round(ed.fitH * ed.zoom);
+  redraw();
+}
+const ewrap = document.querySelector('.ewrap');
+cv.addEventListener('wheel', ev => {
+  if (!ed || !ed.img) return;
+  if (ev.shiftKey) return;        // shift+휠 = 가로 스크롤 (브라우저 기본)
+  ev.preventDefault();
+  const maxZ = Math.min(8, Math.max(2, 2 * ed.img.naturalWidth / ed.fitW));
+  const z = Math.min(maxZ, Math.max(1, ed.zoom * (ev.deltaY < 0 ? 1.2 : 1 / 1.2)));
+  if (z === ed.zoom) return;
+  const r = cv.getBoundingClientRect();
+  const fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+  ed.zoom = z; applyZoom();
+  ewrap.scrollLeft = fx * cv.width - ewrap.clientWidth / 2;   // 커서 아래 지점을 화면 중앙 근처로
+  ewrap.scrollTop = fy * cv.height - ewrap.clientHeight / 2;
+}, {passive: false});
+cv.addEventListener('dblclick', () => { if (ed && ed.img) { ed.zoom = 1; applyZoom(); } });
+
+function pos(ev) { const r = cv.getBoundingClientRect(); return {x: ev.clientX - r.left, y: ev.clientY - r.top}; }
+cv.addEventListener('pointerdown', ev => {
+  if (!ed || !ed.img) return;
+  const p = pos(ev);
+  const a = activeRect();
+  if (a) {                      // 선택된 박스(또는 자르기 영역) 위에서 시작하면 이동·크기 조절
+    const r = pxRect(a);
+    let h = handleAt(r, p);
+    if (h && ed.mode === 'crop' && (h.hx === 0.5 || h.hy === 0.5)) h = null;   // 자르기는 모서리만 (4:3 고정)
+    if (h) ed.edit = {kind: 'resize', hx: h.hx, hy: h.hy, r,
+                      ax: h.hx === 0 ? r.x + r.w : r.x, ay: h.hy === 0 ? r.y + r.h : r.y};
+    else if (inside(r, p, 4)) ed.edit = {kind: 'move', offX: p.x - r.x, offY: p.y - r.y, r};
+  }
+  if (!ed.edit) ed.drag = {x0: p.x, y0: p.y, x1: p.x, y1: p.y};
+  try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+cv.addEventListener('pointermove', ev => {
+  if (!ed || !ed.img) return;
+  const p = pos(ev);
+  if (ed.edit) {
+    const r = ed.edit.r, MIN = 8;
+    if (ed.edit.kind === 'move') {
+      r.x = Math.max(0, Math.min(p.x - ed.edit.offX, cv.width - r.w));
+      r.y = Math.max(0, Math.min(p.y - ed.edit.offY, cv.height - r.h));
+    } else if (ed.mode === 'crop') {        // 자르기 크기 조절: 반대쪽 모서리 고정, 4:3 유지
+      const px2 = Math.max(0, Math.min(p.x, cv.width)), py2 = Math.max(0, Math.min(p.y, cv.height));
+      const ax = ed.edit.ax, ay = ed.edit.ay;
+      let w = Math.max(MIN, Math.max(Math.abs(px2 - ax), Math.abs(py2 - ay) * CROP_AR));
+      const maxW = px2 >= ax ? cv.width - ax : ax;
+      const maxH = py2 >= ay ? cv.height - ay : ay;
+      w = Math.min(w, maxW, maxH * CROP_AR);
+      const h2 = w / CROP_AR;
+      r.x = px2 >= ax ? ax : ax - w; r.y = py2 >= ay ? ay : ay - h2; r.w = w; r.h = h2;
+    } else {
+      const px2 = Math.max(0, Math.min(p.x, cv.width)), py2 = Math.max(0, Math.min(p.y, cv.height));
+      if (ed.edit.hx === 0) { const right = r.x + r.w; r.x = Math.min(px2, right - MIN); r.w = right - r.x; }
+      else if (ed.edit.hx === 1) r.w = Math.max(MIN, px2 - r.x);
+      if (ed.edit.hy === 0) { const bot = r.y + r.h; r.y = Math.min(py2, bot - MIN); r.h = bot - r.y; }
+      else if (ed.edit.hy === 1) r.h = Math.max(MIN, py2 - r.y);
+    }
+    redraw(); return;
+  }
+  if (ed.drag) { ed.drag.x1 = p.x; ed.drag.y1 = p.y; redraw(); return; }
+  const a = activeRect();       // 버튼을 누르지 않은 상태: 커서 모양만 안내
+  let cur = 'crosshair';
+  if (a) {
+    const r = pxRect(a), h = handleAt(r, p);
+    if (h) cur = CURSORS[h.hx + ',' + h.hy] || 'pointer';
+    else if (inside(r, p, 4)) cur = 'move';
+  }
+  cv.style.cursor = cur;
+});
+cv.addEventListener('pointerup', () => {
+  if (!ed) return;
+  if (ed.edit) {                // 이동·크기 조절 확정
+    const r = ed.edit.r; ed.edit = null;
+    const n = [r.x / cv.width, r.y / cv.height, r.w / cv.width, r.h / cv.height].map(v => Math.round(v * 1e4) / 1e4);
+    const e = entry(ed.it.id);
+    if (ed.mode === 'box') {
+      e.boxes[ed.sel] = n;
+      if (e.cropAuto) e.crop = autoCropN(n);   // 박스를 고치면 자동 자르기도 따라간다
+    } else { e.crop = n; e.cropAuto = false; }
+    setEntry(ed.it.id, e); updateEditorBar(); redraw(); return;
+  }
+  if (!ed.drag) return;
+  const d = ed.drag; ed.drag = null;
+  const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
+  if (w < 8 && h < 8) {           // 클릭: 박스 선택 (바운딩 박스 모드에서만)
+    if (ed.mode === 'box') {
+      // 클릭 주변 6px까지 허용하고, 겹치면 가장 작은 박스를 선택한다 (실수로 그린 초소형 박스 구제)
+      const e = entry(ed.it.id); ed.sel = -1;
+      let best = Infinity;
+      e.boxes.forEach((b, i) => {
+        if (inside(pxRect(b), {x: d.x0, y: d.y0}, 6) && b[2] * b[3] < best) { best = b[2] * b[3]; ed.sel = i; }
+      });
+      updateEditorBar();
+    }
+    redraw(); return;
+  }
+  let rr;
+  if (ed.mode === 'crop') { const c = cropRectFromDrag(d); rr = [c.x / cv.width, c.y / cv.height, c.w / cv.width, c.h / cv.height]; }
+  else rr = [Math.min(d.x0, d.x1) / cv.width, Math.min(d.y0, d.y1) / cv.height, w / cv.width, h / cv.height];
+  const r = rr.map(v => Math.round(v * 1e4) / 1e4);
+  const e = entry(ed.it.id);
+  if (ed.mode === 'box') {
+    e.boxes.push(r);
+    // 자동 자르기 제안 — 사람이 자르기를 직접 만지기 전까지만 따라간다
+    if (!e.crop || e.cropAuto) { e.crop = autoCropN(r); e.cropAuto = true; }
+  } else { e.crop = r; e.cropAuto = false; }
+  setEntry(ed.it.id, e); updateEditorBar(); redraw();
+});
+
+function delSelected() {
+  if (!ed || ed.sel < 0) return;
+  const e = entry(ed.it.id); e.boxes.splice(ed.sel, 1); ed.sel = -1;
+  setEntry(ed.it.id, e); updateEditorBar(); redraw();
+}
+$('delBox').onclick = delSelected;
+$('clrCrop').onclick = () => { const e = entry(ed.it.id); e.crop = null; e.cropAuto = false; setEntry(ed.it.id, e); updateEditorBar(); redraw(); };
+
+function nav(step) {
+  const n = ed.idx + step;
+  if (n < 0 || n >= ed.list.length) return;
+  ed.idx = n; loadCurrent();
+}
+$('prev').onclick = () => nav(-1);
+$('next').onclick = () => nav(1);
+$('close').onclick = closeEditor;
+function closeEditor() { $('editor').hidden = true; ed = null; render(); }
+
+const edSave = () => {
+  const e = entry(ed.it.id);
+  e.label = $('el1').value; e.label2 = $('el2').value; e.memo = $('ememo').value;
+  setEntry(ed.it.id, e); updateEditorBar();
+};
+$('el1').onchange = edSave; $('el2').onchange = edSave; $('ememo').oninput = edSave;
+
+document.addEventListener('keydown', ev => {
+  if (!ed) return;
+  const t = ev.target.tagName;
+  if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+  if (ev.key === 'Escape') closeEditor();
+  else if (ev.key === 'ArrowLeft') nav(-1);
+  else if (ev.key === 'ArrowRight') nav(1);
+  else if (ev.key === 'Delete' || ev.key === 'Backspace') delSelected();
+});
+
+render();
+</script></body></html>

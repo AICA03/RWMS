@@ -1,0 +1,230 @@
+﻿file,split,source,package,id,orig_file,part_no,label,label2,memo,crop_used,crop,orig_w,orig_h,out_w,out_h,labeler
+dslr_0011.jpg,train,dslr,labeling_dslr_dahye,11,IMG_8048.JPG,,정상,,,1,"[0.0875, 0.2333, 0.6815, 0.7667]",2592,1728,1766,1325,신성우
+dslr_0013.jpg,train,dslr,labeling_dslr_dahye,13,IMG_8050.JPG,,용락,,,1,"[0, 0.1363, 0.7677, 0.8637]",2592,1728,1990,1492,신성우
+dslr_0014.jpg,train,dslr,labeling_dslr_dahye,14,IMG_8051.JPG,,용락,,,1,"[0.0319, 0.1446, 0.7604, 0.8554]",2592,1728,1971,1478,신성우
+dslr_0019.jpg,train,dslr,labeling_dslr_dahye,19,IMG_8056.JPG,,용락,,,1,"[0.0369, 0.2401, 0.6755, 0.7599]",2592,1728,1751,1313,신성우
+dslr_0024.jpg,train,dslr,labeling_dslr_dahye,24,IMG_8061.JPG,,용락,,,1,"[0.1495, 0.1339, 0.7584, 0.8532]",2592,1728,1965,1475,신성우
+dslr_0028.jpg,train,dslr,labeling_dslr_dahye,28,IMG_8065.JPG,,과볼록,,,1,"[0.0324, 0.2115, 0.7009, 0.7885]",2592,1728,1817,1363,신성우
+dslr_0031.jpg,train,dslr,labeling_dslr_dahye,31,IMG_8068.JPG,,기공,,,1,"[0.0422, 0.1299, 0.7734, 0.8701]",2592,1728,2005,1504,신성우
+dslr_0033.jpg,train,dslr,labeling_dslr_dahye,33,IMG_8070.JPG,,기공,,,1,"[0.0443, 0.0312, 0.8611, 0.9688]",2592,1728,2232,1674,신성우
+dslr_0039.jpg,train,dslr,labeling_dslr_dahye,39,IMG_8076.JPG,,기공,,,1,"[0.0504, 0.1847, 0.7247, 0.8153]",2592,1728,1878,1409,신성우
+dslr_0040.jpg,train,dslr,labeling_dslr_dahye,40,IMG_8077.JPG,,기공,,,1,"[0.078, 0.2365, 0.6787, 0.7635]",2592,1728,1759,1319,신성우
+dslr_0041.jpg,train,dslr,labeling_dslr_dahye,41,IMG_8078.JPG,,정상,,,1,"[0.0049, 0.0312, 0.8612, 0.9688]",2592,1728,2232,1674,신성우
+dslr_0047.jpg,train,dslr,labeling_dslr_dahye,47,IMG_8084.JPG,,정상,,,1,"[0.1837, 0.3365, 0.5226, 0.5879]",2592,1728,1355,1016,신성우
+dslr_0048.jpg,train,dslr,labeling_dslr_dahye,48,IMG_8085.JPG,,정상,,,1,"[0.0816, 0.2115, 0.7009, 0.7885]",2592,1728,1816,1363,신성우
+dslr_0050.jpg,train,dslr,labeling_dslr_dahye,50,IMG_8087.JPG,,정상,,,1,"[0.1873, 0.3973, 0.5148, 0.5792]",2592,1728,1335,1000,신성우
+dslr_0051.jpg,train,dslr,labeling_dslr_dahye,51,IMG_8088.JPG,,정상,,,1,"[0.1542, 0.3125, 0.6111, 0.6875]",2592,1728,1584,1188,신성우
+dslr_0053.jpg,train,dslr,labeling_dslr_dahye,53,IMG_8090.JPG,,정상,,,1,"[0, 0.0685, 0.828, 0.9315]",2592,1728,2146,1610,신성우
+dslr_0055.jpg,train,dslr,labeling_dslr_dahye,55,IMG_8092.JPG,,크레이터 크랙,,,1,"[0.0812, 0.2277, 0.6865, 0.7723]",2592,1728,1780,1335,신성우
+dslr_0057.jpg,train,dslr,labeling_dslr_dahye,57,IMG_8094.JPG,,정상,,,1,"[0, 0.0284, 0.8636, 0.9716]",2592,1728,2238,1679,신성우
+dslr_0060.jpg,train,dslr,labeling_dslr_dahye,60,IMG_8097.JPG,,정상,,,1,"[0.0123, 0.0671, 0.8292, 0.9329]",2592,1728,2149,1612,신성우
+dslr_0062.jpg,train,dslr,labeling_dslr_dahye,62,IMG_8099.JPG,,정상,,,1,"[0, 0.0699, 0.8267, 0.9301]",2592,1728,2143,1607,신성우
+dslr_0064.jpg,train,dslr,labeling_dslr_dahye,64,IMG_8101.JPG,,편용접,,편용접,1,"[0.1554, 0.1977, 0.6443, 0.7248]",2592,1728,1670,1252,신성우
+dslr_0067.jpg,train,dslr,labeling_dslr_dahye,67,IMG_8104.JPG,,작업 누락,,,1,"[0.1764, 0.3733, 0.5127, 0.5768]",2592,1728,1329,997,신성우
+dslr_0070.jpg,train,dslr,labeling_dslr_dahye,70,IMG_8107.JPG,,작업 누락,,,1,"[0.0251, 0.0871, 0.8115, 0.9129]",2592,1728,2103,1577,신성우
+dslr_0071.jpg,train,dslr,labeling_dslr_dahye,71,IMG_8108.JPG,,작업 누락,,,1,"[0.0221, 0.0118, 0.8784, 0.9882]",2592,1728,2277,1708,신성우
+dslr_0072.jpg,train,dslr,labeling_dslr_dahye,72,IMG_8109.JPG,,작업 누락,,,1,"[0.0504, 0.0173, 0.8735, 0.9827]",2592,1728,2264,1698,신성우
+dslr_0074.jpg,train,dslr,labeling_dslr_dahye,74,IMG_8111.JPG,,작업 누락,,,1,"[0.0865, 0.2295, 0.5373, 0.6045]",2592,1728,1393,1044,신성우
+dslr_0075.jpg,train,dslr,labeling_dslr_dahye,75,IMG_8112.JPG,,작업 누락,,,1,"[0.0977, 0.1724, 0.6885, 0.7746]",2592,1728,1785,1338,신성우
+dslr_0076.jpg,train,dslr,labeling_dslr_dahye,76,IMG_8113.JPG,,작업 누락,,,1,"[0.0939, 0.2987, 0.6234, 0.7013]",2592,1728,1616,1212,신성우
+dslr_0077.jpg,train,dslr,labeling_dslr_dahye,77,IMG_8114.JPG,,작업 누락,,,1,"[0.0455, 0.1418, 0.7628, 0.8582]",2592,1728,1977,1483,신성우
+dslr_0078.jpg,train,dslr,labeling_dslr_dahye,78,IMG_8115.JPG,,작업 누락,,,1,"[0.0496, 0.1825, 0.7267, 0.8175]",2592,1728,1883,1413,신성우
+dslr_0079.jpg,train,dslr,labeling_dslr_dahye,79,IMG_8116.JPG,,작업 누락,,,1,"[0.1308, 0.2853, 0.557, 0.6266]",2592,1728,1444,1083,신성우
+dslr_0080.jpg,train,dslr,labeling_dslr_dahye,80,IMG_8117.JPG,,작업 누락,,,1,"[0.0226, 0.0607, 0.8349, 0.9393]",2592,1728,2164,1623,신성우
+dslr_0081.jpg,train,dslr,labeling_dslr_dahye,81,IMG_8118.JPG,,정상,,,1,"[0.0148, 0.1184, 0.7837, 0.8816]",2592,1728,2032,1523,신성우
+dslr_0085.jpg,train,dslr,labeling_dslr_dahye,85,IMG_8122.JPG,,정상,,,1,"[0.0939, 0.2461, 0.6701, 0.7539]",2592,1728,1737,1303,신성우
+dslr_0088.jpg,train,dslr,labeling_dslr_dahye,88,IMG_8125.JPG,,정상,,,1,"[0.0098, 0.0754, 0.8218, 0.9246]",2592,1728,2131,1598,신성우
+dslr_0093.jpg,train,dslr,labeling_dslr_dahye,93,IMG_8130.JPG,,정상,,,1,"[0.0381, 0.1252, 0.7776, 0.8748]",2592,1728,2015,1512,신성우
+dslr_0096.jpg,train,dslr,labeling_dslr_dahye,96,IMG_8133.JPG,,정상,,,1,"[0.0435, 0.1576, 0.7488, 0.8424]",2592,1728,1941,1456,신성우
+dslr_0100.jpg,train,dslr,labeling_dslr_dahye,100,IMG_8137.JPG,,정상,,,1,"[0.0792, 0.1825, 0.7266, 0.8175]",2592,1728,1884,1413,신성우
+dslr_0107.jpg,train,dslr,labeling_dslr_dahye,107,IMG_8144.JPG,,기공,,,1,"[0.1332, 0.2899, 0.6296, 0.7083]",2592,1728,1632,1224,신성우
+dslr_0108.jpg,train,dslr,labeling_dslr_dahye,108,IMG_8145.JPG,,기공,,,1,"[0.2796, 0.3097, 0.6136, 0.6903]",2592,1728,1590,1193,신성우
+dslr_0111.jpg,train,dslr,labeling_dslr_dahye,111,IMG_8148.JPG,,정상,,,1,"[0.0172, 0.1225, 0.78, 0.8775]",2592,1728,2021,1516,신성우
+dslr_0113.jpg,train,dslr,labeling_dslr_dahye,113,IMG_8150.JPG,,정상,,,1,"[0.1242, 0.3116, 0.6103, 0.6866]",2592,1728,1582,1187,신성우
+dslr_0117.jpg,train,dslr,labeling_dslr_dahye,117,IMG_8154.JPG,,정상,,,1,"[0.0336, 0.0566, 0.8386, 0.9434]",2592,1728,2174,1630,신성우
+dslr_0118.jpg,train,dslr,labeling_dslr_dahye,118,IMG_8155.JPG,,정상,,,1,"[0.1617, 0.3544, 0.525, 0.5907]",2592,1728,1361,1021,신성우
+dslr_0121.jpg,train,dslr,labeling_dslr_dahye,121,IMG_8158.JPG,,정상,,,1,"[0.0172, 0.092, 0.8071, 0.908]",2592,1728,2092,1569,신성우
+dslr_0124.jpg,train,dslr,labeling_dslr_dahye,124,IMG_8161.JPG,,정상,,,1,"[0, 0.0658, 0.8304, 0.9342]",2592,1728,2152,1614,신성우
+dslr_0126.jpg,train,dslr,labeling_dslr_dahye,126,IMG_8163.JPG,,정상,,,1,"[0.1087, 0.2406, 0.675, 0.7594]",2592,1728,1749,1312,신성우
+dslr_0131.jpg,train,dslr,labeling_dslr_dahye,131,IMG_8168.JPG,,크레이터 크랙,,,1,"[0.1418, 0.1741, 0.6395, 0.7194]",2592,1728,1657,1243,신성우
+dslr_0137.jpg,train,dslr,labeling_dslr_dahye,137,IMG_8174.JPG,,크레이터 크랙,,,1,"[0, 0.1045, 0.796, 0.8955]",2592,1728,2063,1547,신성우
+dslr_0140.jpg,train,dslr,labeling_dslr_dahye,140,IMG_8177.JPG,,크레이터 크랙,,,1,"[0.0234, 0.1045, 0.796, 0.8955]",2592,1728,2063,1547,신성우
+dslr_0143.jpg,train,dslr,labeling_dslr_dahye,143,IMG_8181.JPG,,정상,,,1,"[0.0841, 0.1839, 0.7008, 0.7884]",2592,1728,1816,1362,신성우
+dslr_0146.jpg,train,dslr,labeling_dslr_dahye,146,IMG_8184.JPG,,정상,,,1,"[0, 0.0547, 0.8403, 0.9453]",2592,1728,2178,1633,신성우
+dslr_0149.jpg,train,dslr,labeling_dslr_dahye,149,IMG_8187.JPG,,정상,,,1,"[0.0197, 0.0962, 0.8034, 0.9038]",2592,1728,2082,1562,신성우
+dslr_0153.jpg,train,dslr,labeling_dslr_dahye,153,IMG_8191.JPG,,정상,,,1,"[0.016, 0.0837, 0.8145, 0.9163]",2592,1728,2112,1583,신성우
+dslr_0157.jpg,train,dslr,labeling_dslr_dahye,157,IMG_8195.JPG,,기공,,,1,"[0.0258, 0.128, 0.7751, 0.872]",2592,1728,2009,1507,신성우
+dslr_0161.jpg,train,dslr,labeling_dslr_dahye,161,IMG_8199.JPG,,정상,,,1,"[0.0234, 0.0768, 0.8206, 0.9232]",2592,1728,2127,1595,신성우
+dslr_0164.jpg,train,dslr,labeling_dslr_dahye,164,IMG_8202.JPG,,크레이터 크랙,,,1,"[0.1693, 0.3217, 0.5652, 0.6359]",2592,1728,1465,1099,신성우
+dslr_0166.jpg,train,dslr,labeling_dslr_dahye,166,IMG_8204.JPG,,정상,,,1,"[0.0504, 0.1031, 0.7973, 0.8969]",2592,1728,2066,1550,신성우
+dslr_0171.jpg,train,dslr,labeling_dslr_dahye,171,IMG_8209.JPG,,정상,,,1,"[0.0062, 0.0907, 0.8083, 0.9093]",2592,1728,2095,1571,신성우
+dslr_0175.jpg,train,dslr,labeling_dslr_dahye,175,IMG_8213.JPG,,기공,크레이터 크랙,,1,"[0.0406, 0.1391, 0.7652, 0.8609]",2592,1728,1984,1488,신성우
+dslr_0179.jpg,train,dslr,labeling_dslr_dahye,179,IMG_8217.JPG,,정상,,,1,"[0.1627, 0.2793, 0.6111, 0.6875]",2592,1728,1584,1188,신성우
+dslr_0183.jpg,train,dslr,labeling_dslr_dahye,183,IMG_8221.JPG,,정상,,,1,"[0.0357, 0.1183, 0.7837, 0.8817]",2592,1728,2031,1524,신성우
+dslr_0186.jpg,train,dslr,labeling_dslr_dahye,186,IMG_8224.JPG,,정상,,,1,"[0.0295, 0.1294, 0.7739, 0.8706]",2592,1728,2006,1504,신성우
+dslr_0190.jpg,train,dslr,labeling_dslr_dahye,190,IMG_8228.JPG,,크레이터 크랙,,,1,"[0.0743, 0.1437, 0.7611, 0.8563]",2592,1728,1972,1480,신성우
+dslr_0194.jpg,train,dslr,labeling_dslr_dahye,194,IMG_8232.JPG,,기공,,,1,"[0.0246, 0.11, 0.7911, 0.89]",2592,1728,2050,1538,신성우
+dslr_0197.jpg,train,dslr,labeling_dslr_dahye,197,IMG_8235.JPG,,정상,,,1,"[0.1357, 0.2719, 0.6308, 0.7097]",2592,1728,1635,1226,신성우
+dslr_0200.jpg,train,dslr,labeling_dslr_dahye,200,IMG_8238.JPG,,정상,,,1,"[0, 0.0934, 0.8058, 0.9066]",2592,1728,2089,1567,신성우
+dslr_0203.jpg,train,dslr,labeling_dslr_dahye,203,IMG_8241.JPG,,정상,,,1,"[0, 0.0436, 0.8501, 0.9564]",2592,1728,2203,1653,신성우
+dslr_0206.jpg,train,dslr,labeling_dslr_dahye,206,IMG_8244.JPG,,정상,,,1,"[0.0184, 0.0948, 0.8046, 0.9052]",2592,1728,2085,1564,신성우
+dslr_0208.jpg,train,dslr,labeling_dslr_dahye,208,IMG_8246.JPG,,정상,,,1,"[0.016, 0.1017, 0.7985, 0.8983]",2592,1728,2070,1552,신성우
+dslr_0210.jpg,train,dslr,labeling_dslr_dahye,210,IMG_8248.JPG,,정상,,,1,"[0.0885, 0.3258, 0.5993, 0.6742]",2592,1728,1554,1165,신성우
+dslr_0212.jpg,train,dslr,labeling_dslr_dahye,212,IMG_8250.JPG,,정상,,,1,"[0.0504, 0.1861, 0.7235, 0.8139]",2592,1728,1875,1406,신성우
+dslr_0213.jpg,train,dslr,labeling_dslr_dahye,213,IMG_8251.JPG,,정상,,,1,"[0.0762, 0.2982, 0.6239, 0.7018]",2592,1728,1617,1213,신성우
+dslr_0214.jpg,train,dslr,labeling_dslr_dahye,214,IMG_8252.JPG,,정상,,,1,"[0.0565, 0.1611, 0.7457, 0.8389]",2592,1728,1933,1450,신성우
+dslr_0218.jpg,train,dslr,labeling_dslr_dahye,218,IMG_8256.JPG,,크레이터 크랙,,,1,"[0.0098, 0.1571, 0.7493, 0.8429]",2592,1728,1943,1457,신성우
+dslr_0224.jpg,train,dslr,labeling_dslr_dahye,224,IMG_8262.JPG,,기공,,,1,"[0.0558, 0.1936, 0.7168, 0.8064]",2592,1728,1858,1393,신성우
+dslr_0228.jpg,train,dslr,labeling_dslr_dahye,228,IMG_8266.JPG,,정상,,,1,"[0.0173, 0.0838, 0.8144, 0.9162]",2592,1728,2111,1583,신성우
+dslr_0232.jpg,train,dslr,labeling_dslr_dahye,232,IMG_8270.JPG,,정상,,,1,"[0.0554, 0.164, 0.7431, 0.836]",2592,1728,1926,1445,신성우
+dslr_0234.jpg,train,dslr,labeling_dslr_dahye,234,IMG_8272.JPG,,정상,,,1,"[0.0295, 0.0878, 0.8108, 0.9122]",2592,1728,2102,1576,신성우
+dslr_0236.jpg,train,dslr,labeling_dslr_dahye,236,IMG_8274.JPG,,정상,,,1,"[0.059, 0.1557, 0.7505, 0.8443]",2592,1728,1945,1459,신성우
+dslr_0239.jpg,train,dslr,labeling_dslr_dahye,239,IMG_8277.JPG,,정상,,,1,"[0.0176, 0.1262, 0.7767, 0.8738]",2592,1728,2013,1510,신성우
+dslr_0247.jpg,train,dslr,labeling_dslr_dahye,247,IMG_8287.JPG,,기공,,,1,"[0.0558, 0.1133, 0.7882, 0.8867]",2592,1728,2043,1532,신성우
+dslr_0249.jpg,train,dslr,labeling_dslr_dahye,249,IMG_8289.JPG,,정상,,,1,"[0.1399, 0.3688, 0.5578, 0.6275]",2592,1728,1445,1085,신성우
+dslr_0251.jpg,train,dslr,labeling_dslr_dahye,251,IMG_8291.JPG,,정상,,,1,"[0, 0.0007, 0.8882, 0.9993]",2592,1728,2302,1727,신성우
+dslr_0257.jpg,train,dslr,labeling_dslr_dahye,257,IMG_8297.JPG,,기공,,,1,"[0.0209, 0.1709, 0.737, 0.8291]",2592,1728,1910,1433,신성우
+dslr_0259.jpg,train,dslr,labeling_dslr_dahye,259,IMG_8299.JPG,,정상,,,1,"[0.1739, 0.1778, 0.6898, 0.7761]",2592,1728,1788,1341,신성우
+dslr_0263.jpg,train,dslr,labeling_dslr_dahye,263,IMG_8303.JPG,,정상,,,1,"[0.0398, 0.1894, 0.7205, 0.8106]",2592,1728,1868,1401,신성우
+dslr_0264.jpg,train,dslr,labeling_dslr_dahye,264,IMG_8304.JPG,,정상,,,1,"[0.057, 0.1133, 0.7882, 0.8867]",2592,1728,2043,1532,신성우
+dslr_0269.jpg,train,dslr,labeling_dslr_dahye,269,IMG_8309.JPG,,정상,,,1,"[0.0103, 0.0843, 0.814, 0.9157]",2592,1728,2110,1582,신성우
+dslr_0272.jpg,train,dslr,labeling_dslr_dahye,272,IMG_8312.JPG,,기공,,4:3 박스 안에 들어가지 않음,0,,2592,1728,2592,1728,신성우
+dslr_0279.jpg,train,dslr,labeling_dslr_dahye,279,IMG_8319.JPG,,정상,,,1,"[0.0759, 0.2351, 0.6799, 0.7649]",2592,1728,1762,1322,신성우
+dslr_0282.jpg,train,dslr,labeling_dslr_dahye,282,IMG_8322.JPG,,기공,,,1,"[0.0365, 0.2429, 0.673, 0.7571]",2592,1728,1744,1308,신성우
+dslr_0285.jpg,train,dslr,labeling_dslr_dahye,285,IMG_8325.JPG,,기공,,,1,"[0.1225, 0.3651, 0.5644, 0.6349]",2592,1728,1462,1097,신성우
+dslr_0289.jpg,train,dslr,labeling_dslr_dahye,289,IMG_8329.JPG,,정상,,,1,"[0.0254, 0.0995, 0.8005, 0.9005]",2592,1728,2075,1556,신성우
+dslr_0296.jpg,train,dslr,labeling_dslr_dahye,296,IMG_8336.JPG,,기공,크레이터 크랙,,1,"[0.0487, 0.1478, 0.7575, 0.8522]",2592,1728,1964,1473,신성우
+dslr_0300.jpg,train,dslr,labeling_dslr_dahye,300,IMG_8340.JPG,,정상,,,1,"[0.0857, 0.3125, 0.6111, 0.6875]",2592,1728,1584,1188,신성우
+dslr_0302.jpg,train,dslr,labeling_dslr_dahye,302,IMG_8342.JPG,,정상,,,1,"[0.0365, 0.2005, 0.7107, 0.7995]",2592,1728,1842,1382,신성우
+dslr_0305.jpg,train,dslr,labeling_dslr_dahye,305,IMG_8345.JPG,,정상,,,1,"[0.0279, 0.1036, 0.7968, 0.8964]",2592,1728,2066,1549,신성우
+dslr_0310.jpg,train,dslr,labeling_dslr_dahye,310,IMG_8350.JPG,,정상,,,1,"[0.0451, 0.2046, 0.707, 0.7954]",2592,1728,1832,1374,신성우
+dslr_0311.jpg,train,dslr,labeling_dslr_dahye,311,IMG_8351.JPG,,정상,,,1,"[0.0684, 0.1004, 0.7997, 0.8996]",2592,1728,2073,1555,신성우
+dslr_0313.jpg,train,dslr,labeling_dslr_dahye,313,IMG_8353.JPG,,정상,,,1,"[0.0951, 0.17, 0.7378, 0.83]",2592,1728,1913,1434,신성우
+dslr_0316.jpg,train,dslr,labeling_dslr_dahye,316,IMG_8356.JPG,,기공,,,1,"[0.0152, 0.1341, 0.7697, 0.8659]",2592,1728,1995,1496,신성우
+dslr_0320.jpg,train,dslr,labeling_dslr_dahye,320,IMG_8360.JPG,,정상,,,1,"[0.0337, 0.1944, 0.7161, 0.8056]",2592,1728,1856,1392,신성우
+dslr_0321.jpg,train,dslr,labeling_dslr_dahye,321,IMG_8361.JPG,,정상,,,1,"[0.0312, 0.0291, 0.863, 0.9709]",2592,1728,2237,1678,신성우
+dslr_0325.jpg,train,dslr,labeling_dslr_dahye,325,IMG_8365.JPG,,정상,,,1,"[0.0189, 0.1268, 0.7762, 0.8732]",2592,1728,2012,1509,신성우
+dslr_0332.jpg,train,dslr,labeling_dslr_dahye,332,IMG_8372.JPG,,크레이터 크랙,,,1,"[0.0545, 0.2004, 0.7107, 0.7996]",2592,1728,1842,1382,신성우
+dslr_0334.jpg,train,dslr,labeling_dslr_dahye,334,IMG_8374.JPG,,정상,,,1,"[0.0533, 0.2198, 0.6935, 0.7802]",2592,1728,1798,1348,신성우
+dslr_0338.jpg,train,dslr,labeling_dslr_dahye,338,IMG_8378.JPG,,크레이터 크랙,,,1,"[0.1751, 0.4411, 0.4283, 0.4818]",2592,1728,1110,833,신성우
+dslr_0339.jpg,train,dslr,labeling_dslr_dahye,339,IMG_8379.JPG,,정상,,,1,"[0.0804, 0.318, 0.6062, 0.682]",2592,1728,1572,1178,신성우
+dslr_0344.jpg,train,dslr,labeling_dslr_dahye,344,IMG_8384.JPG,,정상,,,1,"[0.0275, 0.1451, 0.7599, 0.8549]",2592,1728,1970,1477,신성우
+dslr_0346.jpg,train,dslr,labeling_dslr_dahye,346,IMG_8386.JPG,,정상,,,1,"[0.0546, 0.1783, 0.7304, 0.8217]",2592,1728,1893,1420,신성우
+dslr_0348.jpg,train,dslr,labeling_dslr_dahye,348,IMG_8388.JPG,,용락,,,1,"[0.0681, 0.1889, 0.721, 0.8111]",2592,1728,1868,1402,신성우
+dslr_0355.jpg,train,dslr,labeling_dslr_dahye,355,IMG_8395.JPG,,정상,,,1,"[0.1529, 0.3531, 0.5131, 0.5773]",2592,1728,1330,998,신성우
+dslr_0358.jpg,train,dslr,labeling_dslr_dahye,358,IMG_8398.JPG,,정상,,,1,"[0.0398, 0.2226, 0.6911, 0.7774]",2592,1728,1791,1343,신성우
+dslr_0360.jpg,train,dslr,labeling_dslr_dahye,360,IMG_8400.JPG,,정상,,,1,"[0, 0.1059, 0.7948, 0.8941]",2592,1728,2060,1545,신성우
+dslr_0361.jpg,train,dslr,labeling_dslr_dahye,361,IMG_8401.JPG,,정상,,,1,"[0.014, 0.0801, 0.8177, 0.9199]",2592,1728,2120,1590,신성우
+dslr_0365.jpg,train,dslr,labeling_dslr_dahye,365,IMG_8405.JPG,,크레이터 크랙,,,1,"[0.0041, 0.105, 0.7956, 0.895]",2592,1728,2062,1547,신성우
+dslr_0370.jpg,train,dslr,labeling_dslr_dahye,370,IMG_8410.JPG,,정상,,,1,"[0.1124, 0.3319, 0.5939, 0.6681]",2592,1728,1540,1154,신성우
+dslr_0374.jpg,train,dslr,labeling_dslr_dahye,374,IMG_8414.JPG,,크레이터 크랙,,,1,"[0.0336, 0.1285, 0.7746, 0.8715]",2592,1728,2008,1506,신성우
+dslr_0375.jpg,train,dslr,labeling_dslr_dahye,375,IMG_8415.JPG,,정상,,,1,"[0.1726, 0.3263, 0.5988, 0.6737]",2592,1728,1552,1164,신성우
+dslr_0380.jpg,train,dslr,labeling_dslr_dahye,380,IMG_8420.JPG,,정상,,,1,"[0.057, 0.2669, 0.6517, 0.7331]",2592,1728,1689,1267,신성우
+dslr_0385.jpg,train,dslr,labeling_dslr_dahye,385,IMG_8425.JPG,,기공,,,1,"[0.062, 0.0649, 0.8312, 0.9351]",2592,1728,2154,1616,신성우
+dslr_0386.jpg,train,dslr,labeling_dslr_dahye,386,IMG_8426.JPG,,기공,,,1,"[0.1677, 0.3807, 0.5378, 0.605]",2592,1728,1394,1045,신성우
+dslr_0390.jpg,train,dslr,labeling_dslr_dahye,390,IMG_8430.JPG,,정상,,,1,"[0.0939, 0.2032, 0.7083, 0.7968]",2592,1728,1836,1377,신성우
+dslr_0393.jpg,train,dslr,labeling_dslr_dahye,393,IMG_8433.JPG,,기공,,,1,"[0.0558, 0.235, 0.68, 0.765]",2592,1728,1762,1322,신성우
+dslr_0397.jpg,train,dslr,labeling_dslr_dahye,397,IMG_8437.JPG,,정상,,,1,"[0.0681, 0.218, 0.6951, 0.782]",2592,1728,1801,1351,신성우
+dslr_0402.jpg,train,dslr,labeling_dslr_dahye,402,IMG_8442.JPG,,기공,,,1,"[0.0287, 0.105, 0.7956, 0.895]",2592,1728,2063,1547,신성우
+dslr_0405.jpg,train,dslr,labeling_dslr_dahye,405,IMG_8445.JPG,,정상,,,1,"[0.1603, 0.2867, 0.6308, 0.7096]",2592,1728,1636,1227,신성우
+dslr_0407.jpg,train,dslr,labeling_dslr_dahye,407,IMG_8447.JPG,,정상,,,1,"[0.0533, 0.0844, 0.8139, 0.9156]",2592,1728,2110,1582,신성우
+dslr_0413.jpg,train,dslr,labeling_dslr_dahye,413,IMG_8453.JPG,,기공,,,1,"[0.0472, 0.1009, 0.7992, 0.8991]",2592,1728,2072,1554,신성우
+dslr_0418.jpg,train,dslr,labeling_dslr_dahye,418,IMG_8458.JPG,,정상,,,1,"[0.0423, 0.1105, 0.7906, 0.8895]",2592,1728,2049,1537,신성우
+dslr_0420.jpg,train,dslr,labeling_dslr_dahye,420,IMG_8460.JPG,,크레이터 크랙,,,1,"[0.0422, 0.1944, 0.7161, 0.8056]",2592,1728,1857,1392,신성우
+dslr_0422.jpg,train,dslr,labeling_dslr_dahye,422,IMG_8462.JPG,,정상,,,1,"[0.1886, 0.3683, 0.5275, 0.5934]",2592,1728,1367,1026,신성우
+dslr_0425.jpg,train,dslr,labeling_dslr_dahye,425,IMG_8465.JPG,,정상,,,1,"[0.0275, 0.1575, 0.7489, 0.8425]",2592,1728,1941,1456,신성우
+dslr_0426.jpg,train,dslr,labeling_dslr_dahye,426,IMG_8466.JPG,,정상,정상,,1,"[0.0312, 0.1202, 0.782, 0.8798]",2592,1728,2027,1520,신성우
+dslr_0430.jpg,train,dslr,labeling_dslr_dahye,430,IMG_8470.JPG,,과볼록,,,1,"[0.0115, 0.0759, 0.8214, 0.9241]",2592,1728,2129,1597,신성우
+dslr_0434.jpg,train,dslr,labeling_dslr_dahye,434,IMG_8474.JPG,,크레이터 크랙,,,1,"[0.0792, 0.1515, 0.7365, 0.8286]",2592,1728,1909,1432,신성우
+dslr_0436.jpg,train,dslr,labeling_dslr_dahye,436,IMG_8476.JPG,,정상,,,1,"[0.121, 0.4287, 0.5078, 0.5713]",2592,1728,1316,987,신성우
+dslr_0438.jpg,train,dslr,labeling_dslr_dahye,438,IMG_8478.JPG,,정상,,,1,"[0.0718, 0.123, 0.7796, 0.877]",2592,1728,2021,1515,신성우
+dslr_0445.jpg,train,dslr,labeling_dslr_dahye,445,IMG_8485.JPG,,정상,,,1,"[0.0176, 0.1078, 0.7931, 0.8922]",2592,1728,2055,1542,신성우
+dslr_0446.jpg,train,dslr,labeling_dslr_dahye,446,IMG_8486.JPG,,정상,,,1,"[0.062, 0.1189, 0.7832, 0.8811]",2592,1728,2030,1523,신성우
+dslr_0449.jpg,train,dslr,labeling_dslr_dahye,449,IMG_8489.JPG,,기공,과볼록,,1,"[0.0755, 0.1949, 0.7156, 0.8051]",2592,1728,1855,1391,신성우
+dslr_0458.jpg,train,dslr,labeling_dslr_dahye,458,IMG_8498.JPG,,정상,,,1,"[0.1357, 0.3899, 0.5423, 0.6101]",2592,1728,1405,1054,신성우
+dslr_0463.jpg,train,dslr,labeling_dslr_dahye,463,IMG_8503.JPG,,정상,,,1,"[0.0423, 0.1078, 0.7931, 0.8922]",2592,1728,2055,1542,신성우
+dslr_0467.jpg,train,dslr,labeling_dslr_dahye,467,IMG_8507.JPG,,정상,,,1,"[0.057, 0.1935, 0.7169, 0.8065]",2592,1728,1858,1394,신성우
+dslr_0469.jpg,train,dslr,labeling_dslr_dahye,469,IMG_8509.JPG,,기공,,,1,"[0.073, 0.2876, 0.6332, 0.7124]",2592,1728,1641,1231,신성우
+dslr_0472.jpg,train,dslr,labeling_dslr_dahye,472,IMG_8512.JPG,,정상,,,1,"[0.0386, 0.1452, 0.7599, 0.8548]",2592,1728,1970,1477,신성우
+dslr_0478.jpg,train,dslr,labeling_dslr_dahye,478,IMG_8518.JPG,,크레이터 크랙,,,1,"[0.164, 0.4135, 0.5213, 0.5865]",2592,1728,1351,1013,신성우
+dslr_0482.jpg,train,dslr,labeling_dslr_dahye,482,IMG_8522.JPG,,정상,,,1,"[0.0374, 0.1106, 0.7906, 0.8894]",2592,1728,2049,1537,신성우
+dslr_0484.jpg,train,dslr,labeling_dslr_dahye,484,IMG_8524.JPG,,정상,,,1,"[0.0472, 0.1604, 0.7463, 0.8396]",2592,1728,1935,1451,신성우
+dslr_0485.jpg,train,dslr,labeling_dslr_dahye,485,IMG_8525.JPG,,정상,,,1,"[0.0349, 0.2143, 0.6984, 0.7857]",2592,1728,1811,1358,신성우
+dslr_0488.jpg,train,dslr,labeling_dslr_dahye,488,IMG_8528.JPG,,크레이터 크랙,,,1,"[0.0435, 0.1451, 0.7599, 0.8549]",2592,1728,1969,1477,신성우
+dslr_0492.jpg,train,dslr,labeling_dslr_dahye,492,IMG_8532.JPG,,정상,,,1,"[0.1247, 0.2323, 0.6824, 0.7677]",2592,1728,1769,1327,신성우
+dslr_0494.jpg,train,dslr,labeling_dslr_dahye,494,IMG_8534.JPG,,정상,,,1,"[0.0657, 0.1797, 0.7291, 0.8203]",2592,1728,1890,1417,신성우
+dslr_0499.jpg,train,dslr,labeling_dslr_dahye,499,IMG_8539.JPG,,정상,,,1,"[0.0631, 0.1769, 0.7316, 0.8231]",2592,1728,1896,1422,신성우
+dslr_0502.jpg,train,dslr,labeling_dslr_dahye,502,IMG_8542.JPG,,기공,,,1,"[0.036, 0.0327, 0.8594, 0.9673]",2592,1728,2228,1671,박수진
+dslr_0505.jpg,train,dslr,labeling_dslr_dahye,505,IMG_8545.JPG,,크레이터 크랙,,,1,"[0.0333, 0.1495, 0.7557, 0.8505]",2592,1728,1959,1470,박수진
+dslr_0510.jpg,train,dslr,labeling_dslr_dahye,510,IMG_8550.JPG,,정상,,,1,"[0.0748, 0.2114, 0.6935, 0.7805]",2592,1728,1797,1349,박수진
+dslr_0513.jpg,train,dslr,labeling_dslr_dahye,513,IMG_8553.JPG,,정상,,,1,"[0.0072, 0.0977, 0.8016, 0.9023]",2592,1728,2077,1559,박수진
+dslr_0515.jpg,train,dslr,labeling_dslr_dahye,515,IMG_8555.JPG,,정상,,,1,"[0.028, 0.0927, 0.8061, 0.9073]",2592,1728,2089,1568,박수진
+dslr_0517.jpg,train,dslr,labeling_dslr_dahye,517,IMG_8557.JPG,,크레이터 크랙,,,1,"[0.1091, 0.1231, 0.7791, 0.8769]",2592,1728,2019,1515,박수진
+dslr_0520.jpg,train,dslr,labeling_dslr_dahye,520,IMG_8560.JPG,,기공,크레이터 크랙,,1,"[0.0153, 0.0399, 0.853, 0.9601]",2592,1728,2211,1659,박수진
+dslr_0529.jpg,train,dslr,labeling_dslr_dahye,529,IMG_8569.JPG,,정상,,,1,"[0.0622, 0.2155, 0.6694, 0.7534]",2592,1728,1735,1302,박수진
+dslr_0531.jpg,train,dslr,labeling_dslr_dahye,531,IMG_8571.JPG,,정상,,,1,"[0.0333, 0.1241, 0.7782, 0.8759]",2592,1728,2017,1514,박수진
+dslr_0538.jpg,train,dslr,labeling_dslr_dahye,538,IMG_8578.JPG,,기공,,,1,"[0.0352, 0.1063, 0.7917, 0.891]",2592,1728,2052,1539,박수진
+dslr_0540.jpg,train,dslr,labeling_dslr_dahye,540,IMG_8580.JPG,,크레이터 크랙,,,1,"[0.0848, 0.1566, 0.7493, 0.8434]",2592,1728,1942,1457,박수진
+dslr_0544.jpg,train,dslr,labeling_dslr_dahye,544,IMG_8584.JPG,,크레이터 크랙,,,1,"[0.0243, 0.1072, 0.7908, 0.8901]",2592,1728,2050,1538,박수진
+dslr_0548.jpg,train,dslr,labeling_dslr_dahye,548,IMG_8588.JPG,,정상,,,1,"[0.0478, 0.1912, 0.7186, 0.8088]",2592,1728,1863,1398,박수진
+dslr_0551.jpg,train,dslr,labeling_dslr_dahye,551,IMG_8591.JPG,,기공,,,1,"[0.0532, 0.0826, 0.8151, 0.9174]",2592,1728,2113,1585,박수진
+dslr_0558.jpg,train,dslr,labeling_dslr_dahye,558,IMG_8598.JPG,,기공,,,1,"[0.0702, 0.0763, 0.8207, 0.9237]",2592,1728,2127,1596,박수진
+dslr_0566.jpg,train,dslr,labeling_dslr_dahye,566,IMG_8606.JPG,,정상,,,1,"[0.0045, 0.1444, 0.7602, 0.8556]",2592,1728,1970,1478,박수진
+dslr_0579.jpg,train,dslr,labeling_dslr_dahye,579,IMG_8619.JPG,,기공,,,1,"[0.0658, 0.1475, 0.7574, 0.8525]",2592,1728,1963,1473,박수진
+dslr_0583.jpg,train,dslr,labeling_dslr_dahye,583,IMG_8623.JPG,,정상,,,1,"[0.1091, 0.3495, 0.5696, 0.6411]",2592,1728,1476,1108,박수진
+dslr_0584.jpg,train,dslr,labeling_dslr_dahye,584,IMG_8624.JPG,,정상,,,1,"[0.0714, 0.2156, 0.6969, 0.7844]",2592,1728,1806,1355,박수진
+dslr_0587.jpg,train,dslr,labeling_dslr_dahye,587,IMG_8627.JPG,,정상,,,1,"[0.0459, 0.1241, 0.7782, 0.8759]",2592,1728,2017,1514,박수진
+dslr_0590.jpg,train,dslr,labeling_dslr_dahye,590,IMG_8630.JPG,,정상,,,1,"[0.0441, 0.1281, 0.771, 0.8678]",2592,1728,1999,1500,박수진
+dslr_0595.jpg,train,dslr,labeling_dslr_dahye,595,IMG_8635.JPG,,기공,크레이터 크랙,,1,"[0.0072, 0.1025, 0.789, 0.888]",2592,1728,2045,1535,박수진
+dslr_0600.jpg,train,dslr,labeling_dslr_dahye,600,IMG_8640.JPG,,정상,,,1,"[0.0893, 0.2801, 0.6384, 0.7185]",2592,1728,1655,1242,박수진
+dslr_0603.jpg,train,dslr,labeling_dslr_dahye,603,IMG_8643.JPG,,정상,,,1,"[0.0568, 0.1225, 0.7773, 0.8748]",2592,1728,2015,1511,박수진
+dslr_0608.jpg,train,dslr,labeling_dslr_dahye,608,IMG_8648.JPG,,정상,,,1,"[0.046, 0.1857, 0.7223, 0.8129]",2592,1728,1872,1405,박수진
+dslr_0610.jpg,train,dslr,labeling_dslr_dahye,610,IMG_8650.JPG,,크레이터 크랙,,,1,"[0.082, 0.1739, 0.734, 0.8261]",2592,1728,1902,1428,박수진
+dslr_0618.jpg,train,dslr,labeling_dslr_dahye,618,IMG_8658.JPG,,기공,,,1,"[0.0222, 0.1317, 0.7689, 0.8655]",2592,1728,1993,1495,박수진
+dslr_0620.jpg,train,dslr,labeling_dslr_dahye,620,IMG_8660.JPG,,정상,,,1,"[0.1052, 0.2708, 0.6453, 0.7264]",2592,1728,1672,1255,박수진
+dslr_0623.jpg,train,dslr,labeling_dslr_dahye,623,IMG_8663.JPG,,정상,,,1,"[0.0106, 0.1289, 0.7739, 0.8711]",2592,1728,2006,1505,박수진
+dslr_0627.jpg,train,dslr,labeling_dslr_dahye,627,IMG_8667.JPG,,정상,,,1,"[0.0166, 0.3691, 0.7772, 0.6309]",2592,1728,2015,1090,박수진
+dslr_0631.jpg,train,dslr,labeling_dslr_dahye,631,IMG_8671.JPG,,정상,,,1,"[0.0031, 0.3664, 0.757, 0.6251]",2592,1728,1962,1080,박수진
+dslr_0635.jpg,train,dslr,labeling_dslr_dahye,635,IMG_8675.JPG,,크레이터 크랙,,,1,"[0.0211, 0.1072, 0.7932, 0.8928]",2592,1728,2056,1543,박수진
+dslr_0640.jpg,train,dslr,labeling_dslr_dahye,640,IMG_8680.JPG,,정상,,,1,"[0.1598, 0.2311, 0.6482, 0.7295]",2592,1728,1680,1261,박수진
+dslr_0641.jpg,train,dslr,labeling_dslr_dahye,641,IMG_8681.JPG,,정상,,,1,"[0.0965, 0.1962, 0.7141, 0.8038]",2592,1728,1851,1389,박수진
+dslr_0642.jpg,train,dslr,labeling_dslr_dahye,642,IMG_8682.JPG,,정상,,,1,"[0.0271, 0.0518, 0.8412, 0.9468]",2592,1728,2181,1636,박수진
+dslr_0651.jpg,train,dslr,labeling_dslr_dahye,651,IMG_8691.JPG,,정상,,,1,"[0.0231, 0.0896, 0.8088, 0.9104]",2592,1728,2096,1573,박수진
+dslr_0652.jpg,train,dslr,labeling_dslr_dahye,652,IMG_8692.JPG,,정상,,,1,"[0.0452, 0.1933, 0.7168, 0.8067]",2592,1728,1858,1394,박수진
+dslr_0657.jpg,train,dslr,labeling_dslr_dahye,657,IMG_8697.JPG,,기공,,,1,"[0.0164, 0.0761, 0.8177, 0.9203]",2592,1728,2119,1590,박수진
+dslr_0665.jpg,train,dslr,labeling_dslr_dahye,665,IMG_8705.JPG,,크레이터 크랙,,,1,"[0.028, 0.1536, 0.752, 0.8464]",2592,1728,1949,1463,박수진
+dslr_0667.jpg,train,dslr,labeling_dslr_dahye,667,IMG_8707.JPG,,정상,,,1,"[0.0827, 0.2893, 0.6315, 0.7107]",2592,1728,1637,1228,박수진
+dslr_0671.jpg,train,dslr,labeling_dslr_dahye,671,IMG_8711.JPG,,정상,,,1,"[0.0381, 0.178, 0.7158, 0.8056]",2592,1728,1855,1392,박수진
+dslr_0674.jpg,train,dslr,labeling_dslr_dahye,674,IMG_8714.JPG,,정상,,,1,"[0.0207, 0.0761, 0.8209, 0.9239]",2592,1728,2127,1596,박수진
+dslr_0677.jpg,train,dslr,labeling_dslr_dahye,677,IMG_8717.JPG,,정상,,,1,"[0.0244, 0.1314, 0.7718, 0.8686]",2592,1728,2001,1501,박수진
+dslr_0681.jpg,train,dslr,labeling_dslr_dahye,681,IMG_8721.JPG,,기공,크레이터 크랙,,1,"[0.0417, 0.1508, 0.7545, 0.8492]",2592,1728,1956,1467,박수진
+dslr_0687.jpg,train,dslr,labeling_dslr_dahye,687,IMG_8727.JPG,,정상,,,1,"[0.0451, 0.2094, 0.7024, 0.7906]",2592,1728,1821,1366,박수진
+dslr_0690.jpg,train,dslr,labeling_dslr_dahye,690,IMG_8730.JPG,,정상,,,1,"[0.0135, 0.112, 0.789, 0.888]",2592,1728,2045,1534,박수진
+sm_0001.jpg,train,sm,labeling_iphone13_somin,1,사진 2026-10-15 02.28.23 오후.png,,기공,크레이터 크랙,,1,"[0, 0.3158, 0.6463, 0.646]",4032,3024,2606,1953,김대호
+sm_0003.jpg,train,sm,labeling_iphone13_somin,3,사진 2026-10-15 02.30.47 오후.png,,정상,,,1,"[0.0083, 0.3412, 0.655, 0.6547]",4032,3024,2641,1980,김대호
+sm_0004.jpg,train,sm,labeling_iphone13_somin,4,사진 2026-10-15 02.31.05 오후.png,,정상,,,1,"[0.0051, 0.2987, 0.6561, 0.6558]",4032,3024,2645,1983,김대호
+sm_0005.jpg,train,sm,labeling_iphone13_somin,5,사진 2026-10-15 02.31.21 오후.png,,과볼록,,,1,"[0.0218, 0.2945, 0.692, 0.6917]",4032,3024,2790,2091,김대호
+sm_0006.jpg,train,sm,labeling_iphone13_somin,6,사진 2026-10-15 02.32.05 오후.png,,정상,,,1,"[0.0029, 0.3109, 0.6894, 0.6891]",4032,3024,2779,2084,김대호
+sm_0007.jpg,train,sm,labeling_iphone13_somin,7,사진 2026-10-15 02.32.18 오후.png,,정상,,,1,"[0.1334, 0.3597, 0.5046, 0.5044]",4032,3024,2034,1525,김대호
+sm_0008.jpg,train,sm,labeling_iphone13_somin,8,사진 2026-10-15 02.32.40 오후.png,,정상,,,1,"[0.0134, 0.298, 0.7023, 0.702]",4032,3024,2832,2123,김대호
+sm_0009.jpg,train,sm,labeling_iphone13_somin,9,사진 2026-10-15 02.33.10 오후.png,,기공,,,1,"[0.0008, 0.3874, 0.6129, 0.6126]",4032,3024,2471,1853,김대호
+sm_0010.jpg,train,sm,labeling_iphone13_somin,10,사진 2026-10-15 02.33.44 오후.png,,정상,,,1,"[0.0102, 0.3925, 0.6077, 0.6075]",4032,3024,2450,1837,김대호
+sm_0011.jpg,train,sm,labeling_iphone13_somin,11,사진 2026-10-15 02.36.41 오후.png,,정상,,,1,"[0.0029, 0.2973, 0.6746, 0.6743]",4032,3024,2720,2039,김대호
+sm_0013.jpg,train,sm,labeling_iphone13_somin,13,사진 2026-10-15 02.37.37 오후.png,,정상,,,1,"[0.0113, 0.3152, 0.6428, 0.6425]",4032,3024,2591,1943,김대호
+sm_0014.jpg,train,sm,labeling_iphone13_somin,14,사진 2026-10-15 02.38.19 오후.png,,정상,,,1,"[0.0029, 0.3107, 0.6853, 0.5275]",4032,3024,2763,1595,김소민
+sm_0015.jpg,train,sm,labeling_iphone13_somin,15,사진 2026-10-15 02.39.04 오후.png,,과볼록,,,1,"[0.0113, 0.3611, 0.6321, 0.6318]",4032,3024,2548,1911,김대호
+sm_0016.jpg,train,sm,labeling_iphone13_somin,16,사진 2026-10-15 02.39.34 오후.png,,크레이터 크랙,,,1,"[0.0029, 0.3965, 0.5939, 0.5936]",4032,3024,2394,1795,김대호
+sm_0017.jpg,train,sm,labeling_iphone13_somin,17,사진 2026-10-15 02.40.51 오후.png,,크레이터 크랙,,,1,"[0.042, 0.4899, 0.4787, 0.4785]",4032,3024,1930,1447,김대호
+sm_0018.jpg,train,sm,labeling_iphone13_somin,18,사진 2026-10-15 02.41.03 오후.png,,정상,,,1,"[0.0113, 0.3576, 0.6258, 0.6255]",4032,3024,2523,1892,김대호
+sm_0019.jpg,train,sm,labeling_iphone13_somin,19,사진 2026-10-15 02.41.27 오후.png,,정상,,,1,"[0, 0.3077, 0.6785, 0.6782]",4032,3024,2736,2051,김대호
+sm_0020.jpg,train,sm,labeling_iphone13_somin,20,사진 2026-10-15 02.41.59 오후.png,,정상,,,1,"[0.0247, 0.3009, 0.691, 0.6907]",4032,3024,2786,2089,김대호
+sm_0021.jpg,train,sm,labeling_iphone13_somin,21,사진 2026-10-15 02.42.41 오후.png,,정상,,,1,"[0.0117, 0.296, 0.6636, 0.6633]",4032,3024,2676,2006,김대호
+sm_0022.jpg,train,sm,labeling_iphone13_somin,22,사진 2026-10-15 02.43.03 오후.png,,크레이터 크랙,,,1,"[0.0453, 0.4489, 0.4643, 0.464]",4032,3024,1872,1404,김대호
+sm_0023.jpg,train,sm,labeling_iphone13_somin,23,사진 2026-10-15 02.43.17 오후.png,,크레이터 크랙,,,1,"[0.0008, 0.2748, 0.7255, 0.7252]",4032,3024,2925,2193,김대호
+sm_0024.jpg,train,sm,labeling_iphone13_somin,24,사진 2026-10-15 02.43.36 오후.png,,정상,,,1,"[0.0081, 0.3285, 0.6566, 0.6563]",4032,3024,2647,1985,김대호
+sm_0025.jpg,train,sm,labeling_iphone13_somin,25,사진 2026-10-15 02.44.02 오후.png,,과볼록,,,1,"[0.038, 0.3428, 0.6575, 0.6572]",4032,3024,2651,1987,김대호
+sm_0026.jpg,train,sm,labeling_iphone13_somin,26,사진 2026-10-15 02.44.34 오후.png,,정상,,,1,"[0.0166, 0.3172, 0.6831, 0.6828]",4032,3024,2754,2065,김대호
+sm_0027.jpg,train,sm,labeling_iphone13_somin,27,사진 2026-10-15 02.44.56 오후.png,,크레이터 크랙,,,1,"[0.108, 0.4361, 0.5215, 0.5213]",4032,3024,2103,1576,김대호
+sm_0028.jpg,train,sm,labeling_iphone13_somin,28,사진 2026-10-15 02.45.06 오후.png,,정상,,,1,"[0.0039, 0.3848, 0.6098, 0.6095]",4032,3024,2458,1843,김대호
+sm_0029.jpg,train,sm,labeling_iphone13_somin,29,사진 2026-10-15 02.45.36 오후.png,,기공,,,1,"[0.0007, 0.3508, 0.647, 0.6467]",4032,3024,2609,1955,김대호
+sm_0030.jpg,train,sm,labeling_iphone13_somin,30,사진 2026-10-15 02.47.06 오후.png,,정상,,,1,"[0.0294, 0.2645, 0.6257, 0.6255]",4032,3024,2522,1891,김대호
