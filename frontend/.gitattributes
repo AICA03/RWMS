@@ -1,0 +1,2 @@
+# Windows에서 내려받아도 LF를 유지한다. Prettier·editorconfig(end_of_line = lf)와 맞춤.
+* text=auto eol=lf

@@ -1,0 +1,388 @@
+# backend — DB 계층 + API
+
+[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.5(테이블 11개)을 코드로
+옮긴 것이다. **스키마의 진실은 `app/db/models.py`** 이고, 문서와 다르면 코드가
+기준이다. 대신 컬럼을 바꾸면 설계서도 같이 고친다 (BR-05, BR-14).
+
+**API 스펙의 진실은 앱이 만드는 `/docs`(OpenAPI)** 다. 별도 계약 문서를 두지
+않는다. [ARCHITECTURE.md](../ARCHITECTURE.md)에는 엔드포인트 요약 표만 있다.
+
+## 구성
+
+세 층으로 나눈다 (2026-09-28 결정). **라우터는 HTTP 만, 서비스는 규칙과 DB 만,
+스키마는 모양만** 안다.
+
+| 파일 | 내용 |
+|---|---|
+| `app/main.py` | FastAPI 앱. 라우터를 모은다 |
+| `app/api/<도메인>.py` | 라우터. 요청을 받고 서비스를 부르고 응답을 만든다 |
+| `app/api/deps.py` | 라우터가 주입받는 것 — DB 세션, 로그인한 사람 |
+| `app/schemas/<도메인>.py` | 요청·응답 모양 (pydantic). 화면이 보는 계약 |
+| `app/services/<도메인>.py` | 규칙과 DB 질의. HTTP 를 모른다 |
+| `app/config.py` | 환경 변수로 여는 설정 |
+| `app/db/models.py` | 테이블 11개 |
+| `app/db/session.py` | 연결과 스키마 생성 |
+| `app/db/access.py` | **접근 제어.** 모든 판정 조회가 여기를 거친다 |
+| `tests/` | API 테스트 (pytest). 로컬 DB 를 그대로 쓴다 |
+| `docker-compose.yml` | PostgreSQL 16 + pgvector |
+| `scripts/seed.py` | 공정 6 + 사용자 5 |
+| `scripts/load_intel.py` | `manifest.csv` → `weld_sample` 4,040행 |
+| `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 23항목 |
+| `scripts/make_demo_inspections.py` | **시연용** 판정·TASK 생성 (모델 결과 아님) |
+
+## 실행
+
+```bash
+cd backend
+pip install -r requirements.txt
+docker compose up -d
+python scripts/seed.py
+python scripts/load_intel.py --root "$WELD_DATA_ROOT"
+python scripts/smoke_test.py
+uvicorn app.main:app --reload        # http://127.0.0.1:8000/docs
+python -m pytest tests -q            # API 테스트
+```
+
+## 이미지 채널 모델 (1차 MVP 핵심)
+
+**모델은 이 백엔드 프로세스 안에서 돈다** (2026-09-28 결정, 방법 A). `MODEL_WEIGHTS`
+에 김대호 채택 모델(`yolo26l-cls` × 480×224 × `last.pt`)의 경로를 주면 서버가 뜰 때
+한 번 올리고 `POST /api/inspections` 마다 직접 추론한다. **가중치가 없으면 더미**라
+항상 판단 보류(HOLD)를 돌려주고 `stub_note` 에 이유를 적는다 — 모델 없이도 화면·API
+배선을 만질 수 있다.
+
+| 파일 | 역할 |
+|---|---|
+| `app/services/ml_bridge.py` | 이미지 읽기 → 학습과 같은 변환(`Resize((224,480))` + `ToTensor`) → 모델 → softmax. 추론 서버를 따로 두게 되면 여기만 바꾼다 |
+| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `MODEL_WEIGHTS` | 없음 = 더미 | `.pt` 경로. 저장소에 넣지 않는다 |
+| `MODEL_IMGSZ` | `224x480` | 높이x너비. 학습과 같아야 한다 |
+| `MODEL_DEVICE` | `cpu` | `cuda` 가능 |
+| `DISPLAY_THRESHOLD` | `0.80` | 표시 임계값. 팀 미확정 (30차 스윕 참고) |
+
+`tests/test_judgement.py` 11항목 · `tests/test_ml_bridge.py` 5항목이 가짜 모델로 규칙과
+배선을 확인한다. 실제 로더는 ImageNet 사전학습 `yolo26n-cls.pt` 로 Intel 이미지 5장을
+통과시켜 확인했다 (09-28). **`last.pt` 가 나오면 경로만 넣으면 된다.**
+
+## API
+
+**단계별 어느 API 가 있는지는 [ARCHITECTURE.md](../ARCHITECTURE.md) "API 요약"** 에 있다.
+1차 MVP 는 이미지 분류 · 판정 · 조치 · TASK · 호출까지다. 노하우·보고서 라우터는 3차
+코드라 등록만 돼 있고 1차에서는 손대지 않는다.
+
+### 근거 사진 — `GET /api/samples/{sample_id}/images/{n}` (FR-04)
+
+사진은 DB 에 없고 `WELD_DATA_ROOT` 아래 파일이다. 이 주소가 n 번째(0~4, 촬영 각도
+순번) JPEG 를 그대로 돌려준다. 판정·샘플 응답의 `image_urls` 에 이 주소가 들어 있어
+화면은 `<img src>` 에 넣기만 하면 된다. 로그인 쿠키가 없으면 401, 없는 순번은 404,
+`WELD_DATA_ROOT` 가 없으면 404. 원본 폴더 밖 경로는 어떤 경우에도 내보내지 않는다.
+
+`sample_id` 에 `/` 가 들어 있어(`배치/샘플`) 경로 파라미터를 `:path` 로 받는다.
+
+### 스트림 시뮬레이션 — `/api/stream` (FR-05) · 새 판정 폴링 (FR-11)
+
+현장에서 샘플이 순서대로 들어오는 것을 백엔드 안의 스레드 하나가 흉내 낸다.
+관리자가 `POST /api/stream/start {interval_sec, limit}` 로 켜면 N초마다 다음 샘플을
+`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞은 전체, 공정은 6공정 라운드로빈
+(설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
+러너는 프로세스에 하나라 이미 돌고 있으면 409.
+
+화면은 `GET /api/inspections?since_id=<마지막 id>` 를 주기적으로 불러 새 판정만 받는다.
+결과는 오래된 순이고 담당 공정 범위가 걸린다. 새로 온 것 중 DEFECT·HOLD 가 알림음의
+대상이다 (B-8.4). 실카메라로 바꿀 때는 `app/services/stream.py` 를 입력 소스 어댑터로
+교체한다 (FR-12, MVP 이후).
+
+`POST /api/inspections` 와 스트림이 같은 `app/services/inspections.judge_sample` 을 쓴다.
+
+### 통계 — `GET /api/stats` (S-01 · FR-10) · 이력 필터 (FR-14)
+
+`?date_from=&date_to=` (포함, 기본 오늘). 상태별 건수 · 결함별 빈도(임계값을 넘은 것만) ·
+일별 추세 · 확인 필요 TASK(NEW). **여기만 라인 범위다** — 작업자는 담당 공정이 속한
+라인 전체, 관리자는 전 라인 (설계서 5장). 날짜는 `Asia/Seoul` 기준 하루다.
+
+`GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
+로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더. 결함 코드
+필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
+
+### 근무자 관리 — `/api/users` · `/api/processes` (S-11 · FR-26)
+
+관리자만 `GET /api/users` 로 등록 근무자와 담당 공정을 보고 `PATCH /api/users/{id}`
+`{process_ids}` 로 담당을 고친다. 원소가 실제 공정인지 여기서 검증한다 (배열이라 FK 가
+없다, 설계서 7장). `GET /api/processes` 는 A1~B3 목록이라 로그인만 하면 된다.
+**담당을 바꿔도 그 사람의 살아 있는 세션에는 반영되지 않는다** — 재로그인해야 한다
+(설계서 3.11). 계정 발급·비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+
+### 인증 — `/api/auth` (FR-20 · NFR-12)
+
+| 메서드 · 경로 | 하는 일 | 응답 |
+|---|---|---|
+| `POST /api/auth/login` | 사번·비밀번호 확인 → `user_session` 행 + **HttpOnly 쿠키** `wd_session` | 200 사용자 / 401 |
+| `POST /api/auth/logout` | 세션 `revoked_at` 기록 + 쿠키 삭제. 세션이 없어도 성공 | 204 |
+| `GET /api/auth/me` | 쿠키의 세션이 살아 있으면 사용자 | 200 / 401 |
+
+- 로그인 실패는 사번이 없든 비밀번호가 틀리든 **같은 401·같은 문구**다. 계정 존재 여부를
+  응답으로 알 수 없게 한다.
+- 세션에는 **로그인 시점의 `process_ids`** 를 싣는다 (설계서 3.11). 근무 중 담당이
+  바뀌어도 그 세션에는 반영되지 않는다. `/me` 가 돌려주는 `process_ids` 가 그 값이다.
+- 만료·폐기·위조 세션은 전부 같은 401 이다.
+- 쿠키는 `HttpOnly` · `SameSite=Lax`. 로컬 HTTP 라 `Secure` 는 기본 꺼져 있다.
+  프론트와 같은 오리진에서 쓰거나, 개발 중엔 Vite 프록시로 `/api` 를 넘긴다.
+
+환경 변수:
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `SESSION_TTL_HOURS` | `8` | 세션 만료 시간. 확정값은 미정이라 열어 뒀다 |
+| `COOKIE_SECURE` | `0` | `1` 이면 HTTPS 에서만 쿠키를 보낸다 |
+
+이미 만든 DB 에 `user_session.process_ids` 가 없으면 아래 "이미 만든 DB 를 최신
+스키마로 따라잡기"를 본다.
+
+접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 `.env`에
+`DATABASE_URL`을 넣는다.
+
+**`localhost` 대신 `127.0.0.1`을 쓴다.** 이유는 아래 "알려진 문제"에 있다.
+
+### 시드 비밀번호
+
+**코드에 비밀번호를 넣지 않는다** (BR-04). `SEED_PASSWORD`가 없으면 무작위로
+만들어 화면에 한 번만 찍는다. 고정하려면:
+
+```bash
+SEED_PASSWORD=... python scripts/seed.py
+```
+
+### 분할 파일
+
+`manifest.csv`의 원본 `SPLIT`은 비지도용이라 지도학습에 부적합하다. 배치 단위
+분할 파일이 있으면 넘긴다 (BR-02).
+
+```bash
+python scripts/load_intel.py --split-file ../ml/splits/v2_661717_s42.json
+```
+
+파일은 `{"splits": {"train": [...], "val": [...], "test": [...]}}` 형태이고
+목록이 배치 ID(`DIRECTORY`)다. 최상위에 바로 `train`/`val`/`test` 를 둔
+형태도 받는다. `by` 가 `DIRECTORY` 가 아니면 BR-02 위반이라 중단한다.
+
+**적재 후 배치 교집합을 직접 센다.** 한 배치가 여러 분할에 걸쳐 있으면
+그대로 출력한다. 안 넘기면 원본 `SPLIT`이 들어가는데, 그건 비지도용이라
+236개 중 216개가 걸친다.
+
+## Docker가 안 되는 환경 — WSL로 대체
+
+계정 경로에 한글이 있으면 Docker Desktop이 뜨지 않는다(아래 "알려진 문제").
+그때는 WSL에 PostgreSQL을 직접 올린다. **2026-09-21에 이 경로로 검증했다.**
+
+```powershell
+wsl --install -d Ubuntu --no-launch
+wsl -d Ubuntu -u root -- apt-get update
+wsl -d Ubuntu -u root -- apt-get install -y postgresql postgresql-18-pgvector
+```
+
+배포판 안에서 (`wsl -d Ubuntu -u root`):
+
+```bash
+CONF=/etc/postgresql/18/main
+sed -i "s/^#\?listen_addresses.*/listen_addresses = '*'/" $CONF/postgresql.conf
+echo "host all all 0.0.0.0/0 scram-sha-256" >> $CONF/pg_hba.conf
+
+# systemd 를 켜면 postgresql 이 배포판 부팅 때 자동으로 뜬다
+printf '[boot]\nsystemd=true\n' > /etc/wsl.conf
+
+su - postgres -c "psql -c \"CREATE ROLE fp LOGIN PASSWORD 'fp'\""
+su - postgres -c "createdb -O fp fp"
+su - postgres -c "psql -d fp -c 'CREATE EXTENSION vector'"
+```
+
+`%USERPROFILE%\.wslconfig` 에:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+vmIdleTimeout=2147483647
+```
+
+설정을 바꾼 뒤 `wsl --shutdown` 으로 한 번 내렸다 올린다.
+
+## 시연용 판정 데이터
+
+화면과 질의를 붙여 보려면 `inspection` 계열에 데이터가 있어야 한다. 모델이
+아직 안 붙었으므로 임시로 만들어 둘 수 있다.
+
+```bash
+python scripts/make_demo_inspections.py --limit 800
+python scripts/make_demo_inspections.py --clear      # 지울 때
+```
+
+> **이것은 모델 추론 결과가 아니다.** `manifest.csv`의 정답 라벨에서 그럴듯한
+> 확률을 역으로 지어낸 것이다. **성능 수치의 근거로 쓰면 안 된다** (BR-13).
+> 모델이 붙으면 `--clear` 로 지우고 진짜 추론 결과로 바꾼다.
+
+만든 행은 `inspection.env_note = 'DEMO_GENERATED'` 로 표시해 두어 `--clear` 가
+정확히 그것만 지운다. 시드와 `weld_sample` 적재분은 건드리지 않는다.
+
+시드를 고정했으므로(BR-09) 같은 `--limit` 이면 같은 데이터가 나온다.
+
+### 이미 만든 DB 를 최신 스키마로 따라잡기
+
+`create_all()`은 **없는 테이블만 만든다.** 이미 있는 테이블의 컬럼·제약은 손대지
+않으므로, `models.py`가 바뀌어도 돌아가는 DB에는 안 반영된다. `smoke_test.py`가
+"들어가 버렸다"로 잡아낸다.
+
+**09-22 이전에 DB 를 만든 사람은 아래 중 하나를 한다.** 가장 쉬운 건 다시 만드는 것이다.
+
+```bash
+python scripts/seed.py --reset                      # 스키마를 다시 만든다 (적재·시연 데이터 날아감)
+python scripts/load_intel.py --root "$WELD_DATA_ROOT"
+python scripts/make_demo_inspections.py --limit 800
+python scripts/smoke_test.py
+```
+
+적재분을 지키고 싶으면 아래 SQL 을 **위에서부터 순서대로** 실행한다. 이미 적용된 줄은
+`IF NOT EXISTS`·`IF EXISTS` 덕에 그냥 넘어간다. 시연 판정은 마지막에 다시 만든다.
+
+```sql
+-- 09-22 · 재검사 결과 코드 4값 (설계서 4장)
+ALTER TABLE action_record DROP CONSTRAINT IF EXISTS ck_action_result_status;
+ALTER TABLE action_record ADD CONSTRAINT ck_action_result_status
+  CHECK (result_status IS NULL OR result_status IN
+         ('NORMAL','PARTIAL_IMPROVED','SAME','OTHER_DEFECT'));
+
+-- 09-28 · 변형(Warping) 제거, 결함 코드 C01~C09 (설계서 v1.4)
+--   옛 C09=Warping 행은 지우고, 옛 C10=Crater_Cracks 는 C09 로 당긴다.
+--   C10 이 남아 있을 때만 실행된다 — 이미 당긴 DB 에서 다시 돌려도 크레이터 균열이 지워지지 않는다
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C10') THEN
+    DELETE FROM inspection_defect WHERE defect_code = 'C09';
+    UPDATE inspection_defect SET defect_code = 'C09' WHERE defect_code = 'C10';
+    UPDATE knowhow SET defect_codes = array_replace(array_remove(defect_codes, 'C09'), 'C10', 'C09');
+  END IF;
+END $$;
+ALTER TABLE inspection_defect DROP CONSTRAINT IF EXISTS ck_inspection_defect_code;
+ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
+  CHECK (defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09'));
+
+-- 09-28 · 세션에 로그인 시점 담당 공정을 싣는다 (설계서 v1.5)
+ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
+```
+
+```bash
+# 시연 판정은 옛 코드로 만들어졌으니 다시 만든다
+python scripts/make_demo_inspections.py --clear
+python scripts/make_demo_inspections.py --limit 800
+python scripts/smoke_test.py
+```
+
+**새 스키마 변경이 생기면 이 목록의 맨 아래에 SQL 을 추가한다.** 마이그레이션 도구를
+안 쓰는 대신 이 목록이 그 역할을 한다.
+
+## 마이그레이션을 쓰지 않는다
+
+시연 전까지 지켜야 할 운영 데이터가 없다. 스키마를 바꾸면 다시 만들고 시드를
+재적재한다.
+
+```bash
+python scripts/seed.py --reset
+```
+
+운영 데이터가 생기는 시점에 다시 판단한다 (설계서 7장).
+
+## 접근 제어 — 구현할 때 반드시 읽을 것
+
+FR-22·NFR-13이 **필수(M)** 이고 수용 기준이 "화면과 **데이터 요청 모두**에서
+담당 외 작업의 무단 조회·변경 차단"이다.
+
+**엔드포인트마다 손으로 조건을 붙이지 않는다.** 반드시 한 군데를 빠뜨리고,
+빠뜨린 곳은 조용히 열려 있는다. `app/db/access.py`의 함수를 거친다.
+
+```python
+from app.db.access import Principal, scope_inspections, require_process
+
+stmt = select(Inspection).where(Inspection.inspection_id == target)
+stmt = scope_inspections(stmt, who)  # 조회
+require_process(who, process_id)  # 쓰기 직전
+```
+
+`Principal`은 **로그인 시점에 확정**해 세션에 싣는다. 근무 중에 관리자가 담당을
+바꿔도 그 세션에는 반영되지 않는다. 재로그인해야 한다 (설계서 3.10).
+
+`scope_inspections`(공정 범위)와 `scope_statistics`(라인 범위)는 **다르다.**
+라인 통계를 볼 수 있다고 그 라인의 모든 공정 상세를 열 수 있는 것이 아니다.
+
+## 검증 기록
+
+2026-09-21, WSL2 Ubuntu 26.04 + PostgreSQL 18.6 + pgvector 0.8.1에서 확인했다.
+
+| 항목 | 결과 |
+|---|---|
+| 스키마 생성 | 11테이블 |
+| 시드 | 공정 6 · 사용자 5 |
+| 적재 | **샘플 4,040행 / 배치 236개** (4.2초) |
+| 분할 | 팀 파일 `v2_661717_s42.json` 적용. TRAIN 154배치/2,634 · VAL 41/709 · TEST 41/697 |
+| BR-02 | **여러 분할에 걸친 배치 0개** |
+| 이미지 총계 | **20,185장** — 5장짜리 4,037 + 0장 3개. 문서 기록과 일치 |
+| `smoke_test.py` | **23항목 전부 통과** (09-28 재검증) |
+| `tests/test_auth.py` | **9항목 전부 통과** (09-28) — 로그인 성공·실패 동일 응답·쿠키 HttpOnly·로그아웃 폐기·만료 거부·담당 스냅숏 |
+| `tests/test_access_api.py` | **8항목 전부 통과** (09-28) — 타공정 작업자 403/404 · 관리자 200 · TASK 목록 범위 · 확인 전 완료 409 · 조치 저장 시 자동 확인 · 호출 접수 관리자 전용 · 노하우 코드 검증 |
+| `tests/test_judgement.py` · `test_ml_bridge.py` | **16항목 전부 통과** (09-28) — 판정 규칙과 모델 배선, 가짜 모델 |
+| `tests/test_stream.py` | **3항목 전부 통과** (09-28) — 작업자 403 · limit 만큼 판정 후 정지 · `since_id` 폴링 오래된 순 · 정지 |
+| `tests/test_users.py` | **5항목 전부 통과** (09-28) — 작업자 403 · 공정 목록 · 해시 미노출 · 담당 편집과 없는 공정 422 · 살아 있는 세션 불변 |
+| `tests/test_stats.py` | **5항목 전부 통과** (09-28) — 오늘 기본값 · 라인 범위(A라인 작업자만 잡힘) · 기간 역전 422 · 상태/결함/기간 필터와 총건수 헤더 · 공정 필터는 담당 범위 안에서만 |
+
+`smoke_test.py`가 확인하는 것 — 작업자가 담당 공정만 보는지, 관리자가 전부
+보는지, 담당 없는 작업자가 아무것도 못 보는지, 담당 밖 쓰기가 막히는지,
+**통계의 라인 범위와 상세의 공정 범위가 실제로 다른지**, CHECK 제약이 잘못된
+코드값을 거부하는지, 판정 1건당 TASK가 1개인지, **확인해도 완료가 아닌지**,
+확인된 TASK도 미처리 목록에 남는지, 복합 결함이 두 행으로 동시에 참이 되는지.
+
+시험이 만든 데이터는 끝나면 스스로 지운다. 시드와 적재분은 건드리지 않는다.
+
+### 실측으로 고친 것
+
+`sample_id`가 설계서의 `VARCHAR(64)`를 넘었다. `manifest.csv`의 `SUBDIRS`가
+**최대 78자**다. `sample_id`·`batch_id`를 128로 넓히고 설계서도 고쳤다.
+
+## 알려진 문제
+
+### Docker Desktop이 안 뜬다 — 계정 경로에 한글
+
+```
+remove ...\Docker\run\sailor-ingest.sock:
+The file cannot be accessed by the system.
+```
+
+`C:\Users\<한글이름>` 처럼 **비ASCII 경로**에서 Docker가 AF_UNIX 소켓을 만들면
+Error 1920이 나고 그 파일은 어떤 방법으로도 못 지운다. `Remove-Item`·`del`·
+`rmdir`·`fsutil reparsepoint delete`·**재부팅** 전부 실패한다. 폴더를 통째로
+이름 바꿔 비워도 **새로 만든 소켓이 즉시 같은 상태가 된다.**
+
+Docker 설정으로 우회할 수 없다. WSL을 쓰거나 ASCII 계정을 새로 만들어야 한다.
+
+### `localhost`로 붙으면 16초씩 걸린다
+
+WSL2 미러 네트워킹에서 `::1`이 응답하지 않는다. psycopg가 IPv6를 먼저 시도하다
+타임아웃을 먹는다. **`127.0.0.1`을 쓰면 0.02초다.**
+
+### 배포판이 저절로 내려간다
+
+WSL은 안에 프로세스가 없으면 배포판을 종료한다. systemd로 postgresql이 떠
+있어도 마찬가지다. **Windows에서 127.0.0.1:5432로 붙는 것은 배포판을 깨우지
+못한다** — `wsl.exe` 명령만 깨운다.
+
+Windows 쪽에서 붙잡아 둔다. 로그인할 때마다 한 번 실행하면 된다.
+
+```powershell
+Start-Process wsl.exe -ArgumentList '-d','Ubuntu','-u','root','--exec','/bin/sleep','infinity' -WindowStyle Hidden
+```
+
+배포판 안에도 `wsl-keepalive.service`를 걸어 두었다.
+
+### passlib은 쓰지 않는다
+
+passlib 1.7.4가 bcrypt 5.x의 백엔드 탐지에서 깨진다
+(`password cannot be longer than 72 bytes`). `bcrypt`를 직접 쓴다.

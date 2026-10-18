@@ -1,0 +1,133 @@
+.shell {
+  min-height: 100vh;
+}
+.topbar {
+  min-height: 84px;
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.brand svg {
+  color: var(--focus);
+}
+.navigation {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nav,
+.disabled {
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.nav:hover {
+  background: var(--surface-soft);
+}
+.active {
+  background: var(--surface);
+  color: var(--focus);
+}
+.disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+.account small {
+  display: block;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.account button {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--secondary);
+  border-radius: 6px;
+}
+.account button:hover {
+  background: var(--surface);
+}
+.account button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.main {
+  width: 100%;
+  max-width: 1440px;
+  margin: auto;
+  padding: 24px 40px 40px;
+}
+.error {
+  color: var(--ng-text);
+  background: var(--ng-bg);
+  margin: 0 40px;
+  padding: 12px;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  z-index: 10;
+}
+.skip:focus {
+  top: 8px;
+}
+@media (max-width: 1200px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 20px 24px;
+    gap: 16px;
+  }
+  .navigation {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .account {
+    margin-left: auto;
+  }
+  .main {
+    padding: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    padding: 16px;
+  }
+  .main {
+    padding: 24px 16px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .account {
+    gap: 8px;
+  }
+  .nav,
+  .disabled {
+    padding: 10px;
+  }
+}

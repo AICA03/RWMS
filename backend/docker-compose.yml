@@ -1,0 +1,23 @@
+services:
+  db:
+    # pgvector 확장이 미리 들어 있는 이미지. 직접 빌드할 필요가 없다.
+    image: pgvector/pgvector:pg16
+    container_name: fp_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fp}
+      POSTGRES_USER: ${POSTGRES_USER:-fp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fp}
+      # 한글 정렬·비교를 위해 로케일을 맞춘다.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - fp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fp} -d ${POSTGRES_DB:-fp}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  fp_pgdata:

@@ -1,0 +1,131 @@
+/* 프로토타입(v9) 디자인 토큰. 색·간격·크기는 여기서만 정의하고 각 화면은 var()로 쓴다. */
+:root {
+  color-scheme: dark;
+
+  /* Neutral */
+  --ink: #e5e7eb;
+  --secondary: #bcbcbb;
+  --muted: #a0a0a0;
+  --disabled-soft: #a0a0a0;
+  --border: #374657;
+  --divider: #2b3746;
+  --surface: #2b3746;
+  --surface-soft: #222d3b;
+  --bg: #19212c;
+
+  /* Action */
+  --primary: #e5e7eb;
+  --link: #dfdfdf;
+  --focus: #9ac9ed;
+
+  /* Status: 정상 */
+  --ok: #65d69a;
+  --ok-text: #82e3b0;
+  --ok-bg: #1d3026;
+  --ok-border: #355947;
+  /* Status: 결함 */
+  --ng: #ff8077;
+  --ng-text: #ff9b93;
+  --ng-bg: #352522;
+  --ng-border: #663e39;
+  /* Status: 판단 보류 */
+  --hold: #efb858;
+  --hold-text: #f2c777;
+  --hold-bg: #332c1f;
+  --hold-border: #625036;
+
+  /* Layout */
+  --topbar-h: 50px;
+  --sidebar-w: 186px;
+
+  /* Spacing */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 12px;
+  --sp-lg: 16px;
+  --sp-xl: 20px;
+  --sp-xxl: 24px;
+
+  /* Control */
+  --control-h: 38px;
+  --btn-h: 40px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    'IBM Plex Sans KR', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 650;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--focus);
+  color: var(--bg);
+}
+input,
+textarea {
+  caret-color: var(--focus);
+}
+a {
+  color: var(--link);
+  text-underline-offset: 4px;
+}
+.session-state {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 16px;
+  text-align: center;
+}
+.session-state h1 {
+  font-size: 24px;
+}
+.session-state button {
+  min-height: 44px;
+  padding: 10px 20px;
+  background: var(--primary);
+  color: var(--bg);
+  border: 0;
+  border-radius: 6px;
+}
+.page-placeholder {
+  padding: 24px 0;
+}
+.page-placeholder h1 {
+  font-size: 30px;
+}
+.page-placeholder p {
+  color: var(--secondary);
+}
