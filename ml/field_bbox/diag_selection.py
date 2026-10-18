@@ -32,6 +32,9 @@ def main():
     ap.add_argument("--split", default="val")
     ap.add_argument("--imgsz", type=int, required=True)
     ap.add_argument("--fail-dir", default="")
+    ap.add_argument("--files", default="", help="평가를 이 목록(파일명 한 줄씩)으로 제한 — fold 보류분 평가용")
+    ap.add_argument("--name", default="")
+    ap.add_argument("--out", default="", help="규칙별 집계를 CSV 로 append")
     args = ap.parse_args()
 
     img_dir = os.path.join(args.data_dir, "images", args.split)
@@ -40,9 +43,14 @@ def main():
         os.makedirs(args.fail_dir, exist_ok=True)
     model = YOLO(args.weights)
 
+    file_list = sorted(x for x in os.listdir(img_dir) if x.endswith(".jpg"))
+    if args.files:
+        keep = {ln.strip() for ln in open(args.files) if ln.strip()}
+        file_list = [f for f in file_list if f in keep]
+
     rules = ("conf", "oracle", "area", "center")
     ious = {r: [] for r in rules}
-    for f in sorted(x for x in os.listdir(img_dir) if x.endswith(".jpg")):
+    for f in file_list:
         vals = open(os.path.join(lab_dir, os.path.splitext(f)[0] + ".txt")).read().split()
         xc, yc, w, h = map(float, vals[1:5])
         gt = (xc - w / 2, yc - h / 2, xc + w / 2, yc + h / 2)
@@ -75,13 +83,25 @@ def main():
             im.save(os.path.join(args.fail_dir, f), quality=88)
 
     n = len(ious["conf"])
+    out_rows = []
     for k in rules:
         s = sorted(ious[k])
         med = s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+        row = {"name": args.name or args.weights, "rule": k, "n": n,
+               "mean": round(sum(ious[k]) / n, 4), "median": round(med, 4),
+               "ok50": sum(1 for v in ious[k] if v >= 0.5),
+               "ok75": sum(1 for v in ious[k] if v >= 0.75)}
+        out_rows.append(row)
         print("%s: mean %.4f  median %.4f  ok50 %d/%d  ok75 %d/%d" % (
-            k, sum(ious[k]) / n, med,
-            sum(1 for v in ious[k] if v >= 0.5), n,
-            sum(1 for v in ious[k] if v >= 0.75), n))
+            k, row["mean"], row["median"], row["ok50"], n, row["ok75"], n))
+    if args.out:
+        import csv as _csv
+        exists = os.path.exists(args.out)
+        with open(args.out, "a", newline="") as fp:
+            w = _csv.DictWriter(fp, fieldnames=list(out_rows[0].keys()))
+            if not exists:
+                w.writeheader()
+            w.writerows(out_rows)
 
 
 if __name__ == "__main__":
