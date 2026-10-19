@@ -14,7 +14,7 @@ import AdminDashboard from './v82/AdminDashboard'
 import { PreviewProvider } from './v82/PreviewContext'
 import './v82/v82.css'
 import ResultPage from './pages/ResultPage'
-import HistoryPage from './v82/HistoryPage'
+import HistoryPage from './pages/HistoryPage'
 import WorkerDashboard from './v82/WorkerDashboard'
 import WorkersPage from './v82/WorkersPage'
 import { KnowhowPage, DocumentsPage } from './v82/StageThree'
@@ -33,7 +33,7 @@ function Home() {
   return <Navigate to={user ? homePath(user) : '/login'} replace />
 }
 // 선언형 React 로 전환이 끝난 경로. 다음 화면을 옮길 때 여기에 추가한다 (전환 순서: 분석 결과 → 판정 이력 → …)
-const reactPaths = ['/result']
+const reactPaths = ['/result', '/history']
 function SessionRoutes() {
   const { phase, message, user } = useSession(),
     location = useLocation()

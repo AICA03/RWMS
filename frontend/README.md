@@ -218,6 +218,6 @@ npm run preview:ui로 빌드 후 http://127.0.0.1:5187 에서 실행합니다. �
 
 ## 분석 결과 React 화면과 모의 API (2026-10-19)
 
-- 일반 모드 `/result`는 `src/pages/ResultPage.tsx`가 담당하며 실제 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`를 사용합니다. 나머지 경로는 최종 HTML 화면(FinalHtmlScreen + api-bridge)이 맡고, 미리보기 모드는 모든 경로가 최종 HTML 화면입니다. React로 전환이 끝난 경로 목록은 `src/App.tsx`의 `reactPaths`입니다.
+- 일반 모드 `/result`는 `src/pages/ResultPage.tsx`가 담당하며 실제 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`를 사용합니다. 나머지 경로는 최종 HTML 화면(FinalHtmlScreen + api-bridge)이 맡고, 미리보기 모드는 모든 경로가 최종 HTML 화면입니다. React로 전환이 끝난 경로 목록은 `src/App.tsx`의 `reactPaths`입니다. `/history`도 `src/pages/HistoryPage.tsx`(React)가 담당하며, 필터는 받아 온 목록에 화면에서 적용합니다.
 - 백엔드를 띄울 수 없을 때는 `node preview/mock-api.cjs`(8000 포트)를 먼저 실행한 뒤 `npm run dev`로 확인합니다. 모의 서버는 `preview/v82-preview-data.json`을 API 모양으로 돌려주며 저장·호출은 메모리에만 남습니다. 실제 서버·DB 검증을 대신하지 않습니다.
 - PR #10 머지(2026-10-19) 후 응답에 조치 기록(`actions`)이 있어 저장 후 새로고침해도 메모가 유지됩니다. 상세 보기 팝업·현장 지식·호출 완료·TASK 확인은 아직 React 화면에 연결하지 않았습니다.

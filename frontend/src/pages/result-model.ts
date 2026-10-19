@@ -23,7 +23,7 @@ const CODE2KO: Record<string, string> = {
   C08: '용락',
   C09: '크레이터 균열',
 }
-const DEFECT_ORDER = [
+export const DEFECT_ORDER = [
   '스패터',
   '기공',
   '과용입',
