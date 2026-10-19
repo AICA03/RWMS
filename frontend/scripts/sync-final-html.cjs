@@ -153,8 +153,23 @@ patch(
     var apiUrl = environment.api ? environment.api.imageUrl(r, img) : null;
     [[$('mainLabel'), $('mainLabel').parentElement], [$('iBig'), $('iBig').parentElement]].forEach(function(pair){
       var label = pair[0], box = pair[1]; if (!box) return;
-      box.style.backgroundImage = apiUrl ? 'url("' + apiUrl + '")' : '';
-      box.style.backgroundSize = apiUrl ? 'contain' : ''; box.style.backgroundRepeat = apiUrl ? 'no-repeat' : ''; box.style.backgroundPosition = apiUrl ? 'center' : '';
+      // 최종 HTML 의 .image-stage { background: … !important } 와 ::before/::after 자리표시 글자를 이기려면
+      // 인라인도 !important 여야 하고, 가상 요소는 클래스로 꺼야 한다 (2026-10-19 확인)
+      var root = box.getRootNode();
+      if (root && !root.querySelector('#api-photo-style')) {
+        var st = document.createElement('style'); st.id = 'api-photo-style';
+        st.textContent = '.has-api-photo::before, .has-api-photo::after { content: none !important; }';
+        (root.head || root).appendChild(st);
+      }
+      ['background-image', 'background-size', 'background-repeat', 'background-position', 'background-color'].forEach(function (p) { box.style.removeProperty(p); });
+      if (apiUrl) {
+        box.style.setProperty('background-image', 'url("' + apiUrl + '")', 'important');
+        box.style.setProperty('background-size', 'contain', 'important');
+        box.style.setProperty('background-repeat', 'no-repeat', 'important');
+        box.style.setProperty('background-position', 'center', 'important');
+        box.style.setProperty('background-color', '#222d3b', 'important');
+      }
+      box.classList.toggle('has-api-photo', !!apiUrl);
       label.style.display = apiUrl ? 'none' : '';
     });`,
 )
