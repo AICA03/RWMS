@@ -7,7 +7,7 @@ import LoginPage from './pages/LoginPage'
 import AdminDashboard from './v82/AdminDashboard'
 import { PreviewProvider } from './v82/PreviewContext'
 import './v82/v82.css'
-import AnalysisPage from './v82/AnalysisPage'
+import ResultPage from './pages/ResultPage'
 import HistoryPage from './v82/HistoryPage'
 import WorkerDashboard from './v82/WorkerDashboard'
 import WorkersPage from './v82/WorkersPage'
@@ -54,7 +54,7 @@ function SessionRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<Home />} />
-          <Route path="result" element={<AnalysisPage />} />
+          <Route path="result" element={<ResultPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="knowhow" element={<KnowhowPage />} />
           <Route
