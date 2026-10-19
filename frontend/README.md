@@ -175,6 +175,9 @@ npm run preview:ui로 빌드 후 http://127.0.0.1:5187 에서 실행합니다. �
 - 확인: npm run preview:ui → http://127.0.0.1:5187/login. 서버 세션 로그인 후 최종 v4-3 전체 화면을 표시합니다. 상단 로봇 로고 32×32px, 제목 24px는 기존 React 값을 유지합니다.
 - React FinalHtmlScreen이 로그인 상태와 화면 시작·종료를 관리하며, 승인된 HTML의 마크업·CSS·동작은 Shadow DOM 안에서 재사용합니다. iframe이나 eval을 사용하지 않습니다. **각 화면 내부를 선언형 React 컴포넌트로 재작성한 상태는 아닙니다.**
 - 원본: src/prototype/reference-v43.html. npm run sync:final-html로 runtime.js를 재생성하며 build에서도 자동 실행합니다. 생성 파일을 직접 수정하지 마세요. 인증 부분만 서버 로그인·로그아웃 어댑터로 교체합니다.
+- HTML 수정 흐름(2026-10-19): 편집 원본(개인 작업 파일) → 루트 `welding-defect-v82_MVP3_효과적용_v4-3.html` → `src/prototype/reference-v43.html` 순으로 같은 내용을 복사해 세 파일을 항상 동일하게 유지합니다. reference만 고치면 다음 덮어쓰기에서 수정이 사라집니다.
+- sync-final-html.cjs는 HTML 안의 `const SEED=[`와 `wmAccountForm` 제출 코드 문자열을 찾아 바꿉니다. 이 부분이 바뀌면 빌드가 실패하거나 계정 추가 연동이 조용히 끊기므로, HTML 수정 후 반드시 npm run build로 확인합니다.
+- [확인 필요] HTML의 운영 관리 메뉴(navOperations, 로컬 시연용 미처리 호출·변경 이력·오류·사용 기록)는 React 라우트에 없고, React의 인수인계(/handover)는 HTML 메뉴에 없습니다. 미리보기 전체 화면에서는 문제없으나 화면별 React 전환 때 메뉴 구성을 맞춰야 합니다.
 - 서버 API 계약과 일반 실행 경로는 변경하지 않았습니다. 이 연결은 ui-preview 환경에서 활성화됩니다. 실서비스 데이터·저장 API 연결은 별도 작업이며, 미리보기의 기록·보고서는 기존 HTML처럼 브라우저에 저장합니다.
 - 저장소 키에는 fp-final-html: 접두사를 붙입니다. 비교용 /prototype-v43 및 파일로 열었던 원본의 저장 내용과 분리하며 자동 이관하지 않습니다. 계정 추가는 기존 /__preview/accounts API에 연결합니다. 생성 계정은 미리보기 서버 실행 중 유지되며 서버 재시작 후에는 초기화됩니다.
 - 통계·분석 결과·판정 이력·현장 지식·보고서·근무자 관리·운영 관리, 이전 근무 요약·달력·페이지 나누기·저장 알림을 원본에서 함께 가져옵니다. 로그아웃 시 이벤트·타이머·관찰자·알림음 자원을 정리합니다.
