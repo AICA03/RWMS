@@ -27,16 +27,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sqlalchemy import delete, func, select
 
 from app.db.models import (
+    ActionRecord,
     AppUser,
     Inspection,
     InspectionDefect,
     Process,
+    SupervisorCall,
     Task,
     WeldSample,
 )
 from app.db.session import SessionLocal
 
 DEMO_TAG = "DEMO_GENERATED"
+KST = dt.timezone(dt.timedelta(hours=9))
+DEMO_MEMOS = [
+    "전류 5A 낮춰 재용접, 비드 정상 확인",
+    "토치 각도 조정 후 재검사 통과",
+    "와이어 송급 속도 조정, 재발 없음",
+    "가스 유량 점검 후 재작업",
+    "모재 표면 청소 후 재용접",
+]
 SEED = 42  # BR-09 — 시드를 고정하고 코드에 명시한다
 
 # 원본 CATEGORY -> 결함 코드. 복합은 두 개다 (A-1-1).
@@ -97,6 +107,8 @@ def clear() -> None:
         if not ids:
             print("지울 시연 데이터가 없다.")
             return
+        s.execute(delete(ActionRecord).where(ActionRecord.inspection_id.in_(ids)))
+        s.execute(delete(SupervisorCall).where(SupervisorCall.inspection_id.in_(ids)))
         s.execute(delete(Task).where(Task.inspection_id.in_(ids)))
         s.execute(delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(ids)))
         s.execute(delete(Inspection).where(Inspection.inspection_id.in_(ids)))
@@ -160,6 +172,8 @@ def generate(limit: int, days: int) -> None:
             # 배치를 6공정에 라운드로빈으로 배정한다 (설계서 8장)
             pid = procs[idx % len(procs)]
 
+            # 판정 단위는 사진 1장 — 샘플의 5장 중 하나를 고른다 (사진 없는 샘플은 HOLD 재료)
+            image_no = rng.randrange(len(smp.image_paths)) if smp.image_paths else None
             insp = Inspection(
                 sample_id=smp.sample_id,
                 process_id=pid,
@@ -168,8 +182,9 @@ def generate(limit: int, days: int) -> None:
                 is_conflict=hold,
                 inspected_at=now
                 - dt.timedelta(days=rng.uniform(0, days), hours=rng.uniform(0, 24)),
+                image_no=image_no,
                 image_score=img,
-                image_missing=not smp.image_paths,
+                image_missing=image_no is None,
                 audio_score=aud,
                 audio_missing=smp.audio_path is None,
                 sensor_score=sen,
@@ -197,17 +212,30 @@ def generate(limit: int, days: int) -> None:
                     status="NEW",
                     created_at=insp.inspected_at,
                 )
-                # 일부는 이미 확인/완료된 상태로 둬서 화면이 세 단계를 다 보여준다
+                # 지난 날짜 건은 대부분 처리된 이력이고, 오늘 건만 세 단계가 섞여 있다.
+                # (09-29: 전부 미처리로 두면 알림 종이 700건 가까이 찍혀 시연이 안 된다)
                 w = owner.get(pid)
                 r = rng.random()
-                if w and r < 0.45:
+                today = insp.inspected_at.astimezone(KST).date() == now.astimezone(KST).date()
+                ack_p, done_p = (0.45, 0.20) if today else (0.98, 0.95)
+                if w and r < ack_p:
                     t.status = "ACKNOWLEDGED"
                     t.acknowledged_by = w.user_id
                     t.acknowledged_at = insp.inspected_at + dt.timedelta(minutes=rng.uniform(1, 90))
                     t.ack_source = "EXPLICIT" if rng.random() < 0.5 else "ACTION_SAVED"
-                    if r < 0.2:  # 확인한 것 중 일부만 완료. 나머지는 미처리로 남는다
+                    if r < done_p:  # 완료는 조치 기록 저장으로만 생긴다 — 기록도 같이 남긴다
                         t.completed_by = w.user_id
                         t.completed_at = t.acknowledged_at + dt.timedelta(hours=rng.uniform(0.2, 8))
+                        s.add(
+                            ActionRecord(
+                                inspection_id=insp.inspection_id,
+                                content=f"[판정:{'정상' if status == 'HOLD' and rng.random() < 0.5 else '결함'}] "
+                                + rng.choice(DEMO_MEMOS),
+                                result_status=rng.choice(["NORMAL", "PARTIAL_IMPROVED", "SAME"]),
+                                performed_by=w.user_id,
+                                performed_at=t.completed_at,
+                            )
+                        )
                 s.add(t)
 
         s.commit()

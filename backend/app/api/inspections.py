@@ -32,11 +32,20 @@ from app.services.ml_bridge import DEFECT_NAMES
 router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
 
+def _photo_of(inspection: Inspection, sample: WeldSample | None) -> list[str]:
+    """판정에 쓴 사진 1장의 주소. 순번이 없거나 범위 밖이면 빈 목록."""
+    if sample is None or inspection.image_no is None:
+        return []
+    urls = image_urls(sample)
+    return [urls[inspection.image_no]] if 0 <= inspection.image_no < len(urls) else []
+
+
 def _to_out(
     inspection: Inspection,
     defects: list[InspectionDefect],
     sample: WeldSample | None,
     stub_note: str | None = None,
+    actions: list[ActionRecord] | None = None,
 ) -> InspectionOut:
     return InspectionOut(
         inspection_id=inspection.inspection_id,
@@ -46,6 +55,7 @@ def _to_out(
         threshold=float(inspection.threshold) if inspection.threshold is not None else None,
         is_conflict=inspection.is_conflict,
         inspected_at=inspection.inspected_at,
+        image_no=inspection.image_no,
         image_score=float(inspection.image_score) if inspection.image_score is not None else None,
         image_missing=inspection.image_missing,
         audio_score=float(inspection.audio_score) if inspection.audio_score is not None else None,
@@ -65,8 +75,9 @@ def _to_out(
             )
             for d in defects
         ],
-        image_urls=image_urls(sample) if sample is not None else [],
+        image_urls=_photo_of(inspection, sample),
         stub_note=stub_note,
+        actions=[ActionOut.model_validate(a) for a in (actions or [])],
     )
 
 
@@ -82,7 +93,10 @@ def create_inspection(
     if sample is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
 
-    judged = judge_sample(db, sample, payload.process_id)
+    try:
+        judged = judge_sample(db, sample, payload.process_id, payload.image_no)
+    except ValueError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
     return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)
 
 
@@ -146,9 +160,21 @@ def list_inspections(
             select(WeldSample).where(WeldSample.sample_id.in_({i.sample_id for i in inspections}))
         )
     }
+    actions_by: dict[int, list[ActionRecord]] = {}
+    for a in db.scalars(
+        select(ActionRecord)
+        .where(ActionRecord.inspection_id.in_(ids))
+        .order_by(ActionRecord.performed_at)
+    ):
+        actions_by.setdefault(a.inspection_id, []).append(a)
 
     return [
-        _to_out(i, by_inspection.get(i.inspection_id, []), samples.get(i.sample_id))
+        _to_out(
+            i,
+            by_inspection.get(i.inspection_id, []),
+            samples.get(i.sample_id),
+            actions=actions_by.get(i.inspection_id),
+        )
         for i in inspections
     ]
 
@@ -169,7 +195,14 @@ def get_inspection(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
+    actions = list(
+        db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id == inspection_id)
+            .order_by(ActionRecord.performed_at)
+        )
+    )
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
 
 
 @router.patch("/{inspection_id}/severity", response_model=InspectionOut)
@@ -194,7 +227,14 @@ def update_severity(
     defects = list(
         db.scalars(select(InspectionDefect).where(InspectionDefect.inspection_id == inspection_id))
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id))
+    actions = list(
+        db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id == inspection_id)
+            .order_by(ActionRecord.performed_at)
+        )
+    )
+    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
 
 
 @router.post(

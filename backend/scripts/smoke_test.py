@@ -64,8 +64,8 @@ def main() -> int:
             print("샘플이 없다. scripts/load_intel.py 를 먼저 돌린다.")
             return 1
 
-        kildong = s.scalar(select(AppUser).where(AppUser.login_id == "W0001"))
-        manager = s.scalar(select(AppUser).where(AppUser.login_id == "M0001"))
+        kildong = s.scalar(select(AppUser).where(AppUser.login_id == "20240001"))
+        manager = s.scalar(select(AppUser).where(AppUser.login_id == "20150031"))
 
         # 로그인 시점에 확정되는 값 (설계서 3.10)
         worker = Principal(kildong.user_id, "WORKER", tuple(kildong.process_ids or ()), ("A",))

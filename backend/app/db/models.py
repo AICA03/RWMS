@@ -167,6 +167,9 @@ class Inspection(Base):
 
     # 채널별 결과. 채널이 3개로 고정이라 행이 아니라 컬럼으로 둔다.
     # 값을 합치는 것이 아니라 각각 보존한다 (S-04 병렬 표시).
+    # 판정에 쓴 사진의 순번 (weld_sample.image_paths 인덱스, 0~4). 판정 단위는 사진 1장이다
+    # (2026-09-29 결정 — 현장은 샘플당 카메라 1대). NULL 이면 사진 없이 판정(=image_missing).
+    image_no: Mapped[int | None] = mapped_column(SmallInteger)
     image_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
     image_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     audio_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
@@ -303,6 +306,9 @@ class SupervisorCall(Base):
     )
     requested_at: Mapped[dt.datetime] = _now()
     seen_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # 관리자 처리 완료 (10-13, 설계서 v1.7). 확인(seen) 뒤에만 완료할 수 있다 — API 가 지킨다
+    completed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # ── 지식·산출물 ────────────────────────────────────────────────────

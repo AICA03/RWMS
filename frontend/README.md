@@ -32,6 +32,39 @@ npm run dev
 - `VITE_*`는 브라우저에 공개되므로 비밀정보를 넣지 않습니다.
 - 배포 시 웹 서버에서 `/api`를 백엔드로 전달해야 합니다. Vite 개발 프록시는 빌드 결과에 포함되지 않습니다.
 
+## 백엔드 연결 (2026-10-13)
+
+로그인 뒤에는 미리보기·실제 모드 모두 최종 HTML 화면(`FinalHtmlScreen`)이 뜹니다.
+실제 모드(`npm run dev` + 백엔드 8000)에서는 `src/final-html/api-bridge.ts`가 판정·계정을
+백엔드에서 읽고, 화면의 동작을 API 로 잇습니다. 미리보기(`npm run preview:ui`)는 그대로
+고정 데이터로 돕니다.
+
+| 화면 동작                        | API                                                 |
+| -------------------------------- | --------------------------------------------------- |
+| 로그인·로그아웃·세션 확인        | `/api/auth/*` (기존)                                |
+| 판정 목록·통계·이력              | `GET /api/inspections` (최대 2,000건) → 화면이 집계 |
+| 새 판정 도착 (1초 폴링)          | `GET /api/inspections?since_id=`                    |
+| 근거 사진                        | `image_urls` (`/api/samples/…/images/n`)            |
+| 판정·조치 저장                   | `POST /api/inspections/{id}/actions`                |
+| TASK 일방향 확인                 | `PATCH /api/tasks/{id}/acknowledge`                 |
+| 관리자 호출 요청 / 확인          | `POST /api/calls` / `PATCH /api/calls/{id}/seen`    |
+| 관리자 호출 수신 (3초 폴링)      | `GET /api/calls` (관리자만)                         |
+| 근무자 관리 목록                 | `GET /api/users`, `GET /api/processes`              |
+| 시연 드롭다운 (단건 도착·스트림) | `POST /api/inspections`, `/api/stream/*`            |
+
+연결은 `scripts/sync-final-html.cjs`가 원본 HTML 의 정해진 지점 10곳을 `environment.api` 호출로
+바꾸는 방식입니다. 원본 HTML 이 바뀌어 지점이 사라지거나 둘 이상 생기면 **빌드가 멈춥니다**
+(`api-bridge patch "…": anchor found N times`). 그때는 생성기의 해당 패치 앵커를 새 원본에
+맞춰 고칩니다. 판정 저장·호출은 백엔드가 먼저 성공해야 화면(브라우저 저장소)에도 기록됩니다.
+
+계정 추가는 `POST /api/users`, 관리자 호출 완료는 `PATCH /api/calls/{id}/complete` 로 붙어
+있습니다 (10-13 추가). 아직 서버에 붙지 않은 것: 현장 지식·보고서·인수인계(브라우저 저장소),
+판정 변경 이력·운영 관리 탭(브라우저 저장소 — 서버에는 조치 기록으로만 남음).
+
+배포·시연은 `npm run build` 뒤 백엔드만 띄우면 됩니다. FastAPI 가 `frontend/dist` 를 같은
+오리진(8000)에서 서빙하므로 `http://127.0.0.1:8000/` 로 접속하면 화면과 API 가 한 포트에서
+돕니다 (Vite 개발 프록시 불필요). 개발 중에는 종전대로 `npm run dev`(5173)입니다.
+
 ## 화면 연결 위치
 
 | 주소         | 용도                                  | 담당         |

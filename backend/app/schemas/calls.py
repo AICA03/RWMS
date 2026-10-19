@@ -19,5 +19,7 @@ class CallOut(BaseModel):
     process_id: int
     requested_at: dt.datetime
     seen_at: dt.datetime | None
+    completed_by: int | None = None
+    completed_at: dt.datetime | None = None
 
     model_config = {"from_attributes": True}

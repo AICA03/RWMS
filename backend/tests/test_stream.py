@@ -41,9 +41,16 @@ def _wait_done(client, timeout=10.0):
     raise AssertionError("스트림이 제때 끝나지 않았다")
 
 
-def test_worker_cannot_start_stream(people, fresh_runner):
-    r = _client(people, "worker").post("/api/stream/start", json={"interval_sec": 1})
-    assert r.status_code == 403
+def test_worker_can_start_and_stop_stream(people, fresh_runner):
+    """시연 조작이라 역할을 가르지 않는다. 로그인은 필요하다."""
+    w = _client(people, "worker")
+    assert w.post("/api/stream/start", json={"interval_sec": 30}).status_code == 200
+    assert w.post("/api/stream/stop").json()["running"] is False
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    assert TestClient(create_app()).post("/api/stream/start", json={}).status_code == 401
 
 
 def test_stream_judges_limit_then_stops_and_polling_returns_new_ones(people, fresh_runner):
@@ -65,9 +72,29 @@ def test_stream_judges_limit_then_stops_and_polling_returns_new_ones(people, fre
     ids = [i["inspection_id"] for i in new]
     assert ids == sorted(ids), "폴링은 오래된 순"
     assert set(fresh_runner.status.created_ids) <= set(ids)
-    assert all(i["image_urls"] for i in new if i["sample_id"])
+    # 판정 단위는 사진 1장 — 응답의 근거 사진도 그 1장뿐이고 순번이 함께 온다
+    assert all(len(i["image_urls"]) == 1 for i in new if i["sample_id"])
+    assert all(i["image_urls"][0].endswith(f"/images/{i['image_no']}") for i in new)
     # 다음 폴링은 마지막 id 뒤만
     assert m.get(f"/api/inspections?since_id={st['last_inspection_id']}").json() == []
+
+
+def test_stream_can_be_limited_to_given_processes(people, fresh_runner):
+    m = _client(people, "manager")
+    m.post(
+        "/api/stream/start",
+        json={"interval_sec": 0.05, "limit": 4, "process_ids": [people["p_other"]]},
+    )
+    _wait_done(m)
+    with SessionLocal() as s:
+        procs = set(
+            s.scalars(
+                select(Inspection.process_id).where(
+                    Inspection.inspection_id.in_(fresh_runner.status.created_ids)
+                )
+            )
+        )
+    assert procs == {people["p_other"]}
 
 
 def test_stop_ends_a_running_stream(people, fresh_runner):
@@ -76,3 +103,13 @@ def test_stop_ends_a_running_stream(people, fresh_runner):
     time.sleep(0.2)
     st = m.post("/api/stream/stop").json()
     assert st["running"] is False and st["judged"] >= 1
+
+
+def test_demo_order_mixes_a_good_every_third():
+    from app.services.stream import demo_order
+
+    rows = [(f"g{i}", "Good") for i in range(10)] + [(f"b{i}", "Porosity") for i in range(20)]
+    order = demo_order(rows)
+    assert sorted(order) == sorted(sid for sid, _ in rows), "빠지거나 겹치는 샘플이 없다"
+    kinds = ["G" if s.startswith("g") else "B" for s in order[:15]]
+    assert kinds == ["B", "B", "G"] * 5

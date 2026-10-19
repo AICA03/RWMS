@@ -8,23 +8,23 @@
 `MODEL_WEIGHTS` 가 없으면 **더미**다. 모델 없이도 API 배선을 만질 수 있게 항상
 판단 보류(HOLD)를 돌려주고 그 이유를 `note` 에 적는다.
 
-판정 규칙(복합 펼치기 · 5장 평균 · 임계값)은 `judgement.py` 에 있다. 여기는
-이미지 읽기와 모델 호출만 한다. 입력 변환은 학습과 같다 —
+판정 규칙(복합 펼치기 · 임계값)은 `judgement.py` 에 있다. 여기는 이미지 읽기와
+모델 호출만 한다. **판정 단위는 사진 1장**이다 (2026-09-29). 입력 변환은 학습과 같다 —
 `Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음). ml/src/transforms.py 의
 `native` 모드다.
 """
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, Sequence
 
+import app.env  # noqa: F401 — .env 를 먼저 올린다
+from app.env import env
 from app.services.judgement import (
     DEFECT_NAMES,
     DefectProbability,
-    average_scores,
     decide,
     scores_from_softmax,
 )
@@ -32,12 +32,16 @@ from app.services.judgement import (
 __all__ = ["DEFECT_NAMES", "ChannelResult", "DefectProbability", "classify_image"]
 
 # 가중치 경로. 김대호 채택 조건 yolo26l-cls × 480×224 × last.pt (29차).
-MODEL_WEIGHTS: str | None = os.getenv("MODEL_WEIGHTS") or None
+MODEL_WEIGHTS: str | None = env("MODEL_WEIGHTS")
 # 입력 크기 "높이x너비". 학습과 같아야 한다.
-MODEL_IMGSZ = os.getenv("MODEL_IMGSZ", "224x480")
-MODEL_DEVICE = os.getenv("MODEL_DEVICE", "cpu")
+MODEL_IMGSZ = env("MODEL_IMGSZ", "224x480")
+MODEL_DEVICE = env("MODEL_DEVICE", "cpu")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
-DISPLAY_THRESHOLD = float(os.getenv("DISPLAY_THRESHOLD", "0.80"))
+DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
+# 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
+# 그럴듯한 확률을 지어낸다 (scripts/make_demo_inspections.py 와 같은 규칙). 시연 영상용이며
+# **모델 결과가 아니다** — 성능 근거로 쓰면 안 된다 (BR-13).
+MODEL_STUB = env("MODEL_STUB", "hold")
 
 
 @dataclass
@@ -105,9 +109,40 @@ def _get_classifier() -> Classifier | None:
     return _classifier
 
 
-def classify_image(image_paths: Sequence[Path]) -> ChannelResult:
-    """샘플의 이미지(최대 5장)로 이미지 채널을 판정한다."""
+def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
+    """정답 라벨에서 확률을 지어낸다. 같은 샘플이면 같은 값 (시드 고정, BR-09)."""
+    import random
+
+    from app.services.judgement import DEFECT_CODES, ImageScores
+
+    composite = {"Porosity_w_Excessive_Penetration": ("Porosity", "Excessive_Penetration")}
+    present = composite.get(category or "", (category,))
+    rng = random.Random(seed_key)
+    labels = {
+        name: round(rng.uniform(0.82, 0.985), 4)
+        if name in present
+        else round(rng.uniform(0.005, 0.22), 4)
+        for name in DEFECT_CODES
+    }
+    j = decide(ImageScores(labels=labels, anomaly=max(labels.values())), DISPLAY_THRESHOLD)
+    return ChannelResult(
+        status=j.status,
+        image_score=j.image_score,
+        threshold=j.threshold,
+        is_stub=True,
+        defects=list(j.defects),
+        note="MODEL_STUB=category — 정답 라벨에서 지어낸 확률. 모델 결과 아님",
+    )
+
+
+def classify_image(image_path: Path | None, category_hint: str | None = None) -> ChannelResult:
+    """사진 1장으로 이미지 채널을 판정한다. `None` 이면 사진이 없는 것 → HOLD.
+
+    `category_hint` 는 더미 방식 "category" 에서만 쓴다. 실제 모델은 보지 않는다.
+    """
     model = _get_classifier()
+    if model is None and MODEL_STUB == "category" and image_path is not None:
+        return _stub_by_category(category_hint, str(image_path))
     if model is None:
         return ChannelResult(
             status="HOLD",
@@ -116,7 +151,7 @@ def classify_image(image_paths: Sequence[Path]) -> ChannelResult:
             is_stub=True,
             note="ML 모델 미연결 — MODEL_WEIGHTS 가 없다. 가중치(last.pt) 경로를 설정하면 실제 판정.",
         )
-    if not image_paths:
+    if image_path is None:
         j = decide(None, DISPLAY_THRESHOLD)
         return ChannelResult(
             status=j.status,
@@ -125,9 +160,8 @@ def classify_image(image_paths: Sequence[Path]) -> ChannelResult:
             is_stub=False,
             note="이미지 없음 — image_missing 처리 대상",
         )
-    rows = model.predict(list(image_paths))
-    per_image = [scores_from_softmax(model.names, row) for row in rows]
-    j = decide(average_scores(per_image), DISPLAY_THRESHOLD)
+    row = model.predict([image_path])[0]
+    j = decide(scores_from_softmax(model.names, row), DISPLAY_THRESHOLD)
     return ChannelResult(
         status=j.status,
         image_score=j.image_score,

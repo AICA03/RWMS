@@ -54,7 +54,7 @@ python -m pytest tests -q            # API 테스트
 | 파일 | 역할 |
 |---|---|
 | `app/services/ml_bridge.py` | 이미지 읽기 → 학습과 같은 변환(`Resize((224,480))` + `ToTensor`) → 모델 → softmax. 추론 서버를 따로 두게 되면 여기만 바꾼다 |
-| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
+| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · **판정 단위는 사진 1장**(평균 없음, 09-29) · 라벨 하나라도 임계값 이상이면 DEFECT · 사진 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
@@ -63,9 +63,89 @@ python -m pytest tests -q            # API 테스트
 | `MODEL_DEVICE` | `cpu` | `cuda` 가능 |
 | `DISPLAY_THRESHOLD` | `0.80` | 표시 임계값. 팀 미확정 (30차 스윕 참고) |
 
-`tests/test_judgement.py` 11항목 · `tests/test_ml_bridge.py` 5항목이 가짜 모델로 규칙과
-배선을 확인한다. 실제 로더는 ImageNet 사전학습 `yolo26n-cls.pt` 로 Intel 이미지 5장을
-통과시켜 확인했다 (09-28). **`last.pt` 가 나오면 경로만 넣으면 된다.**
+`tests/test_judgement.py` 11항목 · `tests/test_ml_bridge.py` 6항목이 가짜 모델로 규칙과
+배선을 확인한다.
+
+**실제 가중치 연결 (2026-09-29).** 김대호 공유 묶음(노션 9/28 `adopted_v26l_0928.zip` ·
+9/29 `candidate_v11x_0929.zip`)을 저장소 루트 `model/` 에 푼다 (`.gitignore` 로 통째로 제외 —
+Intel 파생물이라 저장소·공개 URL 에 올리지 않는다, BR-01). 묶음의 `SHA256SUMS.txt` 를 맞춰 보고
+`.env` 의 `MODEL_WEIGHTS` 에 `.pt` 절대경로를 적은 뒤 **서버를 다시 띄운다** (`.env` 는 시작할 때만
+읽는다). 묶음 README 가 권하는 조각은 중앙값 **f4** 다.
+
+```
+MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l_0928_f4.pt
+```
+
+- 묶음의 `predict.py` 와 `ml_bridge.py` 는 같은 전처리(`Resize((224,480))`+`ToTensor`, 크롭 없음) ·
+  같은 11→9 환산(복합 확률을 Porosity·Excessive_Penetration 양쪽에 더함)이다. v26l f4 로 정상·용락·
+  기공·스패터 샘플 4건을 두 경로로 돌려 확률이 소수 셋째 자리까지 같음을 확인했다 (09-29).
+  `YOLO(pt).predict()` 를 직접 쓰면 중앙 크롭이 걸려 60장 중 43장의 top1 이 뒤집힌다 (31차 ②).
+- CPU 로 5장 판정에 약 0.5초 (ultralytics 8.4.127 · torch 2.13). `MODEL_DEVICE=cuda` 도 된다.
+- 가중치가 있으면 `MODEL_STUB` 은 무시된다. 판정 응답 `stub_note` 가 `null` 이면 실제 모델 결과다.
+- **v11x 후보 (09-29 오후 연결)**: 9/29 묶음 `candidate_v11x_0929` 를 `model/` 에 풀었다 (sha256 일치 ·
+  `predict.py`·`transforms.py`·클래스 순서가 v26l 묶음과 바이트 단위로 같다). 같은 4건으로 확률 일치 확인.
+  CPU 5장 약 1초 (v26l 의 2배). 김대호 README 대로 **후보이지 채택 모델이 아니다** — 시드 1개 ·
+  기준선과 동률 · 미검·과검은 v26l 보다 나쁘다. 32차(시드 3개, 09-29 21시경 종료) 결과로 채택·기각이
+  정해지며, 발표 자료에 "0.9502 로 목표 달성" 이라고 쓰지 않는다. 되돌리려면 `MODEL_WEIGHTS` 를
+  `adopted_v26l_0928/img_cls_v26l_0928_f4.pt` 로.
+
+## 시연용 UI — 프로토타입을 백엔드에 붙여서 (2026-09-29)
+
+React 프론트가 끝나기 전 시연 영상용이다. `frontend/prototype/welding-defect-v80.html`
+(박수진 v80 → **09-30 v82 병합**, 파일 이름은 그대로)에 백엔드 연동 스크립트를 끼웠다. **화면·차트
+코드는 박수진 것 그대로**이고 데이터 출처만 바뀐다.
+
+v82 에서 새로 생긴 것 중 백엔드를 타는 것: 상세 보기의 편집 저장(조치 기록 API) · 관리자 알림의
+호출 「확인」(`PATCH /api/calls/{id}/seen`). **화면 안에만 남는 것**(백엔드에 자리가 없다): 호출
+「완료」 · 근무자 관리의 계정 추가·근무표. v82 는 관리자에게 시연 드롭다운을 숨긴다 — 스트림은
+작업자 계정으로 켠다.
+
+**관리자 화면 시연** — 브라우저 하나는 로그인 하나(쿠키)라, 관리자와 작업자를 **다른 브라우저(또는
+시크릿 창)** 에 각각 띄운다. 작업자 창에서 스트림을 켜고 「관리자 호출」을 누르면, 관리자 창은 새
+판정을 1초 폴링, 호출을 3초 폴링으로 받아 새로고침 없이 배지·알림·작업 현황에 반영한다 (호출은 v82
+수신기 `prototypeReceiveAdminCall` 로 넣어 v82 의 알림음·화면 갱신을 그대로 탄다). **관리자 팝업은
+「관리자 호출」**(파란 테두리 · 호출자 · 라인·공정)이고 결함 검출 팝업은 작업자에게만 뜬다 (09-30 결정).
+호출 알림음은 v82 의 3음 차임이다. **로그인하면 문서가 새로고침돼 브라우저가 첫 클릭 전까지 소리를
+막는다** — 그래서 로그인 직후 「화면을 한 번 클릭하면 알림음이 켜집니다」 안내가 뜨고, 클릭 한 번이면
+된다 (작업자 결함음도 같다). 시연 전에 관리자 창을 한 번 클릭해 둔다.
+
+저장소 루트 `.env` 에 (`.env.example` 을 복사해서) 이 두 줄을 채우고 서버를 띄운다. 터미널 종류와
+무관하다 — 백엔드가 시작할 때 `.env` 를 읽는다 (`app/env.py`).
+
+```
+WELD_DATA_ROOT=C:/절대경로/intel_weld_full/raid/intel_robotic_welding_dataset
+MODEL_STUB=category
+```
+
+```bash
+cd backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+# → http://127.0.0.1:8000/ui/welding-defect-v80.html
+```
+
+| 화면 동작 | 백엔드 |
+|---|---|
+| 로그인·로그아웃 | `/api/auth/*`. 성공하면 새로고침해 데이터를 다시 받는다 |
+| 분석 결과·판정 이력·통계·근무자 조회 | 페이지 로드 때 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`·`/api/users` 를 받아 목 데이터 모양(`RECORDS`)으로 바꿔 넣는다 |
+| 근거 사진 | `image_urls` — 자리표시 무늬 대신 실제 사진 |
+| 조치 기록 저장 | `POST /api/inspections/{id}/actions`. 사람 판정은 `[판정:결함] 메모` 꼴로 `content` 앞에 붙인다. TASK 자동 확인은 서버가 한다 |
+| 확인 스위치 · 관리자 호출 | `PATCH /api/tasks/{id}/acknowledge` · `POST /api/calls` |
+| 「시연 · 새 결과 도착 ▾」 | 시연 조작판. **▶ 정상 1건 도착 · ▶ 결함 1건 도착**(촬영용 단건 — 실제 모델을 거쳐 내 담당 공정으로 1건, 사진 5장 모두 기대대로 판정되는 샘플 목록에서 차례로) · **▶ 시작(10초·30초·5초 간격) · ■ 정지**, 옆에 `● 판정 중 3/30` 상태 표시. `POST /api/stream/start|stop` — 로그인한 누구나. **작업자가 켜면 자기 담당 공정으로만** 보낸다(`process_ids`), 관리자는 전 공정. 도착은 **1초 폴링** `?since_id=` 이 받아 팝업·알림음을 띄운다(판정 뒤 1초 안). 첫 클릭 전 도착은 브라우저 정책상 무음. 첫 클릭 뒤엔 들리지 않는 저음을 계속 흘려 스피커·블루투스가 잠들어 알림음 앞부분을 삼키지 않게 한다 |
+
+- 앱이 같은 오리진(`/ui`)에서 UI 를 주므로 세션 쿠키가 그대로 간다. CORS 설정 없음.
+- 백엔드 세션이 없거나 서버가 없으면 **목 데이터로 그대로 동작**한다 (콘솔에 `[v80-api]` 로그).
+- html 을 고친 뒤에는 브라우저가 옛 파일을 캐시할 수 있다 — **Ctrl+F5** 로 새로 받는다.
+- 알림 종 배지 = 미처리 TASK(새 알림+확인됨). 시연 이력(`make_demo_inspections.py`)은 지난 날짜 건을 95% 조치
+  완료(조치 기록 포함)로 만들어 배지가 수백 건이 되지 않게 한다 (09-29). 스트림이 만든 판정은 태그가 없어
+  `--clear` 로 안 지워진다 — 오늘 테스트로 쌓인 건 `env_note IS NULL` 로 골라 지운다.
+- `MODEL_STUB=category` — 가중치가 없을 때 정답 라벨에서 그럴듯한 확률을 지어낸다.
+  **모델 결과가 아니다.** 시연 영상용이고 성능 근거로 쓰면 안 된다 (BR-13). 안 주면 더미는 항상 HOLD.
+  `MODEL_WEIGHTS` 를 주면(위 절) 시연도 실제 모델을 거친다.
+- 판정 응답에 `actions`(조치 기록 목록)가 들어간다. 이 연동에 필요해 추가했다.
+- 시연 계정은 **UI 로그인 안내와 같은 사번**이다 (2026-09-29 맞춤): `20240001` 김길동 A1·2 ·
+  `20240002` 크리스티나 A3 · `20240003` 박수진 B1 · `20240004` 독고수진 B2·3 · `20150031` 관리자.
+  비밀번호는 UI 안내문의 값으로 `SEED_PASSWORD=<그 값> python scripts/seed.py --set-password`
+  로 맞춘다 (문서에는 적지 않는다, BR-04). 플래그가 없으면 기존 계정은 건드리지 않는다.
 
 ## API
 
@@ -76,7 +156,9 @@ python -m pytest tests -q            # API 테스트
 ### 근거 사진 — `GET /api/samples/{sample_id}/images/{n}` (FR-04)
 
 사진은 DB 에 없고 `WELD_DATA_ROOT` 아래 파일이다. 이 주소가 n 번째(0~4, 촬영 각도
-순번) JPEG 를 그대로 돌려준다. 판정·샘플 응답의 `image_urls` 에 이 주소가 들어 있어
+순번) JPEG 를 그대로 돌려준다. 샘플 응답의 `image_urls` 는 5장 전부, **판정 응답의
+`image_urls` 는 판정에 쓴 그 1장**(`image_no`)이다 — 판정 단위가 사진 1장이라서다
+(2026-09-29, 설계서 v1.6). `POST /api/inspections` 는 `image_no`(0~4, 생략하면 0)를 받는다.
 화면은 `<img src>` 에 넣기만 하면 된다. 로그인 쿠키가 없으면 401, 없는 순번은 404,
 `WELD_DATA_ROOT` 가 없으면 404. 원본 폴더 밖 경로는 어떤 경우에도 내보내지 않는다.
 
@@ -85,9 +167,9 @@ python -m pytest tests -q            # API 테스트
 ### 스트림 시뮬레이션 — `/api/stream` (FR-05) · 새 판정 폴링 (FR-11)
 
 현장에서 샘플이 순서대로 들어오는 것을 백엔드 안의 스레드 하나가 흉내 낸다.
-관리자가 `POST /api/stream/start {interval_sec, limit}` 로 켜면 N초마다 다음 샘플을
-`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞은 전체, 공정은 6공정 라운드로빈
-(설계서 8장). `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
+로그인한 사람이 `POST /api/stream/start {interval_sec, limit}` 로 켜면 (시연 조작이라 역할을 안 가른다) N초마다 다음 샘플을
+`judge_sample` 로 판정한다. 샘플 순서는 시드 42 로 섞되 **3건마다 정상 1건**을 끼운다(원본은 정상 20%라 그대로면
+결함만 이어진다 — 시연용 비율이지 현장 비율이 아니다). 공정은 시드 고정 무작위 — 라운드로빈이면 정상이 특정 공정에만 떨어져 담당자가 못 본다. `POST /api/stream/stop` 으로 끄고 `GET /api/stream/status` 로 진행을 본다.
 러너는 프로세스에 하나라 이미 돌고 있으면 409.
 
 화면은 `GET /api/inspections?since_id=<마지막 id>` 를 주기적으로 불러 새 판정만 받는다.
@@ -113,7 +195,12 @@ python -m pytest tests -q            # API 테스트
 `{process_ids}` 로 담당을 고친다. 원소가 실제 공정인지 여기서 검증한다 (배열이라 FK 가
 없다, 설계서 7장). `GET /api/processes` 는 A1~B3 목록이라 로그인만 하면 된다.
 **담당을 바꿔도 그 사람의 살아 있는 세션에는 반영되지 않는다** — 재로그인해야 한다
-(설계서 3.11). 계정 발급·비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+(설계서 3.11). `POST /api/users` `{login_id(8자리), name, password, process_ids}` 로 작업자
+계정을 발급한다 (10-13, 근무자 관리 화면의 계정 추가). 관리자 계정은 만들지 않고, 사번이
+겹치면 409. 비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+
+관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
+/api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
@@ -141,7 +228,7 @@ python -m pytest tests -q            # API 테스트
 이미 만든 DB 에 `user_session.process_ids` 가 없으면 아래 "이미 만든 DB 를 최신
 스키마로 따라잡기"를 본다.
 
-접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 `.env`에
+접속 문자열 기본값은 `fp:fp@127.0.0.1:5432/fp`다. 바꾸려면 저장소 루트(또는 `backend/`) `.env`에
 `DATABASE_URL`을 넣는다.
 
 **`localhost` 대신 `127.0.0.1`을 쓴다.** 이유는 아래 "알려진 문제"에 있다.
@@ -269,6 +356,19 @@ ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
 
 -- 09-28 · 세션에 로그인 시점 담당 공정을 싣는다 (설계서 v1.5)
 ALTER TABLE user_session ADD COLUMN IF NOT EXISTS process_ids BIGINT[];
+
+-- 09-29 · 판정 단위 사진 1장 (설계서 v1.6). 옛 판정은 NULL 로 남는다 (5장 평균 시절 값)
+ALTER TABLE inspection ADD COLUMN IF NOT EXISTS image_no SMALLINT;
+
+-- 10-13 · 관리자 호출 처리 완료 (설계서 v1.7). 확인(seen_at) 뒤에만 API 가 채운다
+ALTER TABLE supervisor_call ADD COLUMN IF NOT EXISTS completed_by BIGINT REFERENCES app_user(user_id);
+ALTER TABLE supervisor_call ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
+
+-- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
+UPDATE app_user SET login_id = CASE login_id
+  WHEN 'W0001' THEN '20240001' WHEN 'W0002' THEN '20240002' WHEN 'W0003' THEN '20240003'
+  WHEN 'W0004' THEN '20240004' WHEN 'M0001' THEN '20150031' ELSE login_id END
+  WHERE login_id IN ('W0001','W0002','W0003','W0004','M0001');
 ```
 
 ```bash
