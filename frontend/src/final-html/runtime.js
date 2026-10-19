@@ -934,6 +934,18 @@ var PAST = {
         +     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#bcbcbb" stroke-width="1.9"><circle cx="11" cy="11" r="7"></circle><path d="M16 16l5 5"></path></svg>'
         +   '</span></div>'
         ;
+      // 상세 창 이미지 탭에도 실제 사진 — 자리표시 줄무늬 대신 (2026-10-19)
+      try {
+        var dBox = $('dTabBody').firstElementChild;
+        var dUrl = environment.api && dBox ? environment.api.imageUrl(rec(cur), 1) : null;
+        if (dUrl) {
+          dBox.style.setProperty('background-image', 'url("' + dUrl + '")', 'important');
+          dBox.style.setProperty('background-size', 'contain', 'important');
+          dBox.style.setProperty('background-repeat', 'no-repeat', 'important');
+          dBox.style.setProperty('background-position', 'center', 'important');
+          dBox.style.setProperty('background-color', '#222d3b', 'important');
+        }
+      } catch (e) { console.warn('detail image', e); }
     } else {
       var nm = dTab === 'audio' ? '오디오 분석' : '센서 분석 · 실시간 그래프';
       $('dTabBody').innerHTML =

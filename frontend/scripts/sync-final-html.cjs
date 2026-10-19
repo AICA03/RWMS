@@ -173,6 +173,29 @@ patch(
       label.style.display = apiUrl ? 'none' : '';
     });`,
 )
+patch(
+  'detail-image',
+  `        +   '</span></div>'
+        ;
+    } else {
+      var nm = dTab === 'audio'`,
+  `        +   '</span></div>'
+        ;
+      // 상세 창 이미지 탭에도 실제 사진 — 자리표시 줄무늬 대신 (2026-10-19)
+      try {
+        var dBox = $('dTabBody').firstElementChild;
+        var dUrl = environment.api && dBox ? environment.api.imageUrl(rec(cur), 1) : null;
+        if (dUrl) {
+          dBox.style.setProperty('background-image', 'url("' + dUrl + '")', 'important');
+          dBox.style.setProperty('background-size', 'contain', 'important');
+          dBox.style.setProperty('background-repeat', 'no-repeat', 'important');
+          dBox.style.setProperty('background-position', 'center', 'important');
+          dBox.style.setProperty('background-color', '#222d3b', 'important');
+        }
+      } catch (e) { console.warn('detail image', e); }
+    } else {
+      var nm = dTab === 'audio'`,
+)
 code = code
   .replace(/body\.admin-mode/g, '.v43-body.admin-mode')
   .replace(/body\.mvp3-view-active/g, '.v43-body.mvp3-view-active')
