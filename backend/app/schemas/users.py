@@ -31,3 +31,15 @@ class UserUpdate(BaseModel):
     """관리자가 고칠 수 있는 것 — 담당 공정 (설계서 3.10 "관리자가 편집 가능")."""
 
     process_ids: list[int] = Field(max_length=6)
+
+
+class UserCreate(BaseModel):
+    """작업자 계정 발급 (10-13, 근무자 관리 화면의 계정 추가). 관리자 계정은 만들지 않는다.
+
+    사번은 UI 프로토타입과 같은 8자리 숫자. 비밀번호는 bcrypt 해시로만 저장한다 (BR-04).
+    """
+
+    login_id: str = Field(pattern=r"^\d{8}$")
+    name: str = Field(min_length=1, max_length=50)
+    password: str = Field(min_length=4, max_length=128)
+    process_ids: list[int] = Field(min_length=1, max_length=6)

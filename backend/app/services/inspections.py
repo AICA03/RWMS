@@ -12,6 +12,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.config import WELD_DATA_ROOT
 from app.db.models import Inspection, InspectionDefect, Task, WeldSample
 from app.services.ml_bridge import classify_image
 
@@ -23,10 +24,20 @@ class Judged:
     note: str | None  # 더미 모델이면 그 이유
 
 
-def judge_sample(db: Session, sample: WeldSample, process_id: int) -> Judged:
-    """샘플을 판정하고 커밋한다. 결함·판단 보류면 TASK 도 만든다 (설계서 3.5, FR-24)."""
-    image_paths = [Path(p) for p in (sample.image_paths or [])]
-    result = classify_image(image_paths)
+def judge_sample(
+    db: Session, sample: WeldSample, process_id: int, image_no: int | None = None
+) -> Judged:
+    """샘플의 사진 1장(`image_no`, 0~4)을 판정하고 커밋한다. 결함·판단 보류면 TASK 도 만든다
+    (설계서 3.5, FR-24). `image_no` 를 안 주면 첫 장. 사진이 없는 샘플은 HOLD."""
+    paths = sample.image_paths or []
+    if image_no is None:
+        image_no = 0 if paths else None
+    elif not 0 <= image_no < len(paths):
+        raise ValueError(f"사진 순번 {image_no} 은 범위 밖입니다 (0~{len(paths) - 1})")
+    # weld_sample.image_paths 는 WELD_DATA_ROOT 기준 상대경로다 (scripts/load_intel.py)
+    root = Path(WELD_DATA_ROOT) if WELD_DATA_ROOT else Path(".")
+    image_path = root / paths[image_no] if image_no is not None else None
+    result = classify_image(image_path, category_hint=sample.category)
 
     inspection = Inspection(
         sample_id=sample.sample_id,
@@ -34,8 +45,9 @@ def judge_sample(db: Session, sample: WeldSample, process_id: int) -> Judged:
         status=result.status,
         threshold=result.threshold if result.threshold is not None else 0.800,
         is_conflict=False,  # 채널 불일치는 2차(오디오·센서)에서
+        image_no=image_no,
         image_score=result.image_score,
-        image_missing=not image_paths,
+        image_missing=image_path is None,
         audio_missing=True,
         sensor_missing=True,
     )

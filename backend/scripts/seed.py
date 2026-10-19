@@ -35,15 +35,16 @@ PROCESSES = [
 
 # (사번, 이름, 역할, 담당 [(라인, 공정번호)...])
 USERS = [
-    ("W0001", "김길동", "WORKER", [("A", 1), ("A", 2)]),
-    ("W0002", "크리스티나", "WORKER", [("A", 3)]),
-    ("W0003", "박수진", "WORKER", [("B", 1)]),
-    ("W0004", "독고수진", "WORKER", [("B", 2), ("B", 3)]),
-    ("M0001", "관리자", "MANAGER", []),
+    # 사번은 UI 프로토타입(v80 로그인 안내)과 맞춘다 — 입사연도+순번 8자리 (2026-09-29)
+    ("20240001", "김길동", "WORKER", [("A", 1), ("A", 2)]),
+    ("20240002", "크리스티나", "WORKER", [("A", 3)]),
+    ("20240003", "박수진", "WORKER", [("B", 1)]),
+    ("20240004", "독고수진", "WORKER", [("B", 2), ("B", 3)]),
+    ("20150031", "관리자", "MANAGER", []),
 ]
 
 
-def seed(reset: bool) -> None:
+def seed(reset: bool, set_password: bool = False) -> None:
     create_all(drop=reset)
 
     password = os.getenv("SEED_PASSWORD")
@@ -82,7 +83,9 @@ def seed(reset: bool) -> None:
                 )
             else:
                 # 담당은 관리자가 바꿀 수 있으므로(FR-26) 시드로 덮지 않는다.
-                pass
+                # 비밀번호만 --set-password 일 때 새 값으로 맞춘다 (팀 공통 시연 값 통일용).
+                if set_password:
+                    row.password_hash = pw_hash
 
         s.commit()
 
@@ -102,4 +105,10 @@ def seed(reset: bool) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true", help="테이블을 전부 지우고 다시 만든다")
-    seed(ap.parse_args().reset)
+    ap.add_argument(
+        "--set-password",
+        action="store_true",
+        help="이미 있는 시드 계정의 비밀번호도 SEED_PASSWORD 로 맞춘다",
+    )
+    args = ap.parse_args()
+    seed(args.reset, args.set_password)

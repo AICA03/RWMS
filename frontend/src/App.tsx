@@ -12,11 +12,15 @@ import HistoryPage from './v82/HistoryPage'
 import WorkerDashboard from './v82/WorkerDashboard'
 import WorkersPage from './v82/WorkersPage'
 import { KnowhowPage, DocumentsPage } from './v82/StageThree'
-import { isPreview } from './v82/data'
 const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
 
 const PrototypePreview = lazy(() => import('./prototype/PrototypePreview'))
 
+// 로그인 뒤에는 FinalHtmlScreen 이 먼저 잡으므로 아래 React 화면들은 미리보기 비교용으로만 남는다
+function DashboardByRole() {
+  const { user } = useSession()
+  return user?.role === 'MANAGER' ? <AdminDashboard /> : <WorkerDashboard />
+}
 function Home() {
   const { user } = useSession()
   return <Navigate to={user ? homePath(user) : '/login'} replace />
@@ -42,7 +46,9 @@ function SessionRoutes() {
         </button>
       </main>
     )
-  if (user && isPreview())
+  // 로그인 뒤에는 미리보기·실제 모드 모두 최종 HTML 화면이다 (2026-10-13 백엔드 연결).
+  // 실제 모드는 FinalHtmlScreen 이 api-bridge 로 판정·계정을 백엔드에서 읽는다.
+  if (user)
     return (
       <Suspense fallback={<p role="status">화면을 불러오고 있습니다.</p>}>
         <FinalHtmlScreen />
@@ -57,18 +63,7 @@ function SessionRoutes() {
           <Route path="result" element={<AnalysisPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="knowhow" element={<KnowhowPage />} />
-          <Route
-            path="dashboard"
-            element={
-              <>
-                {user?.role === 'MANAGER' ? (
-                  <AdminDashboard />
-                ) : (
-                  <WorkerDashboard />
-                )}
-              </>
-            }
-          />
+          <Route path="dashboard" element={<DashboardByRole />} />
           <Route element={<RequireAuth managerOnly />}>
             <Route path="workers" element={<WorkersPage />} />
             <Route path="reports" element={<DocumentsPage kind="quality" />} />

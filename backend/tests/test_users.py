@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from conftest import login_as as _client
+from sqlalchemy import select
 
 
 def test_worker_cannot_see_or_edit_users(people):
@@ -35,6 +36,50 @@ def test_manager_edits_process_ids_and_rejects_unknown_process(people):
     assert r.json()["process_ids"] == sorted([people["p_mine"], people["p_other"]])
     assert m.patch(f"/api/users/{uid}", json={"process_ids": [999999]}).status_code == 422
     assert m.patch("/api/users/999999", json={"process_ids": []}).status_code == 404
+
+
+def test_manager_creates_worker_account(people):
+    """계정 발급 (10-13): 관리자만 · 사번 8자리 · 공정 검증 · 중복 409 · 만든 계정으로 로그인."""
+    import secrets
+
+    from fastapi.testclient import TestClient
+    from sqlalchemy import delete
+
+    from app.db.models import AppUser, UserSession
+    from app.db.session import SessionLocal
+    from app.main import create_app
+
+    login_id = "2029" + secrets.token_hex(2)[:4].translate(str.maketrans("abcdef", "012345"))
+    body = {
+        "login_id": login_id,
+        "name": "신규",
+        "password": "pw-" + secrets.token_hex(3),
+        "process_ids": [people["p_mine"]],
+    }
+    try:
+        assert _client(people, "worker").post("/api/users", json=body).status_code == 403
+        m = _client(people, "manager")
+        assert m.post("/api/users", json={**body, "login_id": "W0001"}).status_code == 422
+        assert m.post("/api/users", json={**body, "process_ids": [999999]}).status_code == 422
+        r = m.post("/api/users", json=body)
+        assert r.status_code == 201, r.text
+        assert r.json()["role"] == "WORKER" and r.json()["process_ids"] == [people["p_mine"]]
+        assert "password" not in r.json() and "password_hash" not in r.json()
+        assert m.post("/api/users", json=body).status_code == 409
+        c = TestClient(create_app())
+        assert (
+            c.post(
+                "/api/auth/login", json={"login_id": login_id, "password": body["password"]}
+            ).status_code
+            == 200
+        )
+    finally:
+        with SessionLocal() as s:
+            uid = s.scalar(select(AppUser.user_id).where(AppUser.login_id == login_id))
+            if uid is not None:
+                s.execute(delete(UserSession).where(UserSession.user_id == uid))
+                s.execute(delete(AppUser).where(AppUser.user_id == uid))
+                s.commit()
 
 
 def test_editing_does_not_change_a_live_session(people):

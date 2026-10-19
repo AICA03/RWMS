@@ -121,7 +121,7 @@ Excessive_Penetration(0.86)은 해상도·백본·뷰 결합 어느 것으로도
 | 분할 | 배치(DIRECTORY) 단위 | BR-02 |
 | 불균형 보정 | `pos_weight` 또는 class weight | 약 5:1 |
 | 평가 단위 | **이미지 1장** | 정의서 B-6. 서비스 입력 단위가 1장 |
-| 뷰 결합 | 샘플 5장 평균 — **보조 지표로만** | +0.006. 보고 시 집계 방식 명시 |
+| 뷰 결합 | 샘플 5장 평균 — **보조 지표로만** | +0.006. 보고 시 집계 방식 명시. 서비스 판정도 1장 단위 (09-29) |
 
 **현재 성능** — 결함 10종 다중 라벨, 384×672 기준 macro F1 **0.9414**
 (임계값 0.5) / **0.9452** (임계값 0.8). 목표는 F1 0.95다.
@@ -224,7 +224,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | ~~MVP 단계~~ | **확정 (2026-09-28)** — 1차 이미지 분류 · 2차 오디오/센서 · 3차 보고서·노하우·인수인계. [REQUIREMENTS_v2.md](REQUIREMENTS_v2.md) A-5 "MVP 단계" |
 | ~~모델 실행 위치~~ | **확정 (2026-09-28, 방법 A)** — 백엔드 프로세스 안에서 돈다. `MODEL_WEIGHTS`로 가중치를 올리고 `backend/app/services/ml_bridge.py`가 추론. 추론 서버를 따로 둘 때는 이 파일만 바꾼다 |
 | ~~탐지 모델 공통 인터페이스~~ | **1차 확정** — `ml_bridge.ChannelResult` (status · image_score · threshold · defects 9행). 오디오·센서는 2차에서 같은 모양으로 |
-| 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | **1차분 확정** — 이미지 단독. 복합 폴더 확률은 두 라벨에 더함 · 5장 산술평균 · 라벨 하나라도 임계값 이상이면 DEFECT · 이미지 없으면 HOLD. `backend/app/services/judgement.py`. 채널 불일치는 2차 |
+| 판정 통합 규칙 — 채널 불일치·결측 처리 세부 | **1차분 확정** — 이미지 단독. 복합 폴더 확률은 두 라벨에 더함 · **판정 단위 사진 1장**(09-29, 현장 카메라 1대 · 설계서 v1.6 `inspection.image_no`) · 라벨 하나라도 임계값 이상이면 DEFECT · 사진 없으면 HOLD. `backend/app/services/judgement.py`. 채널 불일치는 2차 |
 | ~~API 스펙~~ | **코드가 계약 (2026-09-28)** — 백엔드 앱의 `/docs`(OpenAPI)가 기준. 별도 계약 문서를 두지 않는다. 요약은 아래 "API 요약" 표 |
 | ~~백엔드 폴더 구조~~ | **확정 (2026-09-28)** — `app/api`(라우터) · `app/schemas`(pydantic) · `app/services`(규칙·DB). [backend/README.md](backend/README.md) |
 | ~~인증 API~~ | **완료 (2026-09-28)** — 로그인·로그아웃·내 정보. HttpOnly 쿠키 세션. `tests/test_auth.py` 9항목 통과 |
@@ -255,7 +255,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
 | `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
-| `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈 | 관리자 / 로그인 | 1차 · 완료 |
+| `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈. 시연 조작이라 역할을 안 가른다 | 로그인 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
 | `GET /api/stats?date_from&date_to` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 확인 필요 TASK. 기본 오늘 | **라인** 범위 / 관리자 | 1차 · 완료 |
 | `GET /api/users` · `PATCH /api/users/{id}` · `GET /api/processes` | 근무자 관리 (S-11·FR-26). 등록 근무자와 담당 공정 조회, 담당 편집. 살아 있는 세션엔 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
@@ -303,3 +303,5 @@ _역할 분담 확정 후 채운다._
 ### 프론트엔드 최종 HTML 호환 화면 (2026-10-07)
 
 ui-preview 실행에서 서버 세션 인증을 통과한 사용자는 FinalHtmlScreen을 사용한다. React가 인증·경로·생명주기를 관리하고, 원본 v4-3 화면의 마크업·스타일·행동은 Shadow DOM에 격리한 호환 모듈로 유지한다. 소스 HTML에서 빌드 시 런타임을 추출하며 실행 중 eval/iframe은 사용하지 않는다. 화면별 선언형 React 이관 및 업무 저장 API 연결 완료를 의미하지 않는다. 브라우저 저장소는 fp-final-html: 키를 사용하며 실제 API 계약·기존 일반 실행 경로는 변경하지 않는다.
+
+**백엔드 연결 (2026-10-13, 김광수)** — 실제 모드(미리보기 아님)에서도 로그인 뒤 FinalHtmlScreen 을 쓰고, `frontend/src/final-html/api-bridge.ts` 가 백엔드 응답을 화면 레코드 모양으로 바꿔 `environment.api` 로 건넨다. 생성기(`scripts/sync-final-html.cjs`)가 원본 HTML 의 판정 목록·도착·저장·확인·호출·사진·시연 지점을 `environment.api` 호출로 바꾸며, 앵커가 안 맞으면 빌드가 멈춘다. 새 판정은 React 가 1초 폴링(`since_id`)으로 받아 `window.__pushRecord` 로 넣고, 관리자 호출은 3초 폴링으로 `prototypeReceiveAdminCall` 에 넣는다. 저장·호출은 백엔드가 먼저 성공해야 화면 저장소에 기록된다. 계정 추가(`POST /api/users`)·호출 완료(`PATCH /api/calls/{id}/complete`)도 붙어 있고, 현장 지식·보고서는 아직 브라우저 저장소다 (`frontend/README.md` 「백엔드 연결」). 배포 때는 FastAPI 가 `frontend/dist` 를 같은 오리진에서 서빙한다 (`backend/app/main.py`).
