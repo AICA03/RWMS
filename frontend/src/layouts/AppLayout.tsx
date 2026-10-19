@@ -87,14 +87,16 @@ export default function AppLayout() {
               <NavLink className="navitem" to="/dashboard">
                 통계
               </NavLink>
+              {/* 실제 모드의 현장 지식·보고서·운영 관리는 아직 최종 HTML 화면(FinalHtmlScreen)이 맡는다.
+                  메뉴 이름·순서는 그 HTML 상단 메뉴와 같게 둔다 (2026-10-19). */}
               {isPreview() ? (
                 <NavLink className="navitem" to="/knowhow">
                   노하우
                 </NavLink>
               ) : (
-                <span className="navitem" aria-disabled="true">
-                  노하우
-                </span>
+                <NavLink className="navitem" to="/knowhow">
+                  현장 지식
+                </NavLink>
               )}
               {isPreview() && manager ? (
                 <NavLink
@@ -108,14 +110,25 @@ export default function AppLayout() {
                 >
                   보고서
                 </NavLink>
-              ) : (
+              ) : isPreview() ? (
                 <span className="navitem" aria-disabled="true">
                   보고서 <small>3차</small>
                 </span>
+              ) : (
+                manager && (
+                  <NavLink className="navitem" to="/reports">
+                    보고서
+                  </NavLink>
+                )
               )}
               {manager && (
                 <NavLink className="navitem" to="/workers">
                   근무자 관리
+                </NavLink>
+              )}
+              {!isPreview() && manager && (
+                <NavLink className="navitem" to="/operations">
+                  운영 관리
                 </NavLink>
               )}
             </nav>
