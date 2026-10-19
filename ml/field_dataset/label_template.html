@@ -167,7 +167,7 @@ $('save').onclick = () => {
   if (lines.length === 1) { alert('아직 작업한 내용이 없습니다.'); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type: 'text/csv'}));
-  a.download = `labels_${state.who}.csv`; a.click();
+  a.download = `labels_${state.who}_${state.from}-${state.to}.csv`; a.click();
 };
 
 // ───────── CSV 불러오기 (팀원 작업물 적용) ─────────
