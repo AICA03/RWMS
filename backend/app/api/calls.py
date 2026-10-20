@@ -65,3 +65,29 @@ def mark_seen(
         db.commit()
         db.refresh(call)
     return call
+
+
+@router.patch("/{call_id}/complete", response_model=CallOut)
+def mark_completed(
+    call_id: int,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> SupervisorCall:
+    """처리 완료 (설계서 3.6 v1.7). 확인(seen) 전에는 완료할 수 없다 — 화면의 요청→확인→완료 순서."""
+    if not who.principal.is_manager:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "관리자만 호출을 완료 처리할 수 있습니다")
+
+    call = db.get(SupervisorCall, call_id)
+    if call is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "호출을 찾을 수 없습니다")
+    if call.seen_at is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "호출을 먼저 확인(접수)해야 완료할 수 있습니다"
+        )
+
+    if call.completed_at is None:
+        call.completed_by = who.user.user_id
+        call.completed_at = dt.datetime.now(dt.timezone.utc)
+        db.commit()
+        db.refresh(call)
+    return call

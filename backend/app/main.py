@@ -5,8 +5,11 @@ API 스펙은 이 앱이 만드는 /docs (OpenAPI) 가 기준이다. 별도 계�
 
 from __future__ import annotations
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request, status
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import (
     auth,
@@ -36,10 +39,33 @@ def create_app() -> FastAPI:
     app.include_router(knowhow.router)
     app.include_router(reports.router)
 
+    # 시연용 단일 파일 UI (frontend/prototype). 같은 오리진이라 세션 쿠키가 그대로 먹는다.
+    frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+    ui_dir = frontend_dir / "prototype"
+    if ui_dir.is_dir():
+        app.mount("/ui", StaticFiles(directory=str(ui_dir), html=True), name="ui")
+
     @app.exception_handler(AccessDenied)
     def handle_access_denied(request: Request, exc: AccessDenied) -> JSONResponse:
         """담당 공정 밖 쓰기 시도(access.require_process) — FR-22·NFR-13."""
         return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+    # React 빌드 결과 (frontend/dist, `npm run build`) 를 같은 오리진에서 서빙한다 (10-13).
+    # 배포·시연 때 포트 하나(8000)로 화면과 API 를 함께 낸다 — Vite 개발 프록시 없이도 쿠키가 먹는다.
+    # dist 가 없으면(개발 중) 아무것도 걸지 않는다. /api 는 위 라우터가 먼저 받는다.
+    dist_dir = frontend_dir / "dist"
+    if (dist_dir / "index.html").is_file():
+        app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def spa(full_path: str) -> FileResponse:
+            """파일이 있으면 그 파일, 없으면 index.html — 화면 경로(/result 등)는 React Router 가 처리."""
+            if full_path.startswith("api/"):
+                raise HTTPException(status.HTTP_404_NOT_FOUND)
+            target = (dist_dir / full_path).resolve()
+            if full_path and target.is_file() and dist_dir in target.parents:
+                return FileResponse(str(target))
+            return FileResponse(str(dist_dir / "index.html"))
 
     return app
 

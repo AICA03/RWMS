@@ -1,0 +1,376 @@
+/* 판정 이력(S-05). reference-v43.html #viewHistory 의 1440px 배치를 옮긴 것. 색·간격은 index.css 토큰만 쓴다.
+   원본의 #50504c(입력 테두리)·#526477(페이지 버튼 테두리)·#263747(행 hover)은 토큰이 없어 --border·--surface 로 대신한다. */
+.hs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 780px;
+}
+:where(.hs) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:where(.hs) button:disabled {
+  cursor: default;
+}
+.hs .mono {
+  font-family: Consolas, 'Malgun Gothic', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.hs-state {
+  padding: 40px 0;
+  font-size: 16px;
+  color: var(--secondary);
+}
+.hs-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 0;
+  margin: 0 0 24px;
+}
+.hs-heading > div {
+  display: flex;
+  gap: 8px;
+}
+.hs-title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+}
+.hs-ghost,
+.hs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--border);
+  color: var(--ink);
+  font-size: 16px;
+}
+.hs-ghost.off {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.hs-btn {
+  padding: 0 26px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.hs-ghost.sm,
+.hs-btn.sm {
+  min-height: 38px;
+}
+.hs-ghost:hover,
+.hs-btn:hover,
+.hs-row:hover,
+.hs-pager button:not(:disabled):hover {
+  filter: brightness(1.15);
+}
+
+/* 검색 조건 */
+.hs-filters {
+  padding: 16px 20px;
+  background: var(--surface-soft);
+}
+.hs-filter-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.hs-f {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hs-range {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hs-range span {
+  font-size: 15px;
+  color: var(--muted);
+}
+.hs input,
+.hs select {
+  box-sizing: border-box;
+  height: var(--control-h);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+.hs input:focus,
+.hs select:focus {
+  border-color: var(--ink);
+}
+.hs input::placeholder {
+  color: var(--disabled-soft);
+}
+.hs input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  accent-color: var(--focus);
+}
+.hs-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* 결과 요약 */
+.hs-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 20px;
+  font-size: 15px;
+}
+.hs-summary strong {
+  font-weight: 700;
+}
+.hs-summary .sep {
+  color: var(--border);
+  margin: 0 9px;
+}
+.hs-summary .hs-pill {
+  margin-right: 10px;
+}
+.hs-summary .wait {
+  margin-left: 2px;
+  color: var(--muted);
+}
+.hs-summary .hint {
+  color: var(--muted);
+}
+.hs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hs-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.hs-pill small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.hs-pill.ok {
+  color: var(--ok-text);
+}
+.hs-pill.ok .dot {
+  background: var(--ok);
+}
+.hs-pill.ng {
+  color: var(--ng-text);
+}
+.hs-pill.ng .dot {
+  background: var(--ng);
+}
+.hs-pill.hold {
+  color: var(--hold-text);
+}
+.hs-pill.hold .dot {
+  background: var(--hold);
+}
+.hs-pre {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* 목록 */
+.hs-table-wrap {
+  overflow: auto;
+}
+.hs table {
+  width: 100%;
+  min-width: 1250px;
+  border-collapse: collapse;
+}
+.hs th {
+  padding: 15px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--secondary);
+  text-align: left;
+  white-space: nowrap;
+  background: var(--surface-soft);
+}
+.hs th span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.hs td {
+  padding: 15px 12px;
+  font-size: 15px;
+  vertical-align: middle;
+  background: var(--bg);
+}
+.hs-row {
+  cursor: pointer;
+}
+.hs-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.hs-row:hover td {
+  background: var(--surface);
+}
+.hs .c-chk {
+  width: 30px;
+  text-align: center;
+}
+.hs .c-id {
+  width: 90px;
+}
+.hs .c-time {
+  width: 124px;
+}
+.hs .c-line {
+  width: 58px;
+}
+.hs .c-model {
+  width: 92px;
+}
+.hs .c-judge {
+  width: 104px;
+}
+.hs .c-act {
+  width: 100px;
+}
+.hs .c-eye {
+  width: 40px;
+}
+.hs td.id {
+  font-weight: 600;
+}
+.hs td.sub {
+  color: var(--secondary);
+}
+.hs td.nowrap {
+  white-space: nowrap;
+}
+.hs td.act {
+  color: var(--muted);
+}
+.hs td.act.wait {
+  color: var(--ng-text);
+  font-weight: 600;
+}
+.hs td.act.more {
+  color: var(--hold-text);
+  font-weight: 600;
+}
+.hs td.act.done {
+  color: var(--ok-text);
+}
+.hs-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hs-chip {
+  flex: 1 1 82px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+}
+.hs-chip.over {
+  font-weight: 600;
+}
+.hs-chip.over.ok {
+  color: var(--ok-text);
+  background: var(--ok-bg);
+}
+.hs-chip.over.ng {
+  color: var(--ng-text);
+  background: var(--ng-bg);
+}
+.hs-chip.over.hold {
+  color: var(--hold-text);
+  background: var(--hold-bg);
+}
+.hs-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  border: 1px solid var(--secondary);
+  background: var(--surface-soft);
+  color: var(--link);
+}
+.hs-empty {
+  padding: 60px 20px;
+  text-align: center;
+  font-size: 15px;
+}
+.hs-empty > div:first-child {
+  color: var(--secondary);
+  margin-bottom: 6px;
+}
+.hs-empty > div:last-child {
+  color: var(--muted);
+}
+.hs-empty button {
+  color: var(--link);
+}
+
+/* 페이지 나누기 */
+.hs-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.hs-pager > span {
+  margin-right: 8px;
+}
+.hs-pager button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.hs-pager button[aria-current='page'] {
+  background: var(--focus);
+  color: var(--bg);
+  border-color: var(--focus);
+}
+.hs-pager button:disabled {
+  opacity: 0.4;
+}

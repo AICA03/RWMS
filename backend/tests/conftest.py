@@ -33,6 +33,16 @@ from app.db.session import SessionLocal  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _stub_hold(monkeypatch):
+    """개발자 .env 의 MODEL_STUB 값과 무관하게 테스트는 항상 더미 HOLD 기준이다."""
+    from app.services import ml_bridge
+
+    monkeypatch.setattr(ml_bridge, "MODEL_STUB", "hold")
+    monkeypatch.setattr(ml_bridge, "MODEL_WEIGHTS", None)
+    monkeypatch.setattr(ml_bridge, "_classifier", None)
+
+
 @pytest.fixture()
 def client() -> TestClient:
     return TestClient(create_app())

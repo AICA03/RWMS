@@ -1,4 +1,937 @@
-// S-03 분석 결과. 화면 구현은 별도 작업에서 진행한다.
+// S-03 분석 결과. reference-v43.html 의 #viewResult 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { ApiError } from '../api/client'
+import {
+  createCall,
+  getInspection,
+  listCalls,
+  listInspections,
+  listNewInspections,
+  listProcesses,
+  listTasks,
+  listUsers,
+  markCallSeen,
+  saveAction,
+  type CallOut,
+  type InspectionOut,
+  type ProcessOut,
+  type TaskOut,
+} from '../api/inspections'
+import { useSession } from '../auth/session'
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
+import {
+  actOf,
+  callPending,
+  JUDGES,
+  judgeModel,
+  kst,
+  md,
+  MODEL_LABEL,
+  parseContent,
+  queueOf,
+  stampNow,
+  toRecord,
+  type Judge,
+  type Lookup,
+} from './result-model'
+import './ResultPage.css'
+
+const POLL_MS = 2000
+const AI_LABEL = { ok: '정상', ng: '결함', hold: '추가 검사 필요' } as const
+const ACT_CLASS: Record<string, string> = {
+  '판정 대기': 'wait',
+  '추가 검사': 'more',
+  '조치 완료': 'done',
+}
+const errorText = (e: unknown, what: string) =>
+  `${what} 실패${e instanceof ApiError ? ` (${e.status})` : ''}: ${e instanceof Error ? e.message : String(e)}`
+
+type Form = {
+  key: string
+  edit: boolean
+  judge: Judge | null
+  memo: string
+  reason: string
+  msg: string
+  probs: boolean
+  zoom: boolean
+}
+type Loaded = {
+  inspections: InspectionOut[]
+  processes: ProcessOut[]
+  users: Record<number, string>
+  tasks: TaskOut[]
+  calls: CallOut[]
+}
+
 export default function ResultPage() {
-  return <h1>분석 결과</h1>
+  const { user } = useSession(),
+    navigate = useNavigate(),
+    [params] = useSearchParams()
+  const manager = user?.role === 'MANAGER'
+  const who = user ? `${user.login_id} ${user.name}` : '-'
+  const [data, setData] = useState<Loaded | null>(null),
+    [loadError, setLoadError] = useState(''),
+    [needOpen, setNeedOpen] = useState(false),
+    [formState, setFormState] = useState<Form | null>(null),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useNotice()
+  const maxId = useRef(0)
+
+  // ── 초기 읽기: 공정·사용자·TASK·호출·판정 ──
+  useEffect(() => {
+    const c = new AbortController()
+    ;(async () => {
+      try {
+        const [processes, tasks, calls, inspections] = await Promise.all([
+          listProcesses(c.signal),
+          listTasks(c.signal),
+          listCalls(c.signal),
+          listInspections(c.signal),
+        ])
+        const users: Record<number, string> = {}
+        if (user) users[user.user_id] = `${user.login_id} ${user.name}`
+        // 다른 사람 이름은 관리자만 조회할 수 있다 (근무자 관리 권한)
+        if (manager)
+          for (const u of await listUsers(c.signal))
+            users[u.user_id] = `${u.login_id} ${u.name}`
+        maxId.current = inspections.reduce(
+          (m, x) => Math.max(m, x.inspection_id),
+          0,
+        )
+        setData({ inspections, processes, users, tasks, calls })
+      } catch (e) {
+        if (!c.signal.aborted)
+          setLoadError(
+            e instanceof Error ? e.message : '분석 결과를 불러오지 못했습니다.',
+          )
+      }
+    })()
+    return () => c.abort()
+  }, [user, manager])
+
+  const refreshTasks = useCallback(async () => {
+    const tasks = await listTasks()
+    setData((d) => (d ? { ...d, tasks } : d))
+  }, [])
+
+  // ── 새 판정 폴링 (since_id) ──
+  useEffect(() => {
+    if (!data) return
+    const c = new AbortController()
+    let running = false
+    const timer = window.setInterval(async () => {
+      if (running) return
+      running = true
+      try {
+        const list = await listNewInspections(maxId.current, c.signal)
+        if (!list.length) return
+        list.sort((a, b) => a.inspection_id - b.inspection_id)
+        maxId.current = list[list.length - 1].inspection_id
+        setData((d) =>
+          d ? { ...d, inspections: [...list.reverse(), ...d.inspections] } : d,
+        )
+        if (list.some((x) => x.status !== 'NORMAL')) await refreshTasks()
+        setNotice(
+          `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
+        )
+      } catch {
+        /* 폴링 실패는 다음 주기에 다시 시도 */
+      } finally {
+        running = false
+      }
+    }, POLL_MS)
+    return () => {
+      window.clearInterval(timer)
+      c.abort()
+    }
+  }, [data !== null, refreshTasks, setNotice]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const records = useMemo(() => {
+    if (!data) return []
+    const look: Lookup = {
+      processes: {},
+      users: data.users,
+      tasks: {},
+      calls: {},
+    }
+    for (const p of data.processes) look.processes[p.process_id] = p
+    for (const t of data.tasks) look.tasks[t.inspection_id] = t
+    for (const c of data.calls)
+      if (c.inspection_id) look.calls[c.inspection_id] = c
+    return data.inspections.map((x) => toRecord(x, look))
+  }, [data])
+  const queue = useMemo(() => queueOf(records, manager), [records, manager])
+
+  // 현재 작업: ?inspection_id= 가 있으면 그 건, 없으면 큐 맨 앞, 큐가 비면 최신 건
+  const wanted = params.get('inspection_id')
+  const record =
+    (wanted
+      ? records.find((r) => r.code === wanted || String(r.id) === wanted)
+      : undefined) ?? (wanted ? undefined : (queue[0] ?? records[0]))
+
+  // 입력 폼은 작업(과 저장 횟수)별로 들고 있다가, 다른 작업으로 바뀌면 저장된 기록으로 되돌린다
+  const recordKey = record ? `${record.id}:${record.actions.length}` : ''
+  const blankForm = (): Form => ({
+    key: recordKey,
+    edit: false,
+    judge: (record?.memo?.judge as Judge) ?? null,
+    memo:
+      record?.memo && record.memo.text !== '(메모 없음)'
+        ? record.memo.text
+        : '',
+    reason: record?.memo?.reason ?? '',
+    msg: '',
+    probs: false,
+    zoom: false,
+  })
+  const form =
+    formState && formState.key === recordKey ? formState : blankForm()
+  const patch = (p: Partial<Form>) =>
+    setFormState((f) => ({
+      ...(f && f.key === recordKey ? f : blankForm()),
+      ...p,
+    }))
+  const {
+    edit,
+    judge,
+    memo,
+    reason,
+    msg: formMsg,
+    probs: probsOpen,
+    zoom: zoomOpen,
+  } = form
+  const setEdit = (edit: boolean) => patch({ edit })
+  const setJudge = (judge: Judge | null) => patch({ judge })
+  const setMemo = (memo: string) => patch({ memo })
+  const setReason = (reason: string) => patch({ reason })
+  const setFormMsg = (msg: string) => patch({ msg })
+  const setProbsOpen = (probs: boolean) => patch({ probs })
+  const setZoomOpen = (zoom: boolean) => patch({ zoom })
+
+  const dirty =
+    !!record &&
+    (judge !== ((record.memo?.judge as Judge) ?? null) ||
+      memo !==
+        (record.memo && record.memo.text !== '(메모 없음)'
+          ? record.memo.text
+          : '') ||
+      reason !== (record.memo?.reason ?? ''))
+
+  function go(id: number) {
+    if (dirty && !confirm('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+      return
+    setNeedOpen(false)
+    navigate('/result?inspection_id=' + id)
+    window.scrollTo(0, 0)
+  }
+  /** 저장·호출 뒤 그 건만 다시 읽어 화면에 반영한다 */
+  async function reload(id: number, fallback?: InspectionOut) {
+    let fresh: InspectionOut | undefined
+    try {
+      fresh = await getInspection(id)
+    } catch {
+      fresh = fallback
+    }
+    if (!fresh) return
+    setData((d) =>
+      d
+        ? {
+            ...d,
+            inspections: d.inspections.map((x) =>
+              x.inspection_id === id ? fresh! : x,
+            ),
+          }
+        : d,
+    )
+  }
+
+  async function save() {
+    if (!record || busy) return
+    if (!judge) {
+      setNotice('판정 결과를 먼저 선택하세요', 'warning')
+      return
+    }
+    if (Array.from(memo.trim()).length < 10) {
+      setFormMsg('10글자 이상 작성해 주세요.')
+      return
+    }
+    const changed =
+      judgeModel(judge) !== record.model ||
+      (record.memo && record.memo.judge !== judge)
+    if (changed && !reason.trim()) {
+      setFormMsg('판정 변경 사유를 입력해 주세요.')
+      return
+    }
+    setBusy(true)
+    setFormMsg('저장 중…')
+    try {
+      const action = await saveAction(record.id, judge, memo, reason.trim())
+      // integration 응답에는 actions 가 없어 방금 저장한 기록을 함께 넣어 둔다
+      const base = data!.inspections.find((x) => x.inspection_id === record.id)!
+      const local: InspectionOut = {
+        ...base,
+        actions: [...(base.actions || []), action],
+      }
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              inspections: d.inspections.map((x) =>
+                x.inspection_id === record.id ? local : x,
+              ),
+            }
+          : d,
+      )
+      await reload(record.id, local)
+      if (record.task?.status === 'NEW') await refreshTasks()
+      setEdit(false)
+      setFormMsg('')
+      setNotice('저장되었습니다', 'success')
+    } catch (e) {
+      setFormMsg('저장에 실패하였습니다. ' + errorText(e, '조치 기록 저장'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  function cancel() {
+    if (dirty && !confirm('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+      return
+    setFormState(blankForm())
+  }
+  async function requestCall() {
+    if (!record || record.call) return
+    try {
+      const c = await createCall(record.processId, record.id)
+      setData((d) => (d ? { ...d, calls: [c, ...d.calls] } : d))
+      setNotice(`관리자에게 호출을 보냈습니다 · ${record.code} ${record.where}`)
+    } catch (e) {
+      setNotice(errorText(e, '관리자 호출'), 'error')
+    }
+  }
+  async function seenCall() {
+    if (!record?.call) return
+    try {
+      const c = await markCallSeen(record.call.call_id)
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              calls: d.calls.map((x) => (x.call_id === c.call_id ? c : x)),
+            }
+          : d,
+      )
+      setNotice('호출 상태를 저장했습니다.')
+    } catch (e) {
+      setNotice(errorText(e, '호출 확인'), 'error')
+    }
+  }
+
+  if (loadError)
+    return (
+      <section className="rs rs-state" role="alert">
+        <p>{loadError}</p>
+        <p>서버 연결을 확인한 뒤 새로고침해 주세요.</p>
+      </section>
+    )
+  if (!data)
+    return (
+      <p className="rs rs-state" role="status">
+        분석 결과를 불러오고 있습니다.
+      </p>
+    )
+  if (!record)
+    return (
+      <section className="rs rs-state" role="alert">
+        {wanted
+          ? '해당 작업을 찾을 수 없거나 담당 범위에 포함되지 않습니다.'
+          : '담당 공정의 판정 기록이 아직 없습니다.'}
+      </section>
+    )
+
+  const r = record
+  const top3 = r.probs.slice(0, 3)
+  const rest = r.probs.slice(3)
+  const headModel = r.memo ? r.st : r.model
+  const headText = r.memo ? `최종 판정 · ${r.memo.judge}` : MODEL_LABEL[r.model]
+  const bodyHead =
+    r.model === 'ok'
+      ? '기준을 넘은 결함 0건 — 상위 3건'
+      : r.model === 'ng'
+        ? `기준 초과 ${r.over}건 — 상위 3건`
+        : `기준 초과 ${r.over}건 — 상위 3건 모두 높음`
+  const autoOk = r.model === 'ok' && !r.memo
+  const readOnly = !!r.memo && !edit
+  const idx = queue.findIndex((q) => q.id === r.id)
+  const prev = idx > 0 ? queue[idx - 1] : null
+  const next = idx >= 0 ? (queue[idx + 1] ?? null) : (queue[0] ?? null)
+  const call = r.call
+  const callState = call
+    ? call.completed_at
+      ? '처리 완료'
+      : call.seen_at
+        ? '확인됨'
+        : '요청됨'
+    : null
+  const stages: [string, string | null][] = [
+    [
+      '요청',
+      call
+        ? `${data.users[call.requested_by] || '#' + call.requested_by} · ${kst(call.requested_at).join(' ')}`
+        : null,
+    ],
+    ['확인', call?.seen_at ? `관리자 · ${kst(call.seen_at).join(' ')}` : null],
+    [
+      '완료',
+      call?.completed_at
+        ? `${(call.completed_by && data.users[call.completed_by]) || '관리자'} · ${kst(call.completed_at).join(' ')}`
+        : null,
+    ],
+  ]
+  const history = [...r.actions].reverse().map((a, i, arr) => {
+    const c = parseContent(a.content)
+    const before = arr[i + 1] ? parseContent(arr[i + 1].content).judge : null
+    return {
+      key: a.action_id,
+      at: kst(a.performed_at).join(' '),
+      by: data.users[a.performed_by] || `#${a.performed_by}`,
+      before: before || (i === arr.length - 1 ? AI_LABEL[r.model] : '미판정'),
+      after: c.judge || '-',
+      reason: c.reason || '동일 판정',
+      text: c.text || '(메모 없음)',
+    }
+  })
+
+  const bar = ([name, v]: [string, number]) => (
+    <div key={name} className={'rs-bar' + (v >= r.cut ? ' over' : '')}>
+      <span className="name">{name}</span>
+      <div className="track">
+        <div className="fill" style={{ width: v + '%' }} />
+        <div className="cut" style={{ left: r.cut + '%' }} />
+      </div>
+      <span className="val mono">{v}%</span>
+    </div>
+  )
+
+  return (
+    <section className={'rs rs-' + r.model} aria-busy={busy}>
+      <div className="rs-heading">
+        <div>
+          <span className="rs-title">분석 결과</span>
+          <span className="rs-hid mono">{r.code}</span>
+          <span className="rs-hsub">
+            {r.where} · {r.date} {r.time}
+          </span>
+        </div>
+        <div>
+          {!manager &&
+            (call ? (
+              <span className="rs-hcall">관리자 호출 · {callState}</span>
+            ) : (
+              <button type="button" className="rs-ghost" onClick={requestCall}>
+                관리자 호출
+              </button>
+            ))}
+          <span
+            className="rs-know"
+            aria-disabled="true"
+            title="현장 지식은 연결 전입니다"
+          >
+            현장 지식 추가하기
+          </span>
+        </div>
+      </div>
+
+      {queue.length > 0 && (
+        <div
+          className="rs-banner"
+          role="button"
+          tabIndex={0}
+          aria-expanded={needOpen}
+          onClick={() => setNeedOpen(!needOpen)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setNeedOpen(!needOpen)
+            }
+          }}
+        >
+          <span>
+            {idx >= 0 ? (
+              <>
+                지금 처리 중 · <b>{r.code}</b>
+              </>
+            ) : (
+              '담당 공정에 처리할 건이 있습니다'
+            )}
+          </span>
+          <span className="ng">
+            대기 <b>{queue.length}</b>건
+          </span>
+          <span className="sp" />
+          <button
+            type="button"
+            disabled={!prev}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (prev) go(prev.id)
+            }}
+          >
+            ← 이전
+          </button>
+          <span className="sep">|</span>
+          <button
+            type="button"
+            disabled={!next}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (next) go(next.id)
+            }}
+          >
+            다음 →
+          </button>
+        </div>
+      )}
+      {queue.length > 0 && needOpen && (
+        <section className={'rs-need' + (queue.length ? '' : ' clear')}>
+          <div className="rs-need-head">
+            <h2>
+              확인 필요 작업<strong>{queue.length}</strong>
+            </h2>
+            <span>
+              {manager
+                ? '처리되지 않은 관리자 호출'
+                : '결함·판단 보류 중 조치가 기록되지 않은 작업'}
+            </span>
+            <button
+              type="button"
+              className="rs-need-fold"
+              title="접기"
+              aria-label="접기"
+              onClick={() => setNeedOpen(false)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="6 15 12 9 18 15" />
+              </svg>
+            </button>
+          </div>
+          <div className="rs-need-list">
+            {queue.map((q) => (
+              <button
+                key={q.id}
+                type="button"
+                className="rs-need-row"
+                onClick={() => go(q.id)}
+              >
+                <span className={'dot ' + q.model} />
+                <span className="id">{q.code}</span>
+                <span className={'st ' + q.model}>{MODEL_LABEL[q.model]}</span>
+                <span className="wh">
+                  {q.where} · {q.time} ·{' '}
+                  {q.task?.status === 'ACKNOWLEDGED' ? '확인됨' : '새 알림'}
+                </span>
+                <span className="go" aria-hidden="true">
+                  결과 보기 →
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="rs-need-more">
+            <button
+              type="button"
+              onClick={() => navigate('/history?judge=판정 전')}
+            >
+              더보기 →
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className="rs-layout">
+        <div className="rs-image">
+          <div className="rs-stage">
+            {r.image ? (
+              <img src={r.image} alt={`${r.code} 용접부 이미지`} />
+            ) : (
+              <>
+                <span className="nope">이미지를 불러올 수 없습니다</span>
+                <span className="hint">
+                  용접부 이미지가 연결되면 여기에 표시됩니다
+                </span>
+              </>
+            )}
+            <span className="label">용접부 이미지</span>
+            <button
+              type="button"
+              className="rs-zoom"
+              aria-label="이미지 확대"
+              disabled={!r.image}
+              onClick={() => setZoomOpen(true)}
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M16 16l5 5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div className="rs-card">
+          <div className={'rs-card-head ' + headModel}>
+            <div>
+              <span className="rs-card-dot" />
+              <span className="rs-card-title">{headText}</span>
+            </div>
+            <button
+              type="button"
+              className="rs-btn2"
+              disabled
+              title="상세 보기는 연결 전입니다"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              상세 보기
+            </button>
+          </div>
+          <div className="rs-card-body">
+            <div className="head">{bodyHead}</div>
+            {top3.map(bar)}
+            <div className="rs-cut-note">막대 위 눈금 = 표시 기준 {r.cut}%</div>
+            <button
+              type="button"
+              className="rs-probs"
+              aria-expanded={probsOpen}
+              onClick={() => setProbsOpen(!probsOpen)}
+            >
+              <span>전체 결함 9종 확률 보기</span>
+              <span>{probsOpen ? '▴' : '▾'}</span>
+            </button>
+            {probsOpen && (
+              <div className="rs-all">
+                <p>결함별 독립 확률 · 표시 기준 {r.cut}%</p>
+                {rest.map(bar)}
+              </div>
+            )}
+          </div>
+          <div className="rs-card-note">
+            {r.model === 'ok' ? (
+              '알림 없이 이력 저장 · 사람이 할 일 없음'
+            ) : r.model === 'ng' ? (
+              <>
+                <strong>기준 초과 {r.over}건</strong> — AI가 결함으로
+                분석했습니다
+              </>
+            ) : (
+              <>
+                <strong>{r.over}건이 동시에 기준을 넘어</strong> 모델이 하나로
+                좁히지 못했습니다
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <section className="rs-final">
+        <h2>작업자 최종 판정</h2>
+        <p>
+          AI 분석: <strong>{AI_LABEL[r.model]}</strong>　 /　최종 판정:{' '}
+          <strong>{r.memo ? r.memo.judge : '작업자 미판정'}</strong>
+        </p>
+        {r.memo ? (
+          <>
+            <p>변경 사유: {r.memo.reason || '기존 기록 · 변경 사유 미기록'}</p>
+            <p>실제 조치: {r.memo.text}</p>
+            <small>
+              {r.memo.by} · {r.memo.at}
+            </small>
+          </>
+        ) : (
+          <p className="rs-muted">
+            AI 확률과 기준 초과 개수는 최종 판정 저장 후에도 유지됩니다.
+          </p>
+        )}
+      </section>
+
+      {!autoOk && (
+        <div className={'rs-judge' + (readOnly ? ' ro' : '')}>
+          <div className="rs-judge-in">
+            <div className="rs-jgrp">
+              <div className="rs-jlabel">
+                <span className="rs-jnum">1</span>작업자 최종 판정
+              </div>
+              <div
+                className="rs-picks"
+                role="group"
+                aria-label="작업자 최종 판정"
+              >
+                {JUDGES.map((j) => (
+                  <button
+                    key={j}
+                    type="button"
+                    className={'rs-pick ' + judgeModel(j)}
+                    aria-pressed={judge === j}
+                    onClick={() => setJudge(j)}
+                  >
+                    {j}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="rs-jdivider" />
+            <div>
+              <div className="rs-jmemo-head">
+                <span className="rs-jlabel">
+                  <span className="rs-jnum">2</span>조치 메모
+                </span>
+                <span className="rs-jcount mono">{memo.length} / 200</span>
+              </div>
+              <textarea
+                className="rs-jmemo"
+                maxLength={200}
+                value={memo}
+                onChange={(e) => setMemo(e.target.value)}
+                placeholder="예) 기공 2건 확인. 가스 유량 18 → 20L/min 조정 후 재용접, 재검사 통과. (정식 명칭 사용)"
+                aria-label="조치 메모"
+              />
+              <label className="rs-reason">
+                판정 변경 사유{' '}
+                <small>AI와 다르게 판정하거나 기존 판정을 변경할 때 입력</small>
+                <textarea
+                  maxLength={500}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="확인한 근거와 판정을 바꾼 이유를 입력하세요."
+                />
+              </label>
+            </div>
+            <div className="rs-jstamp">
+              <span>
+                대상 {r.code} · {r.where}
+              </span>
+              <span>
+                작성자 {who} · {stampNow()} 자동 기록
+              </span>
+            </div>
+            {formMsg && (
+              <p className="rs-judge-msg" role="status" aria-live="polite">
+                {formMsg}
+              </p>
+            )}
+          </div>
+          <div className="rs-jfoot">
+            {readOnly && (
+              <span className="rs-jro">
+                <button
+                  type="button"
+                  className="rs-btn"
+                  onClick={() => setEdit(true)}
+                >
+                  조치 기록 수정
+                </button>
+                <span>저장된 기록</span>
+              </span>
+            )}
+            <button type="button" className="rs-ghost" onClick={cancel}>
+              취소
+            </button>
+            <button type="button" className="rs-btn" onClick={save}>
+              저장하기
+            </button>
+          </div>
+        </div>
+      )}
+
+      <section className="rs-call">
+        <div className="rs-call-head">
+          <h2>관리자 호출</h2>
+          {callState && (
+            <span className={'rs-badge' + (call?.completed_at ? '' : ' wait')}>
+              {callState}
+            </span>
+          )}
+        </div>
+        {call ? (
+          <div className="rs-tl">
+            {stages.map(([name, v], i) => (
+              <div
+                key={name}
+                className={
+                  'rs-st' + (v ? ' done' : '') + (i === 2 ? ' last' : '')
+                }
+              >
+                <div className="rs-st-dot">{v && i === 2 ? '✓' : ''}</div>
+                <strong>{name}</strong>
+                <small>{v ?? '대기'}</small>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rs-muted">아직 관리자 호출이 없습니다.</p>
+        )}
+        <div className="rs-call-actions">
+          {!call && !manager && (
+            <button type="button" onClick={requestCall}>
+              관리자 호출
+            </button>
+          )}
+          {call && callPending(call) && manager && !call.seen_at && (
+            <button type="button" onClick={seenCall}>
+              호출 확인
+            </button>
+          )}
+        </div>
+        <div className="rs-call-note">
+          <span className="rs-call-i">i</span>조치 기록 완료와 관리자 호출
+          완료는 별도로 관리됩니다.
+        </div>
+      </section>
+
+      <details className="rs-audit">
+        <summary>판정·조치 변경 이력</summary>
+        <div className="rs-audit-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>시각 / 판정자</th>
+                <th>변경 전 → 후</th>
+                <th>사유 / 조치</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.length ? (
+                history.map((h) => (
+                  <tr key={h.key}>
+                    <td>
+                      {h.at}
+                      <br />
+                      {h.by}
+                    </td>
+                    <td>
+                      {h.before} → {h.after}
+                    </td>
+                    <td>
+                      {h.reason}
+                      <br />
+                      {h.text}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={3}>기록이 없습니다.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <section className="rs-recent">
+        <div className="rs-recent-head">
+          <h2>최근 판정</h2>
+          <span>
+            <span>최근 5건 · 최신순</span>
+            <button type="button" onClick={() => navigate('/history')}>
+              전체 보기
+            </button>
+          </span>
+        </div>
+        <div className="rs-log">
+          {records.slice(0, 5).map((x) => {
+            const on = x.id === r.id
+            const act = actOf(x)
+            return (
+              <button
+                key={x.id}
+                type="button"
+                className={'rs-card-recent ' + x.st + (on ? ' on' : '')}
+                aria-current={on ? 'true' : undefined}
+                onClick={() => !on && go(x.id)}
+              >
+                <span className="dot" />
+                <span className="id mono">{x.code}</span>
+                <span className="eye">
+                  {on ? (
+                    '현재'
+                  ) : (
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                    >
+                      <path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </span>
+                <span className="name">{MODEL_LABEL[x.st]}</span>
+                <span className={'act ' + (ACT_CLASS[act] || '')}>{act}</span>
+                <span className="date mono">{md(x.date)}</span>
+                <span className="time mono">{x.time}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      {zoomOpen && r.image && (
+        <div
+          className="rs-ov"
+          role="dialog"
+          aria-modal="true"
+          aria-label="용접부 이미지 확대"
+          onClick={() => setZoomOpen(false)}
+          onKeyDown={(e) => e.key === 'Escape' && setZoomOpen(false)}
+        >
+          <div className="rs-ov-box" onClick={(e) => e.stopPropagation()}>
+            <span className="rs-ov-label">
+              {r.code} · {r.where} · {r.date} {r.time}
+            </span>
+            <button
+              type="button"
+              className="rs-ov-close"
+              aria-label="닫기"
+              autoFocus
+              onClick={() => setZoomOpen(false)}
+            >
+              ×
+            </button>
+            <img src={r.image} alt={`${r.code} 용접부 이미지 확대`} />
+            <span className="rs-ov-hint">ESC 또는 바깥을 눌러 닫습니다</span>
+          </div>
+        </div>
+      )}
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
+    </section>
+  )
 }

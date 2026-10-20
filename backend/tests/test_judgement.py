@@ -10,7 +10,6 @@ import pytest
 from app.services.judgement import (
     DEFECT_CODES,
     ImageScores,
-    average_scores,
     decide,
     scores_from_softmax,
 )
@@ -64,19 +63,6 @@ def test_anomaly_falls_back_to_max_label_without_good_head():
     probs = [0.0] * len(names)
     probs[list(names.values()).index("Spatter")] = 0.7
     assert scores_from_softmax(names, probs).anomaly == pytest.approx(0.7)
-
-
-def test_average_is_arithmetic_mean_per_label():
-    a = scores_from_softmax(NAMES, _probs(Spatter=0.9))
-    b = scores_from_softmax(NAMES, _probs(Spatter=0.5))
-    avg = average_scores([a, b])
-    assert avg.labels["Spatter"] == pytest.approx(0.7)
-    assert avg.anomaly == pytest.approx(0.7)
-
-
-def test_average_of_nothing_is_an_error():
-    with pytest.raises(ValueError):
-        average_scores([])
 
 
 def test_defect_when_any_label_reaches_threshold():

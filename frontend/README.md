@@ -32,6 +32,39 @@ npm run dev
 - `VITE_*`는 브라우저에 공개되므로 비밀정보를 넣지 않습니다.
 - 배포 시 웹 서버에서 `/api`를 백엔드로 전달해야 합니다. Vite 개발 프록시는 빌드 결과에 포함되지 않습니다.
 
+## 백엔드 연결 (2026-10-13)
+
+로그인 뒤에는 미리보기·실제 모드 모두 최종 HTML 화면(`FinalHtmlScreen`)이 뜹니다.
+실제 모드(`npm run dev` + 백엔드 8000)에서는 `src/final-html/api-bridge.ts`가 판정·계정을
+백엔드에서 읽고, 화면의 동작을 API 로 잇습니다. 미리보기(`npm run preview:ui`)는 그대로
+고정 데이터로 돕니다.
+
+| 화면 동작                        | API                                                 |
+| -------------------------------- | --------------------------------------------------- |
+| 로그인·로그아웃·세션 확인        | `/api/auth/*` (기존)                                |
+| 판정 목록·통계·이력              | `GET /api/inspections` (최대 2,000건) → 화면이 집계 |
+| 새 판정 도착 (1초 폴링)          | `GET /api/inspections?since_id=`                    |
+| 근거 사진                        | `image_urls` (`/api/samples/…/images/n`)            |
+| 판정·조치 저장                   | `POST /api/inspections/{id}/actions`                |
+| TASK 일방향 확인                 | `PATCH /api/tasks/{id}/acknowledge`                 |
+| 관리자 호출 요청 / 확인          | `POST /api/calls` / `PATCH /api/calls/{id}/seen`    |
+| 관리자 호출 수신 (3초 폴링)      | `GET /api/calls` (관리자만)                         |
+| 근무자 관리 목록                 | `GET /api/users`, `GET /api/processes`              |
+| 시연 드롭다운 (단건 도착·스트림) | `POST /api/inspections`, `/api/stream/*`            |
+
+연결은 `scripts/sync-final-html.cjs`가 원본 HTML 의 정해진 지점 10곳을 `environment.api` 호출로
+바꾸는 방식입니다. 원본 HTML 이 바뀌어 지점이 사라지거나 둘 이상 생기면 **빌드가 멈춥니다**
+(`api-bridge patch "…": anchor found N times`). 그때는 생성기의 해당 패치 앵커를 새 원본에
+맞춰 고칩니다. 판정 저장·호출은 백엔드가 먼저 성공해야 화면(브라우저 저장소)에도 기록됩니다.
+
+계정 추가는 `POST /api/users`, 관리자 호출 완료는 `PATCH /api/calls/{id}/complete` 로 붙어
+있습니다 (10-13 추가). 아직 서버에 붙지 않은 것: 현장 지식·보고서·인수인계(브라우저 저장소),
+판정 변경 이력·운영 관리 탭(브라우저 저장소 — 서버에는 조치 기록으로만 남음).
+
+배포·시연은 `npm run build` 뒤 백엔드만 띄우면 됩니다. FastAPI 가 `frontend/dist` 를 같은
+오리진(8000)에서 서빙하므로 `http://127.0.0.1:8000/` 로 접속하면 화면과 API 가 한 포트에서
+돕니다 (Vite 개발 프록시 불필요). 개발 중에는 종전대로 `npm run dev`(5173)입니다.
+
 ## 화면 연결 위치
 
 | 주소         | 용도                                  | 담당         |
@@ -182,3 +215,9 @@ npm run preview:ui로 빌드 후 http://127.0.0.1:5187 에서 실행합니다. �
 - 저장소 키에는 fp-final-html: 접두사를 붙입니다. 비교용 /prototype-v43 및 파일로 열었던 원본의 저장 내용과 분리하며 자동 이관하지 않습니다. 계정 추가는 기존 /__preview/accounts API에 연결합니다. 생성 계정은 미리보기 서버 실행 중 유지되며 서버 재시작 후에는 초기화됩니다.
 - 통계·분석 결과·판정 이력·현장 지식·보고서·근무자 관리·운영 관리, 이전 근무 요약·달력·페이지 나누기·저장 알림을 원본에서 함께 가져옵니다. 로그아웃 시 이벤트·타이머·관찰자·알림음 자원을 정리합니다.
 - 검증: 작업자/관리자 로그인·메뉴 전환·조치 길이 검증·저장/새로고침·2초 알림·기간 달력·페이지 나누기·보고서 PDF 미리보기·로그아웃/계정 전환 통과. 원본과 요약 팝업·상단바·페이지 제목의 크기/글꼴/색상/여백 비교 통과.
+
+## 분석 결과 React 화면과 모의 API (2026-10-19)
+
+- 일반 모드 `/result`는 `src/pages/ResultPage.tsx`가 담당하며 실제 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`를 사용합니다. 나머지 경로는 최종 HTML 화면(FinalHtmlScreen + api-bridge)이 맡고, 미리보기 모드는 모든 경로가 최종 HTML 화면입니다. React로 전환이 끝난 경로 목록은 `src/App.tsx`의 `reactPaths`입니다. `/history`도 `src/pages/HistoryPage.tsx`(React)가 담당하며, 필터는 받아 온 목록에 화면에서 적용합니다.
+- 백엔드를 띄울 수 없을 때는 `node preview/mock-api.cjs`(8000 포트)를 먼저 실행한 뒤 `npm run dev`로 확인합니다. 모의 서버는 `preview/v82-preview-data.json`을 API 모양으로 돌려주며 저장·호출은 메모리에만 남습니다. 실제 서버·DB 검증을 대신하지 않습니다.
+- PR #10 머지(2026-10-19) 후 응답에 조치 기록(`actions`)이 있어 저장 후 새로고침해도 메모가 유지됩니다. 상세 보기 팝업·현장 지식·호출 완료·TASK 확인은 아직 React 화면에 연결하지 않았습니다.
