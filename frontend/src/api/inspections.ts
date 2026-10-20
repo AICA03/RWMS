@@ -1,0 +1,124 @@
+// 분석 결과 화면이 쓰는 백엔드 계약. 응답 모양은 backend/app/schemas 와
+// feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
+// integration 에는 아직 actions·completed_* 가 없어 선택 필드로 둔다.
+import { apiRequest } from './client'
+
+export type DefectOut = {
+  defect_code: string
+  name: string
+  probability: number
+  is_over_threshold: boolean
+}
+export type ActionOut = {
+  action_id: number
+  inspection_id: number
+  content: string
+  result_status: string | null
+  performed_by: number
+  performed_at: string
+}
+export type InspectionOut = {
+  inspection_id: number
+  process_id: number
+  status: 'NORMAL' | 'DEFECT' | 'HOLD'
+  threshold: number | null
+  inspected_at: string
+  image_score: number | null
+  image_urls: string[]
+  stub_note: string | null
+  defects: DefectOut[]
+  actions?: ActionOut[]
+}
+export type TaskOut = {
+  task_id: number
+  inspection_id: number
+  process_id: number
+  status: string
+  acknowledged_by: number | null
+  acknowledged_at: string | null
+  completed_at: string | null
+}
+export type CallOut = {
+  call_id: number
+  requested_by: number
+  inspection_id: number | null
+  process_id: number
+  requested_at: string
+  seen_at: string | null
+  completed_by?: number | null
+  completed_at?: string | null
+}
+export type ProcessOut = {
+  process_id: number
+  line_code: string
+  process_no: number
+}
+export type UserOut = {
+  user_id: number
+  login_id: string
+  name: string
+  role: 'MANAGER' | 'WORKER'
+  process_ids: number[]
+}
+
+const PAGE = 200
+/** 담당 범위의 판정 전체(최신순). 서버가 200건씩 자르므로 최대 1,000건까지 이어 읽는다. */
+export async function listInspections(signal: AbortSignal) {
+  const rows: InspectionOut[] = []
+  for (let offset = 0; offset < PAGE * 5; offset += PAGE) {
+    const page = await apiRequest<InspectionOut[]>(
+      `/api/inspections?limit=${PAGE}&offset=${offset}`,
+      { signal },
+    )
+    rows.push(...page)
+    if (page.length < PAGE) break
+  }
+  return rows
+}
+export const listNewInspections = (sinceId: number, signal: AbortSignal) =>
+  apiRequest<InspectionOut[]>(`/api/inspections?since_id=${sinceId}`, {
+    signal,
+  })
+export const getInspection = (id: number, signal?: AbortSignal) =>
+  apiRequest<InspectionOut>(`/api/inspections/${id}`, { signal })
+export const listProcesses = (signal: AbortSignal) =>
+  apiRequest<ProcessOut[]>('/api/processes', { signal })
+export const listUsers = (signal: AbortSignal) =>
+  apiRequest<UserOut[]>('/api/users', { signal })
+export const listTasks = (signal?: AbortSignal) =>
+  apiRequest<TaskOut[]>('/api/tasks', { signal })
+export const listCalls = (signal?: AbortSignal) =>
+  apiRequest<CallOut[]>('/api/calls', { signal })
+
+/** 조치 기록 저장(FR-06). 판정은 content 머리에, 재검사 결과는 result_status 에 담는다 (api-bridge 와 같은 규칙). */
+export function saveAction(
+  inspectionId: number,
+  judge: string,
+  text: string,
+  reason: string,
+) {
+  const resultStatus =
+    judge === '정상' ? 'NORMAL' : judge === '추가 검사 필요' ? 'SAME' : null
+  const body: { content: string; result_status?: string } = {
+    content:
+      `[판정:${judge}] ${text.trim() || '(메모 없음)'}` +
+      (reason ? `\n[변경 사유] ${reason}` : ''),
+  }
+  if (resultStatus) body.result_status = resultStatus
+  return apiRequest<ActionOut>(`/api/inspections/${inspectionId}/actions`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+export const acknowledgeTask = (taskId: number) =>
+  apiRequest<TaskOut>(`/api/tasks/${taskId}/acknowledge`, { method: 'PATCH' })
+export const createCall = (processId: number, inspectionId: number) =>
+  apiRequest<CallOut>('/api/calls', {
+    method: 'POST',
+    body: JSON.stringify({
+      process_id: processId,
+      inspection_id: inspectionId,
+    }),
+  })
+export const markCallSeen = (callId: number) =>
+  apiRequest<CallOut>(`/api/calls/${callId}/seen`, { method: 'PATCH' })

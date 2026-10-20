@@ -1,0 +1,178 @@
+// 분석 결과 화면의 표시용 변환. API 응답을 화면 단위 레코드로 바꾸고 판정·조치 문구를 만든다.
+import type {
+  ActionOut,
+  CallOut,
+  InspectionOut,
+  ProcessOut,
+  TaskOut,
+} from '../api/inspections'
+
+export type Model = 'ok' | 'ng' | 'hold'
+export type Judge = '정상' | '결함' | '추가 검사 필요'
+export const JUDGES: Judge[] = ['정상', '결함', '추가 검사 필요']
+
+// 원본 HTML(reference-v43.html)의 DEFECTS 순서와 DCODE 대응
+const CODE2KO: Record<string, string> = {
+  C01: '기공',
+  C02: '스패터',
+  C03: '언더컷',
+  C04: '오버랩',
+  C05: '과볼록',
+  C06: '과용입',
+  C07: '융합 불량',
+  C08: '용락',
+  C09: '크레이터 균열',
+}
+export const DEFECT_ORDER = [
+  '스패터',
+  '기공',
+  '과용입',
+  '언더컷',
+  '과볼록',
+  '오버랩',
+  '융합 불량',
+  '용락',
+  '크레이터 균열',
+]
+export const CUT = 80 // 표시 기준 %. 응답 threshold 가 있으면 그 값을 쓴다
+const STATUS_MODEL: Record<InspectionOut['status'], Model> = {
+  NORMAL: 'ok',
+  DEFECT: 'ng',
+  HOLD: 'hold',
+}
+export const MODEL_LABEL: Record<Model, string> = {
+  ok: '정상',
+  ng: '결함',
+  hold: '판단 보류',
+}
+/** 작업자 판정 → 상태 */
+export const judgeModel = (judge: string): Model =>
+  judge === '정상' ? 'ok' : judge === '결함' ? 'ng' : 'hold'
+
+export type Memo = {
+  judge: string
+  text: string
+  reason: string
+  by: string
+  at: string
+}
+export type Record_ = {
+  id: number
+  code: string
+  processId: number
+  line: string
+  proc: string
+  where: string
+  date: string
+  time: string
+  model: Model
+  st: Model
+  cut: number
+  probs: [string, number][]
+  over: number
+  image: string | null
+  memo: Memo | null
+  actions: ActionOut[]
+  task: TaskOut | null
+  call: CallOut | null
+}
+
+const pad = (n: number) => (n < 10 ? '0' : '') + n
+/** ISO 시각 → ['2026-09-28', '15:09'] (KST) */
+export function kst(iso: string): [string, string] {
+  const t = new Date(new Date(iso).getTime() + 9 * 3600 * 1000)
+  return [
+    `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`,
+    `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`,
+  ]
+}
+export const stampNow = () =>
+  new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 16)
+export const md = (date: string) => `${+date.slice(5, 7)}/${+date.slice(8, 10)}`
+
+/** 조치 내용 '[판정:결함] 메모\n[변경 사유] …' 를 판정·메모·사유로 나눈다 */
+export function parseContent(content: string) {
+  const m = /^\[판정:([^\]]+)\]\s*/.exec(content || '')
+  let rest = m ? content.slice(m[0].length) : content
+  let reason = ''
+  const r = /\n\[변경 사유\]\s*([\s\S]*)$/.exec(rest)
+  if (r) {
+    reason = r[1].trim()
+    rest = rest.slice(0, r.index)
+  }
+  return { judge: m ? m[1] : null, text: rest.trim(), reason }
+}
+
+export type Lookup = {
+  processes: Record<number, ProcessOut>
+  users: Record<number, string>
+  tasks: Record<number, TaskOut>
+  calls: Record<number, CallOut>
+}
+export function toRecord(x: InspectionOut, look: Lookup): Record_ {
+  const pr = look.processes[x.process_id]
+  const line = pr ? pr.line_code : '?'
+  const proc = pr ? String(pr.process_no) : '?'
+  const [date, time] = kst(x.inspected_at)
+  const p: Record<string, number> = {}
+  for (const d of DEFECT_ORDER) p[d] = 0
+  for (const d of x.defects || []) {
+    const ko = CODE2KO[d.defect_code] || d.name
+    p[ko] = Math.round(d.probability * 100)
+  }
+  const probs = Object.entries(p).sort((a, b) => b[1] - a[1]) as [
+    string,
+    number,
+  ][]
+  const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
+  const actions = x.actions || []
+  const last = actions.length ? actions[actions.length - 1] : null
+  let memo: Memo | null = null
+  if (last) {
+    const c = parseContent(last.content)
+    memo = {
+      judge: c.judge || (last.result_status === 'NORMAL' ? '정상' : '결함'),
+      text: c.text || '(메모 없음)',
+      reason: c.reason,
+      by: look.users[last.performed_by] || `#${last.performed_by}`,
+      at: kst(last.performed_at).join(' '),
+    }
+  }
+  const model = STATUS_MODEL[x.status] || 'hold'
+  return {
+    id: x.inspection_id,
+    code: `W-${x.inspection_id}`,
+    processId: x.process_id,
+    line,
+    proc,
+    where: `${line}라인 ${proc}공정`,
+    date,
+    time,
+    model,
+    st: memo ? judgeModel(memo.judge) : model,
+    cut,
+    probs,
+    over: probs.filter(([, v]) => v >= cut).length,
+    image: x.image_urls?.[0] || null,
+    memo,
+    actions,
+    task: look.tasks[x.inspection_id] || null,
+    call: look.calls[x.inspection_id] || null,
+  }
+}
+
+/** 최근 판정·이력에서 쓰는 처리 상태 문구 */
+export function actOf(r: Record_) {
+  if (!r.memo) return r.model === 'ok' ? '자동 완료' : '판정 대기'
+  if (r.memo.judge === '추가 검사 필요') return '추가 검사'
+  return '조치 완료'
+}
+export const callPending = (c: CallOut | null) => !!c && !c.completed_at
+/** 처리 대기 큐: 작업자는 조치 없는 결함·보류, 관리자는 미완료 호출 (원본 queue() 와 같다) */
+export function queueOf(records: Record_[], manager: boolean) {
+  return records
+    .filter((r) =>
+      manager ? callPending(r.call) : r.model !== 'ok' && !r.memo,
+    )
+    .sort((a, b) => a.id - b.id)
+}
