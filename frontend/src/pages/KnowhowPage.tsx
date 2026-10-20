@@ -24,6 +24,7 @@ import {
   type Lookup,
   type Record_,
 } from './result-model'
+import './mvp3.css'
 import './KnowhowPage.css'
 
 const KO2CODE: Record<string, string> = {

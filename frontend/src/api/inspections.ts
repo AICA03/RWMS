@@ -185,3 +185,34 @@ export const createKnowhow = (input: KnowhowCreate) =>
     method: 'POST',
     body: JSON.stringify(input),
   })
+
+// ── 보고서·인수인계 (backend/app/api/reports.py, 관리자만) ──
+export type ReportOut = {
+  report_id: number
+  report_type: 'QUALITY' | 'HANDOVER'
+  period_from: string | null
+  period_to: string | null
+  draft_content: string
+  final_content: string | null
+  citations: Record<string, unknown>[] | null
+  confirmed_by: number | null
+  confirmed_at: string | null
+  created_at: string
+}
+export const listReports = (signal: AbortSignal) =>
+  apiRequest<ReportOut[]>('/api/reports', { signal })
+export const getReport = (id: number) =>
+  apiRequest<ReportOut>(`/api/reports/${id}`)
+/** 품질 보고서 초안 — 서버(report_agent)가 집계와 초안 글을 만든다 */
+export const createQualityReport = (from: string, to: string) =>
+  apiRequest<ReportOut>('/api/reports/quality', {
+    method: 'POST',
+    body: JSON.stringify({ period_from: from, period_to: to }),
+  })
+export const createHandoverReport = () =>
+  apiRequest<ReportOut>('/api/reports/handover', { method: 'POST' })
+export const confirmReport = (id: number, finalContent: string) =>
+  apiRequest<ReportOut>(`/api/reports/${id}/confirm`, {
+    method: 'PATCH',
+    body: JSON.stringify({ final_content: finalContent }),
+  })
