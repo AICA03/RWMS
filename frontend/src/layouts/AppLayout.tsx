@@ -6,6 +6,8 @@ import { DemoArrival } from '../v82/DemoArrival'
 import { StageThreeProvider } from '../v82/StageThree'
 import { isPreview } from '../v82/data'
 import { Notifications } from '../v82/Notifications'
+import { TaskPanel } from '../pages/TaskPanel'
+import { useTaskFeed } from '../pages/taskFeed'
 
 export default function AppLayout() {
   const { user } = useSession(),
@@ -15,6 +17,8 @@ export default function AppLayout() {
     [error, setError] = useState(''),
     [notifying, setNotifying] = useState(false)
   const manager = user?.role === 'MANAGER'
+  // 일반 모드의 TASK·호출 알림은 실제 API(useTaskFeed), 미리보기 모드는 기존 고정 데이터를 쓴다
+  const feed = useTaskFeed(isPreview() ? null : user)
   const account = preview.data?.users.find((u) => u.no === user?.login_id)
   const calls =
     preview.data?.records.filter((r) =>
@@ -24,6 +28,7 @@ export default function AppLayout() {
           !r.memo &&
           account?.scope?.[r.line[0]]?.includes(r.proc),
     ) ?? []
+  const badge = isPreview() ? calls.length : feed.badge
   async function signOut() {
     setBusy(true)
     setError('')
@@ -166,7 +171,7 @@ export default function AppLayout() {
                               line + '라인 ' + procs.join('·') + '공정',
                           )
                           .join(' / ')
-                      : '작업자'}
+                      : feed.scopeText || '작업자'}
                 </span>
               </span>
               <button
@@ -205,7 +210,7 @@ export default function AppLayout() {
                 >
                   <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
                 </svg>
-                {calls.length > 0 && (
+                {badge > 0 && (
                   <span
                     id="badge"
                     style={{
@@ -225,7 +230,7 @@ export default function AppLayout() {
                       justifyContent: 'center',
                     }}
                   >
-                    {calls.length}
+                    {badge}
                   </span>
                 )}
               </button>
@@ -262,7 +267,16 @@ export default function AppLayout() {
               <Outlet />
             </StageThreeProvider>
           </main>
-          {notifying && <Notifications close={() => setNotifying(false)} />}
+          {notifying &&
+            (isPreview() || !user ? (
+              <Notifications close={() => setNotifying(false)} />
+            ) : (
+              <TaskPanel
+                user={user}
+                feed={feed}
+                close={() => setNotifying(false)}
+              />
+            ))}
         </div>
       </div>
     </div>
