@@ -129,6 +129,8 @@ npm run format:check
 npm run build
 ```
 
+원본 보존 파일(최종 HTML 원본·자동 생성 runtime·원본 추출 데이터)은 `.prettierignore`에 등록되어 검사에서 제외됩니다. 이 파일들은 Prettier로 재포맷하지 않습니다.
+
 실제 백엔드 연결 후 확인할 항목:
 
 1. 관리자 로그인 → 통계, 작업자 로그인 → 분석 결과
