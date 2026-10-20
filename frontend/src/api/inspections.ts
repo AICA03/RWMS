@@ -143,3 +143,21 @@ export const getStats = (from: string, to: string, signal: AbortSignal) =>
     '/api/stats?' + new URLSearchParams({ date_from: from, date_to: to }),
     { signal },
   )
+
+// ── 근무자 관리 (backend/app/api/users.py, 관리자만) ──
+export type UserCreate = {
+  login_id: string
+  name: string
+  password: string
+  process_ids: number[]
+}
+export const createUser = (input: UserCreate) =>
+  apiRequest<UserOut>('/api/users', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+export const updateUserProcesses = (userId: number, processIds: number[]) =>
+  apiRequest<UserOut>(`/api/users/${userId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ process_ids: processIds }),
+  })

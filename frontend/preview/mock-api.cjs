@@ -138,6 +138,7 @@ for (const r of fixture.records) {
 inspections.sort((a, b) => (a.inspected_at < b.inspected_at ? 1 : -1))
 
 const sessions = new Map()
+const passwords = new Map()
 const scope = (user, pid) =>
   user.role === 'MANAGER' || user.process_ids.includes(pid)
 const withActions = (x) => ({
@@ -181,7 +182,7 @@ http
       if (p === '/api/auth/login' && m === 'POST') {
         const { login_id, password } = await readBody()
         const u = users.find((x) => x.login_id === login_id)
-        if (!u || password !== '1234')
+        if (!u || password !== (passwords.get(login_id) || '1234'))
           return send(401, { detail: '사번 또는 비밀번호가 맞지 않습니다' })
         const id = crypto.randomUUID()
         sessions.set(id, u)
@@ -207,6 +208,59 @@ http
         if (me.role !== 'MANAGER')
           return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
         return send(200, users)
+      }
+      if (p === '/api/users' && m === 'POST') {
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
+        const { login_id, name, password, process_ids } = await readBody()
+        if (
+          !/^[0-9]{8}$/.test(String(login_id || '')) ||
+          !name ||
+          !name.trim() ||
+          String(password || '').length < 4 ||
+          !Array.isArray(process_ids) ||
+          !process_ids.length
+        )
+          return send(422, { detail: '입력값을 확인해 주세요' })
+        if (users.some((u) => u.login_id === login_id))
+          return send(409, { detail: '이미 등록된 사번입니다' })
+        if (
+          process_ids.some(
+            (id) => !processes.some((pr) => pr.process_id === id),
+          )
+        )
+          return send(422, { detail: '없는 공정입니다' })
+        const u = {
+          user_id: users.length + 1,
+          login_id,
+          name: name.trim(),
+          org: '시연',
+          role: 'WORKER',
+          process_ids: [...new Set(process_ids)].sort((a, b) => a - b),
+          created_at: new Date().toISOString(),
+        }
+        users.push(u)
+        passwords.set(login_id, password)
+        return send(201, u)
+      }
+      const upd =
+        p.startsWith('/api/users/') && m === 'PATCH'
+          ? users.find((u) => String(u.user_id) === p.split('/')[3])
+          : null
+      if (p.startsWith('/api/users/') && m === 'PATCH') {
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
+        if (!upd) return send(404, { detail: '근무자를 찾을 수 없습니다' })
+        const { process_ids } = await readBody()
+        if (
+          !Array.isArray(process_ids) ||
+          process_ids.some(
+            (id) => !processes.some((pr) => pr.process_id === id),
+          )
+        )
+          return send(422, { detail: '없는 공정입니다' })
+        upd.process_ids = [...new Set(process_ids)].sort((a, b) => a - b)
+        return send(200, upd)
       }
       if (p === '/api/tasks' && m === 'GET')
         return send(

@@ -21,7 +21,7 @@ import ResultPage from './pages/ResultPage'
 import HistoryPage from './pages/HistoryPage'
 import DashboardPage from './pages/DashboardPage'
 import WorkerDashboard from './v82/WorkerDashboard'
-import WorkersPage from './v82/WorkersPage'
+import WorkersPage from './pages/WorkersPage'
 import { KnowhowPage, DocumentsPage } from './v82/StageThree'
 import { isPreview } from './v82/data'
 const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
@@ -39,7 +39,7 @@ function Home() {
 }
 // 선언형 React 로 전환이 끝난 경로. 다음 화면을 옮길 때 여기에 추가한다 (전환 순서: 분석 결과 → 판정 이력 → 관리자 통계 → …)
 // /dashboard 는 관리자 통계만 옮겼으므로 작업자 통계는 아직 최종 HTML 화면이다.
-const reactPaths = ['/result', '/history']
+const reactPaths = ['/result', '/history', '/workers']
 const isReactPath = (path: string, role: SessionUser['role']) =>
   reactPaths.includes(path) || (path === '/dashboard' && role === 'MANAGER')
 function SessionRoutes() {
