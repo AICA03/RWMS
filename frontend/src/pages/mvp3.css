@@ -139,3 +139,9 @@
 .mvp3-section-title h2 {
   font-size: 21px;
 }
+
+.v82-app .mvp3-btn.danger {
+  color: var(--ng-text);
+  border-color: var(--ng-border);
+  background: var(--ng-bg);
+}

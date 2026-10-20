@@ -1,17 +1,21 @@
 // S-11 근무자 관리(FR-26). reference-v43.html 의 #ovWorkers 를 선언형 React 로 옮기고 실제 API 에 연결했다.
 // 계정 목록·추가·담당 공정 수정은 /api/users·/api/processes, 미처리 TASK 는 /api/inspections 로 센다.
-// 근무 예정(캘린더)은 서버 API 가 없어 원본과 같이 이 브라우저 탭(sessionStorage)에만 둔다 — HANDOFF [확인 필요].
+// 근무 예정(캘린더)은 요청한 /api/shifts(frontend/API_REQUESTS.md)를 먼저 쓰고, 서버에 없으면 원본처럼 이 브라우저 탭(sessionStorage)에 둔다.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
+  createShift,
   createUser,
+  isUnsupported,
   listInspections,
+  listShifts,
   listProcesses,
   listUsers,
   updateUserProcesses,
   type InspectionOut,
   type ProcessOut,
+  type ShiftOut,
   type UserOut,
 } from '../api/inspections'
 import { NoticeToast } from '../components/feedback/NoticeToast'
@@ -167,11 +171,46 @@ export default function WorkersPage() {
     return () => window.clearInterval(timer)
   }, [])
 
-  // ── 근무 예정 (브라우저 탭 보관, 시연용) ──
+  // ── 근무 예정: 서버(/api/shifts) 우선, 없으면 브라우저 탭 보관 ──
   const [shifts, setShifts] = useState<Shift[] | null>(null)
+  const [server, setServer] = useState<ShiftOut[] | 'unsupported' | null>(null)
+  useEffect(() => {
+    if (!data) return
+    const c = new AbortController()
+    listShifts('2000-01-01', '2100-12-31', c.signal)
+      .then(setServer)
+      .catch((e) => {
+        if (c.signal.aborted) return
+        setServer('unsupported')
+        if (!isUnsupported(e))
+          setNotice(
+            e instanceof Error ? e.message : '근무 예정을 불러오지 못했습니다.',
+            'error',
+          )
+      })
+    return () => c.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+  const serverMode = Array.isArray(server)
+  const fromServer = (x: ShiftOut): Shift => {
+    const u = users.find((v) => v.user_id === x.user_id)
+    return {
+      id: 's' + x.shift_id,
+      userId: x.user_id,
+      date: x.date,
+      start: x.start,
+      end: x.end,
+      overnight: x.overnight,
+      task: x.task,
+      scopeText: u ? scopeText(u) : '',
+      lineB: !!u?.process_ids.some((id) => procOf(id)?.line_code === 'B'),
+      example: false,
+    }
+  }
   const shiftList = useMemo<Shift[]>(() => {
+    if (Array.isArray(server)) return server.map(fromServer)
     if (shifts) return shifts
-    if (!data) return []
+    if (!data || server === null) return []
     try {
       const saved = JSON.parse(sessionStorage.getItem(SHIFT_KEY) || 'null')
       if (Array.isArray(saved)) return saved
@@ -193,7 +232,7 @@ export default function WorkersPage() {
       })),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shifts, data])
+  }, [shifts, data, server])
   const saveShifts = (next: Shift[]) => {
     try {
       sessionStorage.setItem(SHIFT_KEY, JSON.stringify(next))
@@ -322,7 +361,7 @@ export default function WorkersPage() {
     setShiftError('')
     setShiftOpen(true)
   }
-  function submitShift(e: FormEvent) {
+  async function submitShift(e: FormEvent) {
     e.preventDefault()
     const u = workers.find((w) => w.user_id === shift.userId)
     const task = shift.task.trim()
@@ -368,7 +407,26 @@ export default function WorkersPage() {
       setShiftError('해당 근무자의 기존 일정과 시간이 겹칩니다.')
       return
     }
-    if (!saveShifts([...shiftList, item])) return
+    if (serverMode) {
+      try {
+        const created = await createShift({
+          user_id: u.user_id,
+          date: item.date,
+          start: item.start,
+          end: item.end,
+          overnight: item.overnight,
+          task: item.task,
+        })
+        setServer((s) => (Array.isArray(s) ? [...s, created] : s))
+      } catch (err) {
+        setShiftError(
+          err instanceof Error
+            ? err.message
+            : '근무 예정을 저장하지 못했습니다.',
+        )
+        return
+      }
+    } else if (!saveShifts([...shiftList, item])) return
     setSelectedId(u.user_id)
     setDay(item.date)
     setMonth(item.date.slice(0, 7))
@@ -925,8 +983,11 @@ export default function WorkersPage() {
           )}
           <div className="wm-footer">
             <span>
-              계정과 담당 공정은 서버에 저장됩니다. 근무 예정은 서버 API가 없어
-              현재 탭에만 저장되며 실제 출퇴근 기록과는 별개입니다.
+              계정과 담당 공정은 서버에 저장됩니다.{' '}
+              {serverMode
+                ? '근무 예정도 서버에 저장됩니다.'
+                : '근무 예정은 서버 API(/api/shifts, 요청 중)가 없어 현재 탭에만 저장됩니다.'}{' '}
+              실제 출퇴근 기록과는 별개입니다.
             </span>
           </div>
         </div>

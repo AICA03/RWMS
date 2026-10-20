@@ -2,15 +2,20 @@
 // 서버 계약(KnowhowCreate: title·content·conditions·defect_codes)에 맞춰 화면 항목을 이렇게 담는다.
 //   content = 실제 조치, defect_codes = 관련 결함(C01~C09),
 //   conditions = { source(연결 작업 W-…), material, thickness, current, voltage, gas, other, situation, judgment, result, caution }
-// 수정·삭제 API 가 없어 등록·조회만 된다 — HANDOFF [확인 필요].
+// 수정·삭제·작성자 이름은 백엔드에 요청한 API(frontend/API_REQUESTS.md)를 쓰며, 서버가 없으면 안내만 띄운다.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   createKnowhow,
+  deleteKnowhow,
+  isUnsupported,
   listInspections,
   listKnowhow,
   listProcesses,
+  listUserNames,
   listUsers,
+  UNSUPPORTED_MESSAGE,
+  updateKnowhow,
   type KnowhowOut,
 } from '../api/inspections'
 import { useSession } from '../auth/session'
@@ -78,7 +83,7 @@ const blankForm = () => ({
   result: '',
   caution: '',
 })
-type Form = ReturnType<typeof blankForm>
+type Form = ReturnType<typeof blankForm> & { editId?: number }
 const NO_RECORDS: Record_[] = []
 
 export default function KnowhowPage() {
@@ -106,9 +111,16 @@ export default function KnowhowPage() {
         const users: Record<number, { no: string; name: string }> = {
           [user.user_id]: { no: user.login_id, name: user.name },
         }
-        if (manager)
-          for (const u of await listUsers(c.signal))
+        // 이름 목록(요청 중) → 없으면 관리자만 /api/users
+        try {
+          for (const u of await listUserNames(c.signal))
             users[u.user_id] = { no: u.login_id, name: u.name }
+        } catch (e) {
+          if (!isUnsupported(e)) throw e
+          if (manager)
+            for (const u of await listUsers(c.signal))
+              users[u.user_id] = { no: u.login_id, name: u.name }
+        }
         const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
         for (const p of processes) look.processes[p.process_id] = p
         setData({
@@ -133,10 +145,11 @@ export default function KnowhowPage() {
       ? records.find((r) => r.code === k.conditions!.source)
       : undefined
   const authorOf = (k: KnowhowOut) =>
-    data?.users[k.author_id] ?? {
-      no: `#${k.author_id}`,
-      name: `#${k.author_id}`,
-    }
+    data?.users[k.author_id] ??
+    (k.author_name
+      ? { no: `#${k.author_id}`, name: k.author_name }
+      : { no: `#${k.author_id}`, name: `#${k.author_id}` })
+  const canEdit = (k: KnowhowOut) => manager || k.author_id === user?.user_id
   const defectsOf = (k: KnowhowOut) =>
     (k.defect_codes ?? []).map((c) => CODE2KO[c] ?? c)
   const placeOf = (k: KnowhowOut) => recordOf(k)?.where ?? '공정 공통'
@@ -153,6 +166,52 @@ export default function KnowhowPage() {
     prelinked ? { ...blankForm(), linked: true, source: prelinked } : null,
   )
   const [busy, setBusy] = useState(false)
+  const formOf = (k: KnowhowOut): Form => {
+    const c = k.conditions ?? {}
+    return {
+      editId: k.knowhow_id,
+      linked: !!c.source,
+      source: c.source ?? '',
+      title: k.title ?? '',
+      defects: (k.defect_codes ?? []).map((x) => CODE2KO[x] ?? x),
+      material: c.material ?? '',
+      thickness: c.thickness ?? '',
+      current: c.current ?? '',
+      voltage: c.voltage ?? '',
+      gas: c.gas ?? '',
+      other: c.other ?? '',
+      situation: c.situation ?? '',
+      judgment: c.judgment ?? '',
+      action: k.content,
+      result: c.result ?? '',
+      caution: c.caution ?? '',
+    }
+  }
+  async function remove(k: KnowhowOut) {
+    if (!window.confirm((k.title || '(제목 없음)') + ' 항목을 삭제할까요?'))
+      return
+    try {
+      await deleteKnowhow(k.knowhow_id)
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              items: d.items.filter((x) => x.knowhow_id !== k.knowhow_id),
+            }
+          : d,
+      )
+      setNotice('삭제했습니다.', 'success')
+    } catch (err) {
+      setNotice(
+        isUnsupported(err)
+          ? UNSUPPORTED_MESSAGE
+          : err instanceof Error
+            ? err.message
+            : '삭제하지 못했습니다.',
+        isUnsupported(err) ? 'warning' : 'error',
+      )
+    }
+  }
 
   const places = useMemo(
     () => [
@@ -217,13 +276,27 @@ export default function KnowhowPage() {
     put('caution', form.caution)
     setBusy(true)
     try {
-      const created = await createKnowhow({
+      const input = {
         title: form.title.trim(),
         content: form.action.trim(),
         conditions,
         defect_codes: form.defects.map((d) => KO2CODE[d]).filter(Boolean),
-      })
-      setData((d) => (d ? { ...d, items: [created, ...d.items] } : d))
+      }
+      const created = form.editId
+        ? await updateKnowhow(form.editId, input)
+        : await createKnowhow(input)
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              items: form.editId
+                ? d.items.map((x) =>
+                    x.knowhow_id === created.knowhow_id ? created : x,
+                  )
+                : [created, ...d.items],
+            }
+          : d,
+      )
       setQuery('')
       setDefect('전체')
       setPlace('전체')
@@ -233,8 +306,12 @@ export default function KnowhowPage() {
       setNotice('현장 지식을 저장했습니다.', 'success')
     } catch (err) {
       setNotice(
-        err instanceof Error ? err.message : '저장하지 못했습니다.',
-        'error',
+        isUnsupported(err)
+          ? UNSUPPORTED_MESSAGE
+          : err instanceof Error
+            ? err.message
+            : '저장하지 못했습니다.',
+        isUnsupported(err) ? 'warning' : 'error',
       )
     } finally {
       setBusy(false)
@@ -397,7 +474,7 @@ export default function KnowhowPage() {
             <>
               <div className="mvp3-k-head">
                 <div>
-                  <h2>현장 지식 등록</h2>
+                  <h2>{form.editId ? '현장 지식 수정' : '현장 지식 등록'}</h2>
                   <div className="mvp3-k-meta">
                     작성자 {user?.name ?? '-'} · 확인 가능한 조건만 입력하세요.
                   </div>
@@ -616,6 +693,24 @@ export default function KnowhowPage() {
                         {kst(k.created_at).join(' ')}
                       </div>
                     </div>
+                    {canEdit(k) && (
+                      <div className="mvp3-row">
+                        <button
+                          type="button"
+                          className="mvp3-btn"
+                          onClick={() => setForm(formOf(k))}
+                        >
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          className="mvp3-btn danger"
+                          onClick={() => remove(k)}
+                        >
+                          삭제
+                        </button>
+                      </div>
+                    )}
                   </div>
                   {r ? (
                     recordCard(r, 'kh-record')

@@ -215,3 +215,114 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.mvp3-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--hold-border);
+  border-radius: 999px;
+  color: var(--hold-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.mvp3-target-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 10px 12px;
+}
+.mvp3-target-box > span {
+  flex: 1;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.mvp3-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+.mvp3-dialog {
+  width: min(1050px, calc(100vw - 40px));
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.7);
+}
+.mvp3-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.mvp3-dialog-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.mvp3-dialog-body {
+  padding: 18px 22px;
+  overflow: auto;
+}
+.mvp3-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+}
+.mvp3-picker-filter {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.mvp3-picker-filter .wide {
+  grid-column: span 2;
+}
+.mvp3-picker-table {
+  max-height: 430px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.mvp3-picker-table table {
+  min-width: 850px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.mvp3-picker-table th,
+.mvp3-picker-table td {
+  font-size: 12px;
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.mvp3-picker-table th {
+  color: var(--muted);
+  font-weight: 500;
+  background: var(--bg);
+}
+.mvp3-picker-table tr:hover td {
+  background: var(--surface);
+}
+.mvp3-view .mvp3-picker-table input {
+  width: 16px;
+  height: 16px;
+}

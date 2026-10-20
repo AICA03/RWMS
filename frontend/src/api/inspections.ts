@@ -1,7 +1,7 @@
 // 분석 결과 화면이 쓰는 백엔드 계약. 응답 모양은 backend/app/schemas 와
 // feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
 // actions·completed_* 는 PR #10(2026-10-19) 이후 응답에 있으며, 그 전 서버와도 돌도록 선택 필드로 둔다.
-import { apiRequest } from './client'
+import { ApiError, apiRequest } from './client'
 
 export type DefectOut = {
   defect_code: string
@@ -166,6 +166,8 @@ export const updateUserProcesses = (userId: number, processIds: number[]) =>
 export type KnowhowOut = {
   knowhow_id: number
   author_id: number
+  /** 요청 중인 필드 — 있으면 작성자 이름으로 쓴다 */
+  author_name?: string
   title: string | null
   content: string
   conditions: Record<string, string> | null
@@ -189,7 +191,13 @@ export const createKnowhow = (input: KnowhowCreate) =>
 // ── 보고서·인수인계 (backend/app/api/reports.py, 관리자만) ──
 export type ReportOut = {
   report_id: number
-  report_type: 'QUALITY' | 'HANDOVER'
+  report_type:
+    | 'QUALITY'
+    | 'HANDOVER'
+    | 'PERFORMANCE'
+    | 'CHANGE'
+    | 'NONCONFORMANCE'
+    | 'NOTICE'
   period_from: string | null
   period_to: string | null
   draft_content: string
@@ -216,3 +224,70 @@ export const confirmReport = (id: number, finalContent: string) =>
     method: 'PATCH',
     body: JSON.stringify({ final_content: finalContent }),
   })
+
+// ── 백엔드에 요청한 API (frontend/API_REQUESTS.md). 서버가 아직 없으면 404/405 → isUnsupported 로 안내만 띄운다 ──
+export const isUnsupported = (e: unknown) =>
+  e instanceof ApiError && (e.status === 404 || e.status === 405)
+export const UNSUPPORTED_MESSAGE =
+  '서버에 아직 없는 기능입니다. 백엔드 API 요청 문서(frontend/API_REQUESTS.md)를 참고하세요.'
+export const updateKnowhow = (id: number, input: KnowhowCreate) =>
+  apiRequest<KnowhowOut>(`/api/knowhow/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+export const deleteKnowhow = (id: number) =>
+  apiRequest<void>(`/api/knowhow/${id}`, { method: 'DELETE' })
+/** 모든 사용자가 읽는 이름 목록(요청 중). 없으면 관리자만 /api/users 를 쓴다 */
+export const listUserNames = (signal: AbortSignal) =>
+  apiRequest<{ user_id: number; login_id: string; name: string }[]>(
+    '/api/users/names',
+    { signal },
+  )
+
+export type ReportKind =
+  | 'quality'
+  | 'performance'
+  | 'change'
+  | 'nonconformance'
+  | 'notice'
+  | 'handover'
+export type ReportRequest = {
+  period_from?: string
+  period_to?: string
+  process_id?: number
+  inspection_ids?: number[]
+  params?: Record<string, string | number>
+}
+export const createReport = (kind: ReportKind, body: ReportRequest) =>
+  apiRequest<ReportOut>(`/api/reports/${kind}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+export const saveReportDraft = (id: number, draftContent: string) =>
+  apiRequest<ReportOut>(`/api/reports/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ draft_content: draftContent }),
+  })
+
+export type ShiftOut = {
+  shift_id: number
+  user_id: number
+  date: string
+  start: string
+  end: string
+  overnight: boolean
+  task: string
+  created_at: string
+}
+export const listShifts = (from: string, to: string, signal: AbortSignal) =>
+  apiRequest<ShiftOut[]>(
+    '/api/shifts?' + new URLSearchParams({ date_from: from, date_to: to }),
+    { signal },
+  )
+export const createShift = (input: Omit<ShiftOut, 'shift_id' | 'created_at'>) =>
+  apiRequest<ShiftOut>('/api/shifts', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+export const deleteShift = (id: number) =>
+  apiRequest<void>(`/api/shifts/${id}`, { method: 'DELETE' })

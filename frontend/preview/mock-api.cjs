@@ -216,6 +216,7 @@ const knowhow = [
   },
 ]
 const reports = []
+const shifts = []
 const sessions = new Map()
 const passwords = new Map()
 const scope = (user, pid) =>
@@ -380,11 +381,17 @@ http
             200,
             [...reports].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)),
           )
-        if (
-          (p === '/api/reports/quality' || p === '/api/reports/handover') &&
-          m === 'POST'
-        ) {
-          const quality = p.endsWith('quality')
+        const KINDS = {
+          quality: 'QUALITY',
+          handover: 'HANDOVER',
+          performance: 'PERFORMANCE',
+          change: 'CHANGE',
+          nonconformance: 'NONCONFORMANCE',
+          notice: 'NOTICE',
+        }
+        const kindKey = p.split('/')[3]
+        if (m === 'POST' && KINDS[kindKey] && p.split('/').length === 4) {
+          const quality = kindKey !== 'handover'
           const body = quality ? await readBody() : {}
           const from = body.period_from ?? null,
             to = body.period_to ?? null
@@ -438,7 +445,7 @@ http
                 .join(NL)
           const r = {
             report_id: reports.length + 1,
-            report_type: quality ? 'QUALITY' : 'HANDOVER',
+            report_type: KINDS[kindKey],
             period_from: from,
             period_to: to,
             draft_content: draft,
@@ -463,6 +470,13 @@ http
         const r = reports.find((x) => x.report_id === id)
         if (!r) return send(404, { detail: '보고서를 찾을 수 없습니다' })
         if (m === 'GET') return send(200, r)
+        if (m === 'PATCH' && !p.endsWith('/confirm')) {
+          const { draft_content } = await readBody()
+          if (typeof draft_content !== 'string')
+            return send(422, { detail: 'draft_content' })
+          r.draft_content = draft_content
+          return send(200, r)
+        }
         if (p.endsWith('/confirm') && m === 'PATCH') {
           const { final_content } = await readBody()
           if (typeof final_content !== 'string')
@@ -473,6 +487,87 @@ http
             confirmed_at: new Date().toISOString(),
           })
           return send(200, r)
+        }
+      }
+      // ── 요청 중인 API (frontend/API_REQUESTS.md) — 백엔드가 만들면 이 블록은 지운다 ──
+      if (p === '/api/users/names' && m === 'GET')
+        return send(
+          200,
+          users.map((u) => ({
+            user_id: u.user_id,
+            login_id: u.login_id,
+            name: u.name,
+          })),
+        )
+      if (p.startsWith('/api/knowhow/') && (m === 'PATCH' || m === 'DELETE')) {
+        const k = knowhow.find((x) => String(x.knowhow_id) === p.split('/')[3])
+        if (!k) return send(404, { detail: '현장 지식을 찾을 수 없습니다' })
+        if (me.role !== 'MANAGER' && k.author_id !== me.user_id)
+          return send(403, { detail: '본인 글만 고칠 수 있습니다' })
+        if (m === 'DELETE') {
+          knowhow.splice(knowhow.indexOf(k), 1)
+          res.writeHead(204)
+          return res.end()
+        }
+        const { title, content, conditions, defect_codes } = await readBody()
+        if (typeof content !== 'string' || !content.trim())
+          return send(422, { detail: 'content' })
+        Object.assign(k, {
+          title: title ?? null,
+          content,
+          conditions: conditions ?? null,
+          defect_codes: defect_codes ?? null,
+        })
+        return send(200, k)
+      }
+      if (p.startsWith('/api/shifts')) {
+        if (p === '/api/shifts' && m === 'GET') {
+          const from = url.searchParams.get('date_from') || '0000',
+            to = url.searchParams.get('date_to') || '9999'
+          return send(
+            200,
+            shifts.filter(
+              (x) =>
+                x.date >= from &&
+                x.date <= to &&
+                (me.role === 'MANAGER' || x.user_id === me.user_id),
+            ),
+          )
+        }
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '근무 예정은 관리자만 등록합니다' })
+        if (p === '/api/shifts' && m === 'POST') {
+          const b = await readBody()
+          if (
+            !users.some((u) => u.user_id === b.user_id) ||
+            !b.date ||
+            !b.start ||
+            !b.end ||
+            !b.task
+          )
+            return send(422, { detail: '입력값을 확인해 주세요' })
+          const x = {
+            shift_id: shifts.length + 1,
+            user_id: b.user_id,
+            date: b.date,
+            start: b.start,
+            end: b.end,
+            overnight: !!b.overnight,
+            task: String(b.task),
+            created_at: new Date().toISOString(),
+          }
+          shifts.push(x)
+          return send(201, x)
+        }
+        if (m === 'DELETE') {
+          const i = shifts.findIndex(
+            (x) => String(x.shift_id) === p.split('/')[3],
+          )
+          if (i < 0)
+            return send(404, { detail: '근무 예정을 찾을 수 없습니다' })
+          shifts.splice(i, 1)
+          res.writeHead(204)
+          return res.end()
         }
       }
       if (p === '/api/tasks' && m === 'GET')
