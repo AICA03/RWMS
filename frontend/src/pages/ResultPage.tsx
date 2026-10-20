@@ -434,13 +434,15 @@ export default function ResultPage() {
                 관리자 호출
               </button>
             ))}
-          <span
+          <button
+            type="button"
             className="rs-know"
-            aria-disabled="true"
-            title="현장 지식은 연결 전입니다"
+            onClick={() =>
+              navigate('/knowhow?source=' + encodeURIComponent(r.code))
+            }
           >
             현장 지식 추가하기
-          </span>
+          </button>
         </div>
       </div>
 

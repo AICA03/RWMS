@@ -137,6 +137,84 @@ for (const r of fixture.records) {
 }
 inspections.sort((a, b) => (a.inspected_at < b.inspected_at ? 1 : -1))
 
+// 현장 지식 예시 (reference-v43.html knowledgeSeed 를 KnowhowOut 모양으로)
+const knowhow = [
+  {
+    knowhow_id: 1,
+    author_id: 3,
+    title: '스패터 반복 발생 시 노즐·가스 조건 확인',
+    content: '노즐 청소 후 가스 유량을 조정하고 토치 각도를 재설정함.',
+    conditions: {
+      source: 'W-1046',
+      gas: '20 L/min',
+      situation: '노즐 끝에 스패터가 많이 붙어 있었고 비드 주변 비산이 증가함.',
+      judgment: '토치 각도와 보호가스 조건을 우선 확인함.',
+      result: 'done',
+      caution: '같은 현상이 반복되면 같은 공정의 앞 작업도 함께 확인.',
+    },
+    defect_codes: ['C02'],
+    created_at: '2026-09-07T05:20:00Z',
+  },
+  {
+    knowhow_id: 2,
+    author_id: 3,
+    title: '기공 발생 시 가스 유량과 모재 표면 점검',
+    content: '가스 유량을 올리고 모재 표면을 정리한 뒤 작업함.',
+    conditions: {
+      source: 'W-1042',
+      gas: '18 → 20 L/min',
+      situation: '기공이 반복되어 보호가스와 모재 표면 상태를 함께 확인함.',
+      judgment: '가스 부족 또는 표면 오염 가능성을 우선 확인.',
+      result: 'done',
+      caution: '가스만 조정하지 말고 노즐과 모재 표면 오염도 함께 확인.',
+    },
+    defect_codes: ['C01'],
+    created_at: '2026-09-06T07:33:00Z',
+  },
+  {
+    knowhow_id: 3,
+    author_id: 2,
+    title: '크레이터 종료부 확인 순서',
+    content: '크레이터 채움 시간을 확인하고 필요 시 설정을 보정.',
+    conditions: {
+      other: '종단부 확인',
+      situation: '종단부 크레이터 처리가 빠지면 균열이 반복될 수 있음.',
+      judgment: '용접 종료부의 채움 상태를 먼저 육안 확인.',
+      result: 'unchecked',
+      caution: '종료 직전 비드 형상과 크레이터 채움 상태를 반드시 확인.',
+    },
+    defect_codes: ['C09'],
+    created_at: '2026-09-05T01:50:00Z',
+  },
+  {
+    knowhow_id: 4,
+    author_id: 2,
+    title: '과용입 시 전류·속도 조건 확인',
+    content: '용접 전류를 낮추고 용접 속도를 올려 입열량을 조정함.',
+    conditions: {
+      situation: '용입이 깊어 이면 비드가 과하게 나옴.',
+      judgment: '입열량이 높은지 먼저 확인.',
+      result: 'done',
+      caution: '루트 갭이 넓어졌는지도 함께 확인.',
+    },
+    defect_codes: ['C06'],
+    created_at: '2026-09-04T02:10:00Z',
+  },
+  {
+    knowhow_id: 5,
+    author_id: 3,
+    title: '언더컷 발생 시 토치 각도·위빙 점검',
+    content: '토치 각도를 보정하고 위빙 폭을 줄인 뒤 재용접함.',
+    conditions: {
+      situation: '비드 가장자리가 파여 들어감.',
+      judgment: '토치 각도와 위빙 폭을 우선 확인.',
+      result: 'done',
+      caution: '이동 속도가 빨라졌는지도 함께 확인.',
+    },
+    defect_codes: ['C03'],
+    created_at: '2026-09-03T06:40:00Z',
+  },
+]
 const sessions = new Map()
 const passwords = new Map()
 const scope = (user, pid) =>
@@ -261,6 +339,33 @@ http
           return send(422, { detail: '없는 공정입니다' })
         upd.process_ids = [...new Set(process_ids)].sort((a, b) => a - b)
         return send(200, upd)
+      }
+      if (p === '/api/knowhow' && m === 'GET') {
+        const code = url.searchParams.get('defect_code')
+        return send(
+          200,
+          knowhow
+            .filter((k) => !code || (k.defect_codes || []).includes(code))
+            .sort((a, b) => (a.created_at < b.created_at ? 1 : -1)),
+        )
+      }
+      if (p === '/api/knowhow' && m === 'POST') {
+        const { title, content, conditions, defect_codes } = await readBody()
+        if (typeof content !== 'string' || !content.trim())
+          return send(422, { detail: 'content' })
+        if ((defect_codes || []).some((c) => !ENAME[c]))
+          return send(422, { detail: '결함 코드는 C01~C09 만 가능합니다' })
+        const k = {
+          knowhow_id: knowhow.length + 1,
+          author_id: me.user_id,
+          title: title ?? null,
+          content,
+          conditions: conditions ?? null,
+          defect_codes: defect_codes ?? null,
+          created_at: new Date().toISOString(),
+        }
+        knowhow.push(k)
+        return send(201, k)
       }
       if (p === '/api/tasks' && m === 'GET')
         return send(

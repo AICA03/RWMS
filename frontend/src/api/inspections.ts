@@ -161,3 +161,27 @@ export const updateUserProcesses = (userId: number, processIds: number[]) =>
     method: 'PATCH',
     body: JSON.stringify({ process_ids: processIds }),
   })
+
+// ── 현장 지식 (backend/app/api/knowhow.py, FR-09) ──
+export type KnowhowOut = {
+  knowhow_id: number
+  author_id: number
+  title: string | null
+  content: string
+  conditions: Record<string, string> | null
+  defect_codes: string[] | null
+  created_at: string
+}
+export type KnowhowCreate = {
+  title: string
+  content: string
+  conditions: Record<string, string>
+  defect_codes: string[]
+}
+export const listKnowhow = (signal: AbortSignal) =>
+  apiRequest<KnowhowOut[]>('/api/knowhow', { signal })
+export const createKnowhow = (input: KnowhowCreate) =>
+  apiRequest<KnowhowOut>('/api/knowhow', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
