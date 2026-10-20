@@ -1,6 +1,6 @@
 // 분석 결과 화면이 쓰는 백엔드 계약. 응답 모양은 backend/app/schemas 와
 // feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
-// integration 에는 아직 actions·completed_* 가 없어 선택 필드로 둔다.
+// actions·completed_* 는 PR #10(2026-10-19) 이후 응답에 있으며, 그 전 서버와도 돌도록 선택 필드로 둔다.
 import { apiRequest } from './client'
 
 export type DefectOut = {
@@ -122,3 +122,24 @@ export const createCall = (processId: number, inspectionId: number) =>
   })
 export const markCallSeen = (callId: number) =>
   apiRequest<CallOut>(`/api/calls/${callId}/seen`, { method: 'PATCH' })
+export const markCallCompleted = (callId: number) =>
+  apiRequest<CallOut>(`/api/calls/${callId}/complete`, { method: 'PATCH' })
+
+// ── 통계 (backend/app/schemas/stats.py) ──
+export type StatsOut = {
+  date_from: string
+  date_to: string
+  total: number
+  normal: number
+  defect: number
+  hold: number
+  pending_tasks: number
+  defects: { defect_code: string; name: string; count: number }[]
+  daily: { date: string; normal: number; defect: number; hold: number }[]
+}
+/** 기간 통계. 서버는 라인·공정·작업자 필터가 없어 담당 범위 전체 집계만 준다. */
+export const getStats = (from: string, to: string, signal: AbortSignal) =>
+  apiRequest<StatsOut>(
+    '/api/stats?' + new URLSearchParams({ date_from: from, date_to: to }),
+    { signal },
+  )

@@ -252,6 +252,84 @@ http
         calls.push(c)
         return send(201, c)
       }
+      const done =
+        p.startsWith('/api/calls/') && p.endsWith('/complete')
+          ? [p, p.split('/')[3]]
+          : null
+      if (done && m === 'PATCH') {
+        if (me.role !== 'MANAGER')
+          return send(403, {
+            detail: '관리자만 호출을 완료 처리할 수 있습니다',
+          })
+        const c = calls.find((x) => x.call_id === Number(done[1]))
+        if (!c) return send(404, { detail: '호출을 찾을 수 없습니다' })
+        if (!c.seen_at)
+          return send(409, {
+            detail: '호출을 먼저 확인(접수)해야 완료할 수 있습니다',
+          })
+        if (!c.completed_at)
+          Object.assign(c, {
+            completed_by: me.user_id,
+            completed_at: new Date().toISOString(),
+          })
+        return send(200, c)
+      }
+      if (p === '/api/stats' && m === 'GET') {
+        // backend/app/api/stats.py 와 같은 모양: 기간(KST 날짜) 안 담당 범위 판정의 상태별·일별·결함별 집계
+        const kstDate = (iso) =>
+          new Date(new Date(iso).getTime() + 9 * 3600 * 1000)
+            .toISOString()
+            .slice(0, 10)
+        const to =
+          url.searchParams.get('date_to') || kstDate(new Date().toISOString())
+        const from = url.searchParams.get('date_from') || to
+        if (from > to)
+          return send(422, { detail: 'date_from 이 date_to 보다 늦습니다' })
+        const rows = inspections.filter(
+          (x) =>
+            scope(me, x.process_id) &&
+            kstDate(x.inspected_at) >= from &&
+            kstDate(x.inspected_at) <= to,
+        )
+        const st = { NORMAL: 'normal', DEFECT: 'defect', HOLD: 'hold' }
+        const daily = {},
+          dcount = {}
+        for (const x of rows) {
+          const d = kstDate(x.inspected_at)
+          daily[d] ??= { date: d, normal: 0, defect: 0, hold: 0 }
+          daily[d][st[x.status]]++
+          for (const f of x.defects)
+            if (f.is_over_threshold)
+              dcount[f.defect_code] = (dcount[f.defect_code] || 0) + 1
+        }
+        const n = (k) => rows.filter((x) => x.status === k).length
+        return send(200, {
+          date_from: from,
+          date_to: to,
+          total: rows.length,
+          normal: n('NORMAL'),
+          defect: n('DEFECT'),
+          hold: n('HOLD'),
+          pending_tasks: tasks.filter(
+            (t) =>
+              t.status === 'NEW' &&
+              rows.some((x) => x.inspection_id === t.inspection_id),
+          ).length,
+          defects: Object.entries(dcount)
+            .map(([defect_code, count]) => ({
+              defect_code,
+              name: ENAME[defect_code],
+              count,
+            }))
+            .sort(
+              (a, b) =>
+                b.count - a.count || a.defect_code.localeCompare(b.defect_code),
+            ),
+          daily: Object.values(daily).sort((a, b) =>
+            a.date < b.date ? -1 : 1,
+          ),
+        })
+      }
       const seen = /^\/api\/calls\/(\d+)\/seen$/.exec(p)
       if (seen && m === 'PATCH') {
         if (me.role !== 'MANAGER')
