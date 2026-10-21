@@ -1,7 +1,6 @@
 // 보고서(FR-08·FR-17). reference-v43.html 의 #viewReports 를 선언형 React 로 옮기고 /api/reports 에 연결했다.
-//   서버에 있는 것: 품질(POST /api/reports/quality)·인수인계(POST /api/reports/handover)·목록·상세·확정(PATCH …/confirm)
-//   요청 중(frontend/API_REQUESTS.md): 목표 대비 실적·변동점·불량·부적합·부적합 통보(POST /api/reports/{kind}), 초안 저장(PATCH /api/reports/{id}),
-//   대표 사례·대상 용접건(inspection_ids). 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
+//   6종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
+//   10-21 PR #15 로 요청(frontend/API_REQUESTS.md 2절)이 서버에 들어왔다. 구버전 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
@@ -67,7 +66,6 @@ const KIND_OF_TYPE: Record<ReportOut['report_type'], ReportKind> = {
   NONCONFORMANCE: 'nonconformance',
   NOTICE: 'notice',
 }
-const SERVER_READY: ReportKind[] = ['quality', 'handover']
 const todayKst = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',
@@ -148,7 +146,6 @@ export default function ReportsPage() {
   const pickedRecords = picked
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
-  const serverReady = SERVER_READY.includes(kind)
 
   function chooseGroup(g: Group) {
     setGroup(g)
@@ -374,11 +371,6 @@ export default function ReportsPage() {
       <section className="mvp3-panel">
         <div className="mvp3-section-title">
           <h2>작성 조건</h2>
-          {!serverReady && (
-            <span className="mvp3-badge" title={UNSUPPORTED_MESSAGE}>
-              백엔드 API 요청 중
-            </span>
-          )}
         </div>
         <div className="mvp3-config-grid">
           <label>
@@ -393,7 +385,6 @@ export default function ReportsPage() {
               {GROUP_KINDS[group].map((k) => (
                 <option key={k} value={k}>
                   {TITLE[k]}
-                  {SERVER_READY.includes(k) ? '' : ' (요청 중)'}
                 </option>
               ))}
             </select>
