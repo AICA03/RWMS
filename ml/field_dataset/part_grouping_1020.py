@@ -54,6 +54,14 @@ USER_OK = {"labeling_iphone13pro_sungwoo_1020":
            | {"39", "40", "41", "44", "45", "49", "82", "87", "90", "91", "98", "102"}
            | {"139", "140", "141"}}   # 10-21 3차: 시트 재생성 후 2번 시트
 
+# ── 전체 컷 3장 보류 (10-21 밤 사용자) ──
+# #518·#574·#781(부품 전체 와이드 컷)을 "포함하면 5장씩 딱 맞는다" — 포함 가정으로
+# 그룹핑하되, 이 세 장이 든 그룹은 10-22 오전 사용자 확인 전까지 확정하지 않는다.
+# #781은 라벨러가 삭제 요망 처리한 상태라 포함 가정용으로만 실사용 취급한다(라벨 미변경).
+PENDING_INCLUDE = {("labeling_iphone13pro_sungwoo_1020", 781)}
+PENDING_IDS = {"labeling_iphone13pro_sungwoo_1020": {518, 574, 781}}
+PENDING_VERDICT = "보류(전체컷 포함 가정 — 10-22 오전 확인 예정)"
+
 def phototime(folder, fname, mode):
     if mode == "name":
         return datetime.strptime(os.path.splitext(fname)[0][:15], "%Y%m%d_%H%M%S")
@@ -99,6 +107,9 @@ for pkg, folder, mode, scrap_max, in_pool, code in SOURCES:
     rows = sorted((r for r in all_rows if r["package"] == pkg), key=lambda r: int(r["id"]))
     seq = [{"id": int(r["id"]), "file": r["file"], "label": r["label"],
             "t": phototime(folder, r["file"], mode)} for r in rows]
+    for p in seq:
+        if (pkg, p["id"]) in PENDING_INCLUDE:
+            p["label"] = "(포함 가정)"   # 실사용으로 집계되게 — merged_labels 는 건드리지 않음
     bad_order = sum(1 for a, b in zip(seq, seq[1:]) if b["t"] < a["t"])
     if bad_order:
         print("⚠️ %s: id 순서와 시각 역전 %d곳" % (pkg, bad_order))
@@ -150,6 +161,8 @@ for pkg, folder, mode, scrap_max, in_pool, code in SOURCES:
             verdict = "확정" if not reasons else "확인 필요"
             if names[i - 1] in ok_names:
                 verdict = "확정(검수 10-21)"
+            if any(p["id"] in PENDING_IDS.get(pkg, ()) for p in g):
+                verdict = PENDING_VERDICT
             if not in_pool:
                 verdict += "(참고용 — 순서 뒤섞임·전부 학습)"
             n_grp += 1
