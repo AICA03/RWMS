@@ -1,0 +1,12 @@
+/* 작업자 통계(S-01) — 원본 v82.css 클래스를 쓰고, 여기엔 로딩·범위 표시만 둔다. 색은 index.css 토큰만. */
+.wd-state {
+  padding: 48px 32px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.wd-scope {
+  margin-left: 8px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--focus); /* 원본 #b8d8f1 에 가장 가까운 토큰 */
+}
