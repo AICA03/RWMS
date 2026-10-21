@@ -291,3 +291,16 @@ export const createShift = (input: Omit<ShiftOut, 'shift_id' | 'created_at'>) =>
   })
 export const deleteShift = (id: number) =>
   apiRequest<void>(`/api/shifts/${id}`, { method: 'DELETE' })
+
+// ── 음성 → 글 (STT, 요청 중 — frontend/API_REQUESTS.md 6절). 조치 메모 받아쓰기용 ──
+export type TranscriptOut = { text: string; confidence?: number }
+export async function transcribeAudio(blob: Blob) {
+  const form = new FormData()
+  form.append(
+    'audio',
+    blob,
+    'memo.' + (blob.type.includes('wav') ? 'wav' : 'webm'),
+  )
+  form.append('lang', 'ko-KR')
+  return apiRequest<TranscriptOut>('/api/stt', { method: 'POST', body: form })
+}

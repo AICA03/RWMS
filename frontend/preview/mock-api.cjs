@@ -570,6 +570,17 @@ http
           return res.end()
         }
       }
+      if (p === '/api/stt' && m === 'POST') {
+        // 모의: 음성 파일은 읽어서 버리고 고정 문장을 돌려준다 (실제 STT 는 백엔드 요청 중)
+        let size = 0
+        for await (const chunk of req) size += chunk.length
+        await new Promise((r) => setTimeout(r, 1200))
+        return send(200, {
+          text: '기공 2건 확인, 가스 유량 18에서 20으로 조정 후 재용접, 재검사 통과',
+          confidence: 0.92,
+          bytes: size,
+        })
+      }
       if (p === '/api/tasks' && m === 'GET')
         return send(
           200,
