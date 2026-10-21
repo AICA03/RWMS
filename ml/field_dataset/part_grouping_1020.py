@@ -30,14 +30,26 @@ ROOT = r"C:\data\field_20261020"
 SPLIT_GAP = 15      # 1차 분할 간격(초) — 2차와 동일
 TIGHT_GAP = 10      # '확정' 판정에 허용하는 그룹 내부 최대 간격(초) — 2차와 동일
 
-# (패키지, 원본 폴더, 시각 출처, 폐기장 마지막 id, 분할 풀 여부)
+# (패키지, 원본 폴더, 시각 출처, 폐기장 마지막 id, 분할 풀 여부, part_no 접두사)
+# 접두사는 패키지마다 달라야 한다 — 본/보류가 같은 "iphone13pro-N"을 쓰면 분할 때 충돌.
 SOURCES = [
-    ("labeling_iphone13pro_sungwoo_1020",       "iphone_13pro_sw",  "exif", None, True),
-    ("labeling_iphone13pro_sungwoo_boryu_1020", "보류 사진 성우",     "exif", 24,   True),
-    ("labeling_galaxy_s25_gs_1020",             "galaxy_s25_gs",    "name", None, False),
-    ("labeling_galaxy_s25_gs_boryu_1020",       "보류 사진 갤럭시",   "name", 33,   False),
+    ("labeling_iphone13pro_sungwoo_1020",       "iphone_13pro_sw",  "exif", None, True,  "iphone13pro"),
+    ("labeling_iphone13pro_sungwoo_boryu_1020", "보류 사진 성우",     "exif", 24,   True,  "iphone13pro_br"),
+    ("labeling_galaxy_s25_gs_1020",             "galaxy_s25_gs",    "name", None, False, "galaxy"),
+    ("labeling_galaxy_s25_gs_boryu_1020",       "보류 사진 갤럭시",   "name", 33,   False, "galaxy_br"),
 ]
 NOT_USABLE = ("라벨", "삭제 요망", "비드가 아닌 것")   # 샘플로 세지 않는 라벨
+
+# ── 수동 보정 (10-21 사용자 검수) ──
+# 병합: 두 그룹에 속한 id 하나씩. 번호는 병합 전 순번을 유지한 채 "33+34" 꼴로 합쳐진다(2차 방식).
+FORCE_MERGE = {"labeling_iphone13pro_sungwoo_1020": [
+    (181, 184),   # main-33+34 — 태그 처리 16s 틈 분리, 실사용 2+3=5 (경계에 삭제 컷 없음·구도 연속)
+    (701, 702),   # main-122+123 — 같은 패턴, 경계에서 IMG_5568 삭제됨
+    (750, 751),   # main-131+132 — 38s 공백 = IMG_5618~5620 3컷 즉석 삭제·재촬영
+]}
+# 검수 확정: 사용자가 시트로 직접 확인한 범위. 숫자 이름은 병합 전 순번 기준.
+USER_OK = {"labeling_iphone13pro_sungwoo_1020":
+           {str(n) for n in range(1, 30)} | {"33+34", "122+123", "131+132"}}
 
 def phototime(folder, fname, mode):
     if mode == "name":
@@ -80,7 +92,7 @@ w = csv.writer(f)
 w.writerow(["package", "origin", "분할풀", "part_no", "판정", "사유", "실사용_장수",
             "사진_id(전체)", "실사용_id", "라벨요약", "시작시각", "내부최대간격_s", "앞경계_s", "뒤경계_s"])
 
-for pkg, folder, mode, scrap_max, in_pool in SOURCES:
+for pkg, folder, mode, scrap_max, in_pool, code in SOURCES:
     rows = sorted((r for r in all_rows if r["package"] == pkg), key=lambda r: int(r["id"]))
     seq = [{"id": int(r["id"]), "file": r["file"], "label": r["label"],
             "t": phototime(folder, r["file"], mode)} for r in rows]
@@ -96,12 +108,25 @@ for pkg, folder, mode, scrap_max, in_pool in SOURCES:
     for p in scrap:
         u = usable(p)
         n_scrap_use += u
-        w.writerow([pkg, "폐기장", "학습 고정", "폐기장-%d" % p["id"],
+        w.writerow([pkg, "폐기장", "학습 고정", "%s-폐기장-%d" % (code, p["id"]),
                     "낱장(지시 10-21)" if u else "제외(%s)" % p["label"], "", int(u),
                     p["id"], p["id"] if u else "", p["label"],
                     p["t"].strftime("%H:%M:%S"), 0, "-", "-"])
 
     final = group_line(line)
+    names = [str(n) for n in range(1, len(final) + 1)]
+    for a_id, b_id in FORCE_MERGE.get(pkg, []):
+        ia = next(i for i, g in enumerate(final) if any(p["id"] == a_id for p in g))
+        ib = next(i for i, g in enumerate(final) if any(p["id"] == b_id for p in g))
+        ia, ib = min(ia, ib), max(ia, ib)
+        merged_g = []
+        for g in final[ia:ib + 1]:
+            merged_g.extend(g)
+        names[ia] = "+".join(names[ia:ib + 1])
+        final[ia] = merged_g
+        del final[ia + 1:ib + 1]
+        del names[ia + 1:ib + 1]
+    ok_names = USER_OK.get(pkg, set())
     n_sure = n_grp = 0
     sizes = Counter()
     for i, g in enumerate(final, 1):
@@ -120,6 +145,8 @@ for pkg, folder, mode, scrap_max, in_pool in SOURCES:
             if min(prev_gap, next_gap) < SPLIT_GAP:
                 reasons.append("경계 %.0fs" % min(prev_gap, next_gap))
             verdict = "확정" if not reasons else "확인 필요"
+            if names[i - 1] in ok_names:
+                verdict = "확정(검수 10-21)"
             if not in_pool:
                 verdict += "(참고용 — 순서 뒤섞임·전부 학습)"
             n_grp += 1
@@ -127,7 +154,7 @@ for pkg, folder, mode, scrap_max, in_pool in SOURCES:
             sizes[len(us)] += 1
         lab = ", ".join("%s %d" % kv for kv in Counter(p["label"] for p in us).most_common())
         w.writerow([pkg, "라인", "분할 풀" if in_pool else "학습 고정(지시 10-21)",
-                    "%s-%d" % (pkg.split("_")[1], i), verdict, "; ".join(reasons), len(us),
+                    "%s-%s" % (code, names[i - 1]), verdict, "; ".join(reasons), len(us),
                     " ".join(str(p["id"]) for p in g), " ".join(str(p["id"]) for p in us), lab,
                     g[0]["t"].strftime("%H:%M:%S"), "%.0f" % internal,
                     "%.0f" % prev_gap if prev_gap < 9999 else "-",
