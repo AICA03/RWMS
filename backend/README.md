@@ -364,6 +364,14 @@ ALTER TABLE inspection ADD COLUMN IF NOT EXISTS image_no SMALLINT;
 ALTER TABLE supervisor_call ADD COLUMN IF NOT EXISTS completed_by BIGINT REFERENCES app_user(user_id);
 ALTER TABLE supervisor_call ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
 
+-- 10-21 · 보고서 5종(설계서 v1.8) — 라인·공정 범위, 종류별 입력값, 구역별 초안. 근무 예정(shift)은 새 테이블이라 create_all() 이 만든다
+ALTER TABLE report ADD COLUMN IF NOT EXISTS process_id BIGINT REFERENCES process(process_id);
+ALTER TABLE report ADD COLUMN IF NOT EXISTS params JSONB;
+ALTER TABLE report ADD COLUMN IF NOT EXISTS sections JSONB;
+ALTER TABLE report DROP CONSTRAINT IF EXISTS ck_report_type;
+ALTER TABLE report ADD CONSTRAINT ck_report_type
+  CHECK (report_type IN ('QUALITY','HANDOVER','PERFORMANCE','CHANGE','NONCONFORMANCE','NOTICE'));
+
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id
   WHEN 'W0001' THEN '20240001' WHEN 'W0002' THEN '20240002' WHEN 'W0003' THEN '20240003'

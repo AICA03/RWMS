@@ -88,3 +88,32 @@ def test_list_process_filter_respects_scope(people):
     assert w.get(f"/api/inspections?process_id={people['p_other']}").json() == []
     with SessionLocal() as s:
         assert s.get(Inspection, insp["inspection_id"]) is not None
+
+
+def test_stats_filters_and_by_process(people):
+    """10-21 · API_REQUESTS.md 4절 — line_code · process_id · user_id 필터와 공정별 집계."""
+    m = _client(people, "manager")
+    pid = people["p_mine"]
+
+    def hold_of(res):
+        return next((p["hold"] for p in res["by_process"] if p["process_id"] == pid), 0)
+
+    before = m.get("/api/stats").json()
+    _make(people, _client(people, "worker"))
+    after = m.get("/api/stats").json()
+    assert hold_of(after) == hold_of(before) + 1
+
+    only = m.get(f"/api/stats?process_id={pid}").json()
+    assert [p["process_id"] for p in only["by_process"]] == [pid]
+    assert only["total"] == sum(p["normal"] + p["defect"] + p["hold"] for p in only["by_process"])
+
+    line_a = m.get("/api/stats?line_code=A").json()
+    assert line_a["total"] >= only["total"]
+    assert m.get("/api/stats?line_code=C").status_code == 422
+
+    by_user = m.get(f"/api/stats?user_id={people['ids']['worker']}").json()
+    assert {p["process_id"] for p in by_user["by_process"]} <= {pid}
+    assert m.get("/api/stats?user_id=999999").status_code == 404
+
+    # 필터로 담당 범위를 넓힐 수는 없다 — A라인 작업자가 B라인을 찍어도 0
+    assert _client(people, "worker").get("/api/stats?line_code=B").json()["total"] == 0

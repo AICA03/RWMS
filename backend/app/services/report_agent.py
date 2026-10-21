@@ -48,6 +48,19 @@ def _call_llm(prompt: str) -> str | None:
     return "".join(block.text for block in response.content if block.type == "text")
 
 
+def polish_draft(report_type: str, sections_text: str) -> str | None:
+    """구역 초안 전문을 LLM 이 다듬는다 (10-21). 키가 없으면 None — 호출하는 쪽이 전문을 그대로 쓴다.
+
+    수치·구역 제목·[확인 필요] 표시는 그대로 두게 한다. 판정에는 관여하지 않는다 (AIR-04).
+    """
+    prompt = (
+        f"다음은 용접 품질 {report_type} 보고서의 구역별 초안이다. 구역 제목과 순서, 모든 수치와 작업 "
+        "ID(W-…), '[확인 필요]'·'[관리자 입력 필요]' 표시는 그대로 두고 문장만 자연스러운 보고서 문체의 "
+        "한국어로 다듬어라. 없는 사실을 보태지 마라.\n\n" + sections_text
+    )
+    return _call_llm(prompt)
+
+
 def _defect_frequency(db: Session, inspection_ids: list[int]) -> Counter:
     if not inspection_ids:
         return Counter()

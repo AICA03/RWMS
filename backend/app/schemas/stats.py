@@ -20,6 +20,15 @@ class DailyCount(BaseModel):
     hold: int
 
 
+class ProcessCount(BaseModel):
+    """공정별 상태 집계 (10-21 · API_REQUESTS.md 4절) — 화면의 라인·공정별 불량률 재료."""
+
+    process_id: int
+    normal: int
+    defect: int
+    hold: int
+
+
 class StatsOut(BaseModel):
     date_from: dt.date
     date_to: dt.date  # 포함
@@ -31,3 +40,4 @@ class StatsOut(BaseModel):
     pending_tasks: int
     defects: list[DefectCount]
     daily: list[DailyCount]
+    by_process: list[ProcessCount]
