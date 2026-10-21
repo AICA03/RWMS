@@ -24,6 +24,8 @@ from app.db.models import (  # noqa: E402
     InspectionDefect,
     Knowhow,
     Process,
+    Report,
+    Shift,
     SupervisorCall,
     Task,
     UserSession,
@@ -124,12 +126,15 @@ def people():
             "p_other": procs[3],
             "sample_id": sample_id,
             "inspections": [],
+            "reports": [],
         }
     yield ctx
     with SessionLocal() as s:
         uids = list(ctx["ids"].values())
         iids = ctx["inspections"]
         s.execute(delete(SupervisorCall).where(SupervisorCall.requested_by.in_(uids)))
+        s.execute(delete(Shift).where(Shift.user_id.in_(uids)))
+        s.execute(delete(Report).where(Report.report_id.in_(ctx["reports"])))
         s.execute(delete(Knowhow).where(Knowhow.author_id.in_(uids)))
         s.execute(delete(ActionRecord).where(ActionRecord.inspection_id.in_(iids)))
         s.execute(delete(Task).where(Task.inspection_id.in_(iids)))

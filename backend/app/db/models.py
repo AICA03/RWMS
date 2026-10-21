@@ -21,6 +21,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    Time,
     UniqueConstraint,
     func,
 )
@@ -314,6 +315,27 @@ class SupervisorCall(Base):
 # ── 지식·산출물 ────────────────────────────────────────────────────
 
 
+class Shift(Base):
+    """근무 예정 (근무자 관리 캘린더, 10-21 · API_REQUESTS.md 3절). 실제 출퇴근 기록이 아니다.
+
+    `overnight` 면 `end` 는 다음 날 시각이다 (최종 HTML 의 야간 체크와 같다).
+    같은 사람의 시간 겹침은 API 가 409 로 막는다 — DB 제약으로는 못 건다.
+    """
+
+    __tablename__ = "shift"
+
+    shift_id: Mapped[int] = _pk()
+    user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False, index=True
+    )
+    date: Mapped[dt.date] = mapped_column(Date, nullable=False)
+    start: Mapped[dt.time] = mapped_column(Time, nullable=False)
+    end: Mapped[dt.time] = mapped_column(Time, nullable=False)
+    overnight: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    task: Mapped[str] = mapped_column(String(60), nullable=False)
+    created_at: Mapped[dt.datetime] = _now()
+
+
 class Knowhow(Base):
     """노하우. RAG는 defect_codes로 1차 필터 후 embedding으로 2차 검색한다."""
 
@@ -341,16 +363,25 @@ class Report(Base):
 
     __tablename__ = "report"
     __table_args__ = (
-        CheckConstraint("report_type IN ('QUALITY','HANDOVER')", name="ck_report_type"),
+        # 10-21: 최종 HTML 의 보고서 5종(QUALITY·PERFORMANCE·CHANGE·NONCONFORMANCE·NOTICE) + 인수인계
+        CheckConstraint(
+            "report_type IN ('QUALITY','HANDOVER','PERFORMANCE','CHANGE','NONCONFORMANCE','NOTICE')",
+            name="ck_report_type",
+        ),
     )
 
     report_id: Mapped[int] = _pk()
     report_type: Mapped[str] = mapped_column(String(20), nullable=False)
     period_from: Mapped[dt.date | None] = mapped_column(Date)
     period_to: Mapped[dt.date | None] = mapped_column(Date)
+    # 10-21: 라인·공정 범위(없으면 전체) · 종류별 입력값(목표 불량률, 변경 시점·내용, 대상 판정 id)
+    process_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("process.process_id"))
+    params: Mapped[dict | None] = mapped_column(JSONB)
     draft_content: Mapped[str] = mapped_column(Text, nullable=False)
+    # 10-21: 구역별 초안 [{"title", "text", "evidence": [inspection_id...]}] — 최종 HTML 의 buildSections
+    sections: Mapped[list | None] = mapped_column(JSONB)
     final_content: Mapped[str | None] = mapped_column(Text)
-    # [{"source_type": "KNOWHOW"|"INSPECTION"|"ACTION", "source_id": "..."}]
+    # [{"source_type": "KNOWHOW"|"INSPECTION"|"ACTION", "source_id": "...", "inspection_id"?: n}]
     citations: Mapped[list | None] = mapped_column(JSONB)
     confirmed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))

@@ -27,6 +27,15 @@ class UserOut(BaseModel):
     created_at: dt.datetime
 
 
+class UserNameOut(BaseModel):
+    """이름 목록 (10-21). 작업자도 읽는다 — 조치·호출·현장 지식의 사람 ID 를 이름으로 보이기 위해.
+    담당 공정·역할은 싣지 않는다."""
+
+    user_id: int
+    login_id: str
+    name: str
+
+
 class UserUpdate(BaseModel):
     """관리자가 고칠 수 있는 것 — 담당 공정 (설계서 3.10 "관리자가 편집 가능")."""
 
