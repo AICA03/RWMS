@@ -57,6 +57,21 @@ for src, pkg in SOURCES:
                 "crop": json.dumps(crop, ensure_ascii=False) if crop else "",
                 "labeler": row.get("labeler", ""), "source": src}
 
+# ── 지시 반영 (10-21) ──
+# 드라이브 중복 업로드(파일명 "(1)" 꼴, SHA256 동일) 5쌍 중 라벨러가 못 잡은 1쌍 처리:
+# #487/#488 둘 다 정상이었음 → 원본명 IMG_5353.JPG(#488) 유지, 사본 #487 삭제.
+# 나머지 4쌍(#54/55 · #130/131 · #142/143 · 갤럭시보류 #28/29)은 라벨러가 이미 한쪽을 삭제함.
+OVERRIDES = {
+    ("labeling_iphone13pro_sungwoo_1020", 487): (
+        "삭제 요망", "드라이브 중복 업로드 — IMG_5353.JPG(#488)와 SHA256 동일, #488 유지 (10-21 지시)"),
+}
+for key, (lab_v, note) in OVERRIDES.items():
+    if key in merged:
+        m = merged[key]
+        m["label"], m["label2"] = lab_v, ""
+        m["memo"] = note + ((" | " + m["memo"]) if m["memo"] else "")
+        m["source"] += "|지시반영(10-21)"
+
 missing = {p: [i for i in pkg_items[p] if (p, i) not in merged] for p in PACKAGES}
 model_rows = [r for r in merged.values() if r["labeler"].startswith(MODEL_TAG)]
 empty_label = [r for r in merged.values() if not r["label"]]
