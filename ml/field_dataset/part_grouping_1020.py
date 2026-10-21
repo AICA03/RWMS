@@ -53,16 +53,18 @@ USER_OK = {"labeling_iphone13pro_sungwoo_1020":
            {str(n) for n in range(1, 30)} | {"33+34", "122+123", "131+132"}
            | {"39", "40", "41", "44", "45", "49", "82", "87", "90", "91", "98", "102"}
            | {"139", "140", "141"}   # 10-21 3차: 시트 재생성 후 2번 시트
-           | {"92", "102", "103", "120", "121"}}  # 10-22: 전체 컷 #518·#574 포함 확정 포함
+           | {"92", "102", "103", "120", "121"}   # 10-22: 전체 컷 #518·#574 포함 확정 포함
+           | {"110", "137", "117a", "117b", "117c"}}  # 10-22: 618·674·781 정상 복원 + 117 삼분할
 
-# ── 전체 컷 3장 보류 (10-21 밤 사용자) ──
-# #518·#574·#781(부품 전체 와이드 컷)을 "포함하면 5장씩 딱 맞는다" — 포함 가정으로
-# 그룹핑하되, 이 세 장이 든 그룹은 10-22 오전 사용자 확인 전까지 확정하지 않는다.
-# #781은 라벨러가 삭제 요망 처리한 상태라 포함 가정용으로만 실사용 취급한다(라벨 미변경).
-PENDING_INCLUDE = {("labeling_iphone13pro_sungwoo_1020", 781)}
-# 10-22: #518(그룹92)·#574(그룹102)는 사용자 확인으로 포함 확정 — 보류는 #781(그룹137)만 남음.
-PENDING_IDS = {"labeling_iphone13pro_sungwoo_1020": {781}}
-PENDING_VERDICT = "보류(전체컷 포함 가정 — 10-22 확인 예정)"
+# ── 전체 컷 보류 (10-21 밤) — 10-22 해소됨 ──
+# #518·#574·#781 전체 컷은 사용자 확인(10-22)으로 전부 포함(정상) 확정.
+# #618·#674·#781 라벨 복원은 merge_labels_1020.py OVERRIDES 에 있다. 보류 목록은 비움.
+PENDING_INCLUDE = set()
+PENDING_IDS = {}
+PENDING_VERDICT = "보류(확인 예정)"
+
+# 수동 절단 (10-22 사용자): 그룹 내 이 id들 뒤에서 자른다. 번호는 "117a/b/c" 꼴로 유지.
+FORCE_SPLIT = {"labeling_iphone13pro_sungwoo_1020": [(663, 668)]}   # 117 → 659~663 · 664~668 · 669~674
 
 def phototime(folder, fname, mode):
     if mode == "name":
@@ -73,8 +75,12 @@ def phototime(folder, fname, mode):
 def usable(p):
     return p["label"] not in NOT_USABLE
 
-def group_line(line):
-    """2차와 동일: 15초 분할 → 실사용 5의 배수 그룹은 큰 간격에서 5장 단위 세분."""
+def group_line(line, no_subdiv=frozenset()):
+    """2차와 동일: 15초 분할 → 실사용 5의 배수 그룹은 큰 간격에서 5장 단위 세분.
+
+    no_subdiv 에 든 id 가 있는 그룹은 자동 세분하지 않는다 — FORCE_SPLIT 수동 절단이
+    번호를 유지한 채("117a" 꼴) 자르게 하기 위함(자동 세분은 이후 그룹 번호를 민다).
+    """
     if not line:
         return []
     groups = [[line[0]]]
@@ -85,7 +91,7 @@ def group_line(line):
     final = []
     for g in groups:
         n = sum(1 for p in g if usable(p))
-        if n > 5 and n % 5 == 0:
+        if n > 5 and n % 5 == 0 and not any(p["id"] in no_subdiv for p in g):
             k = n // 5
             gaps = sorted(range(1, len(g)),
                           key=lambda i: (g[i]["t"] - g[i - 1]["t"]).total_seconds(), reverse=True)
@@ -129,8 +135,21 @@ for pkg, folder, mode, scrap_max, in_pool, code in SOURCES:
                     p["id"], p["id"] if u else "", p["label"],
                     p["t"].strftime("%H:%M:%S"), 0, "-", "-"])
 
-    final = group_line(line)
+    split_ids = frozenset(i for cuts in FORCE_SPLIT.get(pkg, []) for i in cuts)
+    final = group_line(line, no_subdiv=split_ids)
     names = [str(n) for n in range(1, len(final) + 1)]
+    for cuts in FORCE_SPLIT.get(pkg, []):
+        gi = next(i for i, g in enumerate(final) if any(p["id"] == cuts[0] for p in g))
+        g = final[gi]
+        parts, prev = [], 0
+        for c in sorted(cuts):
+            k = next(j for j, p in enumerate(g) if p["id"] == c) + 1
+            parts.append(g[prev:k])
+            prev = k
+        parts.append(g[prev:])
+        base = names[gi]
+        final[gi:gi + 1] = parts
+        names[gi:gi + 1] = [base + chr(ord("a") + j) for j in range(len(parts))]
     for a_id, b_id in FORCE_MERGE.get(pkg, []):
         ia = next(i for i, g in enumerate(final) if any(p["id"] == a_id for p in g))
         ib = next(i for i, g in enumerate(final) if any(p["id"] == b_id for p in g))
