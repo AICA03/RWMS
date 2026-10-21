@@ -570,7 +570,7 @@ http
           return res.end()
         }
       }
-      if (p === '/api/stt' && m === 'POST') {
+      if (p === '/api/stt/transcribe' && m === 'POST') {
         // 모의: 음성 파일은 읽어서 버리고 고정 문장을 돌려준다 (실제 STT 는 백엔드 요청 중)
         let size = 0
         for await (const chunk of req) size += chunk.length

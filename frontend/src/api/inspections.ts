@@ -228,6 +228,9 @@ export const confirmReport = (id: number, finalContent: string) =>
 // ── 백엔드에 요청한 API (frontend/API_REQUESTS.md). 서버가 아직 없으면 404/405 → isUnsupported 로 안내만 띄운다 ──
 export const isUnsupported = (e: unknown) =>
   e instanceof ApiError && (e.status === 404 || e.status === 405)
+/** STT 서버는 있지만 음성 인식 키가 없을 때(503) — 화면은 브라우저 내장 인식으로 넘어간다 */
+export const isSttUnavailable = (e: unknown) =>
+  isUnsupported(e) || (e instanceof ApiError && e.status === 503)
 export const UNSUPPORTED_MESSAGE =
   '서버에 아직 없는 기능입니다. 백엔드 API 요청 문서(frontend/API_REQUESTS.md)를 참고하세요.'
 export const updateKnowhow = (id: number, input: KnowhowCreate) =>
@@ -292,8 +295,15 @@ export const createShift = (input: Omit<ShiftOut, 'shift_id' | 'created_at'>) =>
 export const deleteShift = (id: number) =>
   apiRequest<void>(`/api/shifts/${id}`, { method: 'DELETE' })
 
-// ── 음성 → 글 (STT, 요청 중 — frontend/API_REQUESTS.md 6절). 조치 메모 받아쓰기용 ──
-export type TranscriptOut = { text: string; confidence?: number }
+// ── 음성 → 글 (STT). 백엔드 담당이 공유한 stt_mvp(POST /stt/transcribe, OpenAI gpt-4o-mini-transcribe)를 쓴다.
+// 팀 규칙대로 /api 아래에 두는 것을 요청했다(frontend/API_REQUESTS.md 6절) — Vite 프록시가 /api 만 넘기기 때문.
+// 응답 {text, model}. 키가 없으면 503, 오디오가 아니면 415, 5MB 초과 413, OpenAI 실패 502.
+export type TranscriptOut = {
+  text: string
+  model?: string
+  confidence?: number
+}
+export const STT_PATH = '/api/stt/transcribe'
 export async function transcribeAudio(blob: Blob) {
   const form = new FormData()
   form.append(
@@ -301,6 +311,5 @@ export async function transcribeAudio(blob: Blob) {
     blob,
     'memo.' + (blob.type.includes('wav') ? 'wav' : 'webm'),
   )
-  form.append('lang', 'ko-KR')
-  return apiRequest<TranscriptOut>('/api/stt', { method: 'POST', body: form })
+  return apiRequest<TranscriptOut>(STT_PATH, { method: 'POST', body: form })
 }

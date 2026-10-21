@@ -4,7 +4,7 @@
 // 그것도 없으면 안내만 띄운다.
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
-import { isUnsupported, transcribeAudio } from '../api/inspections'
+import { isSttUnavailable, transcribeAudio } from '../api/inspections'
 import './VoiceInput.css'
 
 type Phase = 'idle' | 'recording' | 'transcribing' | 'done' | 'error'
@@ -152,13 +152,21 @@ export function VoiceInput({
           const out = await transcribeAudio(blob)
           finish(out.text)
         } catch (e) {
-          if (isUnsupported(e)) {
-            // 서버 STT 가 아직 없다 — 다음부터는 브라우저 인식을 쓰도록 안내하고 이번 녹음은 버린다
+          if (isSttUnavailable(e)) {
+            // 서버 STT 가 없거나(404) 인식 키가 없다(503) — 다음부터는 브라우저 인식을 쓴다. 이번 녹음은 버린다
             fail(
-              'STT 서버가 아직 없습니다. 다시 누르면 브라우저 내장 음성 인식을 사용합니다.',
+              e instanceof ApiError && e.status === 503
+                ? '서버 음성 인식이 설정되지 않았습니다. 다시 누르면 브라우저 내장 음성 인식을 사용합니다.'
+                : 'STT 서버가 아직 없습니다. 다시 누르면 브라우저 내장 음성 인식을 사용합니다.',
             )
             useBrowser.current = true
-          } else
+          } else if (e instanceof ApiError && e.status === 413)
+            fail('녹음이 너무 깁니다(5MB 초과). 짧게 나눠 말해 주세요.')
+          else if (e instanceof ApiError && e.status === 415)
+            fail(
+              '이 브라우저의 녹음 형식을 서버가 받지 못합니다. 크롬에서 다시 시도해 주세요.',
+            )
+          else
             fail(
               `변환 실패${e instanceof ApiError ? ` (${e.status})` : ''}: ${e instanceof Error ? e.message : String(e)}`,
             )
