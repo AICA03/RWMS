@@ -80,6 +80,24 @@ for key, (lab_v, note) in OVERRIDES.items():
         m["memo"] = note + ((" | " + m["memo"]) if m["memo"] else "")
         m["source"] += "|지시반영(10-21)"
 
+# ── 복수 라벨 주/보조 정렬 (10-22) ──
+# 공존 결함은 주 라벨 = 더 중대한 결함(10-22 논의). 심각도 순서는 아래 제안값이며
+# 사용자 확인 대기 — 바뀌면 이 리스트만 고치고 재실행한다.
+# 3중 결함은 도구 슬롯이 2개라 메모란에 "+클래스" 로 남기는 관행(#425 "크크"가 사례).
+SEVERITY = ["용락", "작업 누락", "편용접", "크레이터 크랙", "기공", "과볼록", "정상"]
+_rank = {c: i for i, c in enumerate(SEVERITY)}
+swapped = []
+for r in merged.values():
+    if r["label2"] == r["label"] or r["label2"] == "삭제 요망":
+        r["label2"] = ""        # 무의미한 보조 라벨(주와 동일·삭제) 정리
+        r["source"] += "|보조정리(10-22)"
+        continue
+    if r["label2"] and r["label"] in _rank and r["label2"] in _rank \
+            and _rank[r["label2"]] < _rank[r["label"]]:
+        r["label"], r["label2"] = r["label2"], r["label"]
+        r["source"] += "|주보조정렬(10-22)"
+        swapped.append((r["package"], r["id"]))
+
 # ── 후속 추가 (10-22) ──
 # IMG_4938: 폰에서 삭제됐던 main-13 의 5번째 컷 원본을 성우에게 받아 추가(id 844 —
 # 패키지 id 를 밀지 않으려고 뒤에 붙임). 라벨 정상(사용자), 박스는 s480_seed7 2안 중
