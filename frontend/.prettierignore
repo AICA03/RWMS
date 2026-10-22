@@ -1,3 +1,11 @@
 node_modules/
 dist/
 package-lock.json
+
+# 원본 보존 파일 — 재포맷하지 않는다 (HTML 원본·sync 스크립트가 만드는 런타임·원본에서 추출한 데이터)
+prototype/welding-defect-v80.html
+src/prototype/reference-v43.html
+src/final-html/runtime.js
+src/final-html/runtime.d.ts
+src/v82/past.json
+src/v82/templates.json

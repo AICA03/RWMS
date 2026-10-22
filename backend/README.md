@@ -202,6 +202,24 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
 /api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
 
+### 음성 메모 전사 — `POST /api/stt/transcribe` (조치 메모 받아쓰기, 10-21)
+
+신성우 공유본(`stt_mvp_share`, 10-15)을 이 저장소 규칙에 맞춰 옮겼다 — 경로 `/api/stt`, 인증 `deps.current_user`,
+스키마 `schemas/stt.py`, 전사 로직 `services/stt.py`. 요청 계약은 `frontend/API_REQUESTS.md` 6절.
+
+| 메서드 · 경로 | 하는 일 | 응답 |
+|---|---|---|
+| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-4o-mini-transcribe` 로 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `OPENAI_API_KEY` | 없음 = 503 | 없으면 화면이 브라우저 내장 음성 인식으로 대신한다. 저장소에 넣지 않는다 |
+| `STT_MODEL` | `gpt-4o-mini-transcribe` | 전사 모델 |
+
+- 말소리가 없으면 모델이 용어 힌트(`DOMAIN_TERMS`)를 그대로 받아 적는다(10-16 실측) → 빈 문자열로 바꿔 돌려준다.
+- 의존성: `httpx`(이미 있음) + `python-multipart`(업로드 파싱, 10-21 추가). `pip install -r requirements.txt` 다시 한 번.
+- `tests/test_stt.py` 11항목 — OpenAI 는 부르지 않고 `httpx.post` 를 가짜로 바꿔 검사한다.
+
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
 | 메서드 · 경로 | 하는 일 | 응답 |

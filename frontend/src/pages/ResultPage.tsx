@@ -20,6 +20,7 @@ import {
 } from '../api/inspections'
 import { useSession } from '../auth/session'
 import { NoticeToast } from '../components/feedback/NoticeToast'
+import { VoiceInput } from '../components/VoiceInput'
 import { useNotice } from '../components/feedback/useNotice'
 import {
   actOf,
@@ -434,13 +435,15 @@ export default function ResultPage() {
                 관리자 호출
               </button>
             ))}
-          <span
+          <button
+            type="button"
             className="rs-know"
-            aria-disabled="true"
-            title="현장 지식은 연결 전입니다"
+            onClick={() =>
+              navigate('/knowhow?source=' + encodeURIComponent(r.code))
+            }
           >
             현장 지식 추가하기
-          </span>
+          </button>
         </div>
       </div>
 
@@ -720,6 +723,16 @@ export default function ResultPage() {
                 placeholder="예) 기공 2건 확인. 가스 유량 18 → 20L/min 조정 후 재용접, 재검사 통과. (정식 명칭 사용)"
                 aria-label="조치 메모"
               />
+              {!readOnly && (
+                <VoiceInput
+                  disabled={busy}
+                  onText={(t) =>
+                    setMemo(
+                      ((memo ? memo.trimEnd() + ' ' : '') + t).slice(0, 200),
+                    )
+                  }
+                />
+              )}
               <label className="rs-reason">
                 판정 변경 사유{' '}
                 <small>AI와 다르게 판정하거나 기존 판정을 변경할 때 입력</small>

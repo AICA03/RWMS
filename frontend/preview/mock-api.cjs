@@ -137,7 +137,88 @@ for (const r of fixture.records) {
 }
 inspections.sort((a, b) => (a.inspected_at < b.inspected_at ? 1 : -1))
 
+// 현장 지식 예시 (reference-v43.html knowledgeSeed 를 KnowhowOut 모양으로)
+const knowhow = [
+  {
+    knowhow_id: 1,
+    author_id: 3,
+    title: '스패터 반복 발생 시 노즐·가스 조건 확인',
+    content: '노즐 청소 후 가스 유량을 조정하고 토치 각도를 재설정함.',
+    conditions: {
+      source: 'W-1046',
+      gas: '20 L/min',
+      situation: '노즐 끝에 스패터가 많이 붙어 있었고 비드 주변 비산이 증가함.',
+      judgment: '토치 각도와 보호가스 조건을 우선 확인함.',
+      result: 'done',
+      caution: '같은 현상이 반복되면 같은 공정의 앞 작업도 함께 확인.',
+    },
+    defect_codes: ['C02'],
+    created_at: '2026-09-07T05:20:00Z',
+  },
+  {
+    knowhow_id: 2,
+    author_id: 3,
+    title: '기공 발생 시 가스 유량과 모재 표면 점검',
+    content: '가스 유량을 올리고 모재 표면을 정리한 뒤 작업함.',
+    conditions: {
+      source: 'W-1042',
+      gas: '18 → 20 L/min',
+      situation: '기공이 반복되어 보호가스와 모재 표면 상태를 함께 확인함.',
+      judgment: '가스 부족 또는 표면 오염 가능성을 우선 확인.',
+      result: 'done',
+      caution: '가스만 조정하지 말고 노즐과 모재 표면 오염도 함께 확인.',
+    },
+    defect_codes: ['C01'],
+    created_at: '2026-09-06T07:33:00Z',
+  },
+  {
+    knowhow_id: 3,
+    author_id: 2,
+    title: '크레이터 종료부 확인 순서',
+    content: '크레이터 채움 시간을 확인하고 필요 시 설정을 보정.',
+    conditions: {
+      other: '종단부 확인',
+      situation: '종단부 크레이터 처리가 빠지면 균열이 반복될 수 있음.',
+      judgment: '용접 종료부의 채움 상태를 먼저 육안 확인.',
+      result: 'unchecked',
+      caution: '종료 직전 비드 형상과 크레이터 채움 상태를 반드시 확인.',
+    },
+    defect_codes: ['C09'],
+    created_at: '2026-09-05T01:50:00Z',
+  },
+  {
+    knowhow_id: 4,
+    author_id: 2,
+    title: '과용입 시 전류·속도 조건 확인',
+    content: '용접 전류를 낮추고 용접 속도를 올려 입열량을 조정함.',
+    conditions: {
+      situation: '용입이 깊어 이면 비드가 과하게 나옴.',
+      judgment: '입열량이 높은지 먼저 확인.',
+      result: 'done',
+      caution: '루트 갭이 넓어졌는지도 함께 확인.',
+    },
+    defect_codes: ['C06'],
+    created_at: '2026-09-04T02:10:00Z',
+  },
+  {
+    knowhow_id: 5,
+    author_id: 3,
+    title: '언더컷 발생 시 토치 각도·위빙 점검',
+    content: '토치 각도를 보정하고 위빙 폭을 줄인 뒤 재용접함.',
+    conditions: {
+      situation: '비드 가장자리가 파여 들어감.',
+      judgment: '토치 각도와 위빙 폭을 우선 확인.',
+      result: 'done',
+      caution: '이동 속도가 빨라졌는지도 함께 확인.',
+    },
+    defect_codes: ['C03'],
+    created_at: '2026-09-03T06:40:00Z',
+  },
+]
+const reports = []
+const shifts = []
 const sessions = new Map()
+const passwords = new Map()
 const scope = (user, pid) =>
   user.role === 'MANAGER' || user.process_ids.includes(pid)
 const withActions = (x) => ({
@@ -181,7 +262,7 @@ http
       if (p === '/api/auth/login' && m === 'POST') {
         const { login_id, password } = await readBody()
         const u = users.find((x) => x.login_id === login_id)
-        if (!u || password !== '1234')
+        if (!u || password !== (passwords.get(login_id) || '1234'))
           return send(401, { detail: '사번 또는 비밀번호가 맞지 않습니다' })
         const id = crypto.randomUUID()
         sessions.set(id, u)
@@ -207,6 +288,298 @@ http
         if (me.role !== 'MANAGER')
           return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
         return send(200, users)
+      }
+      if (p === '/api/users' && m === 'POST') {
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
+        const { login_id, name, password, process_ids } = await readBody()
+        if (
+          !/^[0-9]{8}$/.test(String(login_id || '')) ||
+          !name ||
+          !name.trim() ||
+          String(password || '').length < 4 ||
+          !Array.isArray(process_ids) ||
+          !process_ids.length
+        )
+          return send(422, { detail: '입력값을 확인해 주세요' })
+        if (users.some((u) => u.login_id === login_id))
+          return send(409, { detail: '이미 등록된 사번입니다' })
+        if (
+          process_ids.some(
+            (id) => !processes.some((pr) => pr.process_id === id),
+          )
+        )
+          return send(422, { detail: '없는 공정입니다' })
+        const u = {
+          user_id: users.length + 1,
+          login_id,
+          name: name.trim(),
+          org: '시연',
+          role: 'WORKER',
+          process_ids: [...new Set(process_ids)].sort((a, b) => a - b),
+          created_at: new Date().toISOString(),
+        }
+        users.push(u)
+        passwords.set(login_id, password)
+        return send(201, u)
+      }
+      const upd =
+        p.startsWith('/api/users/') && m === 'PATCH'
+          ? users.find((u) => String(u.user_id) === p.split('/')[3])
+          : null
+      if (p.startsWith('/api/users/') && m === 'PATCH') {
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
+        if (!upd) return send(404, { detail: '근무자를 찾을 수 없습니다' })
+        const { process_ids } = await readBody()
+        if (
+          !Array.isArray(process_ids) ||
+          process_ids.some(
+            (id) => !processes.some((pr) => pr.process_id === id),
+          )
+        )
+          return send(422, { detail: '없는 공정입니다' })
+        upd.process_ids = [...new Set(process_ids)].sort((a, b) => a - b)
+        return send(200, upd)
+      }
+      if (p === '/api/knowhow' && m === 'GET') {
+        const code = url.searchParams.get('defect_code')
+        return send(
+          200,
+          knowhow
+            .filter((k) => !code || (k.defect_codes || []).includes(code))
+            .sort((a, b) => (a.created_at < b.created_at ? 1 : -1)),
+        )
+      }
+      if (p === '/api/knowhow' && m === 'POST') {
+        const { title, content, conditions, defect_codes } = await readBody()
+        if (typeof content !== 'string' || !content.trim())
+          return send(422, { detail: 'content' })
+        if ((defect_codes || []).some((c) => !ENAME[c]))
+          return send(422, { detail: '결함 코드는 C01~C09 만 가능합니다' })
+        const k = {
+          knowhow_id: knowhow.length + 1,
+          author_id: me.user_id,
+          title: title ?? null,
+          content,
+          conditions: conditions ?? null,
+          defect_codes: defect_codes ?? null,
+          created_at: new Date().toISOString(),
+        }
+        knowhow.push(k)
+        return send(201, k)
+      }
+      if (p.startsWith('/api/reports')) {
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '보고서 생성·조회는 관리자만 가능합니다' })
+        const kstDate = (iso) =>
+          new Date(new Date(iso).getTime() + 9 * 3600 * 1000)
+            .toISOString()
+            .slice(0, 10)
+        if (p === '/api/reports' && m === 'GET')
+          return send(
+            200,
+            [...reports].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)),
+          )
+        const KINDS = {
+          quality: 'QUALITY',
+          handover: 'HANDOVER',
+          performance: 'PERFORMANCE',
+          change: 'CHANGE',
+          nonconformance: 'NONCONFORMANCE',
+          notice: 'NOTICE',
+        }
+        const kindKey = p.split('/')[3]
+        if (m === 'POST' && KINDS[kindKey] && p.split('/').length === 4) {
+          const quality = kindKey !== 'handover'
+          const body = quality ? await readBody() : {}
+          const from = body.period_from ?? null,
+            to = body.period_to ?? null
+          const rows = inspections.filter(
+            (x) =>
+              (!from || kstDate(x.inspected_at) >= from) &&
+              (!to || kstDate(x.inspected_at) <= to),
+          )
+          const n = (k) => rows.filter((x) => x.status === k).length
+          const open = tasks
+            .filter(
+              (t) =>
+                t.status !== 'COMPLETED' &&
+                !actions.some((a) => a.inspection_id === t.inspection_id),
+            )
+            .slice(0, 5)
+          const NL = String.fromCharCode(10)
+          const draft = quality
+            ? '[ANTHROPIC_API_KEY 미설정 — 초안 생성 생략, 집계만 표시]' +
+              NL +
+              NL +
+              '기간 ' +
+              from +
+              ' ~ ' +
+              to +
+              NL +
+              '전체 ' +
+              rows.length +
+              '건 · 정상 ' +
+              n('NORMAL') +
+              '건 · 결함 ' +
+              n('DEFECT') +
+              '건 · 판단 보류 ' +
+              n('HOLD') +
+              '건' +
+              NL +
+              '불량률 ' +
+              (rows.length
+                ? ((n('DEFECT') / rows.length) * 100).toFixed(1)
+                : '0.0') +
+              '%'
+            : '[ANTHROPIC_API_KEY 미설정 — 초안 생성 생략, 목록만 표시]' +
+              NL +
+              NL +
+              '미처리 TASK ' +
+              open.length +
+              '건' +
+              NL +
+              open
+                .map((t) => '- W-' + t.inspection_id + ' (' + t.status + ')')
+                .join(NL)
+          const r = {
+            report_id: reports.length + 1,
+            report_type: KINDS[kindKey],
+            period_from: from,
+            period_to: to,
+            draft_content: draft,
+            final_content: null,
+            citations: quality
+              ? rows.slice(0, 3).map((x) => ({
+                  inspection_id: x.inspection_id,
+                  status: x.status,
+                }))
+              : open.map((t) => ({
+                  task_id: t.task_id,
+                  inspection_id: t.inspection_id,
+                })),
+            confirmed_by: null,
+            confirmed_at: null,
+            created_at: new Date().toISOString(),
+          }
+          reports.push(r)
+          return send(201, r)
+        }
+        const id = Number(p.split('/')[3])
+        const r = reports.find((x) => x.report_id === id)
+        if (!r) return send(404, { detail: '보고서를 찾을 수 없습니다' })
+        if (m === 'GET') return send(200, r)
+        if (m === 'PATCH' && !p.endsWith('/confirm')) {
+          const { draft_content } = await readBody()
+          if (typeof draft_content !== 'string')
+            return send(422, { detail: 'draft_content' })
+          r.draft_content = draft_content
+          return send(200, r)
+        }
+        if (p.endsWith('/confirm') && m === 'PATCH') {
+          const { final_content } = await readBody()
+          if (typeof final_content !== 'string')
+            return send(422, { detail: 'final_content' })
+          Object.assign(r, {
+            final_content,
+            confirmed_by: me.user_id,
+            confirmed_at: new Date().toISOString(),
+          })
+          return send(200, r)
+        }
+      }
+      // ── 요청 중인 API (frontend/API_REQUESTS.md) — 백엔드가 만들면 이 블록은 지운다 ──
+      if (p === '/api/users/names' && m === 'GET')
+        return send(
+          200,
+          users.map((u) => ({
+            user_id: u.user_id,
+            login_id: u.login_id,
+            name: u.name,
+          })),
+        )
+      if (p.startsWith('/api/knowhow/') && (m === 'PATCH' || m === 'DELETE')) {
+        const k = knowhow.find((x) => String(x.knowhow_id) === p.split('/')[3])
+        if (!k) return send(404, { detail: '현장 지식을 찾을 수 없습니다' })
+        if (me.role !== 'MANAGER' && k.author_id !== me.user_id)
+          return send(403, { detail: '본인 글만 고칠 수 있습니다' })
+        if (m === 'DELETE') {
+          knowhow.splice(knowhow.indexOf(k), 1)
+          res.writeHead(204)
+          return res.end()
+        }
+        const { title, content, conditions, defect_codes } = await readBody()
+        if (typeof content !== 'string' || !content.trim())
+          return send(422, { detail: 'content' })
+        Object.assign(k, {
+          title: title ?? null,
+          content,
+          conditions: conditions ?? null,
+          defect_codes: defect_codes ?? null,
+        })
+        return send(200, k)
+      }
+      if (p.startsWith('/api/shifts')) {
+        if (p === '/api/shifts' && m === 'GET') {
+          const from = url.searchParams.get('date_from') || '0000',
+            to = url.searchParams.get('date_to') || '9999'
+          return send(
+            200,
+            shifts.filter(
+              (x) =>
+                x.date >= from &&
+                x.date <= to &&
+                (me.role === 'MANAGER' || x.user_id === me.user_id),
+            ),
+          )
+        }
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '근무 예정은 관리자만 등록합니다' })
+        if (p === '/api/shifts' && m === 'POST') {
+          const b = await readBody()
+          if (
+            !users.some((u) => u.user_id === b.user_id) ||
+            !b.date ||
+            !b.start ||
+            !b.end ||
+            !b.task
+          )
+            return send(422, { detail: '입력값을 확인해 주세요' })
+          const x = {
+            shift_id: shifts.length + 1,
+            user_id: b.user_id,
+            date: b.date,
+            start: b.start,
+            end: b.end,
+            overnight: !!b.overnight,
+            task: String(b.task),
+            created_at: new Date().toISOString(),
+          }
+          shifts.push(x)
+          return send(201, x)
+        }
+        if (m === 'DELETE') {
+          const i = shifts.findIndex(
+            (x) => String(x.shift_id) === p.split('/')[3],
+          )
+          if (i < 0)
+            return send(404, { detail: '근무 예정을 찾을 수 없습니다' })
+          shifts.splice(i, 1)
+          res.writeHead(204)
+          return res.end()
+        }
+      }
+      if (p === '/api/stt/transcribe' && m === 'POST') {
+        // 모의: 음성 파일은 읽어서 버리고 고정 문장을 돌려준다 (실제 STT 는 백엔드 요청 중)
+        let size = 0
+        for await (const chunk of req) size += chunk.length
+        await new Promise((r) => setTimeout(r, 1200))
+        return send(200, {
+          text: '기공 2건 확인, 가스 유량 18에서 20으로 조정 후 재용접, 재검사 통과',
+          confidence: 0.92,
+          bytes: size,
+        })
       }
       if (p === '/api/tasks' && m === 'GET')
         return send(
@@ -251,6 +624,84 @@ http
         }
         calls.push(c)
         return send(201, c)
+      }
+      const done =
+        p.startsWith('/api/calls/') && p.endsWith('/complete')
+          ? [p, p.split('/')[3]]
+          : null
+      if (done && m === 'PATCH') {
+        if (me.role !== 'MANAGER')
+          return send(403, {
+            detail: '관리자만 호출을 완료 처리할 수 있습니다',
+          })
+        const c = calls.find((x) => x.call_id === Number(done[1]))
+        if (!c) return send(404, { detail: '호출을 찾을 수 없습니다' })
+        if (!c.seen_at)
+          return send(409, {
+            detail: '호출을 먼저 확인(접수)해야 완료할 수 있습니다',
+          })
+        if (!c.completed_at)
+          Object.assign(c, {
+            completed_by: me.user_id,
+            completed_at: new Date().toISOString(),
+          })
+        return send(200, c)
+      }
+      if (p === '/api/stats' && m === 'GET') {
+        // backend/app/api/stats.py 와 같은 모양: 기간(KST 날짜) 안 담당 범위 판정의 상태별·일별·결함별 집계
+        const kstDate = (iso) =>
+          new Date(new Date(iso).getTime() + 9 * 3600 * 1000)
+            .toISOString()
+            .slice(0, 10)
+        const to =
+          url.searchParams.get('date_to') || kstDate(new Date().toISOString())
+        const from = url.searchParams.get('date_from') || to
+        if (from > to)
+          return send(422, { detail: 'date_from 이 date_to 보다 늦습니다' })
+        const rows = inspections.filter(
+          (x) =>
+            scope(me, x.process_id) &&
+            kstDate(x.inspected_at) >= from &&
+            kstDate(x.inspected_at) <= to,
+        )
+        const st = { NORMAL: 'normal', DEFECT: 'defect', HOLD: 'hold' }
+        const daily = {},
+          dcount = {}
+        for (const x of rows) {
+          const d = kstDate(x.inspected_at)
+          daily[d] ??= { date: d, normal: 0, defect: 0, hold: 0 }
+          daily[d][st[x.status]]++
+          for (const f of x.defects)
+            if (f.is_over_threshold)
+              dcount[f.defect_code] = (dcount[f.defect_code] || 0) + 1
+        }
+        const n = (k) => rows.filter((x) => x.status === k).length
+        return send(200, {
+          date_from: from,
+          date_to: to,
+          total: rows.length,
+          normal: n('NORMAL'),
+          defect: n('DEFECT'),
+          hold: n('HOLD'),
+          pending_tasks: tasks.filter(
+            (t) =>
+              t.status === 'NEW' &&
+              rows.some((x) => x.inspection_id === t.inspection_id),
+          ).length,
+          defects: Object.entries(dcount)
+            .map(([defect_code, count]) => ({
+              defect_code,
+              name: ENAME[defect_code],
+              count,
+            }))
+            .sort(
+              (a, b) =>
+                b.count - a.count || a.defect_code.localeCompare(b.defect_code),
+            ),
+          daily: Object.values(daily).sort((a, b) =>
+            a.date < b.date ? -1 : 1,
+          ),
+        })
       }
       const seen = /^\/api\/calls\/(\d+)\/seen$/.exec(p)
       if (seen && m === 'PATCH') {

@@ -1,0 +1,151 @@
+"""음성 메모 전사(STT, frontend/API_REQUESTS.md 6절) — OpenAI는 실제로 부르지 않고 httpx.post를
+가짜로 바꿔 검사한다.
+
+신성우 공유본(stt_mvp_share/backend/tests/test_stt.py)을 이 저장소의 conftest(people·login_as)와
+`/api/stt` 경로에 맞춰 옮겼다 (10-21). 데모 페이지 테스트는 페이지를 옮기지 않아 뺐다.
+"""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+from conftest import login_as
+
+from app.api import stt as stt_api
+from app.services import stt
+
+PATH = "/api/stt/transcribe"
+AUDIO = ("audio", ("memo.webm", b"fake-opus-bytes", "audio/webm"))
+
+
+class FakeResponse:
+    def __init__(self, status_code, payload=None, text=""):
+        self.status_code = status_code
+        self._payload = payload or {}
+        self.text = text
+
+    def json(self):
+        return self._payload
+
+
+@pytest.fixture
+def fake_openai(monkeypatch):
+    """키를 넣고, OpenAI 호출을 가로채 요청 내용을 기록한다."""
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    calls = []
+
+    def fake_post(url, **kwargs):
+        calls.append({"url": url, **kwargs})
+        return FakeResponse(200, {"text": " 기공 발생, 가스 유량 확인함 "})
+
+    monkeypatch.setattr(stt.httpx, "post", fake_post)
+    return calls
+
+
+def test_requires_login(client, fake_openai):
+    res = client.post(PATH, files=[AUDIO])
+    assert res.status_code == 401
+    assert fake_openai == []
+
+
+def test_transcribe_returns_text(people, fake_openai):
+    res = login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    assert res.status_code == 200
+    assert res.json() == {"text": "기공 발생, 가스 유량 확인함", "model": stt.STT_MODEL}
+    sent = fake_openai[0]
+    assert sent["url"] == stt.OPENAI_TRANSCRIBE_URL
+    assert sent["data"]["model"] == stt.STT_MODEL
+    assert "기공" in sent["data"]["prompt"]  # 현장 용어 힌트가 함께 간다
+    assert "융합 불량" in sent["data"]["prompt"]  # 화면 결함명(C07)과 같은 표기
+    assert sent["headers"]["Authorization"] == "Bearer sk-test"
+
+
+def test_accepts_iphone_mp4(people, fake_openai):
+    res = login_as(people, "worker").post(PATH, files=[("audio", ("memo.m4a", b"x", "audio/mp4"))])
+
+    assert res.status_code == 200
+
+
+def test_no_api_key_returns_503(people, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    res = login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    assert res.status_code == 503
+    assert "직접 입력" in res.json()["detail"]
+
+
+def test_rejects_non_audio(people, fake_openai):
+    res = login_as(people, "worker").post(
+        PATH, files=[("audio", ("memo.txt", b"hi", "text/plain"))]
+    )
+
+    assert res.status_code == 415
+    assert fake_openai == []
+
+
+def test_rejects_empty_file(people, fake_openai):
+    res = login_as(people, "worker").post(PATH, files=[("audio", ("memo.webm", b"", "audio/webm"))])
+
+    assert res.status_code == 400
+    assert fake_openai == []
+
+
+def test_rejects_too_large_file(people, fake_openai):
+    too_big = b"0" * (stt_api.MAX_AUDIO_BYTES + 1)
+
+    res = login_as(people, "worker").post(
+        PATH, files=[("audio", ("memo.webm", too_big, "audio/webm"))]
+    )
+
+    assert res.status_code == 413
+    assert fake_openai == []
+
+
+def test_openai_error_returns_502_without_leaking_body(people, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setattr(
+        stt.httpx,
+        "post",
+        lambda url, **kwargs: FakeResponse(401, text="Incorrect API key provided: sk-te****"),
+    )
+
+    res = login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    assert res.status_code == 502
+    assert "401" in res.json()["detail"]
+    assert "sk-" not in res.json()["detail"]
+
+
+def test_network_error_returns_502(people, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+
+    def broken_post(url, **kwargs):
+        raise httpx.ConnectError("connection refused")
+
+    monkeypatch.setattr(stt.httpx, "post", broken_post)
+
+    res = login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    assert res.status_code == 502
+
+
+def test_prompt_echo_on_silence_returns_empty(people, monkeypatch):
+    """말소리가 없으면 모델이 용어 힌트를 그대로 받아 적는다(10-16 실측) — 빈 결과로 바꾼다."""
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setattr(
+        stt.httpx, "post", lambda url, **kwargs: FakeResponse(200, {"text": stt.DOMAIN_TERMS})
+    )
+
+    res = login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    assert res.status_code == 200
+    assert res.json()["text"] == ""
+
+
+def test_short_real_memo_with_defect_name_is_kept():
+    """'기공'처럼 힌트에 있는 짧은 단어만 말해도 베끼기로 오인하면 안 된다."""
+    assert not stt._is_prompt_echo("기공")
+    assert not stt._is_prompt_echo("기공 발생해서 가스 유량을 다시 맞췄습니다")
+    assert stt._is_prompt_echo("기공, 스패터, 언더컷, 오버랩, 과볼록, 과용입")

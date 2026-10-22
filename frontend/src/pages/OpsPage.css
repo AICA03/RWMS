@@ -1,0 +1,56 @@
+/* 운영 관리. reference-v43.html 의 .mentor-* 규칙 중 이 화면이 쓰는 것만 옮겼다. 색은 index.css 토큰만. */
+.ops h1 {
+  margin: 24px 0 12px;
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.ops p {
+  line-height: 1.7;
+  margin: 8px 0;
+}
+.mentor-muted {
+  color: var(--muted);
+}
+.ops button {
+  font: inherit;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 14px;
+}
+.ops button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.mentor-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.mentor-tabs [aria-pressed='true'] {
+  border-color: var(--link);
+  background: var(--surface-soft);
+}
+.mentor-table-wrap {
+  overflow: auto;
+}
+.mentor-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mentor-table th,
+.mentor-table td {
+  padding: 13px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  white-space: normal;
+}
+.mentor-table th {
+  color: var(--muted);
+}

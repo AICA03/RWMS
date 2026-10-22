@@ -10,14 +10,17 @@ import RequireAuth from './auth/RequireAuth'
 import { homePath, refreshSession, useSession } from './auth/session'
 import AppLayout from './layouts/AppLayout'
 import LoginPage from './pages/LoginPage'
-import AdminDashboard from './v82/AdminDashboard'
 import { PreviewProvider } from './v82/PreviewContext'
 import './v82/v82.css'
 import ResultPage from './pages/ResultPage'
 import HistoryPage from './pages/HistoryPage'
-import WorkerDashboard from './v82/WorkerDashboard'
-import WorkersPage from './v82/WorkersPage'
-import { KnowhowPage, DocumentsPage } from './v82/StageThree'
+import DashboardPage from './pages/DashboardPage'
+import WorkerDashboardPage from './pages/WorkerDashboardPage'
+import WorkersPage from './pages/WorkersPage'
+import { DocumentsPage } from './v82/StageThree'
+import ReportsPage from './pages/ReportsPage'
+import KnowhowPage from './pages/KnowhowPage'
+import OpsPage from './pages/OpsPage'
 import { isPreview } from './v82/data'
 const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
 
@@ -26,14 +29,24 @@ const PrototypePreview = lazy(() => import('./prototype/PrototypePreview'))
 // 로그인 뒤에는 FinalHtmlScreen 이 먼저 잡으므로 아래 React 화면들은 미리보기 비교용으로만 남는다
 function DashboardByRole() {
   const { user } = useSession()
-  return user?.role === 'MANAGER' ? <AdminDashboard /> : <WorkerDashboard />
+  return user?.role === 'MANAGER' ? <DashboardPage /> : <WorkerDashboardPage />
 }
 function Home() {
   const { user } = useSession()
   return <Navigate to={user ? homePath(user) : '/login'} replace />
 }
-// 선언형 React 로 전환이 끝난 경로. 다음 화면을 옮길 때 여기에 추가한다 (전환 순서: 분석 결과 → 판정 이력 → …)
-const reactPaths = ['/result', '/history']
+// 선언형 React 로 전환이 끝난 경로. 다음 화면을 옮길 때 여기에 추가한다 (전환 순서: 분석 결과 → 판정 이력 → 관리자 통계 → …)
+// /dashboard 는 관리자 통계만 옮겼으므로 작업자 통계는 아직 최종 HTML 화면이다.
+const reactPaths = [
+  '/dashboard',
+  '/result',
+  '/history',
+  '/workers',
+  '/knowhow',
+  '/reports',
+  '/operations',
+]
+const isReactPath = (path: string) => reactPaths.includes(path)
 function SessionRoutes() {
   const { phase, message, user } = useSession(),
     location = useLocation()
@@ -60,7 +73,7 @@ function SessionRoutes() {
   // 실제 모드는 FinalHtmlScreen 이 api-bridge 로 판정·계정을 백엔드에서 읽는다.
   // 다만 선언형 React 전환이 끝난 경로(reactPaths)는 실제 모드에서 React 화면이 맡는다 (2026-10-19).
   // 미리보기 모드는 시연 흐름을 위해 전부 최종 HTML 화면으로 둔다.
-  if (user && !(!isPreview() && reactPaths.includes(location.pathname)))
+  if (user && !(!isPreview() && isReactPath(location.pathname)))
     return (
       <Suspense fallback={<p role="status">화면을 불러오고 있습니다.</p>}>
         <FinalHtmlScreen />
@@ -78,7 +91,13 @@ function SessionRoutes() {
           <Route path="dashboard" element={<DashboardByRole />} />
           <Route element={<RequireAuth managerOnly />}>
             <Route path="workers" element={<WorkersPage />} />
-            <Route path="reports" element={<DocumentsPage kind="quality" />} />
+            <Route path="operations" element={<OpsPage />} />
+            <Route
+              path="reports"
+              element={
+                isPreview() ? <DocumentsPage kind="quality" /> : <ReportsPage />
+              }
+            />
             <Route
               path="handover"
               element={<DocumentsPage kind="handover" />}

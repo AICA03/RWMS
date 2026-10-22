@@ -261,6 +261,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/users` · `PATCH /api/users/{id}` · `GET /api/processes` | 근무자 관리 (S-11·FR-26). 등록 근무자와 담당 공정 조회, 담당 편집. 살아 있는 세션엔 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
 | `POST /api/knowhow` · `GET` | 노하우 등록·조회 | 로그인 | 3차 · 코드 있음, 손대지 않음 |
 | `POST /api/reports/quality` · `handover` · `GET` · `PATCH …/confirm` | 보고서·인수인계 초안(LLM)·확정 | 관리자 | 3차 · 코드 있음, 손대지 않음 |
+| `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 녹음 파일 → 텍스트, 저장 안 함. `OPENAI_API_KEY` 없으면 503 | 로그인 | 3차 · 10-21 신성우 공유본 반영 |
 
 ---
 

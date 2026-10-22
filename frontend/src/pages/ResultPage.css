@@ -66,8 +66,10 @@
   border-radius: 8px;
   padding: 5px 12px;
   font-size: 15px;
-  opacity: 0.55;
-  cursor: not-allowed;
+  color: var(--ink);
+}
+.rs-know:hover {
+  filter: brightness(1.15);
 }
 
 /* 대기 배너 */
