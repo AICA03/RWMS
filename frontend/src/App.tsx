@@ -20,6 +20,7 @@ import WorkersPage from './pages/WorkersPage'
 import { DocumentsPage } from './v82/StageThree'
 import ReportsPage from './pages/ReportsPage'
 import KnowhowPage from './pages/KnowhowPage'
+import OpsPage from './pages/OpsPage'
 import { isPreview } from './v82/data'
 const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
 
@@ -43,6 +44,7 @@ const reactPaths = [
   '/workers',
   '/knowhow',
   '/reports',
+  '/operations',
 ]
 const isReactPath = (path: string) => reactPaths.includes(path)
 function SessionRoutes() {
@@ -89,6 +91,7 @@ function SessionRoutes() {
           <Route path="dashboard" element={<DashboardByRole />} />
           <Route element={<RequireAuth managerOnly />}>
             <Route path="workers" element={<WorkersPage />} />
+            <Route path="operations" element={<OpsPage />} />
             <Route
               path="reports"
               element={
