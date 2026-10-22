@@ -1,7 +1,7 @@
 // 분석 결과 화면이 쓰는 백엔드 계약. 응답 모양은 backend/app/schemas 와
 // feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
-// integration 에는 아직 actions·completed_* 가 없어 선택 필드로 둔다.
-import { apiRequest } from './client'
+// actions·completed_* 는 PR #10(2026-10-19) 이후 응답에 있으며, 그 전 서버와도 돌도록 선택 필드로 둔다.
+import { ApiError, apiRequest } from './client'
 
 export type DefectOut = {
   defect_code: string
@@ -122,3 +122,194 @@ export const createCall = (processId: number, inspectionId: number) =>
   })
 export const markCallSeen = (callId: number) =>
   apiRequest<CallOut>(`/api/calls/${callId}/seen`, { method: 'PATCH' })
+export const markCallCompleted = (callId: number) =>
+  apiRequest<CallOut>(`/api/calls/${callId}/complete`, { method: 'PATCH' })
+
+// ── 통계 (backend/app/schemas/stats.py) ──
+export type StatsOut = {
+  date_from: string
+  date_to: string
+  total: number
+  normal: number
+  defect: number
+  hold: number
+  pending_tasks: number
+  defects: { defect_code: string; name: string; count: number }[]
+  daily: { date: string; normal: number; defect: number; hold: number }[]
+}
+/** 기간 통계. 서버는 라인·공정·작업자 필터가 없어 담당 범위 전체 집계만 준다. */
+export const getStats = (from: string, to: string, signal: AbortSignal) =>
+  apiRequest<StatsOut>(
+    '/api/stats?' + new URLSearchParams({ date_from: from, date_to: to }),
+    { signal },
+  )
+
+// ── 근무자 관리 (backend/app/api/users.py, 관리자만) ──
+export type UserCreate = {
+  login_id: string
+  name: string
+  password: string
+  process_ids: number[]
+}
+export const createUser = (input: UserCreate) =>
+  apiRequest<UserOut>('/api/users', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+export const updateUserProcesses = (userId: number, processIds: number[]) =>
+  apiRequest<UserOut>(`/api/users/${userId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ process_ids: processIds }),
+  })
+
+// ── 현장 지식 (backend/app/api/knowhow.py, FR-09) ──
+export type KnowhowOut = {
+  knowhow_id: number
+  author_id: number
+  /** 요청 중인 필드 — 있으면 작성자 이름으로 쓴다 */
+  author_name?: string
+  title: string | null
+  content: string
+  conditions: Record<string, string> | null
+  defect_codes: string[] | null
+  created_at: string
+}
+export type KnowhowCreate = {
+  title: string
+  content: string
+  conditions: Record<string, string>
+  defect_codes: string[]
+}
+export const listKnowhow = (signal: AbortSignal) =>
+  apiRequest<KnowhowOut[]>('/api/knowhow', { signal })
+export const createKnowhow = (input: KnowhowCreate) =>
+  apiRequest<KnowhowOut>('/api/knowhow', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+
+// ── 보고서·인수인계 (backend/app/api/reports.py, 관리자만) ──
+export type ReportOut = {
+  report_id: number
+  report_type:
+    | 'QUALITY'
+    | 'HANDOVER'
+    | 'PERFORMANCE'
+    | 'CHANGE'
+    | 'NONCONFORMANCE'
+    | 'NOTICE'
+  period_from: string | null
+  period_to: string | null
+  draft_content: string
+  final_content: string | null
+  citations: Record<string, unknown>[] | null
+  confirmed_by: number | null
+  confirmed_at: string | null
+  created_at: string
+}
+export const listReports = (signal: AbortSignal) =>
+  apiRequest<ReportOut[]>('/api/reports', { signal })
+export const getReport = (id: number) =>
+  apiRequest<ReportOut>(`/api/reports/${id}`)
+/** 품질 보고서 초안 — 서버(report_agent)가 집계와 초안 글을 만든다 */
+export const createQualityReport = (from: string, to: string) =>
+  apiRequest<ReportOut>('/api/reports/quality', {
+    method: 'POST',
+    body: JSON.stringify({ period_from: from, period_to: to }),
+  })
+export const createHandoverReport = () =>
+  apiRequest<ReportOut>('/api/reports/handover', { method: 'POST' })
+export const confirmReport = (id: number, finalContent: string) =>
+  apiRequest<ReportOut>(`/api/reports/${id}/confirm`, {
+    method: 'PATCH',
+    body: JSON.stringify({ final_content: finalContent }),
+  })
+
+// ── 백엔드에 요청한 API (frontend/API_REQUESTS.md). 서버가 아직 없으면 404/405 → isUnsupported 로 안내만 띄운다 ──
+export const isUnsupported = (e: unknown) =>
+  e instanceof ApiError && (e.status === 404 || e.status === 405)
+/** STT 서버는 있지만 음성 인식 키가 없을 때(503) — 화면은 브라우저 내장 인식으로 넘어간다 */
+export const isSttUnavailable = (e: unknown) =>
+  isUnsupported(e) || (e instanceof ApiError && e.status === 503)
+export const UNSUPPORTED_MESSAGE =
+  '서버에 아직 없는 기능입니다. 백엔드 API 요청 문서(frontend/API_REQUESTS.md)를 참고하세요.'
+export const updateKnowhow = (id: number, input: KnowhowCreate) =>
+  apiRequest<KnowhowOut>(`/api/knowhow/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+export const deleteKnowhow = (id: number) =>
+  apiRequest<void>(`/api/knowhow/${id}`, { method: 'DELETE' })
+/** 모든 사용자가 읽는 이름 목록(요청 중). 없으면 관리자만 /api/users 를 쓴다 */
+export const listUserNames = (signal: AbortSignal) =>
+  apiRequest<{ user_id: number; login_id: string; name: string }[]>(
+    '/api/users/names',
+    { signal },
+  )
+
+export type ReportKind =
+  | 'quality'
+  | 'performance'
+  | 'change'
+  | 'nonconformance'
+  | 'notice'
+  | 'handover'
+export type ReportRequest = {
+  period_from?: string
+  period_to?: string
+  process_id?: number
+  inspection_ids?: number[]
+  params?: Record<string, string | number>
+}
+export const createReport = (kind: ReportKind, body: ReportRequest) =>
+  apiRequest<ReportOut>(`/api/reports/${kind}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+export const saveReportDraft = (id: number, draftContent: string) =>
+  apiRequest<ReportOut>(`/api/reports/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ draft_content: draftContent }),
+  })
+
+export type ShiftOut = {
+  shift_id: number
+  user_id: number
+  date: string
+  start: string
+  end: string
+  overnight: boolean
+  task: string
+  created_at: string
+}
+export const listShifts = (from: string, to: string, signal: AbortSignal) =>
+  apiRequest<ShiftOut[]>(
+    '/api/shifts?' + new URLSearchParams({ date_from: from, date_to: to }),
+    { signal },
+  )
+export const createShift = (input: Omit<ShiftOut, 'shift_id' | 'created_at'>) =>
+  apiRequest<ShiftOut>('/api/shifts', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+export const deleteShift = (id: number) =>
+  apiRequest<void>(`/api/shifts/${id}`, { method: 'DELETE' })
+
+// ── 음성 → 글 (STT). 백엔드 담당이 공유한 stt_mvp(POST /stt/transcribe, OpenAI gpt-4o-mini-transcribe)를 쓴다.
+// 팀 규칙대로 /api 아래에 두는 것을 요청했다(frontend/API_REQUESTS.md 6절) — Vite 프록시가 /api 만 넘기기 때문.
+// 응답 {text, model}. 키가 없으면 503, 오디오가 아니면 415, 5MB 초과 413, OpenAI 실패 502.
+export type TranscriptOut = {
+  text: string
+  model?: string
+  confidence?: number
+}
+export const STT_PATH = '/api/stt/transcribe'
+export async function transcribeAudio(blob: Blob) {
+  const form = new FormData()
+  form.append(
+    'audio',
+    blob,
+    'memo.' + (blob.type.includes('wav') ? 'wav' : 'webm'),
+  )
+  return apiRequest<TranscriptOut>(STT_PATH, { method: 'POST', body: form })
+}

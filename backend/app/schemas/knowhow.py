@@ -12,6 +12,8 @@ from app.services.judgement import DEFECT_NAMES
 class KnowhowCreate(BaseModel):
     title: str | None = None
     content: str
+    # 키는 프론트가 정했다 (API_REQUESTS.md 1절): source · material · thickness · current ·
+    # voltage · gas · other · situation · judgment · result · caution. 여기서는 검증하지 않는다.
     conditions: dict | None = None
     defect_codes: list[str] | None = None
 
@@ -25,13 +27,16 @@ class KnowhowCreate(BaseModel):
         return codes
 
 
+class KnowhowUpdate(KnowhowCreate):
+    """수정(10-21). 본문은 KnowhowCreate 와 같다 — 작성자는 바뀌지 않는다."""
+
+
 class KnowhowOut(BaseModel):
     knowhow_id: int
     author_id: int
+    author_name: str  # 작업자 화면에서 다른 작성자를 이름으로 보이기 위해 (10-21)
     title: str | None
     content: str
     conditions: dict | None
     defect_codes: list[str] | None
     created_at: dt.datetime
-
-    model_config = {"from_attributes": True}

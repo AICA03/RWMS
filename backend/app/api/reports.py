@@ -1,8 +1,14 @@
-"""품질 보고서·인수인계(FR-08·FR-25). 3차 MVP 코드다.
+"""보고서(FR-08·FR-17)·인수인계(FR-25). 3차 MVP 코드다.
 
-생성은 관리자만으로 잠정. `USER_SCENARIOS_v2.md`(US-15)는 "보고서 기능이 허용된
-사용자"로 아직 열어둔 질문이다(REQUIREMENTS_v2 B-9 대기). 팀 결정이 나오면
-`_require_manager` 조건만 바꾸면 된다.
+10-21: 최종 HTML(`reference-v43.html` #viewReports)의 보고서 5종을 그대로 둔다 (API_REQUESTS.md 2절).
+  정기  POST /quality · /performance · /change     기간(또는 변경 시점) + 라인·공정 범위
+  발생  POST /nonconformance · /notice            대상 판정 1건 이상
+  초안  PATCH /{report_id}                        확정 전 초안 저장 (구역별 수정 내용 반영)
+구역(sections)은 `services/report_sections.py` 가 HTML 과 같은 문장으로 만들고, 초안 전문은 그 구역을
+이은 것이다. LLM 키가 있으면 전문만 다듬는다 — 수치는 집계값 그대로다 (AIR-04).
+
+생성·조회는 관리자만 — HTML 도 작업자에게는 보고서 메뉴를 감춘다. `USER_SCENARIOS_v2.md`(US-15)의
+"보고서 기능이 허용된 사용자"는 아직 열린 질문이라 팀 결정이 나오면 `_require_manager` 만 바꾼다.
 """
 
 from __future__ import annotations
@@ -15,9 +21,18 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.db.access import Principal
-from app.db.models import Report
-from app.schemas.reports import ReportConfirm, ReportCreate, ReportOut
-from app.services.report_agent import draft_handover_report, draft_quality_report
+from app.db.models import Process, Report
+from app.schemas.reports import (
+    ChangeCreate,
+    IssueCreate,
+    PerformanceCreate,
+    ReportConfirm,
+    ReportCreate,
+    ReportDraftUpdate,
+    ReportOut,
+)
+from app.services import report_sections as rs
+from app.services.report_agent import draft_handover_report, polish_draft
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -27,27 +42,197 @@ def _require_manager(principal: Principal) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "보고서 생성·조회는 관리자만 가능합니다")
 
 
+def _place_of(db: DbDep, process_id: int | None) -> str:
+    if process_id is None:
+        return "전체"
+    p = db.get(Process, process_id)
+    if p is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "없는 공정입니다")
+    return f"{p.line_code}라인 {p.process_no}공정"
+
+
+def _rows_by_ids(db: DbDep, principal: Principal, inspection_ids: list[int]) -> list[rs.Row]:
+    rows = rs.load_rows(db, rs.ids_stmt(principal, inspection_ids))
+    missing = set(inspection_ids) - {r.inspection_id for r in rows}
+    if missing:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"판정을 찾을 수 없습니다: {sorted(missing)}"
+        )
+    return rows
+
+
+def _save(
+    db: DbDep,
+    *,
+    report_type: str,
+    sections: list[dict],
+    rows: list[rs.Row],
+    period_from: dt.date | None = None,
+    period_to: dt.date | None = None,
+    process_id: int | None = None,
+    params: dict | None = None,
+) -> Report:
+    text = rs.sections_text(sections)
+    draft = polish_draft(report_type, text) or text
+    report = Report(
+        report_type=report_type,
+        period_from=period_from,
+        period_to=period_to,
+        process_id=process_id,
+        params=params,
+        draft_content=draft,
+        sections=sections,
+        citations=rs.citations_of(rows, rs.relevant_knowhow(db, rows)),
+    )
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+    return report
+
+
 @router.post("/quality", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
 def create_quality_report(
     payload: ReportCreate,
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
+    """품질 현황 (정기). 대표 불량 사례(inspection_ids, 최대 5건)는 params 에 남긴다."""
     _require_manager(who.principal)
-    draft, citations = draft_quality_report(
-        db, who.principal, payload.period_from, payload.period_to
+    place = _place_of(db, payload.process_id)
+    rows = rs.load_rows(
+        db,
+        rs.period_stmt(who.principal, payload.period_from, payload.period_to, payload.process_id),
     )
-    report = Report(
-        report_type="QUALITY",
+    reps = _rows_by_ids(db, who.principal, payload.inspection_ids) if payload.inspection_ids else []
+    sections = rs.build_sections(
+        "QUALITY",
+        rows,
+        db,
         period_from=payload.period_from,
         period_to=payload.period_to,
-        draft_content=draft,
-        citations=citations,
+        place=place,
     )
-    db.add(report)
-    db.commit()
-    db.refresh(report)
-    return report
+    return _save(
+        db,
+        report_type="QUALITY",
+        sections=sections,
+        rows=rows,
+        period_from=payload.period_from,
+        period_to=payload.period_to,
+        process_id=payload.process_id,
+        params={"inspection_ids": [r.inspection_id for r in reps]} if reps else None,
+    )
+
+
+@router.post("/performance", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
+def create_performance_report(
+    payload: PerformanceCreate,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Report:
+    """품질 목표 대비 실적 (정기)."""
+    _require_manager(who.principal)
+    place = _place_of(db, payload.process_id)
+    rows = rs.load_rows(
+        db,
+        rs.period_stmt(who.principal, payload.period_from, payload.period_to, payload.process_id),
+    )
+    reps = _rows_by_ids(db, who.principal, payload.inspection_ids) if payload.inspection_ids else []
+    sections = rs.build_sections(
+        "PERFORMANCE",
+        rows,
+        db,
+        period_from=payload.period_from,
+        period_to=payload.period_to,
+        place=place,
+        target_rate=payload.params.target_rate,
+    )
+    params = {"target_rate": payload.params.target_rate}
+    if reps:
+        params["inspection_ids"] = [r.inspection_id for r in reps]
+    return _save(
+        db,
+        report_type="PERFORMANCE",
+        sections=sections,
+        rows=rows,
+        period_from=payload.period_from,
+        period_to=payload.period_to,
+        process_id=payload.process_id,
+        params=params,
+    )
+
+
+@router.post("/change", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
+def create_change_report(
+    payload: ChangeCreate,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Report:
+    """변동점 관리 (정기) — 변경 시점 앞뒤 10건씩 비교. 기간은 비교에 든 판정의 양끝 날짜다."""
+    _require_manager(who.principal)
+    place = _place_of(db, payload.process_id)
+    change_at = payload.params.change_at
+    if change_at.tzinfo is None:
+        change_at = change_at.replace(tzinfo=rs.KST)  # 화면의 datetime-local 은 현장 시각
+    before, after = rs.change_rows(db, who.principal, change_at, payload.process_id)
+    rows = before + after
+    sections = rs.build_sections(
+        "CHANGE",
+        rows,
+        db,
+        place=place,
+        change_at=change_at,
+        change_note=payload.params.change_note,
+        before=before,
+        after=after,
+    )
+    days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
+    return _save(
+        db,
+        report_type="CHANGE",
+        sections=sections,
+        rows=rows,
+        period_from=min(days) if days else None,
+        period_to=max(days) if days else None,
+        process_id=payload.process_id,
+        params={"change_at": change_at.isoformat(), "change_note": payload.params.change_note},
+    )
+
+
+def _issue_report(report_type: str, payload: IssueCreate, db: DbDep, who: CurrentUser) -> Report:
+    _require_manager(who.principal)
+    rows = _rows_by_ids(db, who.principal, payload.inspection_ids)
+    sections = rs.build_sections(report_type, rows, db, writer=who.user.name)
+    days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
+    return _save(
+        db,
+        report_type=report_type,
+        sections=sections,
+        rows=rows,
+        period_from=min(days),
+        period_to=max(days),
+        params={"inspection_ids": [r.inspection_id for r in rows]},
+    )
+
+
+@router.post("/nonconformance", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
+def create_nonconformance_report(
+    payload: IssueCreate,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Report:
+    """불량·부적합 보고서 (발생 건)."""
+    return _issue_report("NONCONFORMANCE", payload, db, who)
+
+
+@router.post("/notice", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
+def create_notice_report(
+    payload: IssueCreate,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Report:
+    """부적합 통보서 (발생 건)."""
+    return _issue_report("NOTICE", payload, db, who)
 
 
 @router.post("/handover", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
@@ -74,6 +259,13 @@ def list_reports(
     return list(db.scalars(select(Report).order_by(Report.created_at.desc())))
 
 
+def _get(db: DbDep, report_id: int) -> Report:
+    report = db.get(Report, report_id)
+    if report is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "보고서를 찾을 수 없습니다")
+    return report
+
+
 @router.get("/{report_id}", response_model=ReportOut)
 def get_report(
     report_id: int,
@@ -81,9 +273,26 @@ def get_report(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
     _require_manager(who.principal)
-    report = db.get(Report, report_id)
-    if report is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "보고서를 찾을 수 없습니다")
+    return _get(db, report_id)
+
+
+@router.patch("/{report_id}", response_model=ReportOut)
+def update_draft(
+    report_id: int,
+    payload: ReportDraftUpdate,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Report:
+    """확정 전 초안 저장 (10-21). 확정된 보고서는 고칠 수 없다 (409)."""
+    _require_manager(who.principal)
+    report = _get(db, report_id)
+    if report.confirmed_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "확정된 보고서의 초안은 고칠 수 없습니다")
+    report.draft_content = payload.draft_content
+    if payload.sections is not None:
+        report.sections = [s.model_dump() for s in payload.sections]
+    db.commit()
+    db.refresh(report)
     return report
 
 
@@ -95,9 +304,7 @@ def confirm_report(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
     _require_manager(who.principal)
-    report = db.get(Report, report_id)
-    if report is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "보고서를 찾을 수 없습니다")
+    report = _get(db, report_id)
 
     report.final_content = payload.final_content
     report.confirmed_by = who.user.user_id

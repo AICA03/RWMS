@@ -1,0 +1,96 @@
+/* 음성 입력 버튼. 색은 index.css 토큰만 쓴다. */
+.vi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  min-height: 34px;
+}
+.vi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+.vi-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+.vi-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.vi-recording .vi-btn {
+  border-color: var(--ng);
+  background: var(--ng-bg);
+  color: var(--ng-text);
+}
+.vi-transcribing .vi-btn {
+  border-color: var(--hold-border);
+  background: var(--hold-bg);
+  color: var(--hold-text);
+}
+.vi-done .vi-btn {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+.vi-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.vi-recording .vi-msg {
+  color: var(--ng-text);
+}
+.vi-transcribing .vi-msg {
+  color: var(--hold-text);
+}
+.vi-done .vi-msg {
+  color: var(--ok-text);
+}
+.vi-error .vi-msg {
+  color: var(--ng-text);
+}
+.vi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: vi-blink 1s ease-in-out infinite;
+}
+.vi-spin {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: vi-spin 0.8s linear infinite;
+}
+@keyframes vi-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes vi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-dot,
+  .vi-spin {
+    animation: none;
+  }
+}

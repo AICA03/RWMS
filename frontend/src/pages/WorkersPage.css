@@ -1,0 +1,54 @@
+/* 근무자 관리(S-11). 표·캘린더·폼 스타일은 v82.css 의 #ovWorkers 원본을 쓰고,
+   v4-3 의 페이지형 배치(팝업이 아닌 본문)와 담당 공정 수정 칸만 여기서 정의한다. 색은 index.css 토큰만 쓴다. */
+.wm-state {
+  padding: 40px 0;
+  font-size: 16px;
+  color: var(--secondary);
+}
+.v82-app #ovWorkers.wm-page {
+  display: block;
+  position: static;
+  padding-bottom: 32px;
+}
+.v82-app #ovWorkers.wm-page .wm-page-body {
+  width: 100%;
+  background: transparent;
+}
+.v82-app #ovWorkers.wm-page .wm-heading {
+  position: static;
+  padding: 8px 0 24px;
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+.v82-app #ovWorkers.wm-page .wm-heading h2 {
+  font-size: 30px;
+}
+.v82-app #ovWorkers.wm-page .wm-content {
+  padding: 24px 0;
+}
+.v82-app #ovWorkers .wm-scope-edit {
+  margin-top: 16px;
+}
+.v82-app #ovWorkers .wm-scope-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+.v82-app #ovWorkers .wm-scope-grid label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v82-app #ovWorkers .wm-scope-grid input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--focus);
+}
+.v82-app #ovWorkers .wm-scope-edit .wm-actions {
+  margin-top: 12px;
+}
+.v82-app #ovWorkers button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -2,6 +2,7 @@
 
 GET   /api/processes           공정 목록 (A1~B3). 담당 편집 화면의 선택지
 GET   /api/users               등록 근무자와 담당 공정
+GET   /api/users/names         이름 목록 — 로그인한 누구나 (10-21, 사람 ID 를 이름으로 보이기 위해)
 POST  /api/users               작업자 계정 발급 (10-13 — 근무자 관리 화면의 계정 추가)
 PATCH /api/users/{user_id}     담당 공정 편집
 
@@ -20,7 +21,7 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.db.models import AppUser, Process
-from app.schemas.users import ProcessOut, UserCreate, UserOut, UserUpdate
+from app.schemas.users import ProcessOut, UserCreate, UserNameOut, UserOut, UserUpdate
 
 router = APIRouter(tags=["users"])
 
@@ -51,6 +52,17 @@ def list_processes(db: DbDep, _who: Annotated[CurrentUser, Depends(current_user)
 def list_users(db: DbDep, who: Annotated[CurrentUser, Depends(current_user)]) -> list[UserOut]:
     _require_manager(who)
     return [_to_out(u) for u in db.scalars(select(AppUser).order_by(AppUser.login_id))]
+
+
+@router.get("/api/users/names", response_model=list[UserNameOut])
+def list_user_names(
+    db: DbDep, _who: Annotated[CurrentUser, Depends(current_user)]
+) -> list[UserNameOut]:
+    """이름 목록. 관리자 전용인 /api/users 와 달리 누구나 — 비밀번호·담당은 싣지 않는다."""
+    return [
+        UserNameOut(user_id=u.user_id, login_id=u.login_id, name=u.name)
+        for u in db.scalars(select(AppUser).order_by(AppUser.login_id))
+    ]
 
 
 def _checked_process_ids(db: DbDep, process_ids: list[int]) -> list[int]:

@@ -1,0 +1,184 @@
+/* 현장 지식 전용. 공통 mvp3 스타일은 mvp3.css. 원본의 #263747(선택 항목)은 --surface, #e0e7ee(본문)는 --ink 로 대신한다. */
+.mvp3-knowledge-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.mvp3-filter {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.mvp3-k-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 660px;
+  overflow: auto;
+}
+.v82-app .mvp3-k-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 13px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.v82-app .mvp3-k-item[aria-pressed='true'] {
+  border-color: var(--focus);
+  background: var(--surface);
+}
+.mvp3-k-item strong {
+  display: block;
+  font-size: 14px;
+}
+.mvp3-k-item span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.mvp3-k-detail {
+  min-height: 500px;
+}
+.mvp3-k-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.mvp3-k-head h2 {
+  margin: 0;
+  font-size: 23px;
+}
+.mvp3-k-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+.mvp3-record-card {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  margin: 18px 0;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.mvp3-record-card .mvp3-image-placeholder {
+  height: 130px;
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mvp3-record-card .mvp3-image-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mvp3-record-card dl {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 7px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+.mvp3-record-card dt {
+  color: var(--muted);
+}
+.mvp3-record-card dd {
+  margin: 0;
+  color: var(--ink);
+}
+.mvp3-k-block {
+  padding: 17px 0;
+  border-top: 1px solid var(--border);
+}
+.mvp3-k-block h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.mvp3-k-block p {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.mvp3-k-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.mvp3-k-form-grid .full {
+  grid-column: 1 / -1;
+}
+.mvp3-k-form-grid .span2 {
+  grid-column: span 2;
+}
+.kh-defects {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.mvp3-view label.kh-check,
+.mvp3-radio-row label {
+  flex-direction: row;
+  align-items: center;
+  color: var(--ink);
+}
+.mvp3-radio-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.mvp3-result-chip {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+.mvp3-result-ok {
+  color: var(--ok-text);
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+.mvp3-result-hold {
+  color: var(--hold-text);
+  background: var(--hold-bg);
+  border-color: var(--hold-border);
+}
+.mvp3-result-ng {
+  color: var(--ng-text);
+  background: var(--ng-bg);
+  border-color: var(--ng-border);
+}
+@media (max-width: 1100px) {
+  .mvp3-knowledge-layout {
+    grid-template-columns: 1fr;
+  }
+  .mvp3-k-list {
+    max-height: 300px;
+  }
+  .mvp3-filter {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -18,8 +18,10 @@ from app.api import (
     knowhow,
     reports,
     samples,
+    shifts,
     stats,
     stream,
+    stt,
     tasks,
     users,
 )
@@ -36,8 +38,10 @@ def create_app() -> FastAPI:
     app.include_router(stream.router)
     app.include_router(stats.router)
     app.include_router(users.router)
+    app.include_router(shifts.router)
     app.include_router(knowhow.router)
     app.include_router(reports.router)
+    app.include_router(stt.router)
 
     # 시연용 단일 파일 UI (frontend/prototype). 같은 오리진이라 세션 쿠키가 그대로 먹는다.
     frontend_dir = Path(__file__).resolve().parents[2] / "frontend"

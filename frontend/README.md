@@ -129,6 +129,8 @@ npm run format:check
 npm run build
 ```
 
+원본 보존 파일(최종 HTML 원본·자동 생성 runtime·원본 추출 데이터)은 `.prettierignore`에 등록되어 검사에서 제외됩니다. 이 파일들은 Prettier로 재포맷하지 않습니다.
+
 실제 백엔드 연결 후 확인할 항목:
 
 1. 관리자 로그인 → 통계, 작업자 로그인 → 분석 결과
@@ -218,6 +220,6 @@ npm run preview:ui로 빌드 후 http://127.0.0.1:5187 에서 실행합니다. �
 
 ## 분석 결과 React 화면과 모의 API (2026-10-19)
 
-- 일반 모드 `/result`는 `src/pages/ResultPage.tsx`가 담당하며 실제 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`를 사용합니다. 나머지 경로는 최종 HTML 화면(FinalHtmlScreen + api-bridge)이 맡고, 미리보기 모드는 모든 경로가 최종 HTML 화면입니다. React로 전환이 끝난 경로 목록은 `src/App.tsx`의 `reactPaths`입니다. `/history`도 `src/pages/HistoryPage.tsx`(React)가 담당하며, 필터는 받아 온 목록에 화면에서 적용합니다.
+- 일반 모드 `/result`는 `src/pages/ResultPage.tsx`가 담당하며 실제 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`를 사용합니다. 나머지 경로는 최종 HTML 화면(FinalHtmlScreen + api-bridge)이 맡고, 미리보기 모드는 모든 경로가 최종 HTML 화면입니다. React로 전환이 끝난 경로 목록은 `src/App.tsx`의 `reactPaths`입니다. `/history`도 `src/pages/HistoryPage.tsx`(React)가 담당하며, 필터는 받아 온 목록에 화면에서 적용합니다. 관리자 `/dashboard`는 `src/pages/DashboardPage.tsx`(React)가 `/api/stats`·`/api/inspections`·`/api/calls`로 그립니다. 작업자 통계는 아직 최종 HTML 화면입니다. 상단 TASK 종 패널은 `src/pages/TaskPanel.tsx`가 `/api/tasks`·`/api/calls`로 그리며 작업자 확인(acknowledge)·관리자 호출 확인(seen)을 처리합니다. 근무자 관리 `/workers`는 `src/pages/WorkersPage.tsx`가 `/api/users`·`/api/processes`로 계정 조회·추가·담당 공정 수정을 처리하며, 근무 예정은 API가 없어 현재 탭에만 저장합니다. 현장 지식 `/knowhow`는 `src/pages/KnowhowPage.tsx`가 `/api/knowhow`로 조회·등록합니다(수정·삭제는 요청 중인 API). 보고서 `/reports`는 `src/pages/ReportsPage.tsx`가 서버 계약대로 품질 보고서·인수인계는 `/api/reports`로 생성·수정·확정하고, 나머지 보고서 종류·초안 저장·근무 예정 저장은 `frontend/API_REQUESTS.md`에 요청한 API를 먼저 호출하며 서버에 없으면 안내만 띄웁니다.
 - 백엔드를 띄울 수 없을 때는 `node preview/mock-api.cjs`(8000 포트)를 먼저 실행한 뒤 `npm run dev`로 확인합니다. 모의 서버는 `preview/v82-preview-data.json`을 API 모양으로 돌려주며 저장·호출은 메모리에만 남습니다. 실제 서버·DB 검증을 대신하지 않습니다.
 - PR #10 머지(2026-10-19) 후 응답에 조치 기록(`actions`)이 있어 저장 후 새로고침해도 메모가 유지됩니다. 상세 보기 팝업·현장 지식·호출 완료·TASK 확인은 아직 React 화면에 연결하지 않았습니다.

@@ -1,4 +1,754 @@
-// S-01 대시보드. 화면 구현은 별도 작업(feature/ui-dashboard)에서 진행한다.
+// S-01 관리자 통계(작업 현황). reference-v43.html 의 #adminPane 을 선언형 React 로 옮기고 실제 API 에 연결한 화면.
+// 차트 부품(Pie·Spark·Defects·Quality·TrendBadge)은 v82/Charts.tsx 를 그대로 쓰고, 집계 계산만 여기서 한다.
+//
+// 집계 근거 (API 계약은 바꾸지 않았다)
+// - 전체 작업·불량률 타일, 판정 현황(전체 범위), 주요 결함 유형(전체 범위), 오늘 결함 수·이전 30일 평균: GET /api/stats
+// - 라인·공정·작업자로 좁힌 판정 현황·결함 유형, 라인·공정별 품질 현황, 미처리 호출·조치 기록 타일, 브리핑의
+//   우선 확인 위치: 서버에 그 집계가 없어 GET /api/inspections(최대 1,000건)·/api/calls 를 화면에서 센다
+// - 기준일: 담당 범위의 가장 최근 판정 날짜(없으면 오늘). 원본의 "시연 기준일"과 같은 자리
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
+import {
+  getStats,
+  listCalls,
+  listInspections,
+  listProcesses,
+  listUsers,
+  markCallCompleted,
+  type CallOut,
+  type InspectionOut,
+  type ProcessOut,
+  type StatsOut,
+  type UserOut,
+} from '../api/inspections'
+import { ApiError } from '../api/client'
+import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useNotice } from '../components/feedback/useNotice'
+import { Defects, Pie, Quality, Spark, TrendBadge } from '../v82/Charts'
+import type { Row } from '../v82/data'
+import {
+  callPending,
+  DEFECT_ORDER,
+  kst,
+  MODEL_LABEL,
+  toRecord,
+  type Lookup,
+  type Record_,
+} from './result-model'
+
+const CODE2KO: Record<string, string> = {
+  C01: '기공',
+  C02: '스패터',
+  C03: '언더컷',
+  C04: '오버랩',
+  C05: '과볼록',
+  C06: '과용입',
+  C07: '융합 불량',
+  C08: '용락',
+  C09: '크레이터 균열',
+}
+const dateOffset = (date: string, days: number) => {
+  const d = new Date(date + 'T12:00:00Z')
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+const todayKst = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+type Counts = { total: number; ok: number; ng: number; hold: number }
+// 서버 통계(/api/stats)가 모델 판정(status) 기준이므로 화면 집계도 모델 판정으로 센다.
+// 원본 HTML 은 작업자 최종 판정(st)으로 셌다 — 차이는 HANDOFF 에 [확인 필요]로 적었다.
+const count = (rows: Record_[]): Counts => ({
+  total: rows.length,
+  ok: rows.filter((r) => r.model === 'ok').length,
+  ng: rows.filter((r) => r.model === 'ng').length,
+  hold: rows.filter((r) => r.model === 'hold').length,
+})
+const statsCounts = (s: StatsOut): Counts => ({
+  total: s.total,
+  ok: s.normal,
+  ng: s.defect,
+  hold: s.hold,
+})
+/** Charts.Quality 가 원본 레코드 모양(Row)을 받으므로 필요한 칸만 맞춰 준다 */
+const asRow = (r: Record_): Row => ({
+  id: r.code,
+  date: r.date,
+  time: r.time,
+  line: r.line + '라인',
+  proc: r.proc,
+  st: r.model,
+  model: r.model,
+  p: {},
+  memo: null,
+})
+
+type Loaded = {
+  inspections: InspectionOut[]
+  processes: ProcessOut[]
+  users: UserOut[]
+  calls: CallOut[]
+}
+type StatsSet = {
+  range: StatsOut
+  month: StatsOut
+  previous: StatsOut
+  today: StatsOut
+  before: StatsOut
+}
+
 export default function DashboardPage() {
-  return <h1>오늘 작업 현황</h1>
+  const navigate = useNavigate()
+  const [data, setData] = useState<Loaded | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [notice, setNotice] = useNotice()
+  useEffect(() => {
+    const c = new AbortController()
+    Promise.all([
+      listInspections(c.signal),
+      listProcesses(c.signal),
+      listUsers(c.signal),
+      listCalls(c.signal),
+    ])
+      .then(([inspections, processes, users, calls]) =>
+        setData({ inspections, processes, users, calls }),
+      )
+      .catch((e) => {
+        if (!c.signal.aborted)
+          setLoadError(
+            e instanceof Error ? e.message : '통계를 불러오지 못했습니다.',
+          )
+      })
+    return () => c.abort()
+  }, [])
+
+  const look = useMemo<Lookup>(() => {
+    const l: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
+    if (!data) return l
+    for (const p of data.processes) l.processes[p.process_id] = p
+    for (const u of data.users) l.users[u.user_id] = `${u.login_id} ${u.name}`
+    for (const c of data.calls)
+      if (c.inspection_id) l.calls[c.inspection_id] = c
+    return l
+  }, [data])
+  const records = useMemo(
+    () => (data ? data.inspections.map((x) => toRecord(x, look)) : []),
+    [data, look],
+  )
+  const base = records[0]?.date ?? todayKst()
+  const monthStart = dateOffset(base, -29),
+    previousStart = dateOffset(monthStart, -30),
+    previousEnd = dateOffset(monthStart, -1)
+
+  // ── 조회 조건 ──
+  const [line, setLine] = useState('all'),
+    [proc, setProc] = useState('all'),
+    [worker, setWorker] = useState('all'),
+    [period, setPeriod] = useState('today'),
+    [from, setFrom] = useState(''),
+    [to, setTo] = useState(''),
+    [range, setRange] = useState<{ start: string; end: string } | null>(null),
+    [formError, setFormError] = useState('')
+  const start = range?.start ?? base,
+    end = range?.end ?? base
+  const fromValue = from || base,
+    toValue = to || base
+
+  // ── 서버 집계 (/api/stats) ──
+  const [stats, setStats] = useState<{ key: string; value: StatsSet } | null>(
+    null,
+  )
+  const [statsFail, setStatsFail] = useState<{
+    key: string
+    message: string
+  } | null>(null)
+  const statsKey = `${start}|${end}|${base}`
+  useEffect(() => {
+    if (!data) return
+    const c = new AbortController()
+    Promise.all([
+      getStats(start, end, c.signal),
+      getStats(monthStart, base, c.signal),
+      getStats(previousStart, previousEnd, c.signal),
+      getStats(base, base, c.signal),
+      getStats(dateOffset(base, -30), dateOffset(base, -1), c.signal),
+    ])
+      .then(([rangeS, month, previous, today, before]) =>
+        setStats({
+          key: statsKey,
+          value: { range: rangeS, month, previous, today, before },
+        }),
+      )
+      .catch((e) => {
+        if (!c.signal.aborted)
+          setStatsFail({
+            key: statsKey,
+            message: e instanceof Error ? e.message : '통계 조회 실패',
+          })
+      })
+    return () => c.abort()
+  }, [data, start, end, base, monthStart, previousStart, previousEnd, statsKey])
+  const live = stats && stats.key === statsKey ? stats.value : null
+  const statsError =
+    statsFail && statsFail.key === statsKey ? statsFail.message : ''
+
+  // ── 화면 집계 (라인·공정·작업자 범위) ──
+  const workers = data ? data.users.filter((u) => u.role === 'WORKER') : []
+  const selectedWorker = workers.find((u) => String(u.user_id) === worker)
+  const allows = (l: string, p: string) =>
+    worker === 'all' ||
+    !!selectedWorker?.process_ids.some((id) => {
+      const pr = look.processes[id]
+      return pr && pr.line_code === l && String(pr.process_no) === p
+    })
+  const filtered = worker !== 'all' || line !== 'all' || proc !== 'all'
+  const scoped = records.filter(
+    (r) =>
+      (line === 'all' || r.line === line) &&
+      (proc === 'all' || r.proc === proc) &&
+      allows(r.line, r.proc),
+  )
+  const rows = scoped.filter((r) => r.date >= start && r.date <= end)
+  const month = records.filter((r) => r.date >= monthStart && r.date <= base)
+  const previous = records.filter(
+    (r) => r.date >= previousStart && r.date <= previousEnd,
+  )
+  const dates = Array.from({ length: 30 }, (_, i) => dateOffset(monthStart, i))
+  const dailyOf = (s: StatsOut | undefined, d: string) =>
+    s?.daily.find((x) => x.date === d)
+
+  // 판정 현황·결함 유형: 전체 범위면 서버 집계, 좁혔으면 화면 집계
+  const counts: Counts = filtered
+    ? count(rows)
+    : live
+      ? statsCounts(live.range)
+      : count(rows)
+  const ranked: [string, number][] = DEFECT_ORDER.map((name) => [
+    name,
+    filtered || !live
+      ? rows.filter(
+          (r) => (r.probs.find(([n]) => n === name)?.[1] ?? 0) >= r.cut,
+        ).length
+      : (live.range.defects.find((d) => CODE2KO[d.defect_code] === name)
+          ?.count ?? 0),
+  ])
+  ranked.sort((a, b) => b[1] - a[1])
+
+  // 요약 레일(전체 라인 기준 · 조회 선택과 무관)
+  const monthCounts = live ? statsCounts(live.month) : count(month)
+  const prevCounts = live ? statsCounts(live.previous) : count(previous)
+  const rate = (c: Counts) => (c.total ? (c.ng / c.total) * 100 : 0)
+  const metrics = [
+    {
+      name: '전체 작업',
+      tone: 'ok',
+      unit: '건',
+      value: monthCounts.total,
+      old: prevCounts.total,
+      daily: dates.map((d) => {
+        const x = dailyOf(live?.month, d)
+        return x
+          ? x.normal + x.defect + x.hold
+          : month.filter((r) => r.date === d).length
+      }),
+      note: '전체 라인 · 전체 공정',
+    },
+    {
+      name: '불량률',
+      tone: 'ng',
+      unit: '%',
+      value: rate(monthCounts),
+      old: rate(prevCounts),
+      daily: dates.map((d) => {
+        const x = dailyOf(live?.month, d)
+        if (x) {
+          const t = x.normal + x.defect + x.hold
+          return t ? (x.defect / t) * 100 : 0
+        }
+        return rate(count(month.filter((r) => r.date === d)))
+      }),
+      note: `결함 ${monthCounts.ng}건 / 전체 ${monthCounts.total}건`,
+      percentage: true,
+      inverse: true,
+    },
+    {
+      name: '미처리 호출',
+      tone: 'hold',
+      unit: '건',
+      value: month.filter((r) => callPending(r.call)).length,
+      old: previous.filter((r) => callPending(r.call)).length,
+      daily: dates.map(
+        (d) => month.filter((r) => r.date === d && callPending(r.call)).length,
+      ),
+      note: '기간 내 작업의 호출 · 관리자 완료 대기',
+      inverse: true,
+    },
+    {
+      name: '조치 기록',
+      tone: 'purple',
+      unit: '건',
+      value: month.filter((r) => r.memo).length,
+      old: previous.filter((r) => r.memo).length,
+      daily: dates.map(
+        (d) => month.filter((r) => r.date === d && r.memo).length,
+      ),
+      note: '기간 내 작업 · 기록 보유',
+    },
+  ]
+  const hasPrevious = prevCounts.total > 0
+
+  // 오늘의 브리핑 (기준일 · 전체 범위)
+  const todayRows = records.filter((r) => r.date === base)
+  const todayNg = live ? live.today.defect : count(todayRows).ng
+  const todayHold = live ? live.today.hold : count(todayRows).hold
+  const beforeTotal = live ? live.before.total : 0
+  const average = (live ? live.before.defect : 0) / 30
+  const delta = Number((todayNg - average).toFixed(1))
+  const places: Record<string, number> = {}
+  todayRows
+    .filter((r) => r.model === 'ng')
+    .forEach((r) => (places[r.where] = (places[r.where] || 0) + 1))
+  const highest = Math.max(0, ...Object.values(places))
+  const leaders = Object.keys(places).filter((k) => places[k] === highest)
+  const typeCounts: Record<string, number> = {}
+  todayRows
+    .filter((r) => r.model === 'ng')
+    .forEach((r) =>
+      r.probs.forEach(([n, v]) => {
+        if (v >= r.cut) typeCounts[n] = (typeCounts[n] || 0) + 1
+      }),
+    )
+  const topCount = Math.max(0, ...Object.values(typeCounts))
+  const topTypes = Object.keys(typeCounts).filter(
+    (k) => typeCounts[k] === topCount,
+  )
+  const short = (items: string[], unit: string) =>
+    items[0] + (items.length > 1 ? ` 외 ${items.length - 1}${unit}` : '')
+
+  // 관리자 호출(선택 범위 · 기간 무관)
+  const calls = (data?.calls ?? [])
+    .filter((c) => {
+      const pr = look.processes[c.process_id]
+      if (!pr) return false
+      const l = pr.line_code,
+        p = String(pr.process_no)
+      return (
+        (line === 'all' || l === line) &&
+        (proc === 'all' || p === proc) &&
+        allows(l, p)
+      )
+    })
+    .sort((a, b) => (a.requested_at < b.requested_at ? 1 : -1))
+  const recordOf = (id: number | null) =>
+    id === null ? undefined : records.find((r) => r.id === id)
+
+  async function completeCall(c: CallOut) {
+    try {
+      const next = await markCallCompleted(c.call_id)
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              calls: d.calls.map((x) =>
+                x.call_id === next.call_id ? next : x,
+              ),
+            }
+          : d,
+      )
+      setNotice('호출을 완료 처리했습니다.', 'success')
+    } catch (e) {
+      setNotice(
+        e instanceof ApiError && e.status === 409
+          ? '호출을 먼저 확인(접수)해야 완료할 수 있습니다. 분석 결과 화면에서 확인해 주세요.'
+          : e instanceof Error
+            ? e.message
+            : '호출 완료 처리 실패',
+        'error',
+      )
+    }
+  }
+  function choosePeriod(p: string) {
+    setPeriod(p)
+    if (p === 'custom') return
+    setFrom(dateOffset(base, -({ today: 0, '7': 6, '30': 29 }[p] ?? 0)))
+    setTo(base)
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!fromValue || !toValue || fromValue > toValue) {
+      setFormError('시작일과 종료일을 확인해 주세요.')
+      return
+    }
+    setFormError('')
+    setRange({ start: fromValue, end: toValue })
+  }
+  const open = (r: Record_) =>
+    navigate('/result?inspection_id=' + encodeURIComponent(r.code))
+
+  if (loadError)
+    return (
+      <section className="dash-state" role="alert">
+        <p>{loadError}</p>
+        <p>서버 연결을 확인한 뒤 새로고침해 주세요.</p>
+      </section>
+    )
+  if (!data)
+    return (
+      <p className="dash-state" role="status">
+        통계를 불러오고 있습니다.
+      </p>
+    )
+
+  return (
+    <div id="viewDashboard">
+      <div id="adminPane" style={{ display: 'block' }}>
+        <header className="dash-heading">
+          <div>
+            <h1>작업 현황</h1>
+            <p>
+              관리자 ·{' '}
+              <span id="adminScope">
+                {line === 'all' ? '전체 라인' : line + '라인'} ·{' '}
+                {proc === 'all' ? '전체 공정' : proc + '공정'}
+                {selectedWorker ? ` · ${selectedWorker.name} 담당 범위` : ''}
+              </span>
+            </p>
+          </div>
+          <p>기준일 {base}</p>
+        </header>
+        <div className="dash-body">
+          <aside
+            className="summary-rail"
+            aria-label="전체 라인 지난 30일 작업 요약"
+          >
+            {metrics.map((m) => (
+              <section className={`summary-item tone-${m.tone}`} key={m.name}>
+                <h2>{m.name}</h2>
+                <div className="summary-value">
+                  <strong>
+                    {m.percentage
+                      ? m.value.toFixed(1)
+                      : m.value.toLocaleString('ko-KR')}
+                    <small>{m.unit}</small>
+                  </strong>
+                  {hasPrevious && (
+                    <TrendBadge
+                      current={m.value}
+                      previous={m.old}
+                      hasPrevious
+                      percentage={m.percentage}
+                      inverse={m.inverse}
+                    />
+                  )}
+                </div>
+                <p className="summary-interval">지난 30일</p>
+                <Spark values={m.daily} start={monthStart} unit={m.unit} />
+                <p>{m.note}</p>
+              </section>
+            ))}
+            <p className="summary-footnote">
+              전체 라인 기준 · 조회 선택과 무관
+              <br />
+              {monthStart} — {base}
+              <br />
+              기록 없는 날짜는 0건으로 표시
+              <br />
+              {hasPrevious
+                ? '증감: 이전 30일 대비'
+                : '이전 30일 기록 없음 · 증감 표시 안 함'}
+            </p>
+          </aside>
+          <div className="dash-main">
+            <form className="period-form admin-filter" onSubmit={submit}>
+              <label>
+                작업자
+                <select
+                  value={worker}
+                  onChange={(e) => {
+                    setWorker(e.target.value)
+                    setLine('all')
+                    setProc('all')
+                  }}
+                >
+                  <option value="all">전체 작업자</option>
+                  {workers.map((u) => (
+                    <option key={u.user_id} value={u.user_id}>
+                      {u.name} · {u.login_id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                라인
+                <select value={line} onChange={(e) => setLine(e.target.value)}>
+                  <option value="all">전체 라인</option>
+                  <option value="A">A라인</option>
+                  <option value="B">B라인</option>
+                </select>
+              </label>
+              <label>
+                공정
+                <select value={proc} onChange={(e) => setProc(e.target.value)}>
+                  <option value="all">전체 공정</option>
+                  {['1', '2', '3'].map((p) => (
+                    <option key={p} value={p}>
+                      {p}공정
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                조회 기간
+                <select
+                  value={period}
+                  onChange={(e) => choosePeriod(e.target.value)}
+                >
+                  <option value="today">오늘</option>
+                  <option value="7">최근 7일</option>
+                  <option value="30">최근 30일</option>
+                  <option value="custom">직접 선택</option>
+                </select>
+              </label>
+              <label>
+                시작일
+                <input
+                  type="date"
+                  value={fromValue}
+                  required
+                  onChange={(e) => {
+                    setFrom(e.target.value)
+                    setPeriod('custom')
+                  }}
+                />
+              </label>
+              <label>
+                종료일
+                <input
+                  type="date"
+                  value={toValue}
+                  required
+                  onChange={(e) => {
+                    setTo(e.target.value)
+                    setPeriod('custom')
+                  }}
+                />
+              </label>
+              <button type="submit">조회</button>
+              <span role="alert">{formError || statsError}</span>
+            </form>
+            <div className="admin-top">
+              <section className="admin-section">
+                <h2>판정 현황</h2>
+                <p>
+                  {start} — {end}
+                </p>
+                <div className="admin-status-body">
+                  <div
+                    className="shift-picker admin-status-pick"
+                    aria-label="판정 현황 라인 선택"
+                  >
+                    {[
+                      ['all', '전체 통계'],
+                      ['A', 'A라인'],
+                      ['B', 'B라인'],
+                    ].map(([l, label]) => (
+                      <button
+                        key={l}
+                        type="button"
+                        aria-pressed={line === l}
+                        onClick={() => setLine(l)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <Pie counts={counts} />
+                </div>
+                <p>
+                  불량률 = 결함 건수 ÷ 전체 작업 건수 × 100 · 판단 보류는 전체
+                  작업 건수에 포함합니다.
+                </p>
+              </section>
+              <section className="admin-section admin-daily-brief">
+                <h2>오늘의 브리핑</h2>
+                <p>오늘 전체 기준 · 조회 조건과 무관</p>
+                <div id="adminDailyBrief">
+                  {todayRows.length || todayNg ? (
+                    <>
+                      <p>
+                        오늘 결함은{' '}
+                        <strong style={{ color: 'var(--ng)' }}>
+                          {todayNg}건
+                        </strong>{' '}
+                        탐지되었습니다.
+                        {beforeTotal
+                          ? ` 이전 30일 일평균 ${average.toFixed(1)}건 대비 `
+                          : ' 이전 30일 기록이 없어 비교할 수 없습니다.'}
+                        {beforeTotal ? (
+                          delta === 0 ? (
+                            '비슷한 수준입니다.'
+                          ) : (
+                            <>
+                              <strong
+                                style={
+                                  delta > 0 ? { color: 'var(--ng)' } : undefined
+                                }
+                              >
+                                {Math.abs(delta).toFixed(1)}건{' '}
+                                {delta > 0 ? '더 많이' : '더 적게'}
+                              </strong>{' '}
+                              발생했습니다.
+                            </>
+                          )
+                        ) : null}
+                      </p>
+                      {topCount ? (
+                        <p>
+                          가장 많이 탐지된 유형은{' '}
+                          <strong style={{ color: 'var(--hold)' }}>
+                            {short(topTypes, '종')}
+                          </strong>
+                          입니다.{' '}
+                          <strong style={{ color: 'var(--hold)' }}>
+                            {short(leaders, '곳')}
+                          </strong>
+                          의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해
+                          주세요.
+                        </p>
+                      ) : (
+                        <p>
+                          오늘 탐지된 결함 유형은 없습니다.
+                          {todayHold ? (
+                            <>
+                              {' '}
+                              판단 보류 <strong>{todayHold}건</strong>의 분석
+                              근거를 확인해 주세요.
+                            </>
+                          ) : null}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <p>오늘 등록된 작업이 없습니다.</p>
+                  )}
+                </div>
+                <p className="admin-sub">
+                  기준일 {base} · 전체 라인·공정
+                  <br />
+                  비교: 이전 30일 · 기록 없는 날은 0건
+                  <br />
+                  원인은 추가 확인 필요
+                </p>
+              </section>
+            </div>
+            <div className="admin-split">
+              <section className="admin-section">
+                <h2>주요 결함 유형</h2>
+                <p>선택 기간 · 기준 초과 빈도 · 복수 결함 중복 집계</p>
+                <p>
+                  {start} — {end} · 작업 {counts.total}건
+                </p>
+                <Defects ranked={ranked} hasRows={counts.total > 0} />
+              </section>
+              <section className="admin-section">
+                <div className="admin-section-head">
+                  <h2>
+                    관리자 호출{' '}
+                    <span className="admin-badge">{calls.length}건</span>
+                  </h2>
+                  <span className="admin-sub">작업자의 요청</span>
+                </div>
+                <p>
+                  선택한 작업자·라인·공정의 호출 이력입니다. 조회 기간과
+                  관계없이 표시합니다.
+                </p>
+                <div className="admin-list">
+                  {calls.length ? (
+                    calls.map((c) => {
+                      const r = recordOf(c.inspection_id)
+                      const pr = look.processes[c.process_id]
+                      const by =
+                        look.users[c.requested_by] || `#${c.requested_by}`
+                      return (
+                        <div key={c.call_id}>
+                          <button
+                            type="button"
+                            className="admin-work"
+                            disabled={!r}
+                            onClick={() => r && open(r)}
+                          >
+                            <strong className="mono">
+                              {r ? r.code : `호출 #${c.call_id}`}
+                            </strong>
+                            <span>
+                              {pr
+                                ? `${pr.line_code}라인 ${pr.process_no}공정`
+                                : ''}
+                            </span>
+                            {r && (
+                              <span
+                                style={{
+                                  color: {
+                                    ok: 'var(--ok)',
+                                    ng: 'var(--ng)',
+                                    hold: 'var(--hold)',
+                                  }[r.st],
+                                }}
+                              >
+                                {MODEL_LABEL[r.st]}
+                              </span>
+                            )}
+                            <span className="admin-sub">
+                              {by} · {kst(c.requested_at).join(' ')}
+                              {c.seen_at ? ' · 확인됨' : ''}
+                            </span>
+                            <span className="admin-arrow">
+                              {r ? '분석 결과' : '연결된 판정 없음'}
+                            </span>
+                          </button>
+                          {c.completed_at ? (
+                            <p className="admin-sub">
+                              완료 ·{' '}
+                              {(c.completed_by && look.users[c.completed_by]) ||
+                                '관리자'}{' '}
+                              · {kst(c.completed_at).join(' ')}
+                            </p>
+                          ) : (
+                            <button
+                              type="button"
+                              className="admin-inline"
+                              onClick={() => completeCall(c)}
+                            >
+                              완료
+                            </button>
+                          )}
+                        </div>
+                      )
+                    })
+                  ) : (
+                    <div className="admin-empty">
+                      선택한 범위의 관리자 호출이 없습니다.
+                    </div>
+                  )}
+                </div>
+              </section>
+            </div>
+            <Quality
+              key={`${line}-${proc}-${worker}-${start}-${end}`}
+              rows={rows.map(asRow)}
+              line={line}
+              proc={proc}
+              allows={allows}
+              available
+            />
+          </div>
+        </div>
+      </div>
+      <NoticeToast notice={notice} onClose={() => setNotice('')} />
+    </div>
+  )
 }
