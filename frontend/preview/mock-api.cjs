@@ -725,6 +725,10 @@ http
             })
           const raw = String((await r.json()).text || '').trim()
           const text = isPromptEcho(raw) ? '' : raw
+          // 시험용 로그: 녹음 크기·형식과 모델 원문 (키·계정은 찍지 않는다)
+          console.log(
+            `[stt] ${audio.length} bytes ${mime} ${filename} -> raw=${JSON.stringify(raw)}${text ? '' : ' (되울림/무음으로 비움)'}`,
+          )
           return send(200, { text, model: STT_MODEL })
         } catch (e) {
           return send(502, {
