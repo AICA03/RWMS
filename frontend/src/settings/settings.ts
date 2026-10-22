@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
-export type Language = 'ko' | 'en' | 'vi' | 'zh'
+export type Language = 'ko' | 'en' | 'id' | 'th' | 'km' | 'si'
 export type JudgeBasis = 'model' | 'final'
 export type Settings = {
   /** 화면 테마. 다크가 기본 */
@@ -24,12 +24,16 @@ export const DEFAULT_SETTINGS: Settings = {
   handoffPopup: true,
   judgeBasis: 'model',
 }
+// 현장 작업자 구성에 맞춘 목록 (10-22 사용자 확정): 영어·인도네시아·태국·캄보디아(크메르)·스리랑카(싱할라)
 export const LANGUAGE_LABEL: Record<Language, string> = {
   ko: '한국어',
   en: 'English',
-  vi: 'Tiếng Việt',
-  zh: '中文',
+  id: 'Bahasa Indonesia',
+  th: 'ไทย',
+  km: 'ខ្មែរ',
+  si: 'සිංහල',
 }
+export const LANGUAGES = Object.keys(LANGUAGE_LABEL) as Language[]
 const KEY = 'fp-settings'
 
 function read(): Settings {
@@ -39,9 +43,7 @@ function read(): Settings {
     const v = JSON.parse(raw) as Partial<Settings>
     return {
       theme: v.theme === 'light' ? 'light' : 'dark',
-      language: (['ko', 'en', 'vi', 'zh'] as Language[]).includes(
-        v.language as Language,
-      )
+      language: LANGUAGES.includes(v.language as Language)
         ? (v.language as Language)
         : 'ko',
       sound: v.sound !== false,

@@ -13,6 +13,9 @@ import {
 } from '../settings/settings'
 import './SettingsPanel.css'
 
+/** 판정 기준 항목 표시 여부 — 10-22 사용자 요청으로 숨김. 필요하면 true 로 */
+const SHOW_JUDGE_BASIS = false
+
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
 
@@ -183,18 +186,21 @@ export function SettingsPanel({
             />
           </Row>
 
-          <Row
-            title="이전 근무 요약 팝업"
-            hint="로그인할 때 자동으로 띄웁니다. 팝업의 「오늘 하루 보지 않기」는 그날만 가립니다"
-          >
-            <Switch
-              checked={settings.handoffPopup}
-              label="이전 근무 요약 팝업"
-              onChange={(handoffPopup) => updateSettings({ handoffPopup })}
-            />
-          </Row>
+          {!manager && (
+            <Row
+              title="이전 근무 요약 팝업"
+              hint="로그인할 때 자동으로 띄웁니다. 팝업의 「오늘 하루 보지 않기」는 그날만 가립니다"
+            >
+              <Switch
+                checked={settings.handoffPopup}
+                label="이전 근무 요약 팝업"
+                onChange={(handoffPopup) => updateSettings({ handoffPopup })}
+              />
+            </Row>
+          )}
 
-          {manager && (
+          {/* 설정값(judgeBasis)은 settings.ts 에 남아 있고 기본 '모델 판정' */}
+          {SHOW_JUDGE_BASIS && manager && (
             <Row
               title="판정 기준"
               hint="관리자 통계 화면의 집계 기준입니다. 서버 통계는 모델 판정 기준입니다"
