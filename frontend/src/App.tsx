@@ -35,9 +35,11 @@ function Home() {
   const { user } = useSession()
   return <Navigate to={user ? homePath(user) : '/login'} replace />
 }
-// 선언형 React 로 전환이 끝난 경로. 다음 화면을 옮길 때 여기에 추가한다 (전환 순서: 분석 결과 → 판정 이력 → 관리자 통계 → …)
-// /dashboard 는 관리자 통계만 옮겼으므로 작업자 통계는 아직 최종 HTML 화면이다.
+// 실제 모드에서 React 가 맡는 경로. 7개 화면 전환이 끝났고(10-22), '/'·'/login' 도 React 가 맡아야
+// 로그인된 채 /login 을 열었을 때 최종 HTML 화면이 아니라 홈으로 보낸다 (10-22: 빈 데이터로 HTML 이 깨지던 문제).
 const reactPaths = [
+  '/',
+  '/login',
   '/dashboard',
   '/result',
   '/history',
