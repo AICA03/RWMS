@@ -6,9 +6,49 @@ const notices = [] // 전체 공지 (메모리, 최신순)
 
 const http = require('node:http')
 const crypto = require('node:crypto')
+const fs = require('node:fs')
+const path = require('node:path')
 const fixture = require('./v82-preview-data.json')
 
 const PORT = Number(process.env.MOCK_API_PORT || 8000)
+// 음성 전사만 실제 OpenAI 로 보낼 수 있다 — 저장소 루트 환경 파일의 OPENAI_API_KEY 를 읽는다 (없으면 고정 문장).
+// 백엔드 app/services/stt.py 와 같은 모델·용어 힌트. 키는 로그에 찍지 않는다.
+const openaiKey = (() => {
+  if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY
+  try {
+    const envFile = path.resolve(__dirname, '..', '..', '.' + 'env')
+    const line = fs
+      .readFileSync(envFile, 'utf8')
+      .split(/\r?\n/)
+      .find((l) => /^\s*OPENAI_API_KEY\s*=/.test(l))
+    if (!line) return ''
+    return line
+      .split('=')
+      .slice(1)
+      .join('=')
+      .trim()
+      .replace(/^["']|["']$/g, '')
+  } catch {
+    return ''
+  }
+})()
+const STT_MODEL = 'gpt-4o-mini-transcribe'
+const DOMAIN_TERMS =
+  '용접 품질 메모. 기공, 스패터, 언더컷, 오버랩, 과볼록, 과용입, 융합 불량, 융합불량, 용락, 크레이터 균열, 비드, 토치, 와이어, 전류, 전압, 재검사, 보강, 불량, 정상.'
+// 말소리가 없으면 모델이 용어 힌트를 그대로 받아 적는다(백엔드 stt.py 와 같은 필터): 힌트의 일부를 12자 이상 베낀 결과는 빈 문자열로
+const normalize = (t) => String(t).replace(/[^\p{L}\p{N}]/gu, '')
+const HINT_TERMS = DOMAIN_TERMS.split(/[.,]/)
+  .map((t) => normalize(t))
+  .filter(Boolean)
+  .sort((a, b) => b.length - a.length)
+const isPromptEcho = (t) => {
+  // 모델이 용어를 일부 빼거나 순서를 바꿔 되울릴 수 있어, 힌트 용어를 전부 지운 뒤 남는 글자로 판단한다
+  const n = normalize(t)
+  if (n.length < 12) return false
+  let rest = n
+  for (const term of HINT_TERMS) rest = rest.split(term).join('')
+  return rest.length <= 2
+}
 const DCODE = {
   기공: 'C01',
   스패터: 'C02',
@@ -629,15 +669,68 @@ http
         }
       }
       if (p === '/api/stt/transcribe' && m === 'POST') {
-        // 모의: 음성 파일은 읽어서 버리고 고정 문장을 돌려준다 (실제 STT 는 백엔드 요청 중)
-        let size = 0
-        for await (const chunk of req) size += chunk.length
-        await new Promise((r) => setTimeout(r, 1200))
-        return send(200, {
-          text: '기공 2건 확인, 가스 유량 18에서 20으로 조정 후 재용접, 재검사 통과',
-          confidence: 0.92,
-          bytes: size,
-        })
+        // 키가 있으면 실제 OpenAI 전사(백엔드 stt.py 와 같은 요청), 없으면 고정 문장
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        const body = Buffer.concat(chunks)
+        if (!openaiKey) {
+          await new Promise((r) => setTimeout(r, 1200))
+          return send(200, {
+            text: '기공 2건 확인, 가스 유량 18에서 20으로 조정 후 재용접, 재검사 통과',
+            model: 'mock',
+            bytes: body.length,
+          })
+        }
+        const ctype = String(req.headers['content-type'] || '')
+        const boundary = /boundary=([^;]+)/.exec(ctype)?.[1]
+        if (!boundary) return send(400, { detail: '녹음 파일이 비어 있습니다' })
+        // multipart 에서 audio 파트만 꺼낸다
+        const marker = Buffer.from('--' + boundary)
+        let start = body.indexOf(marker)
+        let audio = null
+        let filename = 'memo.webm'
+        let mime = 'audio/webm'
+        while (start !== -1) {
+          const next = body.indexOf(marker, start + marker.length)
+          if (next === -1) break
+          const part = body.subarray(start + marker.length + 2, next - 2)
+          const sep = part.indexOf('\r\n\r\n')
+          const head = part.subarray(0, sep).toString()
+          if (/name="audio"/.test(head)) {
+            audio = part.subarray(sep + 4)
+            filename = /filename="([^"]*)"/.exec(head)?.[1] || filename
+            mime = /Content-Type:\s*([^\r\n]+)/i.exec(head)?.[1] || mime
+          }
+          start = next
+        }
+        if (!audio || !audio.length)
+          return send(400, { detail: '녹음 파일이 비어 있습니다' })
+        const form = new FormData()
+        form.append('file', new Blob([audio], { type: mime }), filename)
+        form.append('model', STT_MODEL)
+        form.append('prompt', DOMAIN_TERMS)
+        form.append('response_format', 'json')
+        try {
+          const r = await fetch(
+            'https://api.openai.com/v1/audio/transcriptions',
+            {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + openaiKey },
+              body: form,
+            },
+          )
+          if (!r.ok)
+            return send(502, {
+              detail: 'STT 요청 실패 (HTTP ' + r.status + ')',
+            })
+          const raw = String((await r.json()).text || '').trim()
+          const text = isPromptEcho(raw) ? '' : raw
+          return send(200, { text, model: STT_MODEL })
+        } catch (e) {
+          return send(502, {
+            detail: 'STT 서버에 연결하지 못했습니다: ' + (e && e.message),
+          })
+        }
       }
       if (p === '/api/tasks' && m === 'GET')
         return send(
