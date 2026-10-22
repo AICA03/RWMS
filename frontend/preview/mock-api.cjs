@@ -2,7 +2,7 @@
 // 실제 FastAPI 를 띄울 수 없을 때 v82-preview-data.json 의 171건을 backend/app/schemas 모양으로 돌려준다.
 // 실행: node preview/mock-api.cjs  → http://127.0.0.1:8000 (npm run dev 의 /api 프록시 기본 대상)
 // 저장·호출 변경은 서버 메모리에만 남고 재시작하면 초기화된다. 실제 서버·DB 검증을 대신하지 않는다.
-let notice = null // 전체 공지 (메모리)
+const notices = [] // 전체 공지 (메모리, 최신순)
 
 const http = require('node:http')
 const crypto = require('node:crypto')
@@ -325,35 +325,50 @@ http
         passwords.set(login_id, password)
         return send(201, u)
       }
-      if (p === '/api/notice') {
-        // 전체 공지(요청 중 · API_REQUESTS.md 8절). 하나만 두고, 빈 내용이면 내린다
-        if (m === 'GET') {
-          if (!notice) {
+      if (p.startsWith('/api/notices')) {
+        // 전체 공지(요청 중 · API_REQUESTS.md 8절). 게시 기간이 지나거나 내리면 끝나고 목록에 남는다
+        const now = Date.now()
+        const active = (n) =>
+          !n.closed_at && (!n.ends_at || new Date(n.ends_at).getTime() > now)
+        if (p === '/api/notices/current' && m === 'GET') {
+          const cur = notices.find(active)
+          if (!cur) {
             res.writeHead(204)
             return res.end()
           }
-          return send(200, notice)
+          return send(200, cur)
         }
-        if (m === 'PUT') {
-          if (me.role !== 'MANAGER')
-            return send(403, { detail: '전체 공지는 관리자만 쓸 수 있습니다' })
-          const { content } = await readBody()
+        if (p === '/api/notices' && m === 'GET') return send(200, notices)
+        if (me.role !== 'MANAGER')
+          return send(403, { detail: '전체 공지는 관리자만 쓸 수 있습니다' })
+        if (p === '/api/notices' && m === 'POST') {
+          const { content, ends_at } = await readBody()
           const text = String(content ?? '').trim()
-          if (text.length > 500)
-            return send(422, { detail: '공지는 500자 이하로 적어 주세요' })
-          if (!text) {
-            notice = null
-            res.writeHead(204)
-            return res.end()
-          }
-          notice = {
-            notice_id: (notice?.notice_id ?? 0) + 1,
+          if (!text || text.length > 500)
+            return send(422, { detail: '공지는 1~500자로 적어 주세요' })
+          if (ends_at != null && !(new Date(ends_at).getTime() > now))
+            return send(422, { detail: '게시 종료 시각은 지금 이후여야 합니다' })
+          const stamp = new Date(now).toISOString()
+          notices.filter(active).forEach((n) => (n.closed_at = stamp))
+          const n = {
+            notice_id: notices.length + 1,
             content: text,
-            updated_by: me.user_id,
-            updated_by_name: me.name,
-            updated_at: new Date().toISOString(),
+            created_by: me.user_id,
+            created_by_name: me.name,
+            created_at: stamp,
+            ends_at: ends_at ? new Date(ends_at).toISOString() : null,
+            closed_at: null,
           }
-          return send(200, notice)
+          notices.unshift(n)
+          return send(201, n)
+        }
+        const closeId = /^\/api\/notices\/(\d+)\/close$/.exec(p)
+        if (closeId && m === 'PATCH') {
+          const n = notices.find((x) => x.notice_id === Number(closeId[1]))
+          if (!n) return send(404, { detail: '공지를 찾을 수 없습니다' })
+          if (!active(n)) return send(409, { detail: '이미 내려간 공지입니다' })
+          n.closed_at = new Date(now).toISOString()
+          return send(200, n)
         }
       }
       if (p === '/api/users/me' && m === 'PATCH') {

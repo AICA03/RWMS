@@ -10,6 +10,7 @@ import { TaskPanel } from '../pages/TaskPanel'
 import { useTaskFeed } from '../pages/taskFeed'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { HandoffSummary } from '../components/HandoffSummary'
+import { NoticeBanner } from '../components/NoticeBanner'
 
 export default function AppLayout() {
   const { user } = useSession(),
@@ -246,6 +247,7 @@ export default function AppLayout() {
           </header>
           {error && <p role="alert">{error}</p>}
           <main className="workspace">
+            {user && !isPreview() && !manager && <NoticeBanner />}
             <div className="back-row">
               <button
                 className="back-button"
