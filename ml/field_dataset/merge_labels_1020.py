@@ -80,6 +80,18 @@ for key, (lab_v, note) in OVERRIDES.items():
         m["memo"] = note + ((" | " + m["memo"]) if m["memo"] else "")
         m["source"] += "|지시반영(10-21)"
 
+# ── 후속 추가 (10-22) ──
+# IMG_4938: 폰에서 삭제됐던 main-13 의 5번째 컷 원본을 성우에게 받아 추가(id 844 —
+# 패키지 id 를 밀지 않으려고 뒤에 붙임). 라벨 정상(사용자), 박스는 s480_seed7 2안 중
+# A(conf 0.739)를 사용자 선택(10-22), 크롭은 A 기준 파생. items.js·large/thumbs 0844 생성됨.
+EXTRA_ROWS = [{
+    "package": "labeling_iphone13pro_sungwoo_1020", "id": 844, "file": "IMG_4938.JPG",
+    "label": "정상", "label2": "", "memo": "후속 추가(10-22) — 결번 복구, 박스 A안 사용자 승인",
+    "boxes": "[[0.3, 0.4284, 0.4555, 0.1066]]", "crop": "[0.2892, 0.2039, 0.4771, 0.4771]",
+    "labeler": "김대호", "source": "후속추가(10-22)"}]
+for rec in EXTRA_ROWS:
+    merged[(rec["package"], rec["id"])] = rec
+
 missing = {p: [i for i in pkg_items[p] if (p, i) not in merged] for p in PACKAGES}
 model_rows = [r for r in merged.values() if r["labeler"].startswith(MODEL_TAG)]
 empty_label = [r for r in merged.values() if not r["label"]]

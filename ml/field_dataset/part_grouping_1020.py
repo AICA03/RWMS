@@ -118,6 +118,9 @@ for pkg, folder, mode, scrap_max, in_pool, code in SOURCES:
     for p in seq:
         if (pkg, p["id"]) in PENDING_INCLUDE:
             p["label"] = "(포함 가정)"   # 실사용으로 집계되게 — merged_labels 는 건드리지 않음
+    # 후속 추가 컷(id 844 = IMG_4938)이 촬영 시각 자리로 들어가도록 시간순 정렬
+    # (그 외에는 id 순 = 시간순이라 영향 없음)
+    seq.sort(key=lambda p: (p["t"], p["id"]))
     bad_order = sum(1 for a, b in zip(seq, seq[1:]) if b["t"] < a["t"])
     if bad_order:
         print("⚠️ %s: id 순서와 시각 역전 %d곳" % (pkg, bad_order))
