@@ -22,6 +22,30 @@
   word-break: keep-all;
   padding: 26px;
 }
+/* 전체 공지 — 팝업 맨 위 */
+.ho-notice {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--hold-border);
+  border-radius: 8px;
+  background: var(--hold-bg);
+  color: var(--ink);
+}
+.ho-notice strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--hold-text);
+}
+.ho-notice p {
+  margin: 0;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.ho-notice small {
+  display: block;
+  margin-top: 8px;
+  color: var(--secondary);
+}
 .ho-head {
   display: flex;
   justify-content: space-between;

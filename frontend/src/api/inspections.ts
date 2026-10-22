@@ -248,6 +248,26 @@ export const listUserNames = (signal: AbortSignal) =>
   )
 
 /** 내 계정 설정 저장(요청 중 · frontend/API_REQUESTS.md 7절). 지금은 언어만. 서버에 없으면 404/405 */
+// ── 전체 공지 (요청 중 · frontend/API_REQUESTS.md 8절). 관리자가 쓰고 작업자 이전 근무 요약 팝업 맨 위에 보인다. 하나만 둔다.
+export type NoticeOut = {
+  notice_id: number
+  content: string
+  updated_by: number
+  updated_by_name?: string
+  updated_at: string
+}
+/** 현재 공지. 없으면 null (서버가 204). 로그인한 누구나 */
+export const getNotice = (signal?: AbortSignal) =>
+  apiRequest<NoticeOut | undefined>('/api/notice', { signal }).then(
+    (n) => n ?? null,
+  )
+/** 관리자. 빈 문자열이면 공지를 내린다 */
+export const saveNotice = (content: string) =>
+  apiRequest<NoticeOut | undefined>('/api/notice', {
+    method: 'PUT',
+    body: JSON.stringify({ content }),
+  }).then((n) => n ?? null)
+
 export const updateMe = (input: { language: string }) =>
   apiRequest<unknown>('/api/users/me', {
     method: 'PATCH',

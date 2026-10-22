@@ -9,14 +9,18 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
+  getNotice,
+  isUnsupported,
   listCalls,
   listInspections,
   listProcesses,
   listUsers,
   markCallCompleted,
   markCallSeen,
+  saveNotice,
   type CallOut,
   type InspectionOut,
+  type NoticeOut,
   type ProcessOut,
   type UserOut,
 } from '../api/inspections'
@@ -289,6 +293,7 @@ export default function OpsPage() {
   return (
     <section id="viewOperations" className="mvp3-view is-on ops">
       <h1>운영 관리</h1>
+      <NoticeEditor />
       <p className="mentor-muted">
         미처리 호출과 판정 변경 이력은 서버 기록입니다. 오류·사용 기록 수집과
         외부 푸시는 서버 연결 전입니다.
@@ -352,5 +357,109 @@ function Table({
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** 전체 공지 — 작업자 이전 근무 요약 팝업 맨 위에 보인다 (API_REQUESTS.md 8절, 서버에 없으면 안내만) */
+function NoticeEditor() {
+  const [current, setCurrent] = useState<NoticeOut | null | undefined>(
+    undefined,
+  )
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [unsupported, setUnsupported] = useState(false)
+  useEffect(() => {
+    const c = new AbortController()
+    getNotice(c.signal)
+      .then((n) => {
+        setCurrent(n)
+        setText(n?.content ?? '')
+      })
+      .catch((e) => {
+        if (c.signal.aborted) return
+        setCurrent(null)
+        if (isUnsupported(e)) setUnsupported(true)
+        else
+          setMsg(e instanceof Error ? e.message : '공지를 불러오지 못했습니다.')
+      })
+    return () => c.abort()
+  }, [])
+  async function save(content: string) {
+    setBusy(true)
+    setMsg('')
+    try {
+      const n = await saveNotice(content)
+      setCurrent(n)
+      setText(n?.content ?? '')
+      setMsg(
+        n
+          ? '공지를 올렸습니다. 작업자가 다음 로그인 때 요약 팝업 맨 위에서 봅니다.'
+          : '공지를 내렸습니다.',
+      )
+    } catch (e) {
+      setMsg(
+        isUnsupported(e)
+          ? '서버에 아직 없는 기능입니다 (전체 공지 API 요청 중).'
+          : e instanceof Error
+            ? e.message
+            : '공지를 저장하지 못했습니다.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  const dirty = text.trim() !== (current?.content ?? '')
+  return (
+    <section className="ops-notice" aria-labelledby="opsNoticeTitle">
+      <div className="ops-notice-head">
+        <h2 id="opsNoticeTitle">전체 공지</h2>
+        <span className="mentor-muted">
+          {current
+            ? `게시 중 · ${current.updated_by_name ?? '#' + current.updated_by} · ${kst(current.updated_at).join(' ')}`
+            : current === undefined
+              ? '불러오는 중'
+              : unsupported
+                ? '서버 반영 전 (API 요청 중)'
+                : '게시된 공지 없음'}
+        </span>
+      </div>
+      <p className="mentor-muted">
+        작업자가 로그인할 때 뜨는 이전 근무 요약 팝업 맨 위에 보입니다. 500자
+        이하.
+      </p>
+      <textarea
+        aria-label="전체 공지 내용"
+        value={text}
+        maxLength={500}
+        rows={3}
+        placeholder="예) 10/23 A라인 2공정 와이어 교체 예정 — 오전 작업 전 토치 점검 바랍니다."
+        onChange={(e) => setText(e.target.value)}
+        disabled={busy || current === undefined}
+      />
+      <div className="ops-notice-foot">
+        <span className="mentor-muted">{text.length} / 500</span>
+        <div className="ops-notice-actions">
+          {current && (
+            <button type="button" disabled={busy} onClick={() => void save('')}>
+              공지 내리기
+            </button>
+          )}
+          <button
+            type="button"
+            className="primary"
+            disabled={busy || !dirty || !text.trim()}
+            onClick={() => void save(text)}
+          >
+            {current ? '공지 수정' : '공지 올리기'}
+          </button>
+        </div>
+      </div>
+      {msg && (
+        <p className="mentor-muted" role="status">
+          {msg}
+        </p>
+      )}
+    </section>
   )
 }

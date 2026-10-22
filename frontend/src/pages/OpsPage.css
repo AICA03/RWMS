@@ -54,3 +54,55 @@
 .mentor-table th {
   color: var(--muted);
 }
+
+/* 전체 공지 입력 칸 */
+.ops-notice {
+  margin: 18px 0 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.ops-notice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.ops-notice h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.ops-notice textarea {
+  width: 100%;
+  min-height: 84px;
+  margin-top: 8px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+.ops-notice-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.ops-notice-actions {
+  display: flex;
+  gap: 8px;
+}
+.ops-notice button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.ops-notice button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

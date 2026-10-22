@@ -3,7 +3,9 @@
 // 데이터는 상단 알림과 같은 useTaskFeed 의 판정 목록(담당 공정 범위)이다.
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { getNotice, type NoticeOut } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
+import { kst } from '../pages/result-model'
 import { useSettings } from '../settings/settings'
 import type { Record_ } from '../pages/result-model'
 import './HandoffSummary.css'
@@ -56,6 +58,16 @@ export function HandoffSummary({
     }
   }, [])
   const show = open && ready
+  // 전체 공지(관리자가 운영 관리에서 씀). 서버에 없으면(404) 조용히 생략
+  const [notice, setNotice] = useState<NoticeOut | null>(null)
+  useEffect(() => {
+    if (!show) return
+    const c = new AbortController()
+    getNotice(c.signal)
+      .then((n) => setNotice(n))
+      .catch(() => {})
+    return () => c.abort()
+  }, [show])
 
   useEffect(() => {
     const d = dialog.current
@@ -107,6 +119,16 @@ export function HandoffSummary({
       onCancel={close}
     >
       <div className="ho-body">
+        {notice && (
+          <section className="ho-notice" aria-label="전체 공지">
+            <strong>전체 공지</strong>
+            <p>{notice.content}</p>
+            <small>
+              {notice.updated_by_name ?? '관리자'} ·{' '}
+              {kst(notice.updated_at).join(' ')}
+            </small>
+          </section>
+        )}
         <header className="ho-head">
           <div>
             <h2 id="handoffTitle">이전 근무 요약</h2>
