@@ -72,6 +72,9 @@ OVERRIDES = {
         "정상", "부품 전체 컷 — 라벨러 간 불일치를 포함으로 통일 (10-22 사용자: 정상)"),
     ("labeling_iphone13pro_sungwoo_1020", 781): (
         "정상", "부품 전체 컷 — 라벨러 간 불일치를 포함으로 통일 (10-22 사용자: 정상)"),
+    # 빈 라벨 1건 — 사용자가 현장에서 직접 확인(10-22): 편용접 확정
+    ("labeling_galaxy_s25_gs_1020", 6): (
+        "편용접", "현장 확인으로 확정 (10-22 사용자)"),
 }
 for key, (lab_v, note) in OVERRIDES.items():
     if key in merged:
