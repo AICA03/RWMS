@@ -30,14 +30,19 @@ ROOT = r"C:\data\field_20261020"
 SPLIT_GAP = 15      # 1차 분할 간격(초) — 2차와 동일
 TIGHT_GAP = 10      # '확정' 판정에 허용하는 그룹 내부 최대 간격(초) — 2차와 동일
 
-# (패키지, 원본 폴더, 시각 출처, 폐기장 마지막 id, 분할 풀 여부, part_no 접두사)
+# (패키지, 시각 출처, 폐기장 마지막 id, 분할 풀 여부, part_no 접두사)
 # 접두사는 패키지마다 달라야 한다 — 본/보류가 같은 "iphone13pro-N"을 쓰면 분할 때 충돌.
+# 원본 폴더는 10-22 재구성(보류를 메인에 병합 · 폐기장 분리)으로 패키지와 1:1 이 아니라
+# 파일명 인덱스로 찾는다. 패키지 ↔ 사진 대응의 정본은 merged_labels 의 (package, id, file).
 SOURCES = [
-    ("labeling_iphone13pro_sungwoo_1020",       "iphone_13pro_sw",  "exif", None, True,  "iphone13pro"),
-    ("labeling_iphone13pro_sungwoo_boryu_1020", "보류 사진 성우",     "exif", 24,   True,  "iphone13pro_br"),
-    ("labeling_galaxy_s25_gs_1020",             "galaxy_s25_gs",    "name", None, False, "galaxy"),
-    ("labeling_galaxy_s25_gs_boryu_1020",       "보류 사진 갤럭시",   "name", 33,   False, "galaxy_br"),
+    ("labeling_iphone13pro_sungwoo_1020",       "exif", None, True,  "iphone13pro"),
+    ("labeling_iphone13pro_sungwoo_boryu_1020", "exif", 24,   True,  "iphone13pro_br"),
+    ("labeling_galaxy_s25_gs_1020",             "name", None, False, "galaxy"),
+    ("labeling_galaxy_s25_gs_boryu_1020",       "name", 33,   False, "galaxy_br"),
 ]
+ORIG_DIRS = ("iphone_13pro_sw", "galaxy_s25_gs", "폐기장")
+FILE_INDEX = {f: os.path.join(ROOT, d, f) for d in ORIG_DIRS
+              for f in os.listdir(os.path.join(ROOT, d))}
 NOT_USABLE = ("라벨", "삭제 요망", "비드가 아닌 것")   # 샘플로 세지 않는 라벨
 
 # ── 수동 보정 (10-21 사용자 검수) ──
@@ -81,10 +86,10 @@ FORCE_SPLIT = {"labeling_iphone13pro_sungwoo_1020": [(663, 668)],   # 117 → 65
                    (193,),   # br-26 → #193(25 뒷조각과 병합) · 194~200
                ]}
 
-def phototime(folder, fname, mode):
+def phototime(fname, mode):
     if mode == "name":
         return datetime.strptime(os.path.splitext(fname)[0][:15], "%Y%m%d_%H%M%S")
-    ex = Image.open(os.path.join(ROOT, folder, fname))._getexif()
+    ex = Image.open(FILE_INDEX[fname])._getexif()
     return datetime.strptime(ex.get(36867) or ex.get(306), "%Y:%m:%d %H:%M:%S")
 
 def usable(p):
@@ -126,10 +131,10 @@ w = csv.writer(f)
 w.writerow(["package", "origin", "분할풀", "part_no", "판정", "사유", "실사용_장수",
             "사진_id(전체)", "실사용_id", "라벨요약", "시작시각", "내부최대간격_s", "앞경계_s", "뒤경계_s"])
 
-for pkg, folder, mode, scrap_max, in_pool, code in SOURCES:
+for pkg, mode, scrap_max, in_pool, code in SOURCES:
     rows = sorted((r for r in all_rows if r["package"] == pkg), key=lambda r: int(r["id"]))
     seq = [{"id": int(r["id"]), "file": r["file"], "label": r["label"],
-            "t": phototime(folder, r["file"], mode)} for r in rows]
+            "t": phototime(r["file"], mode)} for r in rows]
     for p in seq:
         if (pkg, p["id"]) in PENDING_INCLUDE:
             p["label"] = "(포함 가정)"   # 실사용으로 집계되게 — merged_labels 는 건드리지 않음
