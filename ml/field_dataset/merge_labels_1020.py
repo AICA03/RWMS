@@ -81,15 +81,16 @@ for key, (lab_v, note) in OVERRIDES.items():
         m["source"] += "|지시반영(10-21)"
 
 # ── 복수 라벨 주/보조 정렬 (10-22) ──
-# 공존 결함은 주 라벨 = 더 중대한 결함(10-22 논의). 심각도 순서는 아래 제안값이며
-# 사용자 확인 대기 — 바뀌면 이 리스트만 고치고 재실행한다.
-# 3중 결함은 도구 슬롯이 2개라 메모란에 "+클래스" 로 남기는 관행(#425 "크크"가 사례).
-SEVERITY = ["용락", "작업 누락", "편용접", "크레이터 크랙", "기공", "과볼록", "정상"]
-_rank = {c: i for i, c in enumerate(SEVERITY)}
+# 공존 결함의 주 라벨 = **더 희귀한 클래스** (10-22 사용자 확정 — 주 라벨은 단일 라벨
+# 학습의 귀속 클래스이므로 희귀 클래스의 학습 신호를 지킨다. 심각도 정보는 보조 라벨이
+# 보존). 상위 3개끼리는 공존 사례가 없어 순서 영향 없음(동률은 심각도로).
+# 3중 결함은 도구 슬롯이 2개라 메모란에 셋째 클래스를 남긴다(#425 사례).
+PRIORITY = ["용락", "편용접", "작업 누락", "과볼록", "크레이터 크랙", "기공", "정상"]
+_rank = {c: i for i, c in enumerate(PRIORITY)}
 swapped = []
 for r in merged.values():
-    if r["label2"] == r["label"] or r["label2"] == "삭제 요망":
-        r["label2"] = ""        # 무의미한 보조 라벨(주와 동일·삭제) 정리
+    if r["label2"] and (r["label2"] == r["label"] or r["label"] == "삭제 요망"):
+        r["label2"] = ""        # 무의미한 보조 라벨(주와 동일 · 삭제 행의 보조) 정리
         r["source"] += "|보조정리(10-22)"
         continue
     if r["label2"] and r["label"] in _rank and r["label2"] in _rank \
@@ -97,6 +98,13 @@ for r in merged.values():
         r["label"], r["label2"] = r["label2"], r["label"]
         r["source"] += "|주보조정렬(10-22)"
         swapped.append((r["package"], r["id"]))
+
+# 3중 결함 정리 (10-22 사용자): #425 = 과볼록(주) / 크레이터 크랙(보조) / 기공(메모)
+_k = ("labeling_iphone13pro_sungwoo_1020", 425)
+if _k in merged:
+    merged[_k]["label"], merged[_k]["label2"] = "과볼록", "크레이터 크랙"
+    merged[_k]["memo"] = "3중 결함 — 셋째: 기공 (10-22 사용자 정렬 · 원 메모 '크크')"
+    merged[_k]["source"] += "|지시반영(10-22)"
 
 # ── 후속 추가 (10-22) ──
 # IMG_4938: 폰에서 삭제됐던 main-13 의 5번째 컷 원본을 성우에게 받아 추가(id 844 —
