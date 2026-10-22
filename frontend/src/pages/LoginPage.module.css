@@ -47,7 +47,7 @@
   border: 0;
   border-radius: 6px;
   background: var(--primary);
-  color: var(--bg);
+  color: var(--on-primary);
   font-weight: 700;
 }
 .submit:hover {

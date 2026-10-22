@@ -323,6 +323,14 @@ http
         passwords.set(login_id, password)
         return send(201, u)
       }
+      if (p === '/api/users/me' && m === 'PATCH') {
+        // 내 계정 설정(요청 중 · API_REQUESTS.md 7절). 지금은 언어만 받아 둔다
+        const { language } = await readBody()
+        if (!['ko', 'en', 'vi', 'zh'].includes(language))
+          return send(422, { detail: '지원하지 않는 언어입니다' })
+        me.language = language
+        return send(200, me)
+      }
       const upd =
         p.startsWith('/api/users/') && m === 'PATCH'
           ? users.find((u) => String(u.user_id) === p.split('/')[3])

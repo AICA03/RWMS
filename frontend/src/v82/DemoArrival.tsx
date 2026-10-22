@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { playAlert } from '../settings/alertSound'
 import { useNavigate } from 'react-router'
 import { useSession } from '../auth/session'
 import { usePreview } from './PreviewContext'
@@ -11,8 +12,7 @@ export function DemoArrival() {
     navigate = useNavigate(),
     [arrived, setArrived] = useState<Row | null>(null),
     [message, setMessage] = useState(''),
-    counter = useRef(0),
-    audio = useRef<AudioContext | null>(null)
+    counter = useRef(0)
   const account = preview.data?.users.find((u) => u.no === user?.login_id)
   if (!isPreview() || !preview.data || !account || account.role === 'admin')
     return null
@@ -67,28 +67,7 @@ export function DemoArrival() {
       )
       return
     }
-    try {
-      audio.current ??= new AudioContext()
-      const ac = audio.current
-      void ac.resume()
-      for (const off of st === 'ok' ? [0] : [0, 0.22]) {
-        const o = ac.createOscillator(),
-          g = ac.createGain(),
-          t = ac.currentTime + off
-        o.type = st === 'ok' ? 'sine' : 'square'
-        o.frequency.value = st === 'ok' ? 660 : 880
-        g.gain.setValueAtTime(0.0001, t)
-        g.gain.exponentialRampToValueAtTime(st === 'ok' ? 0.12 : 0.2, t + 0.02)
-        g.gain.exponentialRampToValueAtTime(
-          0.0001,
-          t + (st === 'ok' ? 0.35 : 0.15),
-        )
-        o.connect(g)
-        g.connect(ac.destination)
-        o.start(t)
-        o.stop(t + 0.4)
-      }
-    } catch {}
+    playAlert(st === 'ok' ? 'ok' : 'alert')
     if (st !== 'ok') setArrived(record)
   }
   return (

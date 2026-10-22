@@ -1,0 +1,90 @@
+// 사용자 설정(상단 바 톱니바퀴). 이 브라우저(localStorage)에 저장하고, 화면은 useSettings() 로 읽는다.
+// 서버에 저장하는 값은 아직 없다 — 언어만 PATCH /api/users/me 로 보내 본다(frontend/API_REQUESTS.md 7절 요청).
+import { useSyncExternalStore } from 'react'
+
+export type Theme = 'dark' | 'light'
+export type Language = 'ko' | 'en' | 'vi' | 'zh'
+export type JudgeBasis = 'model' | 'final'
+export type Settings = {
+  /** 화면 테마. 다크가 기본 */
+  theme: Theme
+  /** 화면 언어. 지금은 선택값 저장만 하고 문구 전환은 하지 않는다 */
+  language: Language
+  /** 새 결과 도착·관리자 호출 알림음 */
+  sound: boolean
+  /** 로그인할 때 이전 근무 요약 팝업 자동 표시 */
+  handoffPopup: boolean
+  /** 관리자 통계 집계 기준 — 모델 판정(서버 통계와 같음) / 작업자 최종 판정 */
+  judgeBasis: JudgeBasis
+}
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'dark',
+  language: 'ko',
+  sound: true,
+  handoffPopup: true,
+  judgeBasis: 'model',
+}
+export const LANGUAGE_LABEL: Record<Language, string> = {
+  ko: '한국어',
+  en: 'English',
+  vi: 'Tiếng Việt',
+  zh: '中文',
+}
+const KEY = 'fp-settings'
+
+function read(): Settings {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return DEFAULT_SETTINGS
+    const v = JSON.parse(raw) as Partial<Settings>
+    return {
+      theme: v.theme === 'light' ? 'light' : 'dark',
+      language: (['ko', 'en', 'vi', 'zh'] as Language[]).includes(
+        v.language as Language,
+      )
+        ? (v.language as Language)
+        : 'ko',
+      sound: v.sound !== false,
+      handoffPopup: v.handoffPopup !== false,
+      judgeBasis: v.judgeBasis === 'final' ? 'final' : 'model',
+    }
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}
+
+let current: Settings = read()
+const listeners = new Set<() => void>()
+const subscribe = (fn: () => void) => {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
+}
+export const getSettings = () => current
+export function useSettings(): Settings {
+  return useSyncExternalStore(subscribe, getSettings, () => DEFAULT_SETTINGS)
+}
+export function updateSettings(patch: Partial<Settings>) {
+  current = { ...current, ...patch }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(current))
+  } catch {
+    /* 비공개 창 등 저장이 막혀도 이번 세션 동안은 적용된다 */
+  }
+  applyTheme(current.theme)
+  listeners.forEach((fn) => fn())
+}
+/** <html data-theme> 로 테마를 건다. index.html 의 인라인 스크립트가 첫 그리기 전에 같은 일을 한다 */
+export function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme
+}
+applyTheme(current.theme)
+
+// 다른 탭에서 바꾼 설정도 따라간다
+window.addEventListener('storage', (e) => {
+  if (e.key !== KEY) return
+  current = read()
+  applyTheme(current.theme)
+  listeners.forEach((fn) => fn())
+})

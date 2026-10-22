@@ -162,14 +162,14 @@ export function Defects({
                   x="32"
                   y={225 - n * 180}
                   textAnchor="end"
-                  fill="#b8c3d1"
+                  fill="var(--chart-tick)"
                   fontSize="12"
                 >
                   {(max * n).toFixed(1)}
                 </text>
                 <path
                   d={`M40 ${220 - n * 180} H${W - 5}`}
-                  stroke="#394657"
+                  stroke="var(--chart-grid)"
                   strokeDasharray="3 6"
                 />
               </g>
@@ -191,7 +191,7 @@ export function Defects({
                   >
                     <path
                       d={`M${x} 220 V${y}`}
-                      stroke="#39465b"
+                      stroke="var(--chart-neutral)"
                       strokeWidth="3"
                       strokeLinecap="round"
                     />
@@ -199,7 +199,7 @@ export function Defects({
                       cx={x}
                       cy={y}
                       r="7"
-                      fill={n ? '#ff8077' : '#39465b'}
+                      fill={n ? 'var(--ng)' : 'var(--chart-neutral)'}
                     />
                     <title>
                       {name} {n}건
@@ -209,13 +209,13 @@ export function Defects({
                     x={x}
                     y={y - 17}
                     textAnchor="middle"
-                    fill={n ? '#fff' : '#7d8797'}
+                    fill={n ? 'var(--ink-strong)' : 'var(--muted)'}
                     fontSize="16"
                     fontWeight="600"
                   >
                     {n}
                   </text>
-                  <text textAnchor="middle" fill="#e5e7eb" fontSize="14">
+                  <text textAnchor="middle" fill="var(--ink)" fontSize="14">
                     {parts.map((part, k) => (
                       <tspan key={k} x={x} y={245 + k * 19}>
                         {part}
@@ -269,7 +269,7 @@ export function Quality({
           </p>
         </div>
         <div className="admin-quality-legend">
-          <span style={{ color: '#e5e7eb' }}>정상</span>
+          <span style={{ color: 'var(--ink)' }}>정상</span>
           <span style={{ color: 'var(--hold)' }}>판단 보류</span>
           <span style={{ color: 'var(--ng)' }}>결함</span>
         </div>
@@ -374,7 +374,7 @@ export function Quality({
                                 {
                                   ng: 'var(--ng)',
                                   hold: 'var(--hold)',
-                                  ok: '#39465b',
+                                  ok: 'var(--chart-neutral)',
                                 }[k]
                               }
                             />

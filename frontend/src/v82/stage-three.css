@@ -60,7 +60,7 @@
 }
 .stage3 .s3-primary {
   background: var(--primary);
-  color: var(--bg);
+  color: var(--on-primary);
   border-color: var(--primary);
 }
 .stage3 .s3-primary:hover {

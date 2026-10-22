@@ -247,6 +247,13 @@ export const listUserNames = (signal: AbortSignal) =>
     { signal },
   )
 
+/** 내 계정 설정 저장(요청 중 · frontend/API_REQUESTS.md 7절). 지금은 언어만. 서버에 없으면 404/405 */
+export const updateMe = (input: { language: string }) =>
+  apiRequest<unknown>('/api/users/me', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+
 export type ReportKind =
   | 'quality'
   | 'performance'

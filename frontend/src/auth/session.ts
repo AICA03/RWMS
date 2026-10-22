@@ -88,6 +88,11 @@ export async function login(loginId: string, password: string) {
     }),
   )
   generation++
+  try {
+    sessionStorage.setItem('fp-just-logged-in', '1') // 이전 근무 요약 팝업이 한 번 읽고 지운다
+  } catch {
+    /* 무시 */
+  }
   publish({ phase: 'ready', user, message: '' })
   return user
 }

@@ -704,7 +704,7 @@
 .rs-btn {
   padding: 10px 24px;
   background: var(--ink);
-  color: var(--bg);
+  color: var(--on-primary);
   font-weight: 600;
 }
 .rs-judge.ro .rs-pick,
@@ -791,7 +791,7 @@
 .rs-st.done .rs-st-dot {
   background: var(--focus);
   border-color: var(--focus);
-  color: var(--bg);
+  color: var(--on-primary);
 }
 .rs-st.done.last .rs-st-dot {
   background: var(--ok);

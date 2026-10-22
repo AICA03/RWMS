@@ -23,6 +23,7 @@ import {
 } from '../api/inspections'
 import { ApiError } from '../api/client'
 import { NoticeToast } from '../components/feedback/NoticeToast'
+import { useSettings } from '../settings/settings'
 import { useNotice } from '../components/feedback/useNotice'
 import { Defects, Pie, Quality, Spark, TrendBadge } from '../v82/Charts'
 import type { Row } from '../v82/data'
@@ -60,13 +61,14 @@ const todayKst = () =>
     day: '2-digit',
   }).format(new Date())
 type Counts = { total: number; ok: number; ng: number; hold: number }
-// 서버 통계(/api/stats)가 모델 판정(status) 기준이므로 화면 집계도 모델 판정으로 센다.
-// 원본 HTML 은 작업자 최종 판정(st)으로 셌다 — 차이는 HANDOFF 에 [확인 필요]로 적었다.
-const count = (rows: Record_[]): Counts => ({
+// 집계 기준은 설정(판정 기준)으로 고른다 (10-22). 모델 판정이면 서버 통계(/api/stats)와 같고,
+// 작업자 최종 판정(st: 조치에 적힌 판정, 없으면 모델 판정)이면 서버 통계 대신 판정 목록을 화면에서 센다.
+type Basis = 'model' | 'st'
+const countBy = (rows: Record_[], key: Basis): Counts => ({
   total: rows.length,
-  ok: rows.filter((r) => r.model === 'ok').length,
-  ng: rows.filter((r) => r.model === 'ng').length,
-  hold: rows.filter((r) => r.model === 'hold').length,
+  ok: rows.filter((r) => r[key] === 'ok').length,
+  ng: rows.filter((r) => r[key] === 'ng').length,
+  hold: rows.filter((r) => r[key] === 'hold').length,
 })
 const statsCounts = (s: StatsOut): Counts => ({
   total: s.total,
@@ -75,13 +77,13 @@ const statsCounts = (s: StatsOut): Counts => ({
   hold: s.hold,
 })
 /** Charts.Quality 가 원본 레코드 모양(Row)을 받으므로 필요한 칸만 맞춰 준다 */
-const asRow = (r: Record_): Row => ({
+const asRow = (r: Record_, key: Basis): Row => ({
   id: r.code,
   date: r.date,
   time: r.time,
   line: r.line + '라인',
   proc: r.proc,
-  st: r.model,
+  st: r[key],
   model: r.model,
   p: {},
   memo: null,
@@ -192,7 +194,14 @@ export default function DashboardPage() {
       })
     return () => c.abort()
   }, [data, start, end, base, monthStart, previousStart, previousEnd, statsKey])
-  const live = stats && stats.key === statsKey ? stats.value : null
+  // 판정 기준이 작업자 최종 판정이면 서버 통계를 쓰지 않는다 (서버는 모델 판정 기준)
+  const { judgeBasis } = useSettings()
+  const key: Basis = judgeBasis === 'final' ? 'st' : 'model'
+  const count = (rows: Record_[]) => countBy(rows, key)
+  const live =
+    judgeBasis === 'model' && stats && stats.key === statsKey
+      ? stats.value
+      : null
   const statsError =
     statsFail && statsFail.key === statsKey ? statsFail.message : ''
 
@@ -305,18 +314,21 @@ export default function DashboardPage() {
   const todayRows = records.filter((r) => r.date === base)
   const todayNg = live ? live.today.defect : count(todayRows).ng
   const todayHold = live ? live.today.hold : count(todayRows).hold
-  const beforeTotal = live ? live.before.total : 0
-  const average = (live ? live.before.defect : 0) / 30
+  const before = records.filter(
+    (r) => r.date >= dateOffset(base, -30) && r.date < base,
+  )
+  const beforeTotal = live ? live.before.total : count(before).total
+  const average = (live ? live.before.defect : count(before).ng) / 30
   const delta = Number((todayNg - average).toFixed(1))
   const places: Record<string, number> = {}
   todayRows
-    .filter((r) => r.model === 'ng')
+    .filter((r) => r[key] === 'ng')
     .forEach((r) => (places[r.where] = (places[r.where] || 0) + 1))
   const highest = Math.max(0, ...Object.values(places))
   const leaders = Object.keys(places).filter((k) => places[k] === highest)
   const typeCounts: Record<string, number> = {}
   todayRows
-    .filter((r) => r.model === 'ng')
+    .filter((r) => r[key] === 'ng')
     .forEach((r) =>
       r.probs.forEach(([n, v]) => {
         if (v >= r.cut) typeCounts[n] = (typeCounts[n] || 0) + 1
@@ -739,7 +751,7 @@ export default function DashboardPage() {
             </div>
             <Quality
               key={`${line}-${proc}-${worker}-${start}-${end}`}
-              rows={rows.map(asRow)}
+              rows={rows.map((r) => asRow(r, key))}
               line={line}
               proc={proc}
               allows={allows}

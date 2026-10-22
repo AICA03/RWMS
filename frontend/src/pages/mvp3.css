@@ -69,7 +69,7 @@
 }
 .v82-app .mvp3-btn.primary {
   background: var(--ink);
-  color: var(--bg);
+  color: var(--on-primary);
   border-color: var(--ink);
 }
 .v82-app .mvp3-btn:disabled {
