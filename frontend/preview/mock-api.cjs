@@ -347,7 +347,9 @@ http
           if (!text || text.length > 500)
             return send(422, { detail: '공지는 1~500자로 적어 주세요' })
           if (ends_at != null && !(new Date(ends_at).getTime() > now))
-            return send(422, { detail: '게시 종료 시각은 지금 이후여야 합니다' })
+            return send(422, {
+              detail: '게시 종료 시각은 지금 이후여야 합니다',
+            })
           const stamp = new Date(now).toISOString()
           notices.filter(active).forEach((n) => (n.closed_at = stamp))
           const n = {

@@ -392,7 +392,8 @@ function NoticeEditor() {
         if (c.signal.aborted) return
         setList(null)
         if (isUnsupported(e)) setUnsupported(true)
-        else setMsg(e instanceof Error ? e.message : '공지를 불러오지 못했습니다.')
+        else
+          setMsg(e instanceof Error ? e.message : '공지를 불러오지 못했습니다.')
       })
     return () => c.abort()
   }, [])
@@ -402,8 +403,16 @@ function NoticeEditor() {
     setBusy(true)
     setMsg('')
     try {
-      const n = await createNotice({ content: text.trim(), ends_at: noEnd ? null : localToIso(endsAt) })
-      setList((l) => [n, ...(l ?? []).map((x) => (isActive(x) ? { ...x, closed_at: n.created_at } : x))])
+      const n = await createNotice({
+        content: text.trim(),
+        ends_at: noEnd ? null : localToIso(endsAt),
+      })
+      setList((l) => [
+        n,
+        ...(l ?? []).map((x) =>
+          isActive(x) ? { ...x, closed_at: n.created_at } : x,
+        ),
+      ])
       setText('')
       setMsg(
         n.ends_at
@@ -427,7 +436,9 @@ function NoticeEditor() {
     setMsg('')
     try {
       const next = await closeNotice(n.notice_id)
-      setList((l) => (l ?? []).map((x) => (x.notice_id === next.notice_id ? next : x)))
+      setList((l) =>
+        (l ?? []).map((x) => (x.notice_id === next.notice_id ? next : x)),
+      )
       setMsg('공지를 내렸습니다. 지난 공지 목록에 남습니다.')
     } catch (e) {
       setMsg(e instanceof Error ? e.message : '공지를 내리지 못했습니다.')
@@ -437,7 +448,11 @@ function NoticeEditor() {
   }
   const period = (n: NoticeOut) =>
     `${kst(n.created_at).join(' ')} ~ ${
-      n.closed_at ? kst(n.closed_at).join(' ') + ' (내림)' : n.ends_at ? kst(n.ends_at).join(' ') : '무기한'
+      n.closed_at
+        ? kst(n.closed_at).join(' ') + ' (내림)'
+        : n.ends_at
+          ? kst(n.ends_at).join(' ')
+          : '무기한'
     }`
   return (
     <section className="ops-notice" aria-labelledby="opsNoticeTitle">
@@ -454,16 +469,23 @@ function NoticeEditor() {
         </span>
       </div>
       <p className="mentor-muted">
-        작업자가 로그인할 때 뜨는 이전 근무 요약 팝업 맨 위에 보이고, 이미 로그인한 작업자에게는 화면 위에 새 공지 띠가 뜹니다.
-        게시 기간이 지나면 자동으로 내려가고, 새 공지를 올리면 이전 공지는 내려갑니다.
+        작업자가 로그인할 때 뜨는 이전 근무 요약 팝업 맨 위에 보이고, 이미
+        로그인한 작업자에게는 화면 위에 새 공지 띠가 뜹니다. 게시 기간이 지나면
+        자동으로 내려가고, 새 공지를 올리면 이전 공지는 내려갑니다.
       </p>
       {current && (
         <div className="ops-notice-current">
           <div>
-            <strong>게시 중</strong> · {current.created_by_name ?? '#' + current.created_by} · {period(current)}
+            <strong>게시 중</strong> ·{' '}
+            {current.created_by_name ?? '#' + current.created_by} ·{' '}
+            {period(current)}
             <p>{current.content}</p>
           </div>
-          <button type="button" disabled={busy} onClick={() => void close(current)}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void close(current)}
+          >
             지금 내리기
           </button>
         </div>
@@ -490,7 +512,11 @@ function NoticeEditor() {
             />
           </label>
           <label className="ops-notice-noend">
-            <input type="checkbox" checked={noEnd} onChange={(e) => setNoEnd(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={noEnd}
+              onChange={(e) => setNoEnd(e.target.checked)}
+            />
             내리기 전까지(무기한)
           </label>
           <span className="mentor-muted">{text.length} / 500</span>
@@ -511,7 +537,11 @@ function NoticeEditor() {
       )}
       {past.length > 0 && (
         <div className="ops-notice-past">
-          <button type="button" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
+          <button
+            type="button"
+            aria-expanded={showPast}
+            onClick={() => setShowPast((v) => !v)}
+          >
             지난 공지 {past.length}건 {showPast ? '접기' : '보기'}
           </button>
           {showPast && (

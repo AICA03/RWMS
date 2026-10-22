@@ -270,7 +270,10 @@ export const getCurrentNotice = (signal?: AbortSignal) =>
 export const listNotices = (signal?: AbortSignal) =>
   apiRequest<NoticeOut[]>('/api/notices', { signal })
 /** 관리자. 새 공지를 올리면 게시 중이던 공지는 내려간다 */
-export const createNotice = (input: { content: string; ends_at: string | null }) =>
+export const createNotice = (input: {
+  content: string
+  ends_at: string | null
+}) =>
   apiRequest<NoticeOut>('/api/notices', {
     method: 'POST',
     body: JSON.stringify(input),
