@@ -4,7 +4,6 @@ import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
 export type Language = 'ko' | 'en' | 'id' | 'th' | 'km' | 'si'
-export type JudgeBasis = 'model' | 'final'
 export type Settings = {
   /** 화면 테마. 다크가 기본 */
   theme: Theme
@@ -14,15 +13,12 @@ export type Settings = {
   sound: boolean
   /** 로그인할 때 이전 근무 요약 팝업 자동 표시 */
   handoffPopup: boolean
-  /** 관리자 통계 집계 기준 — 모델 판정(서버 통계와 같음) / 작업자 최종 판정 */
-  judgeBasis: JudgeBasis
 }
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   language: 'ko',
   sound: true,
   handoffPopup: true,
-  judgeBasis: 'model',
 }
 // 현장 작업자 구성에 맞춘 목록 (10-22 사용자 확정): 영어·인도네시아·태국·캄보디아(크메르)·스리랑카(싱할라)
 export const LANGUAGE_LABEL: Record<Language, string> = {
@@ -48,7 +44,6 @@ function read(): Settings {
         : 'ko',
       sound: v.sound !== false,
       handoffPopup: v.handoffPopup !== false,
-      judgeBasis: v.judgeBasis === 'final' ? 'final' : 'model',
     }
   } catch {
     return DEFAULT_SETTINGS

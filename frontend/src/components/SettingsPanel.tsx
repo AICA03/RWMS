@@ -1,4 +1,4 @@
-// 상단 바 톱니바퀴 → 설정 패널. 내 정보(읽기 전용) · 테마 · 언어 · 알림 소리 · 이전 근무 요약 팝업 · 판정 기준(관리자) · 로그아웃.
+// 상단 바 톱니바퀴 → 설정 패널. 내 정보(읽기 전용) · 테마 · 언어 · 알림 소리 · 이전 근무 요약 팝업(작업자) · 로그아웃.
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { isUnsupported, updateMe } from '../api/inspections'
@@ -7,14 +7,10 @@ import {
   LANGUAGE_LABEL,
   updateSettings,
   useSettings,
-  type JudgeBasis,
   type Language,
   type Theme,
 } from '../settings/settings'
 import './SettingsPanel.css'
-
-/** 판정 기준 항목 표시 여부 — 10-22 사용자 요청으로 숨김. 필요하면 true 로 */
-const SHOW_JUDGE_BASIS = false
 
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
@@ -195,24 +191,6 @@ export function SettingsPanel({
                 checked={settings.handoffPopup}
                 label="이전 근무 요약 팝업"
                 onChange={(handoffPopup) => updateSettings({ handoffPopup })}
-              />
-            </Row>
-          )}
-
-          {/* 설정값(judgeBasis)은 settings.ts 에 남아 있고 기본 '모델 판정' */}
-          {SHOW_JUDGE_BASIS && manager && (
-            <Row
-              title="판정 기준"
-              hint="관리자 통계 화면의 집계 기준입니다. 서버 통계는 모델 판정 기준입니다"
-            >
-              <Choice<JudgeBasis>
-                name="judgeBasis"
-                value={settings.judgeBasis}
-                options={[
-                  ['model', '모델 판정'],
-                  ['final', '작업자 최종 판정'],
-                ]}
-                onChange={(judgeBasis) => updateSettings({ judgeBasis })}
               />
             </Row>
           )}
