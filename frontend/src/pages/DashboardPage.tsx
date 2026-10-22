@@ -60,8 +60,7 @@ const todayKst = () =>
     day: '2-digit',
   }).format(new Date())
 type Counts = { total: number; ok: number; ng: number; hold: number }
-// 서버 통계(/api/stats)가 모델 판정(status) 기준이므로 화면 집계도 모델 판정으로 센다.
-// 원본 HTML 은 작업자 최종 판정(st)으로 셌다 — 차이는 HANDOFF 에 [확인 필요]로 적었다.
+// 서버 통계(/api/stats)가 모델 판정(status) 기준이므로 화면 집계도 모델 판정으로 센다 (백엔드 확인: 원본 HTML 도 같다).
 const count = (rows: Record_[]): Counts => ({
   total: rows.length,
   ok: rows.filter((r) => r.model === 'ok').length,

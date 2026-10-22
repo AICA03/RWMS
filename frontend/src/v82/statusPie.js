@@ -4,10 +4,14 @@ export const statusPie = function (c, admin = false) {
     cy = admin ? 160 : 142,
     R = admin ? 104 : 84,
     EX = 12,
-    fills = { ok: '#39465b', ng: '#ff8077', hold: '#e2ab5a' },
-    strong = { ok: '#e5e7eb', ng: '#ff8077', hold: '#e2ab5a' },
-    weak = { ok: '#9aa4b2', ng: '#ff8077', hold: '#e2ab5a' },
-    lead = { ok: '#5a6b85', ng: '#ff8077', hold: '#e2ab5a' },
+    fills = {
+      ok: 'var(--chart-neutral)',
+      ng: 'var(--ng)',
+      hold: 'var(--hold)',
+    },
+    strong = { ok: 'var(--ink)', ng: 'var(--ng)', hold: 'var(--hold)' },
+    weak = { ok: 'var(--muted)', ng: 'var(--ng)', hold: 'var(--hold)' },
+    lead = { ok: 'var(--secondary)', ng: 'var(--ng)', hold: 'var(--hold)' },
     nm = { ok: '정상', ng: '결함', hold: '판단 보류' }
   const footY = admin ? 306 : 262,
     textY = admin ? 329 : 285,
@@ -15,11 +19,11 @@ export const statusPie = function (c, admin = false) {
   const foot =
     '<path d="M16 ' +
     footY +
-    ' H544" stroke="#3a4759" stroke-opacity=".7"/><text x="16" y="' +
+    ' H544" stroke="var(--border)" stroke-opacity=".7"/><text x="16" y="' +
     textY +
-    '" fill="#9aa4b2" font-size="13">전체 작업</text><text x="544" y="' +
+    '" fill="var(--muted)" font-size="13">전체 작업</text><text x="544" y="' +
     textY +
-    '" text-anchor="end" fill="#e5e7eb" font-size="15" font-weight="600">' +
+    '" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">' +
     c.total +
     '건</text>'
   if (!c.total)
@@ -32,11 +36,11 @@ export const statusPie = function (c, admin = false) {
       cy +
       '" r="' +
       R +
-      '" fill="none" stroke="#2b3746" stroke-width="2"/><text x="' +
+      '" fill="none" stroke="var(--surface)" stroke-width="2"/><text x="' +
       cx +
       '" y="' +
       (cy + 5) +
-      '" text-anchor="middle" fill="#9aa4b2" font-size="15">데이터 없음</text>' +
+      '" text-anchor="middle" fill="var(--muted)" font-size="15">데이터 없음</text>' +
       foot +
       '</svg>'
     )

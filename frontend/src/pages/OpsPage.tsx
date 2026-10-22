@@ -9,14 +9,19 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
+  closeNotice,
+  createNotice,
+  isUnsupported,
   listCalls,
   listInspections,
   listProcesses,
   listUsers,
   markCallCompleted,
+  listNotices,
   markCallSeen,
   type CallOut,
   type InspectionOut,
+  type NoticeOut,
   type ProcessOut,
   type UserOut,
 } from '../api/inspections'
@@ -289,6 +294,7 @@ export default function OpsPage() {
   return (
     <section id="viewOperations" className="mvp3-view is-on ops">
       <h1>운영 관리</h1>
+      <NoticeEditor />
       <p className="mentor-muted">
         미처리 호출과 판정 변경 이력은 서버 기록입니다. 오류·사용 기록 수집과
         외부 푸시는 서버 연결 전입니다.
@@ -352,5 +358,206 @@ function Table({
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** 전체 공지 — 작업자 이전 근무 요약 팝업 맨 위에 보인다 (API_REQUESTS.md 8절, 서버에 없으면 안내만).
+ *  게시 기간(언제까지)을 정하면 지나면 자동으로 내려가고, 지난 공지는 아래 목록에 남는다. */
+const isActive = (n: NoticeOut) =>
+  !n.closed_at && (!n.ends_at || new Date(n.ends_at).getTime() > Date.now())
+/** datetime-local 입력값(현지 시각) → ISO */
+const localToIso = (v: string) => (v ? new Date(v).toISOString() : null)
+/** 기본 종료: 7일 뒤 18:00 (현지) */
+const defaultEnd = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + 7)
+  d.setHours(18, 0, 0, 0)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+function NoticeEditor() {
+  const [list, setList] = useState<NoticeOut[] | null | undefined>(undefined)
+  const [text, setText] = useState('')
+  const [endsAt, setEndsAt] = useState(defaultEnd)
+  const [noEnd, setNoEnd] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [unsupported, setUnsupported] = useState(false)
+  const [showPast, setShowPast] = useState(false)
+  useEffect(() => {
+    const c = new AbortController()
+    listNotices(c.signal)
+      .then(setList)
+      .catch((e) => {
+        if (c.signal.aborted) return
+        setList(null)
+        if (isUnsupported(e)) setUnsupported(true)
+        else
+          setMsg(e instanceof Error ? e.message : '공지를 불러오지 못했습니다.')
+      })
+    return () => c.abort()
+  }, [])
+  const current = list?.find(isActive) ?? null
+  const past = (list ?? []).filter((n) => !isActive(n))
+  async function post() {
+    setBusy(true)
+    setMsg('')
+    try {
+      const n = await createNotice({
+        content: text.trim(),
+        ends_at: noEnd ? null : localToIso(endsAt),
+      })
+      setList((l) => [
+        n,
+        ...(l ?? []).map((x) =>
+          isActive(x) ? { ...x, closed_at: n.created_at } : x,
+        ),
+      ])
+      setText('')
+      setMsg(
+        n.ends_at
+          ? `공지를 올렸습니다. ${kst(n.ends_at).join(' ')} 까지 게시되고 그 뒤 자동으로 내려갑니다.`
+          : '공지를 올렸습니다. 내리기 전까지 게시됩니다.',
+      )
+    } catch (e) {
+      setMsg(
+        isUnsupported(e)
+          ? '서버에 아직 없는 기능입니다 (전체 공지 API 요청 중).'
+          : e instanceof Error
+            ? e.message
+            : '공지를 올리지 못했습니다.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function close(n: NoticeOut) {
+    setBusy(true)
+    setMsg('')
+    try {
+      const next = await closeNotice(n.notice_id)
+      setList((l) =>
+        (l ?? []).map((x) => (x.notice_id === next.notice_id ? next : x)),
+      )
+      setMsg('공지를 내렸습니다. 지난 공지 목록에 남습니다.')
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : '공지를 내리지 못했습니다.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const period = (n: NoticeOut) =>
+    `${kst(n.created_at).join(' ')} ~ ${
+      n.closed_at
+        ? kst(n.closed_at).join(' ') + ' (내림)'
+        : n.ends_at
+          ? kst(n.ends_at).join(' ')
+          : '무기한'
+    }`
+  return (
+    <section className="ops-notice" aria-labelledby="opsNoticeTitle">
+      <div className="ops-notice-head">
+        <h2 id="opsNoticeTitle">전체 공지</h2>
+        <span className="mentor-muted">
+          {list === undefined
+            ? '불러오는 중'
+            : unsupported
+              ? '서버 반영 전 (API 요청 중)'
+              : current
+                ? '게시 중'
+                : '게시 중인 공지 없음'}
+        </span>
+      </div>
+      <p className="mentor-muted">
+        작업자가 로그인할 때 뜨는 이전 근무 요약 팝업 맨 위에 보이고, 이미
+        로그인한 작업자에게는 화면 위에 새 공지 띠가 뜹니다. 게시 기간이 지나면
+        자동으로 내려가고, 새 공지를 올리면 이전 공지는 내려갑니다.
+      </p>
+      {current && (
+        <div className="ops-notice-current">
+          <div>
+            <strong>게시 중</strong> ·{' '}
+            {current.created_by_name ?? '#' + current.created_by} ·{' '}
+            {period(current)}
+            <p>{current.content}</p>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void close(current)}
+          >
+            지금 내리기
+          </button>
+        </div>
+      )}
+      <textarea
+        aria-label="전체 공지 내용"
+        value={text}
+        maxLength={500}
+        rows={3}
+        placeholder="예) 10/23 A라인 2공정 와이어 교체 예정 — 오전 작업 전 토치 점검 바랍니다."
+        onChange={(e) => setText(e.target.value)}
+        disabled={busy || list === undefined}
+      />
+      <div className="ops-notice-foot">
+        <div className="ops-notice-period">
+          <label>
+            언제까지
+            <input
+              type="datetime-local"
+              aria-label="게시 종료 일시"
+              value={endsAt}
+              disabled={noEnd || busy}
+              onChange={(e) => setEndsAt(e.target.value)}
+            />
+          </label>
+          <label className="ops-notice-noend">
+            <input
+              type="checkbox"
+              checked={noEnd}
+              onChange={(e) => setNoEnd(e.target.checked)}
+            />
+            내리기 전까지(무기한)
+          </label>
+          <span className="mentor-muted">{text.length} / 500</span>
+        </div>
+        <button
+          type="button"
+          className="primary"
+          disabled={busy || !text.trim() || (!noEnd && !endsAt)}
+          onClick={() => void post()}
+        >
+          {current ? '새 공지로 바꾸기' : '공지 올리기'}
+        </button>
+      </div>
+      {msg && (
+        <p className="mentor-muted" role="status">
+          {msg}
+        </p>
+      )}
+      {past.length > 0 && (
+        <div className="ops-notice-past">
+          <button
+            type="button"
+            aria-expanded={showPast}
+            onClick={() => setShowPast((v) => !v)}
+          >
+            지난 공지 {past.length}건 {showPast ? '접기' : '보기'}
+          </button>
+          {showPast && (
+            <ul>
+              {past.map((n) => (
+                <li key={n.notice_id}>
+                  <span className="mentor-muted">
+                    {n.created_by_name ?? '#' + n.created_by} · {period(n)}
+                  </span>
+                  <p>{n.content}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
   )
 }

@@ -8,6 +8,9 @@ import { isPreview } from '../v82/data'
 import { Notifications } from '../v82/Notifications'
 import { TaskPanel } from '../pages/TaskPanel'
 import { useTaskFeed } from '../pages/taskFeed'
+import { SettingsPanel } from '../components/SettingsPanel'
+import { HandoffSummary } from '../components/HandoffSummary'
+import { NoticeBanner } from '../components/NoticeBanner'
 
 export default function AppLayout() {
   const { user } = useSession(),
@@ -29,6 +32,13 @@ export default function AppLayout() {
           account?.scope?.[r.line[0]]?.includes(r.proc),
     ) ?? []
   const badge = isPreview() ? calls.length : feed.badge
+  const scopeText = manager
+    ? '관리자 · 전체'
+    : account?.scope
+      ? Object.entries(account.scope)
+          .map(([line, procs]) => line + '라인 ' + procs.join('·') + '공정')
+          .join(' / ')
+      : feed.scopeText || '작업자'
   async function signOut() {
     setBusy(true)
     setError('')
@@ -76,7 +86,7 @@ export default function AppLayout() {
                   fill="var(--bg)"
                 />
                 <path d="M16 12v4l3 3M17.5 20.5l3-3M19 19l2 2M9 25v-3h7l3 3" />
-                <g stroke="#f2c777" strokeWidth="1.5">
+                <g stroke="var(--hold-text)" strokeWidth="1.5">
                   <path d="M23 18.5l1-1.5M24 21h2M22.5 23l1 1.5" />
                 </g>
               </svg>
@@ -162,16 +172,7 @@ export default function AppLayout() {
                     fontSize: 15,
                   }}
                 >
-                  {manager
-                    ? '관리자 · 전체'
-                    : account?.scope
-                      ? Object.entries(account.scope)
-                          .map(
-                            ([line, procs]) =>
-                              line + '라인 ' + procs.join('·') + '공정',
-                          )
-                          .join(' / ')
-                      : feed.scopeText || '작업자'}
+                  {scopeText}
                 </span>
               </span>
               <button
@@ -205,7 +206,7 @@ export default function AppLayout() {
                   height="16"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#bcbcbb"
+                  stroke="var(--secondary)"
                   strokeWidth="1.6"
                 >
                   <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
@@ -220,8 +221,8 @@ export default function AppLayout() {
                       minWidth: 15,
                       height: 15,
                       padding: '0 3px',
-                      background: '#ff8077',
-                      color: '#222d3b',
+                      background: 'var(--ng)',
+                      color: 'var(--surface-soft)',
                       borderRadius: 8,
                       fontSize: 15,
                       fontWeight: 700,
@@ -234,18 +235,19 @@ export default function AppLayout() {
                   </span>
                 )}
               </button>
-              <button
-                id="logoutBtn"
-                type="button"
-                onClick={signOut}
-                disabled={busy}
-              >
-                {busy ? '로그아웃 중…' : '로그아웃'}
-              </button>
+              {user && (
+                <SettingsPanel
+                  user={user}
+                  scopeText={manager ? '' : scopeText}
+                  onLogout={signOut}
+                  loggingOut={busy}
+                />
+              )}
             </div>
           </header>
           {error && <p role="alert">{error}</p>}
           <main className="workspace">
+            {user && !isPreview() && !manager && <NoticeBanner />}
             <div className="back-row">
               <button
                 className="back-button"
@@ -267,6 +269,15 @@ export default function AppLayout() {
               <Outlet />
             </StageThreeProvider>
           </main>
+          {user && !isPreview() && !manager && (
+            <HandoffSummary
+              key={user.login_id}
+              user={user}
+              records={feed.records}
+              scopeText={scopeText}
+              ready={!!feed.scopeText || !!feed.error}
+            />
+          )}
           {notifying &&
             (isPreview() || !user ? (
               <Notifications close={() => setNotifying(false)} />
