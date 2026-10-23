@@ -47,7 +47,7 @@ sw3_0085.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,85,IMG_4950.JPG,iphone13
 sw3_0086.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,86,IMG_4951.JPG,iphone13pro-16,정상,,,1,"[0.424, 0.253, 0.3538, 0.3538]",4032,3024,1426,1070,신성우
 sw3_0087.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,87,IMG_4952.JPG,iphone13pro-16,정상,,,1,"[0.2038, 0.1948, 0.6, 0.6]",4032,3024,2419,1814,신성우
 sw3_0088.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,88,IMG_4953.JPG,iphone13pro-16,정상,,,1,"[0.2969, 0.1649, 0.4986, 0.4986]",4032,3024,2010,1507,신성우
-sw3_0089.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,89,IMG_4954.JPG,iphone13pro-16,크레이터 크랙,,,1,"[0.4167, 0.3678, 0.2131, 0.213]",4032,3024,859,644,신성우
+sw3_0089.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,89,IMG_4954.JPG,iphone13pro-16,용락,,,1,"[0.4167, 0.3678, 0.2131, 0.213]",4032,3024,859,644,신성우
 sw3_0090.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,90,IMG_4955.JPG,iphone13pro-16,정상,,,1,"[0.3156, 0.1767, 0.4696, 0.4695]",4032,3024,1894,1420,신성우
 sw3_0103.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,103,IMG_4968.JPG,iphone13pro-19,정상,,,1,"[0.3338, 0.2695, 0.4456, 0.4456]",4032,3024,1797,1347,신성우
 sw3_0104.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,104,IMG_4969.JPG,iphone13pro-19,정상,,,1,"[0.1966, 0.2369, 0.649, 0.6488]",4032,3024,2616,1962,신성우
@@ -82,7 +82,7 @@ sw3_0427.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,427,IMG_5293.JPG,iphone1
 sw3_0785.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,785,IMG_5656.JPG,iphone13pro-138,정상,,,1,"[0.2818, 0.2417, 0.467, 0.467]",4032,3024,1883,1412,박수진
 sw3_0786.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,786,IMG_5657.JPG,iphone13pro-138,정상,,,1,"[0.0442, 0.0027, 0.8448, 0.8448]",4032,3024,3406,2555,박수진
 sw3_0788.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,788,IMG_5659.JPG,iphone13pro-138,크레이터 크랙,,,1,"[0.2186, 0.1863, 0.5841, 0.5841]",4032,3024,2355,1767,박수진
-sw3_0790.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,790,IMG_5661.JPG,iphone13pro-138,크레이터 크랙,,,1,"[0.377, 0.4496, 0.1844, 0.1843]",4032,3024,744,557,박수진
+sw3_0790.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,790,IMG_5661.JPG,iphone13pro-138,용락,,,1,"[0.377, 0.4496, 0.1844, 0.1843]",4032,3024,744,557,박수진
 sw3_0791.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,791,IMG_5662.JPG,iphone13pro-138,정상,,,1,"[0.2745, 0.2377, 0.4839, 0.4839]",4032,3024,1951,1463,박수진
 sw3_0817.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,817,IMG_5688.JPG,iphone13pro-143,정상,,,1,"[0.2581, 0.3002, 0.4808, 0.4808]",4032,3024,1938,1454,박수진
 sw3_0819.jpg,test,sw3,labeling_iphone13pro_sungwoo_1020,819,IMG_5690.JPG,iphone13pro-143,용락,,,1,"[0.1286, 0.1062, 0.8314, 0.831]",4032,3024,3352,2513,박수진

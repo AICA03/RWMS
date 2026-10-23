@@ -33,6 +33,29 @@ PACKAGES = ["labeling_iphone13pro_sungwoo", "labeling_dslr_dahye", "labeling_iph
 #   #48(↔#47 유지) · #100(↔#99 기공 유지) · #115(↔#114 기공 유지)
 # 10-17 중복 부품 정리: 부품19+20과 부품47은 같은 부품을 두 번 촬영한 것(용락 구멍·스패터 자국 일치로 확인).
 #   디테일이 더 좋은 부품47을 유지하고 부품19+20의 실사용 5장을 삭제.
+# 크랙 전수 재검토 (10-23 김광수, crack_review_1023) — 용락 오분류 교정.
+# 주=크랙이면 label만, 주=기공/과볼록(보조 크랙)이면 용락 승격 + 기존 주를 보조로 강등(희귀 우선 규칙 10-22).
+OVERRIDES_1023 = {
+    ("labeling_dslr_dahye", 131): {"label": "용락"},
+    ("labeling_dslr_dahye", 137): {"label": "용락"},
+    ("labeling_dslr_dahye", 140): {"label": "용락"},
+    ("labeling_dslr_dahye", 175): {"label": "용락", "label2": "기공"},  # 기공(주)+크랙(보조) → 용락 승격, 희귀 우선
+    ("labeling_dslr_dahye", 218): {"label": "용락"},
+    ("labeling_dslr_dahye", 296): {"label": "용락", "label2": "기공"},  # 기공(주)+크랙(보조) → 용락 승격, 희귀 우선
+    ("labeling_dslr_dahye", 332): {"label": "용락"},
+    ("labeling_dslr_dahye", 374): {"label": "용락"},
+    ("labeling_dslr_dahye", 420): {"label": "용락"},
+    ("labeling_dslr_dahye", 488): {"label": "용락"},
+    ("labeling_dslr_dahye", 520): {"label": "용락", "label2": "기공"},  # 기공(주)+크랙(보조) → 용락 승격, 희귀 우선
+    ("labeling_dslr_dahye", 544): {"label": "용락"},
+    ("labeling_iphone13pro_sungwoo", 22): {"label": "용락"},
+    ("labeling_iphone13pro_sungwoo", 108): {"label": "용락"},
+    ("labeling_iphone13pro_sungwoo", 250): {"label": "용락"},
+    ("labeling_iphone13_somin", 1): {"label": "용락", "label2": "기공"},  # 기공(주)+크랙(보조) → 용락 승격, 희귀 우선
+    ("labeling_iphone13_somin", 16): {"label": "용락"},
+    ("labeling_iphone13_somin", 23): {"label": "용락"},
+}
+
 OVERRIDES = {
     ("labeling_iphone13pro_sungwoo", 99): "삭제 요망",
     ("labeling_iphone13pro_sungwoo", 101): "삭제 요망",
@@ -109,6 +132,13 @@ for key, lab in OVERRIDES.items():
         pkg, iid = key
         merged[key] = {"package": pkg, "id": iid, "file": pkg_items[pkg][iid], "label": lab, "label2": "",
                        "memo": "", "boxes": "[]", "crop": "", "labeler": "", "source": "지시반영(10-16)"}
+
+for key, flds in OVERRIDES_1023.items():
+    if key in merged:
+        merged[key].update(flds)
+        merged[key]["memo"] = ("크랙 재검토 교정(10-23)" + ((" | " + merged[key]["memo"]) if merged[key].get("memo") else ""))
+    else:
+        raise SystemExit("OVERRIDES_1023 대상 없음: %s" % (key,))
 # 10-17 보류: #194(부품37 고아 컷)는 팀 상의 전까지 사용 금지. 특히 시험셋에 절대 포함하지 않는다.
 #   후속 파이프라인(크롭 추출·시험셋 추출)은 memo가 '보류'로 시작하는 행을 제외해야 한다.
 HOLDS = {("labeling_iphone13pro_sungwoo", 194): "보류: 팀 상의 필요(버릴지·왜 찍었는지) · 시험셋 포함 금지 (10-17)"}

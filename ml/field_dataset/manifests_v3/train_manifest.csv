@@ -1,5 +1,5 @@
 ﻿file,split,source,package,id,orig_file,part_no,label,label2,memo,crop_used,crop,orig_w,orig_h,out_w,out_h,labeler
-gx3_0001.jpg,train,gx3,labeling_galaxy_s25_gs_1020,1,20261020_140514.jpg,galaxy-1,크레이터 크랙,기공,,1,"[0.1096, 0.0927, 0.6899, 0.6899]",4000,3000,2760,2070,김광수
+gx3_0001.jpg,train,gx3,labeling_galaxy_s25_gs_1020,1,20261020_140514.jpg,galaxy-1,용락,기공,,1,"[0.1096, 0.0927, 0.6899, 0.6899]",4000,3000,2760,2070,김광수
 gx3_0002.jpg,train,gx3,labeling_galaxy_s25_gs_1020,2,20261020_140519.jpg,galaxy-1,정상,,,1,"[0.408, 0.3456, 0.2433, 0.2433]",4000,3000,973,730,김광수
 gx3_0003.jpg,train,gx3,labeling_galaxy_s25_gs_1020,3,20261020_140525.jpg,galaxy-1,정상,,,1,"[0.222, 0.2194, 0.5292, 0.5292]",4000,3000,2117,1588,김광수
 gx3_0005.jpg,train,gx3,labeling_galaxy_s25_gs_1020,5,20261020_140614.jpg,galaxy-2,크레이터 크랙,기공,,1,"[0.1489, 0.0515, 0.783, 0.7827]",4000,3000,3132,2349,김광수
@@ -92,7 +92,7 @@ gx3_0106.jpg,train,gx3,labeling_galaxy_s25_gs_1020,106,20261020_145152.jpg,galax
 gx3_0107.jpg,train,gx3,labeling_galaxy_s25_gs_1020,107,20261020_145200.jpg,galaxy-33,정상,,,1,"[0.3427, 0.2445, 0.3678, 0.3678]",4000,3000,1471,1103,김광수
 gx3_0109.jpg,train,gx3,labeling_galaxy_s25_gs_1020,109,20261020_145247.jpg,galaxy-34,편용접,,,1,"[0.2751, 0.1808, 0.5687, 0.5687]",4000,3000,2275,1706,김광수
 gx3_0110.jpg,train,gx3,labeling_galaxy_s25_gs_1020,110,20261020_145251.jpg,galaxy-34,정상,,,1,"[0.0707, 0.0058, 0.8598, 0.8598]",4000,3000,3439,2580,김광수
-gx3_0112.jpg,train,gx3,labeling_galaxy_s25_gs_1020,112,20261020_145309.jpg,galaxy-34,크레이터 크랙,,,1,"[0.1383, 0.1321, 0.6218, 0.6218]",4000,3000,2487,1866,김광수
+gx3_0112.jpg,train,gx3,labeling_galaxy_s25_gs_1020,112,20261020_145309.jpg,galaxy-34,용락,,,1,"[0.1383, 0.1321, 0.6218, 0.6218]",4000,3000,2487,1866,김광수
 gx3_0113.jpg,train,gx3,labeling_galaxy_s25_gs_1020,113,20261020_145330.jpg,galaxy-35,정상,,,1,"[0.4263, 0.3294, 0.2131, 0.2131]",4000,3000,853,640,김광수
 gx3_0114.jpg,train,gx3,labeling_galaxy_s25_gs_1020,114,20261020_145340.jpg,galaxy-35,정상,,,1,"[0.1104, 0, 0.8059, 0.8059]",4000,3000,3223,2418,김광수
 gx3_0116.jpg,train,gx3,labeling_galaxy_s25_gs_1020,116,20261020_145421.jpg,galaxy-36,기공,,,1,"[0.0594, 0, 0.9406, 0.9406]",4000,3000,3762,2822,김광수
@@ -115,7 +115,7 @@ gx3_0136.jpg,train,gx3,labeling_galaxy_s25_gs_1020,136,20261020_145829.jpg,galax
 gx3_0137.jpg,train,gx3,labeling_galaxy_s25_gs_1020,137,20261020_145832.jpg,galaxy-41,정상,,,1,"[0.189, 0.059, 0.5505, 0.5505]",4000,3000,2202,1651,김광수
 gx3_0138.jpg,train,gx3,labeling_galaxy_s25_gs_1020,138,20261020_145839.jpg,galaxy-41,정상,,,1,"[0.0564, 0, 0.924, 0.924]",4000,3000,3696,2772,김광수
 gx3_0139.jpg,train,gx3,labeling_galaxy_s25_gs_1020,139,20261020_145843.jpg,galaxy-41,정상,,,1,"[0.2868, 0.1732, 0.5314, 0.5314]",4000,3000,2126,1594,김광수
-gx3_0141.jpg,train,gx3,labeling_galaxy_s25_gs_1020,141,20261020_145949.jpg,galaxy-42,크레이터 크랙,,,1,"[0.2131, 0.1007, 0.7372, 0.7372]",4000,3000,2949,2212,김광수
+gx3_0141.jpg,train,gx3,labeling_galaxy_s25_gs_1020,141,20261020_145949.jpg,galaxy-42,용락,,,1,"[0.2131, 0.1007, 0.7372, 0.7372]",4000,3000,2949,2212,김광수
 gx3_0142.jpg,train,gx3,labeling_galaxy_s25_gs_1020,142,20261020_145956.jpg,galaxy-42,정상,,,1,"[0.3726, 0.3334, 0.2641, 0.2641]",4000,3000,1057,792,김광수
 gx3_0143.jpg,train,gx3,labeling_galaxy_s25_gs_1020,143,20261020_150009.jpg,galaxy-42,정상,,,1,"[0.1987, 0.2053, 0.5119, 0.5117]",4000,3000,2047,1535,김광수
 gx3_0144.jpg,train,gx3,labeling_galaxy_s25_gs_1020,144,20261020_150018.jpg,galaxy-42,정상,,,1,"[0.347, 0.1004, 0.5664, 0.5664]",4000,3000,2266,1699,김광수
@@ -130,7 +130,7 @@ gx3_0154.jpg,train,gx3,labeling_galaxy_s25_gs_1020,154,20261020_150249.jpg,galax
 gx3_0156.jpg,train,gx3,labeling_galaxy_s25_gs_1020,156,20261020_150316.jpg,galaxy-47,편용접,,,1,"[0.1779, 0.0724, 0.7253, 0.7253]",4000,3000,2901,2176,김광수
 gx3_0157.jpg,train,gx3,labeling_galaxy_s25_gs_1020,157,20261020_150329.jpg,galaxy-47,정상,,,1,"[0.0661, 0.0018, 0.8956, 0.8956]",4000,3000,3583,2687,김광수
 gx3_0158.jpg,train,gx3,labeling_galaxy_s25_gs_1020,158,20261020_150342.jpg,galaxy-47,정상,,,1,"[0.2719, 0.2069, 0.52, 0.52]",4000,3000,2080,1560,김광수
-gx3_0160.jpg,train,gx3,labeling_galaxy_s25_gs_1020,160,20261020_150447.jpg,galaxy-48,크레이터 크랙,기공,,1,"[0.1899, 0.0504, 0.7303, 0.73]",4000,3000,2921,2190,김광수
+gx3_0160.jpg,train,gx3,labeling_galaxy_s25_gs_1020,160,20261020_150447.jpg,galaxy-48,용락,기공,,1,"[0.1899, 0.0504, 0.7303, 0.73]",4000,3000,2921,2190,김광수
 gx3_0161.jpg,train,gx3,labeling_galaxy_s25_gs_1020,161,20261020_150453.jpg,galaxy-48,정상,,,1,"[0.357, 0.334, 0.2558, 0.2558]",4000,3000,1023,767,김광수
 gx3_0162.jpg,train,gx3,labeling_galaxy_s25_gs_1020,162,20261020_150457.jpg,galaxy-48,정상,,,1,"[0.1012, 0.0506, 0.7117, 0.7117]",4000,3000,2847,2135,김광수
 gx3_0164.jpg,train,gx3,labeling_galaxy_s25_gs_1020,164,20261020_150520.jpg,galaxy-48,크레이터 크랙,기공,,1,"[0.0049, 0, 0.9566, 0.9566]",4000,3000,3826,2870,김광수
@@ -140,7 +140,7 @@ gx3_0167.jpg,train,gx3,labeling_galaxy_s25_gs_1020,167,20261020_150604.jpg,galax
 gx3_0168.jpg,train,gx3,labeling_galaxy_s25_gs_1020,168,20261020_150607.jpg,galaxy-50,정상,,,1,"[0.1641, 0.1142, 0.6201, 0.6201]",4000,3000,2481,1860,김광수
 gx3_0169.jpg,train,gx3,labeling_galaxy_s25_gs_1020,169,20261020_150615.jpg,galaxy-50,정상,,,1,"[0.3471, 0.1788, 0.5423, 0.542]",4000,3000,2170,1626,김광수
 gx3_0170.jpg,train,gx3,labeling_galaxy_s25_gs_1020,170,20261020_150619.jpg,galaxy-50,정상,,,1,"[0.0703, 0.0721, 0.8127, 0.8123]",4000,3000,3251,2437,김광수
-gx3_0172.jpg,train,gx3,labeling_galaxy_s25_gs_1020,172,20261020_150647.jpg,galaxy-51,크레이터 크랙,기공,,1,"[0.1574, 0.0348, 0.8287, 0.8283]",4000,3000,3314,2485,김광수
+gx3_0172.jpg,train,gx3,labeling_galaxy_s25_gs_1020,172,20261020_150647.jpg,galaxy-51,용락,기공,,1,"[0.1574, 0.0348, 0.8287, 0.8283]",4000,3000,3314,2485,김광수
 gx3_0173.jpg,train,gx3,labeling_galaxy_s25_gs_1020,173,20261020_150653.jpg,galaxy-51,정상,,,1,"[0.3814, 0.393, 0.2365, 0.2365]",4000,3000,946,709,김광수
 gx3_0174.jpg,train,gx3,labeling_galaxy_s25_gs_1020,174,20261020_150658.jpg,galaxy-51,정상,,,1,"[0.1614, 0.069, 0.7091, 0.7091]",4000,3000,2836,2127,김광수
 gx3_0175.jpg,train,gx3,labeling_galaxy_s25_gs_1020,175,20261020_150706.jpg,galaxy-51,정상,,,1,"[0.0711, 0, 0.921, 0.921]",4000,3000,3684,2763,김광수
@@ -159,7 +159,7 @@ gx3_0193.jpg,train,gx3,labeling_galaxy_s25_gs_1020,193,20261020_155021.jpg,galax
 gx3_0194.jpg,train,gx3,labeling_galaxy_s25_gs_1020,194,20261020_155026.jpg,galaxy-59,정상,,,1,"[0.1779, 0.039, 0.743, 0.743]",4000,3000,2972,2229,김광수
 gx3_0196.jpg,train,gx3,labeling_galaxy_s25_gs_1020,196,20261020_155057.jpg,galaxy-60,편용접,,,1,"[0.281, 0.1239, 0.6128, 0.6128]",4000,3000,2451,1838,김광수
 gx3_0198.jpg,train,gx3,labeling_galaxy_s25_gs_1020,198,20261020_155125.jpg,galaxy-61,편용접,,,1,"[0.0838, 0, 0.8928, 0.8928]",4000,3000,3571,2678,김광수
-gx3_0200.jpg,train,gx3,labeling_galaxy_s25_gs_1020,200,20261020_155211.jpg,galaxy-62,크레이터 크랙,기공,,1,"[0.1142, 0.0152, 0.7921, 0.7921]",4000,3000,3168,2376,김광수
+gx3_0200.jpg,train,gx3,labeling_galaxy_s25_gs_1020,200,20261020_155211.jpg,galaxy-62,용락,기공,,1,"[0.1142, 0.0152, 0.7921, 0.7921]",4000,3000,3168,2376,김광수
 gx3_0201.jpg,train,gx3,labeling_galaxy_s25_gs_1020,201,20261020_155231.jpg,galaxy-63,정상,,,1,"[0.4391, 0.3158, 0.2368, 0.2366]",4000,3000,948,710,김광수
 gx3_0202.jpg,train,gx3,labeling_galaxy_s25_gs_1020,202,20261020_155237.jpg,galaxy-63,정상,,,1,"[0.201, 0.0603, 0.6799, 0.6796]",4000,3000,2720,2039,김광수
 gx3_0204.jpg,train,gx3,labeling_galaxy_s25_gs_1020,204,20261020_155302.jpg,galaxy-64,크레이터 크랙,기공,,1,"[0.0703, 0.0711, 0.7978, 0.7975]",4000,3000,3191,2393,김광수
@@ -196,7 +196,7 @@ gx3_0239.jpg,train,gx3,labeling_galaxy_s25_gs_1020,239,20261020_160054.jpg,galax
 gx3_0240.jpg,train,gx3,labeling_galaxy_s25_gs_1020,240,20261020_160100.jpg,galaxy-78,정상,,,1,"[0.1946, 0.0367, 0.6669, 0.6666]",4000,3000,2668,2000,김광수
 gx3_0242.jpg,train,gx3,labeling_galaxy_s25_gs_1020,242,20261020_160144.jpg,galaxy-79,크레이터 크랙,,,1,"[0.0637, 0.0101, 0.8852, 0.8848]",4000,3000,3541,2655,김광수
 gx3_0243.jpg,train,gx3,labeling_galaxy_s25_gs_1020,243,20261020_160148.jpg,galaxy-79,정상,,,1,"[0.2238, 0.1634, 0.6127, 0.6127]",4000,3000,2451,1838,김광수
-gx3_0245.jpg,train,gx3,labeling_galaxy_s25_gs_1020,245,20261020_160211.jpg,galaxy-80,크레이터 크랙,,,1,"[0.1828, 0.0167, 0.7756, 0.7753]",4000,3000,3103,2326,김광수
+gx3_0245.jpg,train,gx3,labeling_galaxy_s25_gs_1020,245,20261020_160211.jpg,galaxy-80,용락,,,1,"[0.1828, 0.0167, 0.7756, 0.7753]",4000,3000,3103,2326,김광수
 gx3_0247.jpg,train,gx3,labeling_galaxy_s25_gs_1020,247,20261020_160223.jpg,galaxy-80,크레이터 크랙,,,1,"[0.4049, 0.2919, 0.2425, 0.2425]",4000,3000,970,727,김광수
 gx3_0248.jpg,train,gx3,labeling_galaxy_s25_gs_1020,248,20261020_160227.jpg,galaxy-80,정상,,,1,"[0.1224, 0.0348, 0.7302, 0.7302]",4000,3000,2920,2191,김광수
 gx3_0249.jpg,train,gx3,labeling_galaxy_s25_gs_1020,249,20261020_160249.jpg,galaxy-81,정상,,,1,"[0.033, 0, 0.9409, 0.9409]",4000,3000,3764,2823,김광수
@@ -221,7 +221,7 @@ gx3_0269.jpg,train,gx3,labeling_galaxy_s25_gs_1020,269,20261020_161004.jpg,galax
 gx3_0270.jpg,train,gx3,labeling_galaxy_s25_gs_1020,270,20261020_161021.jpg,galaxy-92,정상,,,1,"[0.2583, 0.1353, 0.7062, 0.7059]",4000,3000,2825,2118,김광수
 gx3_0271.jpg,train,gx3,labeling_galaxy_s25_gs_1020,271,20261020_161027.jpg,galaxy-92,정상,,,1,"[0.3859, 0.3401, 0.2529, 0.2529]",4000,3000,1011,759,김광수
 gx3_0272.jpg,train,gx3,labeling_galaxy_s25_gs_1020,272,20261020_161030.jpg,galaxy-92,정상,,,1,"[0.232, 0.2022, 0.5325, 0.5325]",4000,3000,2130,1597,김광수
-gx3_0274.jpg,train,gx3,labeling_galaxy_s25_gs_1020,274,20261020_161114.jpg,galaxy-93,크레이터 크랙,기공,,1,"[0.0383, 0, 0.9103, 0.9103]",4000,3000,3641,2731,김광수
+gx3_0274.jpg,train,gx3,labeling_galaxy_s25_gs_1020,274,20261020_161114.jpg,galaxy-93,용락,기공,,1,"[0.0383, 0, 0.9103, 0.9103]",4000,3000,3641,2731,김광수
 gx3_0275.jpg,train,gx3,labeling_galaxy_s25_gs_1020,275,20261020_161118.jpg,galaxy-93,정상,,,1,"[0.3837, 0.3527, 0.2561, 0.2561]",4000,3000,1024,768,김광수
 gx3_0276.jpg,train,gx3,labeling_galaxy_s25_gs_1020,276,20261020_161122.jpg,galaxy-93,정상,,,1,"[0.206, 0.0949, 0.6594, 0.6594]",4000,3000,2638,1978,김광수
 gx3_0277.jpg,train,gx3,labeling_galaxy_s25_gs_1020,277,20261020_161132.jpg,galaxy-93,정상,,,1,"[0.0545, 0.0084, 0.9015, 0.9015]",4000,3000,3606,2705,김광수
@@ -272,11 +272,11 @@ gx3_0328.jpg,train,gx3,labeling_galaxy_s25_gs_1020,328,20261020_162352.jpg,galax
 gx3_0329.jpg,train,gx3,labeling_galaxy_s25_gs_1020,329,20261020_162408.jpg,galaxy-105,정상,,,1,"[0.331, 0.1493, 0.5723, 0.5723]",4000,3000,2289,1717,김광수
 gx3_0330.jpg,train,gx3,labeling_galaxy_s25_gs_1020,330,20261020_162412.jpg,galaxy-105,정상,,,1,"[0.119, 0.0594, 0.8107, 0.8107]",4000,3000,3243,2432,김광수
 gx3b_0018.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,18,20261020_111534.jpg,galaxy_br-폐기장-18,과볼록,,,1,"[0.3798, 0.381, 0.1856, 0.1856]",4000,3000,743,557,김다혜
-gx3b_0020.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,20,20261020_111604.jpg,galaxy_br-폐기장-20,크레이터 크랙,기공,,1,"[0.2003, 0.2181, 0.5679, 0.5677]",4000,3000,2272,1703,김다혜
+gx3b_0020.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,20,20261020_111604.jpg,galaxy_br-폐기장-20,용락,기공,,1,"[0.2003, 0.2181, 0.5679, 0.5677]",4000,3000,2272,1703,김다혜
 gx3b_0022.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,22,20261020_111656.jpg,galaxy_br-폐기장-22,작업 누락,,,1,"[0.0113, 0.0484, 0.8727, 0.8725]",4000,3000,3491,2618,김다혜
 gx3b_0024.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,24,20261020_111758.jpg,galaxy_br-폐기장-24,기공,,,1,"[0, 0.0953, 0.8341, 0.8338]",4000,3000,3336,2501,김다혜
 gx3b_0026.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,26,20261020_111857.jpg,galaxy_br-폐기장-26,정상,,,1,"[0.1763, 0.1715, 0.6058, 0.6057]",4000,3000,2423,1818,김다혜
-gx3b_0028.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,28,20261020_111934(1).jpg,galaxy_br-폐기장-28,과볼록,크레이터 크랙,,1,"[0.0652, 0.0502, 0.855, 0.8548]",4000,3000,3420,2564,김다혜
+gx3b_0028.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,28,20261020_111934(1).jpg,galaxy_br-폐기장-28,용락,과볼록,,1,"[0.0652, 0.0502, 0.855, 0.8548]",4000,3000,3420,2564,김다혜
 gx3b_0030.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,30,20261020_111943.jpg,galaxy_br-폐기장-30,정상,,,1,"[0.3253, 0.3002, 0.2408, 0.2407]",4000,3000,963,722,김다혜
 gx3b_0031.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,31,20261020_111953.jpg,galaxy_br-폐기장-31,정상,,,1,"[0.1115, 0.1569, 0.6186, 0.6184]",4000,3000,2474,1855,김다혜
 gx3b_0032.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,32,20261020_112004.jpg,galaxy_br-폐기장-32,정상,,,1,"[0.1415, 0.1394, 0.6573, 0.6571]",4000,3000,2629,1972,김다혜
@@ -306,7 +306,7 @@ gx3b_0059.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,59,20261020_132442.jp
 gx3b_0060.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,60,20261020_132449.jpg,galaxy_br-8,정상,,,1,"[0.316, 0.2329, 0.439, 0.439]",4000,3000,1756,1317,김다혜
 gx3b_0062.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,62,20261020_132516.jpg,galaxy_br-9,기공,,,1,"[0.1923, 0.1541, 0.6834, 0.6834]",4000,3000,2734,2050,머지
 gx3b_0063.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,63,20261020_132523.jpg,galaxy_br-9,정상,,,1,"[0.2991, 0.2776, 0.3923, 0.3923]",4000,3000,1570,1177,머지
-gx3b_0065.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,65,20261020_132600.jpg,galaxy_br-10,과볼록,크레이터 크랙,,1,"[0.1886, 0.1634, 0.6095, 0.6095]",4000,3000,2438,1829,머지
+gx3b_0065.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,65,20261020_132600.jpg,galaxy_br-10,용락,과볼록,,1,"[0.1886, 0.1634, 0.6095, 0.6095]",4000,3000,2438,1829,머지
 gx3b_0066.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,66,20261020_132612.jpg,galaxy_br-10,정상,,,1,"[0.3867, 0.42, 0.1793, 0.1793]",4000,3000,717,538,머지
 gx3b_0067.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,67,20261020_132621.jpg,galaxy_br-10,정상,,,1,"[0.2607, 0.2493, 0.4314, 0.4314]",4000,3000,1725,1294,머지
 gx3b_0070.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,70,20261020_132724.jpg,galaxy_br-12,정상,,,1,"[0.0833, 0.0986, 0.8486, 0.8486]",4000,3000,3395,2546,김다혜
@@ -351,7 +351,7 @@ gx3b_0121.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,121,20261020_134029.j
 gx3b_0122.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,122,20261020_134036.jpg,galaxy_br-31,정상,,,1,"[0.271, 0.2375, 0.5205, 0.5205]",4000,3000,2082,1562,김다혜
 gx3b_0123.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,123,20261020_134051.jpg,galaxy_br-32,정상,,,1,"[0.0915, 0.0908, 0.8388, 0.8388]",4000,3000,3355,2517,김다혜
 gx3b_0124.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,124,20261020_134057.jpg,galaxy_br-32,정상,,,1,"[0.2782, 0.2385, 0.4378, 0.4378]",4000,3000,1751,1313,김다혜
-gx3b_0126.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,126,20261020_134139.jpg,galaxy_br-33,과볼록,크레이터 크랙,,1,"[0.0683, 0.0484, 0.8899, 0.8899]",4000,3000,3560,2670,김다혜
+gx3b_0126.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,126,20261020_134139.jpg,galaxy_br-33,용락,과볼록,,1,"[0.0683, 0.0484, 0.8899, 0.8899]",4000,3000,3560,2670,김다혜
 gx3b_0127.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,127,20261020_134143.jpg,galaxy_br-33,정상,,,1,"[0.3953, 0.4001, 0.2064, 0.2064]",4000,3000,826,620,김다혜
 gx3b_0128.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,128,20261020_134153.jpg,galaxy_br-33,정상,,,1,"[0.1936, 0.2133, 0.6052, 0.6052]",4000,3000,2421,1816,김다혜
 gx3b_0129.jpg,train,gx3b,labeling_galaxy_s25_gs_boryu_1020,129,20261020_134202.jpg,galaxy_br-33,정상,,,1,"[0.0913, 0.0863, 0.8845, 0.8845]",4000,3000,3538,2653,김다혜
@@ -475,7 +475,7 @@ sw3_0186.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,186,IMG_5050.JPG,iphone
 sw3_0187.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,187,IMG_5051.JPG,iphone13pro-35,정상,,,1,"[0.2889, 0.3475, 0.3886, 0.3886]",4032,3024,1567,1175,신성우
 sw3_0188.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,188,IMG_5052.JPG,iphone13pro-35,정상,,,1,"[0.1782, 0.1641, 0.6422, 0.6422]",4032,3024,2589,1942,신성우
 sw3_0189.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,189,IMG_5053.JPG,iphone13pro-35,정상,,,1,"[0.2319, 0.2454, 0.5595, 0.5595]",4032,3024,2256,1692,신성우
-sw3_0191.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,191,IMG_5055.JPG,iphone13pro-35,크레이터 크랙,,,1,"[0.4158, 0.4341, 0.1903, 0.1903]",4032,3024,767,575,신성우
+sw3_0191.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,191,IMG_5055.JPG,iphone13pro-35,용락,,,1,"[0.4158, 0.4341, 0.1903, 0.1903]",4032,3024,767,575,신성우
 sw3_0192.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,192,IMG_5056.JPG,iphone13pro-35,정상,,,1,"[0.3168, 0.256, 0.4582, 0.4582]",4032,3024,1848,1386,신성우
 sw3_0193.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,193,IMG_5057.JPG,iphone13pro-36,정상,,,1,"[0.282, 0.2823, 0.4564, 0.4564]",4032,3024,1840,1380,신성우
 sw3_0194.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,194,IMG_5058.JPG,iphone13pro-36,정상,,,1,"[0.2171, 0.1752, 0.7117, 0.7117]",4032,3024,2870,2152,신성우
@@ -645,7 +645,7 @@ sw3_0386.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,386,IMG_5252.JPG,iphone
 sw3_0387.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,387,IMG_5253.JPG,iphone13pro-70,정상,,,1,"[0.2619, 0.3425, 0.4262, 0.4262]",4032,3024,1718,1289,신성우
 sw3_0388.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,388,IMG_5254.JPG,iphone13pro-70,정상,,,1,"[0.0278, 0.059, 0.8803, 0.8803]",4032,3024,3549,2662,신성우
 sw3_0389.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,389,IMG_5255.JPG,iphone13pro-70,정상,,,1,"[0.1344, 0.2974, 0.5849, 0.5849]",4032,3024,2358,1769,신성우
-sw3_0391.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,391,IMG_5257.JPG,iphone13pro-70,크레이터 크랙,,,1,"[0.385, 0.4277, 0.2018, 0.2018]",4032,3024,814,611,신성우
+sw3_0391.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,391,IMG_5257.JPG,iphone13pro-70,용락,,,1,"[0.385, 0.4277, 0.2018, 0.2018]",4032,3024,814,611,신성우
 sw3_0392.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,392,IMG_5258.JPG,iphone13pro-70,정상,,,1,"[0.2786, 0.3198, 0.4862, 0.4862]",4032,3024,1961,1470,신성우
 sw3_0400.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,400,IMG_5266.JPG,iphone13pro-72,정상,,,1,"[0.2232, 0.2483, 0.4829, 0.4829]",4032,3024,1947,1460,김광수
 sw3_0401.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,401,IMG_5267.JPG,iphone13pro-72,정상,,,1,"[0.0325, 0, 0.9188, 0.9188]",4032,3024,3705,2778,김광수
@@ -880,7 +880,7 @@ sw3_0724.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,724,IMG_5591.JPG,iphone
 sw3_0725.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,725,IMG_5592.JPG,iphone13pro-127,정상,,,1,"[0.2352, 0.3286, 0.4269, 0.4269]",4032,3024,1722,1291,박수진
 sw3_0726.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,726,IMG_5593.JPG,iphone13pro-127,정상,,,1,"[0.0721, 0.1009, 0.7515, 0.7515]",4032,3024,3030,2273,박수진
 sw3_0727.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,727,IMG_5594.JPG,iphone13pro-127,정상,,,1,"[0.1909, 0.2523, 0.5144, 0.5144]",4032,3024,2074,1556,박수진
-sw3_0729.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,729,IMG_5596.JPG,iphone13pro-127,크레이터 크랙,,,1,"[0.4237, 0.4212, 0.1698, 0.1698]",4032,3024,685,513,박수진
+sw3_0729.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,729,IMG_5596.JPG,iphone13pro-127,용락,,,1,"[0.4237, 0.4212, 0.1698, 0.1698]",4032,3024,685,513,박수진
 sw3_0730.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,730,IMG_5597.JPG,iphone13pro-127,정상,,,1,"[0.3008, 0.2664, 0.4506, 0.4506]",4032,3024,1817,1362,박수진
 sw3_0731.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,731,IMG_5598.JPG,iphone13pro-128,정상,,,1,"[0.2519, 0.3591, 0.4248, 0.4248]",4032,3024,1712,1285,박수진
 sw3_0733.jpg,train,sw3,labeling_iphone13pro_sungwoo_1020,733,IMG_5600.JPG,iphone13pro-128,기공,,,1,"[0.0732, 0.1772, 0.7879, 0.7879]",4032,3024,3177,2382,박수진
@@ -975,7 +975,7 @@ sw3b_0048.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,48,IMG_4684.JPG
 sw3b_0057.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,57,IMG_4693.JPG,iphone13pro_br-7,정상,,,1,"[0.3707, 0.1728, 0.4177, 0.4177]",4032,3024,1684,1263,김대호
 sw3b_0058.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,58,IMG_4694.JPG,iphone13pro_br-7,정상,,,1,"[0.1746, 0.0655, 0.7177, 0.7177]",4032,3024,2894,2170,김대호
 sw3b_0060.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,60,IMG_4696.JPG,iphone13pro_br-7,기공,,,1,"[0.2777, 0.1424, 0.5531, 0.5531]",4032,3024,2230,1672,김대호
-sw3b_0062.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,62,IMG_4698.JPG,iphone13pro_br-7,크레이터 크랙,,,1,"[0.3967, 0.3925, 0.1943, 0.1943]",4032,3024,784,587,김대호
+sw3b_0062.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,62,IMG_4698.JPG,iphone13pro_br-7,용락,,,1,"[0.3967, 0.3925, 0.1943, 0.1943]",4032,3024,784,587,김대호
 sw3b_0063.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,63,IMG_4699.JPG,iphone13pro_br-7,정상,,,1,"[0.3469, 0.2703, 0.4434, 0.4434]",4032,3024,1787,1341,김대호
 sw3b_0073.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,73,IMG_4709.JPG,iphone13pro_br-10,정상,,,1,"[0.3881, 0.2442, 0.3846, 0.3846]",4032,3024,1551,1163,김대호
 sw3b_0074.jpg,train,sw3b,labeling_iphone13pro_sungwoo_boryu_1020,74,IMG_4710.JPG,iphone13pro_br-10,정상,,,1,"[0.176, 0.0875, 0.6804, 0.6804]",4032,3024,2743,2057,김대호
