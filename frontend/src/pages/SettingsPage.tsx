@@ -234,37 +234,53 @@ export default function SettingsPage() {
               <dd>-</dd>
             </div>
           </dl>
-          <p className="st-hint">
-            바뀐 정보는 관리자에게 요청하세요 (여기서는 볼 수만 있음)
-          </p>
-          <Row title="비밀번호" hint={pwNote || '주기적으로 바꿔 주세요'}>
-            {pw ? (
-              <form className="st-pw" onSubmit={(e) => void submitPassword(e)}>
-                <input
-                  type="password"
-                  aria-label="현재 비밀번호"
-                  placeholder="현재 비밀번호"
-                  autoComplete="current-password"
-                  value={pw.cur}
-                  onChange={(e) => setPw({ ...pw, cur: e.target.value })}
-                />
-                <input
-                  type="password"
-                  aria-label="새 비밀번호"
-                  placeholder="새 비밀번호 (4자 이상)"
-                  autoComplete="new-password"
-                  value={pw.next}
-                  onChange={(e) => setPw({ ...pw, next: e.target.value })}
-                />
-                <input
-                  type="password"
-                  aria-label="새 비밀번호 확인"
-                  placeholder="새 비밀번호 확인"
-                  autoComplete="new-password"
-                  value={pw.again}
-                  onChange={(e) => setPw({ ...pw, again: e.target.value })}
-                />
-                <div className="st-ctrl">
+          {pw ? (
+            // 왼쪽 제목·설명은 그대로, 변경 버튼 있던 자리부터 라벨 달린 입력칸
+            <form
+              className="st-row st-pw"
+              onSubmit={(e) => void submitPassword(e)}
+            >
+              <div>
+                <div className="st-row-title">비밀번호</div>
+                <div className="st-hint">
+                  주기적으로 변경해 계정을 안전하게 보호하세요
+                </div>
+              </div>
+              <div className="st-pw-fields">
+                <label>
+                  현재 비밀번호
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={pw.cur}
+                    onChange={(e) => setPw({ ...pw, cur: e.target.value })}
+                  />
+                </label>
+                <label>
+                  새 비밀번호
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={pw.next}
+                    onChange={(e) => setPw({ ...pw, next: e.target.value })}
+                  />
+                </label>
+                <span className="st-hint">4자 이상 입력해 주세요.</span>
+                <label>
+                  새 비밀번호 확인
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={pw.again}
+                    onChange={(e) => setPw({ ...pw, again: e.target.value })}
+                  />
+                </label>
+                {pwNote && (
+                  <p className="st-pw-note" role="alert">
+                    {pwNote}
+                  </p>
+                )}
+                <div className="st-pw-foot">
                   <button type="button" onClick={() => setPw(null)}>
                     취소
                   </button>
@@ -273,22 +289,28 @@ export default function SettingsPage() {
                     className="st-primary"
                     disabled={pwBusy}
                   >
-                    변경
+                    저장
                   </button>
                 </div>
-              </form>
-            ) : (
+              </div>
+            </form>
+          ) : (
+            <Row
+              title="비밀번호"
+              hint={pwNote || '주기적으로 변경해 계정을 안전하게 보호하세요'}
+            >
               <button
                 type="button"
+                className="st-pw-btn"
                 onClick={() => {
                   setPw({ cur: '', next: '', again: '' })
                   setPwNote('')
                 }}
               >
-                비밀번호 변경
+                변경
               </button>
-            )}
-          </Row>
+            </Row>
+          )}
         </Card>
       )}
 
@@ -319,7 +341,7 @@ export default function SettingsPage() {
 
       {tab === 'sound' && (
         <Card title="알림" hint="새 결과·관리자 호출 소리">
-          <Row title="알림 소리" hint="끄면 아래 소리가 모두 울리지 않아요">
+          <Row title="알림 소리" hint="끄면 아래 소리가 전부 꺼져요">
             <button
               type="button"
               role="switch"
@@ -333,7 +355,7 @@ export default function SettingsPage() {
             <button
               type="button"
               disabled={!settings.sound}
-              onClick={() => playAlert('ok')}
+              onClick={() => playAlert('alert')}
             >
               ▶ 미리 듣기
             </button>
