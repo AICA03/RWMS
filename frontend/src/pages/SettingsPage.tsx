@@ -1,6 +1,6 @@
 // 관리자 설정(/settings). 헤더 ⚙ 에서 이동한다. 작업자는 기존 ⚙ 팝업(SettingsPanel)을 그대로 쓴다.
-import { useState, type ReactNode } from 'react'
-import { isUnsupported, updateMe } from '../api/inspections'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { changePassword, isUnsupported, updateMe } from '../api/inspections'
 import { useSession } from '../auth/session'
 import { playAlert } from '../settings/alertSound'
 import {
@@ -117,6 +117,13 @@ export default function SettingsPage() {
   const [workers, setWorkers] = useState(getWorkerLanguages)
   const [editing, setEditing] = useState<WorkerLanguage | null>(null)
   const [saved, setSaved] = useState('')
+  const [pw, setPw] = useState<{
+    cur: string
+    next: string
+    again: string
+  } | null>(null)
+  const [pwNote, setPwNote] = useState('')
+  const [pwBusy, setPwBusy] = useState(false)
 
   // 최소 1개는 남긴다. 기본 언어를 빼면 남은 것 중 첫 번째가 기본이 된다
   function toggleAllow(k: Language) {
@@ -154,6 +161,33 @@ export default function SettingsPage() {
           ? '이 브라우저에 저장했어요. 계정 저장은 서버 반영 뒤에 돼요'
           : '이 브라우저에만 저장했어요',
       )
+    }
+  }
+
+  // 서버 길이 제한(4~128자)에 맞춘다. 서버에 API 가 없으면 안내만
+  async function submitPassword(e: FormEvent) {
+    e.preventDefault()
+    if (!pw) return
+    if (pw.next.length < 4)
+      return setPwNote('새 비밀번호는 4자 이상이어야 해요')
+    if (pw.next !== pw.again) return setPwNote('새 비밀번호 확인이 달라요')
+    if (pw.next === pw.cur)
+      return setPwNote('지금 비밀번호와 다르게 정해 주세요')
+    setPwBusy(true)
+    try {
+      await changePassword({ current_password: pw.cur, new_password: pw.next })
+      setPw(null)
+      setPwNote('✓ 비밀번호를 바꿨어요')
+    } catch (err) {
+      setPwNote(
+        isUnsupported(err)
+          ? '비밀번호 변경은 서버 반영 뒤에 돼요'
+          : err instanceof Error
+            ? err.message
+            : '바꾸지 못했어요',
+      )
+    } finally {
+      setPwBusy(false)
     }
   }
 
@@ -203,11 +237,57 @@ export default function SettingsPage() {
           <p className="st-hint">
             바뀐 정보는 관리자에게 요청하세요 (여기서는 볼 수만 있음)
           </p>
-          <Row title="비밀번호" hint="주기적으로 바꿔 주세요">
-            {/* 비밀번호 변경 API 가 아직 없다 */}
-            <button type="button" disabled title="준비 중">
-              비밀번호 변경
-            </button>
+          <Row title="비밀번호" hint={pwNote || '주기적으로 바꿔 주세요'}>
+            {pw ? (
+              <form className="st-pw" onSubmit={(e) => void submitPassword(e)}>
+                <input
+                  type="password"
+                  aria-label="현재 비밀번호"
+                  placeholder="현재 비밀번호"
+                  autoComplete="current-password"
+                  value={pw.cur}
+                  onChange={(e) => setPw({ ...pw, cur: e.target.value })}
+                />
+                <input
+                  type="password"
+                  aria-label="새 비밀번호"
+                  placeholder="새 비밀번호 (4자 이상)"
+                  autoComplete="new-password"
+                  value={pw.next}
+                  onChange={(e) => setPw({ ...pw, next: e.target.value })}
+                />
+                <input
+                  type="password"
+                  aria-label="새 비밀번호 확인"
+                  placeholder="새 비밀번호 확인"
+                  autoComplete="new-password"
+                  value={pw.again}
+                  onChange={(e) => setPw({ ...pw, again: e.target.value })}
+                />
+                <div className="st-ctrl">
+                  <button type="button" onClick={() => setPw(null)}>
+                    취소
+                  </button>
+                  <button
+                    type="submit"
+                    className="st-primary"
+                    disabled={pwBusy}
+                  >
+                    변경
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setPw({ cur: '', next: '', again: '' })
+                  setPwNote('')
+                }}
+              >
+                비밀번호 변경
+              </button>
+            )}
           </Row>
         </Card>
       )}

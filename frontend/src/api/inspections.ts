@@ -287,6 +287,15 @@ export const updateMe = (input: { language: string }) =>
     method: 'PATCH',
     body: JSON.stringify(input),
   })
+/** 로그인한 본인 비밀번호 변경. 현재 비밀번호가 틀리면 400 */
+export const changePassword = (input: {
+  current_password: string
+  new_password: string
+}) =>
+  apiRequest<void>('/api/users/me/password', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
 
 export type ReportKind =
   | 'quality'

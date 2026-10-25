@@ -421,6 +421,20 @@ http
         me.language = language
         return send(200, me)
       }
+      if (p === '/api/users/me/password' && m === 'POST') {
+        // 비밀번호 변경(요청 중 · API_REQUESTS.md 9절)
+        const { current_password, new_password } = await readBody()
+        if (current_password !== (passwords.get(me.login_id) || '1234'))
+          return send(400, { detail: '현재 비밀번호가 맞지 않습니다' })
+        if (
+          typeof new_password !== 'string' ||
+          new_password.length < 4 ||
+          new_password.length > 128
+        )
+          return send(422, { detail: '새 비밀번호는 4~128자입니다' })
+        passwords.set(me.login_id, new_password)
+        return send(204)
+      }
       const upd =
         p.startsWith('/api/users/') && m === 'PATCH'
           ? users.find((u) => String(u.user_id) === p.split('/')[3])
