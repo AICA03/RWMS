@@ -395,7 +395,7 @@ export default function SettingsPage() {
                     <td className="mono">{w.login_id}</td>
                     <td>{w.name}</td>
                     <td>
-                      {w.line} · {w.proc}
+                      {w.line} {w.proc}
                     </td>
                     <td>
                       {LANGUAGES.map((k) => (
@@ -450,7 +450,7 @@ export default function SettingsPage() {
                     <td className="mono">{w.login_id}</td>
                     <td>{w.name}</td>
                     <td>
-                      {w.line} · {w.proc}
+                      {w.line} {w.proc}
                     </td>
                     <td>
                       {w.allow.map((k) => (
