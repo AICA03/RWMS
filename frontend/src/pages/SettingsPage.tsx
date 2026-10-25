@@ -1,5 +1,6 @@
 // 관리자 설정(/settings). 헤더 ⚙ 에서 이동한다. 작업자는 기존 ⚙ 팝업(SettingsPanel)을 그대로 쓴다.
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
 import { changePassword, isUnsupported, updateMe } from '../api/inspections'
 import { useSession } from '../auth/session'
 import { playAlert } from '../settings/alertSound'
@@ -111,7 +112,11 @@ function Card({
 }
 
 export default function SettingsPage() {
-  const [tab, setTab] = useState<Tab>('me')
+  // 근무자 관리의 '작업자 언어 설정' 버튼은 ?tab=lang 으로 들어온다
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() =>
+    params.get('tab') === 'lang' ? 'lang' : 'me',
+  )
   const { user } = useSession()
   const settings = useSettings()
   const [langNote, setLangNote] = useState('')

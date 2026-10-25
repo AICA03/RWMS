@@ -8,7 +8,7 @@ export type FontSize = 'small' | 'normal' | 'large'
 export type Settings = {
   /** 화면 테마. 다크가 기본 */
   theme: Theme
-  /** 화면 언어. 지금은 선택값 저장만 하고 문구 전환은 하지 않는다 */
+  /** 화면 언어. 문구 전환은 i18n/domI18n.ts 가 한다 */
   language: Language
   /** 새 결과 도착·관리자 호출 알림음 */
   sound: boolean
@@ -135,7 +135,8 @@ applyFontSize(current.fontSize)
 // 다른 탭에서 바꾼 설정도 따라간다
 window.addEventListener('storage', (e) => {
   if (e.key !== KEY && e.key !== fontKey()) return
-  current = read()
+  // 언어는 사번별(i18n/domI18n.ts)이라 다른 탭 사번의 언어를 따라가지 않는다
+  current = { ...read(), language: current.language }
   applyTheme(current.theme)
   applyFontSize(current.fontSize)
   listeners.forEach((fn) => fn())

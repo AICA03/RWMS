@@ -89,7 +89,7 @@ export default function LoginPage() {
                   A3 &ensp;
                   <b>20240003</b> 박수진 B1 &ensp;<b>20240004</b> 독고수진 B2·3
                   &ensp;
-                  <b>20150031</b> 관리자
+                  <b>20150031</b> 김관리
                 </span>
               </div>
             )}

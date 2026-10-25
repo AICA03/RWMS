@@ -87,12 +87,12 @@ export function SettingsPanel({
     setLangNote('')
     try {
       await updateMe({ language })
-      setLangNote('계정에 저장했습니다. 화면 문구 번역은 준비 중입니다.')
+      setLangNote('계정에 저장했습니다.')
     } catch (e) {
       setLangNote(
         isUnsupported(e)
-          ? '이 브라우저에 저장했습니다. 계정 저장은 서버 반영 뒤에 됩니다. 화면 문구 번역은 준비 중입니다.'
-          : '이 브라우저에만 저장했습니다. 화면 문구 번역은 준비 중입니다.',
+          ? '이 브라우저에 저장했습니다. 계정 저장은 서버 반영 뒤에 됩니다.'
+          : '이 브라우저에만 저장했습니다.',
       )
     }
   }
