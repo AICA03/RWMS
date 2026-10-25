@@ -207,6 +207,17 @@
 .st-edit td {
   background: var(--surface-2);
 }
+/* 수정 줄의 언어 체크박스가 한 줄로 늘어나 표가 카드 밖으로 밀리던 것: 언어 칸은 줄바꿈, 짧은 칸은 안 접히게 */
+.st-page .mentor-table td:nth-child(4) {
+  white-space: normal;
+}
+.st-page .mentor-table td:nth-child(-n + 3),
+.st-page .mentor-table td:last-child {
+  white-space: nowrap;
+}
+.st-page .mentor-table td:last-child .st-ctrl {
+  flex-wrap: nowrap;
+}
 .st-edit label {
   display: inline-flex;
   align-items: center;
