@@ -7,6 +7,7 @@ import { isUnsupported, updateMe } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import {
   LANGUAGE_LABEL,
+  languageName,
   updateSettings,
   useSettings,
   type FontSize,
@@ -194,7 +195,7 @@ export function SettingsPanel({
                 (Object.keys(LANGUAGE_LABEL) as Language[])
               ).map((k) => (
                 <option key={k} value={k}>
-                  {LANGUAGE_LABEL[k]}
+                  {languageName(k)}
                 </option>
               ))}
             </select>

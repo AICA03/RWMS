@@ -10,7 +10,9 @@ import {
 } from '../settings/workerLanguages'
 import {
   LANGUAGES,
+  LANGUAGE_EN,
   LANGUAGE_LABEL,
+  languageName,
   updateSettings,
   useSettings,
   type Language,
@@ -70,6 +72,16 @@ function Pick<T extends string>({
           {label}
         </button>
       ))}
+    </>
+  )
+}
+
+// 현지어 + 흐린 영어 이름
+function LangName({ k }: { k: Language }) {
+  return (
+    <>
+      {LANGUAGE_LABEL[k]}
+      {LANGUAGE_EN[k] && <span className="st-lang-en">{LANGUAGE_EN[k]}</span>}
     </>
   )
 }
@@ -218,7 +230,7 @@ export default function SettingsPage() {
           >
             <Pick<Language>
               value={settings.language}
-              options={LANGUAGES.map((k) => [k, LANGUAGE_LABEL[k]])}
+              options={LANGUAGES.map((k) => [k, <LangName k={k} />])}
               onChange={(k) => void changeLanguage(k)}
             />
           </Row>
@@ -291,7 +303,7 @@ export default function SettingsPage() {
                             checked={editing.allow.includes(k)}
                             onChange={() => toggleAllow(k)}
                           />
-                          {LANGUAGE_LABEL[k]}
+                          <LangName k={k} />
                         </label>
                       ))}
                       <div className="st-hint">
@@ -311,7 +323,7 @@ export default function SettingsPage() {
                       >
                         {editing.allow.map((k) => (
                           <option key={k} value={k}>
-                            {LANGUAGE_LABEL[k]}
+                            {languageName(k)}
                           </option>
                         ))}
                       </select>
@@ -341,11 +353,13 @@ export default function SettingsPage() {
                     <td>
                       {w.allow.map((k) => (
                         <span key={k} className="st-chip">
-                          {LANGUAGE_LABEL[k]}
+                          <LangName k={k} />
                         </span>
                       ))}
                     </td>
-                    <td>{LANGUAGE_LABEL[w.def]}</td>
+                    <td>
+                      <LangName k={w.def} />
+                    </td>
                     <td>
                       <button
                         type="button"

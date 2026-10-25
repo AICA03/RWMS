@@ -34,6 +34,21 @@ export const LANGUAGE_LABEL: Record<Language, string> = {
   si: 'සිංහල',
 }
 export const LANGUAGES = Object.keys(LANGUAGE_LABEL) as Language[]
+// 현지어를 못 읽는 관리자용 영어 이름 (English 는 그대로)
+export const LANGUAGE_EN: Record<Language, string> = {
+  ko: 'Korean',
+  en: '',
+  id: 'Indonesian',
+  th: 'Thai',
+  km: 'Khmer',
+  si: 'Sinhala',
+}
+// <option> 처럼 글자만 넣을 수 있는 곳용: 'ไทย (Thai)'
+export function languageName(k: Language) {
+  return LANGUAGE_EN[k]
+    ? `${LANGUAGE_LABEL[k]} (${LANGUAGE_EN[k]})`
+    : LANGUAGE_LABEL[k]
+}
 const KEY = 'fp-settings'
 
 function read(): Settings {
