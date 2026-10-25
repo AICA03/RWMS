@@ -1,6 +1,7 @@
 // 상단 바 톱니바퀴 → 설정 패널. 내 정보(읽기 전용) · 테마 · 언어 · 알림 소리 · 이전 근무 요약 팝업(작업자) · 로그아웃.
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { isUnsupported, updateMe } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import {
@@ -35,6 +36,7 @@ export function SettingsPanel({
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
   const manager = user.role === 'MANAGER'
+  const navigate = useNavigate()
 
   // 바깥 클릭·ESC 로 닫기, 열릴 때 첫 조작 요소로 포커스
   useEffect(() => {
@@ -101,7 +103,8 @@ export function SettingsPanel({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
+        // 관리자는 팝업 대신 설정 페이지로 간다
+        onClick={() => (manager ? navigate('/settings') : setOpen((o) => !o))}
       >
         <svg
           width="20"
