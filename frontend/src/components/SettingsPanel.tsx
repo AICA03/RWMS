@@ -1,4 +1,4 @@
-// 상단 바 톱니바퀴 → 설정 패널. 내 정보(읽기 전용) · 테마 · 언어 · 알림 소리 · 이전 근무 요약 팝업(작업자) · 로그아웃.
+// 상단 바 톱니바퀴 → 설정 패널. 내 정보(읽기 전용) · 테마 · 언어 · 알림 소리 · 이전 근무 요약 팝업(작업자).
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
@@ -122,32 +122,33 @@ export function SettingsPanel({
           <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
         </svg>
       </button>
-      {manager && (
-        <button
-          type="button"
-          className="sp-gear"
-          aria-label="로그아웃"
-          title="로그아웃"
-          onClick={onLogout}
-          disabled={loggingOut}
+      {/* 터치 모니터 오조작 방지로 한 번 확인한다 */}
+      <button
+        type="button"
+        className="sp-gear"
+        aria-label="로그아웃"
+        title="로그아웃"
+        onClick={() => {
+          if (window.confirm('로그아웃할까요?')) onLogout()
+        }}
+        disabled={loggingOut}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <path d="M16 17l5-5-5-5" />
-            <path d="M21 12H9" />
-          </svg>
-        </button>
-      )}
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="M16 17l5-5-5-5" />
+          <path d="M21 12H9" />
+        </svg>
+      </button>
       {open && (
         <div
           id={id}
@@ -237,17 +238,6 @@ export function SettingsPanel({
               />
             </Row>
           )}
-
-          <div className="sp-foot">
-            <button
-              type="button"
-              className="sp-logout"
-              onClick={onLogout}
-              disabled={loggingOut}
-            >
-              {loggingOut ? '로그아웃 중…' : '로그아웃'}
-            </button>
-          </div>
         </div>
       )}
     </div>
