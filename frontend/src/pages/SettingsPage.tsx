@@ -15,6 +15,7 @@ import {
   languageName,
   updateSettings,
   useSettings,
+  type FontSize,
   type Language,
   type Theme,
 } from '../settings/settings'
@@ -334,6 +335,17 @@ export default function SettingsPage() {
               value={settings.language}
               options={LANGUAGES.map((k) => [k, <LangName key={k} k={k} />])}
               onChange={(k) => void changeLanguage(k)}
+            />
+          </Row>
+          <Row title="글자 크기" hint="모니터가 멀면 크게">
+            <Pick<FontSize>
+              value={settings.fontSize}
+              options={[
+                ['small', '작게'],
+                ['normal', '보통'],
+                ['large', '크게'],
+              ]}
+              onChange={(fontSize) => updateSettings({ fontSize })}
             />
           </Row>
         </Card>
