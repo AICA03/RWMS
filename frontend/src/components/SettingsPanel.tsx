@@ -2,12 +2,14 @@
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { allowedLanguages } from '../settings/workerLanguages'
 import { isUnsupported, updateMe } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import {
   LANGUAGE_LABEL,
   updateSettings,
   useSettings,
+  type FontSize,
   type Language,
   type Theme,
 } from '../settings/settings'
@@ -155,23 +157,34 @@ export function SettingsPanel({
             />
           </Row>
 
-          <Row
-            title="언어"
-            hint={
-              langNote || '선택만 저장합니다. 화면 문구 번역은 준비 중입니다.'
-            }
-          >
+          <Row title="언어" hint={langNote || '관리자가 허용한 언어만 보여요'}>
             <select
               aria-label="언어"
               value={settings.language}
               onChange={(e) => void changeLanguage(e.target.value as Language)}
             >
-              {(Object.keys(LANGUAGE_LABEL) as Language[]).map((k) => (
+              {(
+                (manager ? null : allowedLanguages(user.login_id)) ??
+                (Object.keys(LANGUAGE_LABEL) as Language[])
+              ).map((k) => (
                 <option key={k} value={k}>
                   {LANGUAGE_LABEL[k]}
                 </option>
               ))}
             </select>
+          </Row>
+
+          <Row title="글자 크기" hint="모니터가 멀면 크게">
+            <Choice<FontSize>
+              name="fontSize"
+              value={settings.fontSize}
+              options={[
+                ['small', '작게'],
+                ['normal', '보통'],
+                ['large', '크게'],
+              ]}
+              onChange={(fontSize) => updateSettings({ fontSize })}
+            />
           </Row>
 
           <Row

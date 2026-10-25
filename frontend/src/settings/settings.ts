@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
 export type Language = 'ko' | 'en' | 'id' | 'th' | 'km' | 'si'
+export type FontSize = 'small' | 'normal' | 'large'
 export type Settings = {
   /** 화면 테마. 다크가 기본 */
   theme: Theme
@@ -13,12 +14,15 @@ export type Settings = {
   sound: boolean
   /** 로그인할 때 이전 근무 요약 팝업 자동 표시 */
   handoffPopup: boolean
+  /** 화면 전체 글자 크기 (html font-size) */
+  fontSize: FontSize
 }
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   language: 'ko',
   sound: true,
   handoffPopup: true,
+  fontSize: 'normal',
 }
 // 현장 작업자 구성에 맞춘 목록 (10-22 사용자 확정): 영어·인도네시아·태국·캄보디아(크메르)·스리랑카(싱할라)
 export const LANGUAGE_LABEL: Record<Language, string> = {
@@ -44,6 +48,10 @@ function read(): Settings {
         : 'ko',
       sound: v.sound !== false,
       handoffPopup: v.handoffPopup !== false,
+      fontSize:
+        v.fontSize === 'small' || v.fontSize === 'large'
+          ? v.fontSize
+          : 'normal',
     }
   } catch {
     return DEFAULT_SETTINGS
@@ -70,18 +78,30 @@ export function updateSettings(patch: Partial<Settings>) {
     /* 비공개 창 등 저장이 막혀도 이번 세션 동안은 적용된다 */
   }
   applyTheme(current.theme)
+  applyFontSize(current.fontSize)
   listeners.forEach((fn) => fn())
 }
 /** <html data-theme> 로 테마를 건다. index.html 의 인라인 스크립트가 첫 그리기 전에 같은 일을 한다 */
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
 }
+// 작게 14px · 보통(브라우저 기본) · 크게 18px
+const FONT_PX: Record<FontSize, string> = {
+  small: '14px',
+  normal: '',
+  large: '18px',
+}
+export function applyFontSize(size: FontSize) {
+  document.documentElement.style.fontSize = FONT_PX[size]
+}
 applyTheme(current.theme)
+applyFontSize(current.fontSize)
 
 // 다른 탭에서 바꾼 설정도 따라간다
 window.addEventListener('storage', (e) => {
   if (e.key !== KEY) return
   current = read()
   applyTheme(current.theme)
+  applyFontSize(current.fontSize)
   listeners.forEach((fn) => fn())
 })
