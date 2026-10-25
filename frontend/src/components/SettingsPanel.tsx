@@ -34,6 +34,7 @@ export function SettingsPanel({
   const settings = useSettings()
   const [open, setOpen] = useState(false)
   const [langNote, setLangNote] = useState('')
+  const [askLogout, setAskLogout] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -128,9 +129,7 @@ export function SettingsPanel({
         className="sp-gear"
         aria-label="로그아웃"
         title="로그아웃"
-        onClick={() => {
-          if (window.confirm('로그아웃할까요?')) onLogout()
-        }}
+        onClick={() => setAskLogout(true)}
         disabled={loggingOut}
       >
         <svg
@@ -149,6 +148,41 @@ export function SettingsPanel({
           <path d="M21 12H9" />
         </svg>
       </button>
+      {askLogout && (
+        <div
+          className="sp-confirm-backdrop"
+          onClick={() => setAskLogout(false)}
+          onKeyDown={(e) => e.key === 'Escape' && setAskLogout(false)}
+        >
+          <div
+            className="sp-confirm"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby={id + '-lo'}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id={id + '-lo'}>로그아웃할까요?</h2>
+            <p>로그인 화면으로 돌아갑니다.</p>
+            <div className="sp-confirm-foot">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setAskLogout(false)}
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                className="primary"
+                disabled={loggingOut}
+                onClick={onLogout}
+              >
+                로그아웃
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {open && (
         <div
           id={id}

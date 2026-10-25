@@ -158,3 +158,59 @@
 .sp-switch[aria-checked='true'] {
   color: var(--ink);
 }
+/* 로그아웃 확인 — 리포트 모달(.mvp3-dialog)과 같은 모양 */
+.sp-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+.sp-confirm {
+  width: min(420px, calc(100vw - 40px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.7);
+}
+.sp-confirm h2 {
+  margin: 0;
+  padding: 18px 22px 6px;
+  font-size: 20px;
+}
+.sp-confirm p {
+  margin: 0;
+  padding: 0 22px 18px;
+  color: var(--muted);
+}
+.sp-confirm-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+}
+.sp-confirm-foot button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-confirm-foot button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.sp-confirm-foot button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
