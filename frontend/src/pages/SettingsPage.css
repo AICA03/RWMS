@@ -83,7 +83,8 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.st-page button[aria-pressed='true'] {
+.st-page button[aria-pressed='true'],
+.st-page button.st-primary {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);

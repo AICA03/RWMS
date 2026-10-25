@@ -4,6 +4,11 @@ import { isUnsupported, updateMe } from '../api/inspections'
 import { useSession } from '../auth/session'
 import { playAlert } from '../settings/alertSound'
 import {
+  getWorkerLanguages,
+  saveWorkerLanguage,
+  type WorkerLanguage,
+} from '../settings/workerLanguages'
+import {
   LANGUAGES,
   LANGUAGE_LABEL,
   updateSettings,
@@ -72,10 +77,12 @@ function Pick<T extends string>({
 function Card({
   title,
   hint,
+  aside,
   children,
 }: {
   title: string
   hint?: string
+  aside?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -83,6 +90,7 @@ function Card({
       <div className="st-card-head">
         <h2>{title}</h2>
         {hint && <span className="st-hint">{hint}</span>}
+        {aside}
       </div>
       {children}
     </div>
@@ -94,6 +102,32 @@ export default function SettingsPage() {
   const { user } = useSession()
   const settings = useSettings()
   const [langNote, setLangNote] = useState('')
+  const [workers, setWorkers] = useState(getWorkerLanguages)
+  const [editing, setEditing] = useState<WorkerLanguage | null>(null)
+  const [saved, setSaved] = useState('')
+
+  // 최소 1개는 남긴다. 기본 언어를 빼면 남은 것 중 첫 번째가 기본이 된다
+  function toggleAllow(k: Language) {
+    if (!editing) return
+    const has = editing.allow.includes(k)
+    if (has && editing.allow.length === 1) return
+    const allow = LANGUAGES.filter((x) =>
+      x === k ? !has : editing.allow.includes(x),
+    )
+    setEditing({
+      ...editing,
+      allow,
+      def: allow.includes(editing.def) ? editing.def : allow[0],
+    })
+  }
+
+  function saveWorker() {
+    if (!editing) return
+    setWorkers(saveWorkerLanguage(editing))
+    setSaved(`✓ ${editing.name} 저장됐어요`)
+    setEditing(null)
+    setTimeout(() => setSaved(''), 2000)
+  }
 
   // SettingsPanel 과 같은 방식 — 이 브라우저에 저장하고 계정 저장을 시도한다
   async function changeLanguage(language: Language) {
@@ -221,6 +255,111 @@ export default function SettingsPage() {
               ▶ 미리 듣기
             </button>
           </Row>
+        </Card>
+      )}
+      {tab === 'lang' && (
+        <Card
+          title="작업자 언어"
+          hint="작업자 ⚙ 팝업에는 허용한 언어만 보여요"
+          aside={saved && <span className="st-saved">{saved}</span>}
+        >
+          <table className="mentor-table">
+            <thead>
+              <tr>
+                <th>사번</th>
+                <th>이름</th>
+                <th>담당</th>
+                <th>허용 언어</th>
+                <th>기본 언어</th>
+                <th>수정</th>
+              </tr>
+            </thead>
+            <tbody>
+              {workers.map((w) =>
+                editing?.login_id === w.login_id ? (
+                  <tr key={w.login_id} className="st-edit">
+                    <td className="mono">{w.login_id}</td>
+                    <td>{w.name}</td>
+                    <td>
+                      {w.line} · {w.proc}
+                    </td>
+                    <td>
+                      {LANGUAGES.map((k) => (
+                        <label key={k}>
+                          <input
+                            type="checkbox"
+                            checked={editing.allow.includes(k)}
+                            onChange={() => toggleAllow(k)}
+                          />
+                          {LANGUAGE_LABEL[k]}
+                        </label>
+                      ))}
+                      <div className="st-hint">
+                        최소 1개 · 기본 언어를 빼면 첫 번째로 바뀌어요
+                      </div>
+                    </td>
+                    <td>
+                      <select
+                        aria-label="기본 언어"
+                        value={editing.def}
+                        onChange={(e) =>
+                          setEditing({
+                            ...editing,
+                            def: e.target.value as Language,
+                          })
+                        }
+                      >
+                        {editing.allow.map((k) => (
+                          <option key={k} value={k}>
+                            {LANGUAGE_LABEL[k]}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <div className="st-ctrl">
+                        <button type="button" onClick={() => setEditing(null)}>
+                          취소
+                        </button>
+                        <button
+                          type="button"
+                          className="st-primary"
+                          onClick={saveWorker}
+                        >
+                          저장
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  <tr key={w.login_id}>
+                    <td className="mono">{w.login_id}</td>
+                    <td>{w.name}</td>
+                    <td>
+                      {w.line} · {w.proc}
+                    </td>
+                    <td>
+                      {w.allow.map((k) => (
+                        <span key={k} className="st-chip">
+                          {LANGUAGE_LABEL[k]}
+                        </span>
+                      ))}
+                    </td>
+                    <td>{LANGUAGE_LABEL[w.def]}</td>
+                    <td>
+                      <button
+                        type="button"
+                        disabled={editing !== null}
+                        onClick={() => setEditing(w)}
+                      >
+                        수정
+                      </button>
+                    </td>
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
         </Card>
       )}
     </section>
