@@ -230,7 +230,7 @@ export default function SettingsPage() {
           >
             <Pick<Language>
               value={settings.language}
-              options={LANGUAGES.map((k) => [k, <LangName k={k} />])}
+              options={LANGUAGES.map((k) => [k, <LangName key={k} k={k} />])}
               onChange={(k) => void changeLanguage(k)}
             />
           </Row>
