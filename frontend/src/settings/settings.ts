@@ -50,11 +50,22 @@ export function languageName(k: Language) {
     : LANGUAGE_LABEL[k]
 }
 const KEY = 'fp-settings'
+// 글자 크기는 사번마다 따로 기억한다 (fp-font.<사번>). 로그인 전엔 fp-font
+let fontUser = ''
+const fontKey = () => (fontUser ? `fp-font.${fontUser}` : 'fp-font')
+function readFont(): FontSize {
+  try {
+    const v = localStorage.getItem(fontKey())
+    return v === 'small' || v === 'large' ? v : 'normal'
+  } catch {
+    return 'normal'
+  }
+}
 
 function read(): Settings {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return DEFAULT_SETTINGS
+    if (!raw) return { ...DEFAULT_SETTINGS, fontSize: readFont() }
     const v = JSON.parse(raw) as Partial<Settings>
     return {
       theme: v.theme === 'light' ? 'light' : 'dark',
@@ -63,13 +74,10 @@ function read(): Settings {
         : 'ko',
       sound: v.sound !== false,
       handoffPopup: v.handoffPopup !== false,
-      fontSize:
-        v.fontSize === 'small' || v.fontSize === 'large'
-          ? v.fontSize
-          : 'normal',
+      fontSize: readFont(),
     }
   } catch {
-    return DEFAULT_SETTINGS
+    return { ...DEFAULT_SETTINGS, fontSize: readFont() }
   }
 }
 
@@ -89,6 +97,7 @@ export function updateSettings(patch: Partial<Settings>) {
   current = { ...current, ...patch }
   try {
     localStorage.setItem(KEY, JSON.stringify(current))
+    if (patch.fontSize) localStorage.setItem(fontKey(), patch.fontSize)
   } catch {
     /* 비공개 창 등 저장이 막혀도 이번 세션 동안은 적용된다 */
   }
@@ -100,21 +109,32 @@ export function updateSettings(patch: Partial<Settings>) {
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
 }
-// 작게 14px · 보통(브라우저 기본) · 크게 18px
-const FONT_PX: Record<FontSize, string> = {
-  small: '14px',
+// 작게 87.5% · 보통 · 크게 112.5%. px 로 박힌 글자도 같이 커지도록 <html> 전체를 zoom 한다.
+// zoom 이 걸리면 100vh·100vw 도 같이 커지므로 CSS 에서는 calc(100vh / var(--pz, 1)) 로 나눠 쓴다
+const FONT_ZOOM: Record<FontSize, string> = {
+  small: '0.875',
   normal: '',
-  large: '18px',
+  large: '1.125',
 }
 export function applyFontSize(size: FontSize) {
-  document.documentElement.style.fontSize = FONT_PX[size]
+  const root = document.documentElement
+  root.style.zoom = FONT_ZOOM[size]
+  root.style.setProperty('--pz', FONT_ZOOM[size] || '1')
+}
+/** 로그인·로그아웃 때 session.ts 가 부른다 — 그 사번의 글자 크기로 바꾼다 */
+export function setFontUser(loginId: string | null) {
+  if ((loginId ?? '') === fontUser) return
+  fontUser = loginId ?? ''
+  current = { ...current, fontSize: readFont() }
+  applyFontSize(current.fontSize)
+  listeners.forEach((fn) => fn())
 }
 applyTheme(current.theme)
 applyFontSize(current.fontSize)
 
 // 다른 탭에서 바꾼 설정도 따라간다
 window.addEventListener('storage', (e) => {
-  if (e.key !== KEY) return
+  if (e.key !== KEY && e.key !== fontKey()) return
   current = read()
   applyTheme(current.theme)
   applyFontSize(current.fontSize)

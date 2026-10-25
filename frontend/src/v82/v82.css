@@ -332,14 +332,14 @@
 .v82-app #shell {
   width: 100%;
   height: auto;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--pz, 1));
   overflow: visible;
   box-shadow: none;
 }
 .v82-app #frame {
   box-shadow: none;
   background: var(--bg);
-  min-height: 100vh;
+  min-height: calc(100vh / var(--pz, 1));
 }
 .v82-app #frame .topbar {
   height: 84px !important;
@@ -745,7 +745,7 @@
 }
 .v82-app .ov > .box {
   max-width: 100%;
-  max-height: calc(100vh - 48px);
+  max-height: calc(100vh / var(--pz, 1) - 48px);
   border-radius: 10px;
   box-shadow: 0 20px 80px #0009;
 }
@@ -2118,8 +2118,8 @@
 /* 이미지 확대(#ovImage) 다크 테마 보정: 밝은 배경(--ink-2)·글자색(--divider)이 라이트 시안 잔재였고, .ov .box>div{height:auto} 때문에 이미지 영역이 0px로 접혔음 */
 .v82-app #ovImage .box > div {
   background: var(--surface-soft) !important;
-  height: min(864px, calc(100vh - 48px)) !important;
-  width: min(1220px, calc(100vw - 48px)) !important;
+  height: min(864px, calc(100vh / var(--pz, 1) - 48px)) !important;
+  width: min(1220px, calc(100vw / var(--pz, 1) - 48px)) !important;
 }
 .v82-app #ovImage .box > div > div:first-of-type {
   min-height: 0;
@@ -3305,8 +3305,8 @@
   color: var(--muted);
 }
 .v82-app #ovWorkers .box {
-  width: min(920px, calc(100vw - 32px)) !important;
-  max-height: 90vh;
+  width: min(920px, calc(100vw / var(--pz, 1) - 32px)) !important;
+  max-height: calc(90vh / var(--pz, 1));
   overflow: auto;
 }
 .v82-app #wkDetails {
@@ -3577,8 +3577,8 @@
 }
 
 .v82-app #ovWorkers .box {
-  width: min(1280px, calc(100vw - 48px)) !important;
-  max-height: 92vh;
+  width: min(1280px, calc(100vw / var(--pz, 1) - 48px)) !important;
+  max-height: calc(92vh / var(--pz, 1));
   overflow: auto;
   background: var(--surface-soft);
 }

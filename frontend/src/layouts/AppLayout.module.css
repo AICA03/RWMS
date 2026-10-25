@@ -1,5 +1,5 @@
 .shell {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--pz, 1));
 }
 .topbar {
   min-height: 84px;

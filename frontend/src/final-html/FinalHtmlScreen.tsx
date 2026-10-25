@@ -103,7 +103,7 @@ export default function FinalHtmlScreen() {
     const { env, dispose } = createEnvironment(root)
     const extra = document.createElement('style')
     extra.textContent =
-      ':host{display:block;min-height:100vh;color-scheme:light}.topbar .brand{display:flex;align-items:center;gap:12px;flex-shrink:0;letter-spacing:-.03em;white-space:nowrap}.topbar .brand svg{width:32px;height:32px;flex:none;color:#adc9df!important}.topbar .brand span{font-size:24px;font-weight:700;color:#fff}.concept-note{display:none!important}'
+      ':host{display:block;min-height:calc(100vh / var(--pz, 1));color-scheme:light}.topbar .brand{display:flex;align-items:center;gap:12px;flex-shrink:0;letter-spacing:-.03em;white-space:nowrap}.topbar .brand svg{width:32px;height:32px;flex:none;color:#adc9df!important}.topbar .brand span{font-size:24px;font-weight:700;color:#fff}.concept-note{display:none!important}'
     root.append(extra)
     try {
       const runtime = startFinalRuntime({

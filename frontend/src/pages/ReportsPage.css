@@ -254,8 +254,8 @@
   background: rgba(0, 0, 0, 0.65);
 }
 .mvp3-dialog {
-  width: min(1050px, calc(100vw - 40px));
-  max-height: 88vh;
+  width: min(1050px, calc(100vw / var(--pz, 1) - 40px));
+  max-height: calc(88vh / var(--pz, 1));
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);

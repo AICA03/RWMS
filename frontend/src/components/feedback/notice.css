@@ -3,7 +3,7 @@
   inset: 50% auto auto 50%;
   translate: -50% -50%;
   margin: 0;
-  width: min(420px, calc(100vw - 32px));
+  width: min(420px, calc(100vw / var(--pz, 1) - 32px));
   box-sizing: border-box;
   padding: 15px 42px;
   border: 1px solid var(--border);

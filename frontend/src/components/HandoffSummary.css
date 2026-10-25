@@ -1,7 +1,7 @@
 /* 이전 근무 요약 팝업. 원본 .ho-* 규칙을 토큰으로 옮겼다. */
 .ho {
-  width: min(720px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
+  width: min(720px, calc(100vw / var(--pz, 1) - 32px));
+  max-height: calc(100vh / var(--pz, 1) - 48px);
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 12px;

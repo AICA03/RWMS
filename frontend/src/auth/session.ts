@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { ApiError, apiRequest, onSessionExpired } from '../api/client'
+import { setFontUser } from '../settings/settings'
 
 export type SessionUser = {
   user_id: number
@@ -19,6 +20,7 @@ let generation = 0
 const listeners = new Set<() => void>()
 function publish(next: Session) {
   session = next
+  setFontUser(next.user?.login_id ?? null) // 글자 크기는 사번별
   listeners.forEach((listener) => listener())
 }
 function subscribe(listener: () => void) {
