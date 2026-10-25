@@ -190,25 +190,29 @@
 .sp-confirm-foot {
   display: flex;
   justify-content: flex-end;
-  gap: 9px;
-  padding: 14px 22px;
-  border-top: 1px solid var(--border);
+  gap: 4px;
+  padding: 4px 16px 16px;
 }
+/* 취소는 글자 버튼, 로그아웃만 채운 버튼 — 두 상자가 나란히 서지 않게 */
 .sp-confirm-foot button {
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 18px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
+.sp-confirm-foot button:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
 .sp-confirm-foot button.primary {
+  padding: 0 22px;
   background: var(--primary);
   color: var(--on-primary);
-  border-color: var(--primary);
 }
 .sp-confirm-foot button:focus-visible {
   outline: 2px solid var(--focus);
