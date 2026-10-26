@@ -60,12 +60,13 @@ const todayKst = () =>
     day: '2-digit',
   }).format(new Date())
 type Counts = { total: number; ok: number; ng: number; hold: number }
-// 서버 통계(/api/stats)가 모델 판정(status) 기준이므로 화면 집계도 모델 판정으로 센다 (백엔드 확인: 원본 HTML 도 같다).
+// 집계 기준은 확정 판정(st: 작업자 최종 판정이 있으면 그것, 없으면 모델 판정) — 팀 결정 10-26.
+// 서버 통계(/api/stats)는 모델 판정(status) 기준이라 서버 집계를 쓰는 칸과 숫자가 다를 수 있다 (API_REQUESTS 4절에 final 옵션 요청).
 const count = (rows: Record_[]): Counts => ({
   total: rows.length,
-  ok: rows.filter((r) => r.model === 'ok').length,
-  ng: rows.filter((r) => r.model === 'ng').length,
-  hold: rows.filter((r) => r.model === 'hold').length,
+  ok: rows.filter((r) => r.st === 'ok').length,
+  ng: rows.filter((r) => r.st === 'ng').length,
+  hold: rows.filter((r) => r.st === 'hold').length,
 })
 const statsCounts = (s: StatsOut): Counts => ({
   total: s.total,
@@ -80,7 +81,7 @@ const asRow = (r: Record_): Row => ({
   time: r.time,
   line: r.line + '라인',
   proc: r.proc,
-  st: r.model,
+  st: r.st,
   model: r.model,
   p: {},
   memo: null,
@@ -309,13 +310,13 @@ export default function DashboardPage() {
   const delta = Number((todayNg - average).toFixed(1))
   const places: Record<string, number> = {}
   todayRows
-    .filter((r) => r.model === 'ng')
+    .filter((r) => r.st === 'ng')
     .forEach((r) => (places[r.where] = (places[r.where] || 0) + 1))
   const highest = Math.max(0, ...Object.values(places))
   const leaders = Object.keys(places).filter((k) => places[k] === highest)
   const typeCounts: Record<string, number> = {}
   todayRows
-    .filter((r) => r.model === 'ng')
+    .filter((r) => r.st === 'ng')
     .forEach((r) =>
       r.probs.forEach(([n, v]) => {
         if (v >= r.cut) typeCounts[n] = (typeCounts[n] || 0) + 1
@@ -570,6 +571,9 @@ export default function DashboardPage() {
                 <p>
                   불량률 = 결함 건수 ÷ 전체 작업 건수 × 100 · 판단 보류는 전체
                   작업 건수에 포함합니다.
+                  <br />
+                  화면 집계는 확정 판정(작업자 최종 판정, 없으면 모델 판정) 기준
+                  · 서버 통계는 모델 판정 기준이라 숫자가 다를 수 있습니다.
                 </p>
               </section>
               <section className="admin-section admin-daily-brief">

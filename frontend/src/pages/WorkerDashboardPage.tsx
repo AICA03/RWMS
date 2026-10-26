@@ -1,7 +1,7 @@
 // S-01 작업자 통계(오늘 작업 현황). reference-v43.html 의 #viewDashboard(작업자 보기)를 선언형 React 로 옮기고 API 에 연결했다.
 // 스타일은 v82.css 의 원본 클래스(dash-heading·summary-rail·today-layout·briefing·line-row·trend-section·result-series)를 그대로 쓴다.
 //
-// 집계 근거 (API 계약은 바꾸지 않았다)
+// 집계 근거 (API 계약은 바꾸지 않았다). 화면 집계는 확정 판정(st) 기준(팀 결정 10-26), 서버 통계는 모델 판정 기준
 // - 서버는 로그인한 작업자의 담당 범위로 /api/stats·/api/inspections 를 걸러 준다.
 // - 전체 작업 기준(주간/야간 선택 없음): 오늘 판정 현황·기간 추세·결함 유형은 GET /api/stats(기준일·선택 기간·결함 기간)
 // - 주간/야간을 고르면 서버에 시간대 필터가 없어 GET /api/inspections(최대 1,000건)로 화면에서 센다
@@ -70,9 +70,9 @@ const dayList = (a: string, b: string) => {
 }
 const count = (rows: Record_[]): Counts => ({
   total: rows.length,
-  ok: rows.filter((r) => r.model === 'ok').length,
-  ng: rows.filter((r) => r.model === 'ng').length,
-  hold: rows.filter((r) => r.model === 'hold').length,
+  ok: rows.filter((r) => r.st === 'ok').length,
+  ng: rows.filter((r) => r.st === 'ng').length,
+  hold: rows.filter((r) => r.st === 'hold').length,
 })
 const fromStats = (s: StatsOut): Counts => ({
   total: s.total,
@@ -166,13 +166,13 @@ export default function WorkerDashboardPage() {
   const scoped = records.filter((r) => shiftOk(r, shift))
   const todayRows = scoped.filter((r) => r.date === base)
   const d = useServer ? fromStats(live.today) : count(todayRows)
-  const waiting = records.filter((r) => !r.memo && r.model !== 'ok').length
+  const waiting = records.filter((r) => !r.memo && r.st !== 'ok').length
   const recorded = records.filter((r) => r.memo).length
 
   // 브리핑: 기준일 이전 일평균과 비교, 가장 많은 결함 유형, 결함 많은 공정
   const prevDays = Math.max(1, dayList(spanFrom, base).length - 1)
   const avg =
-    scoped.filter((r) => r.date < base && r.model === 'ng').length / prevDays
+    scoped.filter((r) => r.date < base && r.st === 'ng').length / prevDays
   const diff = d.ng - avg
   const defectCounts: Record<string, number> = {}
   scoped.forEach((r) =>
@@ -183,7 +183,7 @@ export default function WorkerDashboardPage() {
   const topDefect = Object.entries(defectCounts).sort((a, b) => b[1] - a[1])[0]
   const placeNg: Record<string, number> = {}
   scoped
-    .filter((r) => r.model === 'ng')
+    .filter((r) => r.st === 'ng')
     .forEach((r) => (placeNg[r.where] = (placeNg[r.where] || 0) + 1))
   const topPlace = Object.entries(placeNg).sort((a, b) => b[1] - a[1])[0]
 
@@ -193,7 +193,7 @@ export default function WorkerDashboardPage() {
   )
   const procRows = myProcs.map((p) => {
     const all = scoped.filter((r) => r.processId === p.process_id)
-    const ng = all.filter((r) => r.model === 'ng').length
+    const ng = all.filter((r) => r.st === 'ng').length
     return {
       name: `${p.line_code}라인 ${p.process_no}공정`,
       ng,
@@ -551,6 +551,9 @@ export default function WorkerDashboardPage() {
             <p className="chart-note">
               불량률 = 결함 작업 건수 ÷ 전체 작업 건수 × 100 · 판단 보류는
               분모에 포함하며 불량 건수에는 포함하지 않습니다.
+              <br />
+              화면 집계는 확정 판정(작업자 최종 판정, 없으면 모델 판정) 기준 ·
+              서버 통계는 모델 판정 기준이라 숫자가 다를 수 있습니다.
             </p>
           </section>
 
@@ -610,7 +613,10 @@ export default function WorkerDashboardPage() {
               </p>
               <div
                 id="defectWrap"
-                style={{ position: 'relative', maxWidth: 'calc(100vw / var(--pz, 1) - 96px)' }}
+                style={{
+                  position: 'relative',
+                  maxWidth: 'calc(100vw / var(--pz, 1) - 96px)',
+                }}
               >
                 <Defects ranked={ranked} hasRows={dTotal > 0} />
               </div>

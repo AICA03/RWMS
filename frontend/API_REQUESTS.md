@@ -51,6 +51,8 @@
 
 `GET /api/stats`에 `line_code`, `process_id`, `user_id`(작업자 담당 범위) 쿼리와 `by_process: [{process_id, normal, defect, hold}]`를 추가해 주면, 지금 화면에서 `/api/inspections` 최대 1,000건으로 세는 라인·공정별 집계를 서버 집계로 바꿀 수 있다. 우선순위는 낮다.
 
+- **(2026-10-26 추가)** 팀 결정으로 화면 집계 기준이 **확정 판정**(작업자 최종 판정이 있으면 그것, 없으면 모델 판정)으로 바뀌었다. `GET /api/stats` 에 `basis=final` 옵션(기본 `model`)을 두어 같은 기준으로 집계해 주면 화면·서버 숫자가 맞는다. 최종 판정은 조치(`action_record.content` 의 `[판정:…]`, `result_status`)에서 읽는다.
+
 ## 6. 음성 → 글 (STT, 조치 메모 받아쓰기)
 
 2026-10-21 신성우 님이 공유한 `stt_mvp_share`(OpenAI `gpt-4o-mini-transcribe`, httpx 직접 호출)를 기준으로 맞췄다. 프론트는 `POST /api/stt/transcribe` 에 multipart `audio`(webm, 파일명 memo.webm)를 보내고 `{text, model}`을 받아 조치 메모에 받아쓴다.
