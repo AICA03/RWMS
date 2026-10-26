@@ -229,7 +229,7 @@ export function SettingsPanel({
                 (manager ? null : allowedLanguages(user.login_id)) ??
                 (Object.keys(LANGUAGE_LABEL) as Language[])
               ).map((k) => (
-                <option key={k} value={k}>
+                <option key={k} value={k} translate="no">
                   {languageName(k)}
                 </option>
               ))}

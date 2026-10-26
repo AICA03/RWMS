@@ -260,6 +260,10 @@ export type NoticeOut = {
   ends_at: string | null
   /** 관리자가 직접 내린 시각. null 이면 안 내림 */
   closed_at: string | null
+  /** 서버가 외부 번역 API 로 만든 번역(작업자 언어별). 실패하면 빈 값 (API_REQUESTS.md 8절, 10-26) */
+  translations?: Partial<
+    Record<'en' | 'id' | 'th' | 'km' | 'si', string>
+  > | null
 }
 /** 게시 중인 공지. 없으면 null (서버가 204). 로그인한 누구나 */
 export const getCurrentNotice = (signal?: AbortSignal) =>

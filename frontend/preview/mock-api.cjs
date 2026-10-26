@@ -400,6 +400,13 @@ http
             created_at: stamp,
             ends_at: ends_at ? new Date(ends_at).toISOString() : null,
             closed_at: null,
+            // 실제 서버는 외부 번역 API 로 채운다(8절). 모의는 표시 확인용 더미
+            translations: Object.fromEntries(
+              ['en', 'id', 'th', 'km', 'si'].map((l) => [
+                l,
+                '[' + l + '] ' + text,
+              ]),
+            ),
           }
           notices.unshift(n)
           return send(201, n)

@@ -51,6 +51,8 @@
 
 `GET /api/stats`에 `line_code`, `process_id`, `user_id`(작업자 담당 범위) 쿼리와 `by_process: [{process_id, normal, defect, hold}]`를 추가해 주면, 지금 화면에서 `/api/inspections` 최대 1,000건으로 세는 라인·공정별 집계를 서버 집계로 바꿀 수 있다. 우선순위는 낮다.
 
+- **(2026-10-26 추가)** 팀 결정으로 화면 집계 기준이 **확정 판정**(작업자 최종 판정이 있으면 그것, 없으면 모델 판정)으로 바뀌었다. `GET /api/stats` 에 `basis=final` 옵션(기본 `model`)을 두어 같은 기준으로 집계해 주면 화면·서버 숫자가 맞는다. 최종 판정은 조치(`action_record.content` 의 `[판정:…]`, `result_status`)에서 읽는다.
+
 ## 6. 음성 → 글 (STT, 조치 메모 받아쓰기)
 
 2026-10-21 신성우 님이 공유한 `stt_mvp_share`(OpenAI `gpt-4o-mini-transcribe`, httpx 직접 호출)를 기준으로 맞췄다. 프론트는 `POST /api/stt/transcribe` 에 multipart `audio`(webm, 파일명 memo.webm)를 보내고 `{text, model}`을 받아 조치 메모에 받아쓴다.
@@ -94,6 +96,7 @@
 
 응답 `NoticeOut`: `{notice_id, content, created_by, created_by_name, created_at, ends_at, closed_at}`. 게시 중 = `closed_at` 없음 **그리고** (`ends_at` 없음 또는 `ends_at` > 지금).
 
+- **번역 (2026-10-26, 팀 결정: 서버가 외부 번역 API 로 번역)**: `POST /api/notices` 응답과 `GET /api/notices/current`·`GET /api/notices` 의 `NoticeOut` 에 `translations: {en, id, th, km, si}` 를 포함한다. 서버가 저장 시점에 외부 번역 API 로 생성하고, 실패한 언어는 빈 문자열(또는 키 생략)로 둔다 — 화면은 번역이 있으면 번역문을 크게, 한국어 원문을 작게 함께 보이고 없으면 원문만 보인다. `GET /api/notices/current?lang=xx` 로 한 언어만 받는 것은 선택(없어도 됨). 번역 API 키·비용은 백엔드가 관리한다.
 - 읽음 처리는 서버에 두지 않는다 — 새 공지 띠의 「확인」은 브라우저(localStorage)에만 기억한다. 서버 읽음 기록이 필요해지면 그때 요청.
 - 모의 구현: `preview/mock-api.cjs` 의 `/api/notices` (메모리).
 

@@ -294,11 +294,10 @@
   align-items: center;
   gap: 5px;
 }
+/* 10-26 디자인 감사 4: pill 배경 없이 글자만. 기준 초과만 굵게·상태색 */
 .hs-chip {
   flex: 1 1 82px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--surface-soft);
+  padding: 3px 0;
   color: var(--muted);
   font-size: 15px;
   text-align: center;
@@ -309,15 +308,12 @@
 }
 .hs-chip.over.ok {
   color: var(--ok-text);
-  background: var(--ok-bg);
 }
 .hs-chip.over.ng {
   color: var(--ng-text);
-  background: var(--ng-bg);
 }
 .hs-chip.over.hold {
   color: var(--hold-text);
-  background: var(--hold-bg);
 }
 .hs-eye {
   display: inline-flex;
