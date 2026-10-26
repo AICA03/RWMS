@@ -108,6 +108,19 @@
 - 바꾼 뒤 다른 기기 세션을 끊을지는 백엔드 판단.
 - 모의 구현: `preview/mock-api.cjs` 의 `POST /api/users/me/password` (메모리).
 
+## 10. 작업자 언어 설정 (관리자 설정 › 작업자 언어, 2026-10-26)
+
+관리자가 작업자마다 **허용 언어**와 **기본 언어**를 정한다. 지금은 `src/settings/workerLanguages.ts` 가 이 브라우저(localStorage `fp-worker-languages`)에만 저장하므로 다른 PC 에서는 초기값으로 돌아간다. 7절의 본인 언어(`PATCH /api/users/me`)와 합쳐서 계정에 남기고 싶다.
+
+| 요청                                  | 설명                                                                                                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/users`                      | 응답 `UserOut` 에 `allowed_languages: string[]`, `language: string` 추가 (기본 `["ko"]`, `"ko"`). 근무자 관리·설정 표가 같은 목록을 쓴다                                                   |
+| `PATCH /api/users/{user_id}`          | 관리자만. body `{allowed_languages?: string[], language?: string}`. `language` 는 `allowed_languages` 에 들어 있어야 하며 아니면 422. 언어 코드는 7절과 같은 6종(`ko|en|id|th|km|si`) |
+| `GET /api/auth/me`                    | 응답에 `allowed_languages` 도 포함 — 작업자 설정 팝업은 이 목록만 보여 준다                                                                                                                 |
+
+- 본인이 `PATCH /api/users/me {language}` 로 바꿀 때도 `allowed_languages` 밖이면 422.
+- 모의 구현: `preview/mock-api.cjs` 에 아직 없음(브라우저 저장만). 서버 확정 후 `workerLanguages.ts` 를 API 호출로 바꾼다.
+
 ## 5. 확인 필요 (프론트가 임의로 정한 것)
 
 - 통계는 서버가 **모델 판정(status)** 기준이라 화면도 그렇게 센다. 원본 HTML은 작업자 최종 판정 기준이었다. 어느 쪽이 맞는지 팀 확인.
