@@ -63,7 +63,7 @@
 .hs-btn {
   padding: 0 26px;
   background: var(--ink);
-  color: var(--bg);
+  color: var(--on-primary);
   font-weight: 600;
 }
 .hs-ghost.sm,
@@ -368,7 +368,7 @@
 }
 .hs-pager button[aria-current='page'] {
   background: var(--focus);
-  color: var(--bg);
+  color: var(--on-primary);
   border-color: var(--focus);
 }
 .hs-pager button:disabled {

@@ -15,7 +15,7 @@ const LABEL: Record<Phase, string> = {
   done: '받아 적었습니다. 내용을 확인한 뒤 저장하세요',
   error: '',
 }
-const MIN_MS = 600 // 이보다 짧게 누르면 실수로 본다
+const MIN_MS = 1500 // 이보다 짧게 누르면 말이 거의 안 담겨 모델이 용어 힌트를 되울린다 (10-22 실측) — 보내지 않는다
 const MAX_MS = 60_000
 const now = () => Date.now()
 
@@ -144,7 +144,9 @@ export function VoiceInput({
         })
         if (now() - startedAt.current < MIN_MS) {
           setPhase('idle')
-          setMessage('너무 짧게 눌렀습니다. 버튼을 누른 채로 말해 주세요.')
+          setMessage(
+            '너무 짧게 눌렀습니다. 버튼을 1.5초 이상 누른 채로 한 문장을 말한 뒤 떼 주세요.',
+          )
           return
         }
         setPhase('transcribing')

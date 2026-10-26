@@ -1,5 +1,5 @@
 .stage {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--pz, 1));
   display: grid;
   place-items: center;
   padding: 24px;
@@ -47,7 +47,7 @@
   border: 0;
   border-radius: 6px;
   background: var(--primary);
-  color: var(--bg);
+  color: var(--on-primary);
   font-weight: 700;
 }
 .submit:hover {

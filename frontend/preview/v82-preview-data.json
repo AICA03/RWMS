@@ -4733,7 +4733,7 @@
       "role": "worker",
       "scope": { "B": ["2", "3"] }
     },
-    { "no": "20150031", "name": "관리자", "role": "admin", "scope": null }
+    { "no": "20150031", "name": "김관리", "role": "admin", "scope": null }
   ],
   "defects": [
     "스패터",

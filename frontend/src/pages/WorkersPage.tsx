@@ -495,13 +495,22 @@ export default function WorkersPage() {
                   등록 계정 {users.length}개 · 작업자 {workers.length}명
                 </p>
               </div>
-              <button
-                type="button"
-                className="wm-primary"
-                onClick={() => setAccountOpen(true)}
-              >
-                + 계정 추가
-              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="wm-primary"
+                  onClick={() => navigate('/settings?tab=lang')}
+                >
+                  작업자 언어 설정
+                </button>
+                <button
+                  type="button"
+                  className="wm-primary"
+                  onClick={() => setAccountOpen(true)}
+                >
+                  + 계정 추가
+                </button>
+              </div>
             </div>
             {accountOpen && (
               <form className="wm-form" onSubmit={submitAccount}>

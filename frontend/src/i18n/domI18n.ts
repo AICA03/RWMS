@@ -1,0 +1,142 @@
+// 화면 문구 번역. 화면 파일은 한국어 그대로 두고, 그려진 DOM 의 한국어 글자를 사전(dict.ts)으로 바꿔 끼운다.
+// 언어는 사번별로 기억한다(fp-lang.<사번>). 로그인 전(로그인 화면)은 항상 한국어
+import { getSettings, LANGUAGES, updateSettings } from '../settings/settings'
+import type { Language } from '../settings/settings'
+import { getWorkerLanguages } from '../settings/workerLanguages'
+import { P, R } from './dict'
+import './i18n.css'
+
+const D: Record<string, string[]> = {}
+for (const k in R) D[k] = R[k].split('|')
+const ATTRS = ['placeholder', 'title', 'aria-label']
+const HAN = /[가-힣]/
+let cur: Language = 'ko'
+let user = ''
+// 노드마다 한국어 원문과 마지막으로 넣은 번역을 기억한다. 화면이 글자를 바꾸면 그걸 새 원문으로 본다
+const texts = new WeakMap<Text, { orig: string; out: string }>()
+const attrs = new WeakMap<Element, Record<string, { orig: string; out: string }>>()
+
+function tr(s: string): string {
+  if (cur === 'ko') return s
+  const t = s.trim()
+  if (!t) return s
+  const li = LANGUAGES.indexOf(cur) - 1
+  let v = D[t]?.[li]
+  for (let j = 0; j < P.length && !v; j++) {
+    const m = t.match(P[j][0])
+    // 패턴 안 단어(결함 종류·라인 공정 등)도 사전·패턴으로 번역
+    if (m)
+      v = P[j][1]
+        .split('|')
+        [li].replace(/\$(\d)/g, (_, n) => tr(m[n]))
+  }
+  if (!v) return s
+  const i = s.indexOf(t)
+  return s.slice(0, i) + v + s.slice(i + t.length)
+}
+
+function skip(el: Element | null) {
+  return !el || !!el.closest('script,style,[translate="no"]')
+}
+
+function text(n: Text) {
+  let r = texts.get(n)
+  if (!r || n.data !== r.out) {
+    if (!r && !HAN.test(n.data)) return
+    r = { orig: n.data, out: '' }
+    texts.set(n, r)
+  }
+  if (skip(n.parentElement)) return
+  r.out = tr(r.orig)
+  if (n.data !== r.out) n.data = r.out
+}
+
+function attr(el: Element) {
+  if (skip(el)) return
+  let rec = attrs.get(el)
+  for (const a of ATTRS) {
+    const v = el.getAttribute(a)
+    if (v == null) continue
+    let r = rec?.[a]
+    if (!r || v !== r.out) {
+      if (!r && !HAN.test(v)) continue
+      r = { orig: v, out: '' }
+      if (!rec) attrs.set(el, (rec = {}))
+      rec[a] = r
+    }
+    r.out = tr(r.orig)
+    if (v !== r.out) el.setAttribute(a, r.out)
+  }
+}
+
+function walk(root: Node) {
+  if (root.nodeType === Node.TEXT_NODE) return text(root as Text)
+  if (root.nodeType !== Node.ELEMENT_NODE) return
+  attr(root as Element)
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
+  for (let n = w.nextNode(); n; n = w.nextNode())
+    if (n.nodeType === Node.TEXT_NODE) text(n as Text)
+    else attr(n as Element)
+}
+
+function allowed(id: string): Language[] {
+  return getWorkerLanguages().find((w) => w.login_id === id)?.allow ?? LANGUAGES
+}
+
+// 그 사번이 쓸 언어: 저장해 둔 언어 → 관리자가 정한 기본 언어 → 허용 언어 첫째
+function langFor(id: string): Language {
+  const a = allowed(id)
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem(`fp-lang.${id}`)
+  } catch {
+    /* 무시 */
+  }
+  if (a.includes(saved as Language)) return saved as Language
+  const def = getWorkerLanguages().find((w) => w.login_id === id)?.def
+  return def && a.includes(def) ? def : a[0]
+}
+
+function apply() {
+  let l: Language = 'ko'
+  if (user) {
+    l = getSettings().language
+    if (!allowed(user).includes(l)) {
+      l = langFor(user)
+      updateSettings({ language: l })
+    }
+    try {
+      localStorage.setItem(`fp-lang.${user}`, l)
+    } catch {
+      /* 무시 */
+    }
+  }
+  if (l === cur) return
+  cur = l
+  document.documentElement.lang = l
+  walk(document.body)
+}
+
+/** 로그인·로그아웃 때 session.ts 가 부른다 — 그 사번의 언어로 바꾼다 */
+export function setLangUser(loginId: string | null) {
+  if ((loginId ?? '') === user) return
+  user = loginId ?? ''
+  if (user) updateSettings({ language: langFor(user) })
+  apply()
+}
+
+new MutationObserver((list) => {
+  for (const m of list)
+    if (m.type === 'characterData') text(m.target as Text)
+    else if (m.type === 'attributes') attr(m.target as Element)
+    else m.addedNodes.forEach(walk)
+}).observe(document.body, {
+  childList: true,
+  subtree: true,
+  characterData: true,
+  attributes: true,
+  attributeFilter: ATTRS,
+})
+// 설정 화면에서 언어를 바꾸면 여기서 따라간다 (settings.ts 는 구독 함수를 밖에 안 내놓는다)
+setInterval(apply, 400)
+apply()

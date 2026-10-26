@@ -182,3 +182,17 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* 현장 지식 카드: 버튼 줄을 설명 옆 아래쪽에 붙여 카드 아래 빈 공간을 없앤다 */
+.mvp3-record-card > div:last-child {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+.mvp3-record-card > div:last-child > dl {
+  flex: 1;
+}
+.mvp3-record-card > div:last-child > .mvp3-row {
+  margin-top: 0 !important;
+  flex: none;
+}

@@ -247,6 +247,56 @@ export const listUserNames = (signal: AbortSignal) =>
     { signal },
   )
 
+/** 내 계정 설정 저장(요청 중 · frontend/API_REQUESTS.md 7절). 지금은 언어만. 서버에 없으면 404/405 */
+// ── 전체 공지 (요청 중 · frontend/API_REQUESTS.md 8절). 관리자가 쓰고 작업자 이전 근무 요약 팝업 맨 위에 보인다.
+// 게시 기간(ends_at)이 지나거나 관리자가 내리면(closed_at) 게시가 끝나고, 지난 공지는 목록에 남는다. 게시 중인 공지는 하나만.
+export type NoticeOut = {
+  notice_id: number
+  content: string
+  created_by: number
+  created_by_name?: string
+  created_at: string
+  /** 게시 종료 예정(ISO). null 이면 무기한 */
+  ends_at: string | null
+  /** 관리자가 직접 내린 시각. null 이면 안 내림 */
+  closed_at: string | null
+}
+/** 게시 중인 공지. 없으면 null (서버가 204). 로그인한 누구나 */
+export const getCurrentNotice = (signal?: AbortSignal) =>
+  apiRequest<NoticeOut | undefined>('/api/notices/current', { signal }).then(
+    (n) => n ?? null,
+  )
+/** 지난 공지 포함 목록, 최신순. 로그인한 누구나 */
+export const listNotices = (signal?: AbortSignal) =>
+  apiRequest<NoticeOut[]>('/api/notices', { signal })
+/** 관리자. 새 공지를 올리면 게시 중이던 공지는 내려간다 */
+export const createNotice = (input: {
+  content: string
+  ends_at: string | null
+}) =>
+  apiRequest<NoticeOut>('/api/notices', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+/** 관리자. 게시 중인 공지를 지금 내린다 */
+export const closeNotice = (id: number) =>
+  apiRequest<NoticeOut>(`/api/notices/${id}/close`, { method: 'PATCH' })
+
+export const updateMe = (input: { language: string }) =>
+  apiRequest<unknown>('/api/users/me', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+/** 로그인한 본인 비밀번호 변경. 현재 비밀번호가 틀리면 400 */
+export const changePassword = (input: {
+  current_password: string
+  new_password: string
+}) =>
+  apiRequest<void>('/api/users/me/password', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+
 export type ReportKind =
   | 'quality'
   | 'performance'

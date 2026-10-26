@@ -1,0 +1,231 @@
+/* 관리자 설정(/settings). 색은 index.css 토큰만 쓴다. 표는 OpsPage.css 의 .mentor-table 을 같이 쓴다. */
+.st-page h1 {
+  margin: 24px 0 4px;
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.st-hint {
+  color: var(--muted);
+  font-size: 15px;
+}
+.st-tabs {
+  display: flex;
+  gap: 24px;
+  margin: 20px 0 24px;
+  border-bottom: 1px solid var(--divider);
+}
+/* .st-page button(박스 버튼)보다 우선해야 해서 .st-page 를 붙인다 */
+.st-page .st-tab {
+  height: 48px;
+  padding: 0;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+}
+.st-page .st-tab[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+.st-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+.st-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.st-card-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.st-saved {
+  margin-left: auto;
+  color: var(--accent-text);
+}
+.st-row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--divider);
+}
+.st-row-title {
+  font-weight: 600;
+}
+.st-row[data-off='true'] {
+  opacity: 0.5;
+}
+.st-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.st-page button,
+.st-page select {
+  min-height: 48px;
+  padding: 0 16px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.st-page button[aria-pressed='true'],
+.st-page button.st-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.st-page button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+/* 펼친 폼도 접힌 줄과 같은 칸: 왼쪽 제목·설명, 오른쪽(변경 버튼 자리)에 입력칸 */
+.st-pw {
+  grid-template-columns: auto minmax(0, 520px);
+  justify-content: start;
+  column-gap: 64px;
+  align-items: start;
+}
+.st-pw-fields {
+  display: grid;
+  gap: 8px;
+}
+.st-pw-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.st-pw-fields label + label {
+  margin-top: 8px;
+}
+.st-pw-fields > .st-hint {
+  margin-top: -2px;
+  font-size: 14px;
+}
+.st-pw-note {
+  margin: 4px 0 0;
+  color: var(--accent-text);
+}
+.st-pw-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st-pw input {
+  min-height: 48px;
+  font-weight: 400;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+/* 비밀번호 줄: 안내 문구를 한 줄로 두고 버튼은 문구 바로 오른쪽에 */
+.st-row:has(.st-pw-btn) {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 64px;
+}
+.st-page .st-pw-btn {
+  min-width: 120px;
+  justify-content: center;
+  text-align: center;
+}
+.st-page :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.st-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 24px;
+  margin: 0 0 16px;
+}
+.st-info dt {
+  color: var(--muted);
+}
+.st-info dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.st-switch {
+  width: 48px;
+  min-height: 26px !important;
+  height: 26px;
+  padding: 0 !important;
+  border-radius: 13px !important;
+  position: relative;
+}
+.st-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.st-switch[aria-checked='true'] {
+  background: var(--primary) !important;
+}
+.st-switch[aria-checked='true']::after {
+  left: 25px;
+  background: var(--on-primary);
+}
+.st-lang-en {
+  margin-left: 4px;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+.st-chip {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.st-edit td {
+  background: var(--surface-2);
+}
+/* 수정 줄의 언어 체크박스가 한 줄로 늘어나 표가 카드 밖으로 밀리던 것: 언어 칸은 줄바꿈, 짧은 칸은 안 접히게 */
+.st-page .mentor-table td:nth-child(4) {
+  white-space: normal;
+}
+.st-page .mentor-table td:nth-child(-n + 3),
+.st-page .mentor-table td:last-child {
+  white-space: nowrap;
+}
+.st-page .mentor-table td:last-child .st-ctrl {
+  flex-wrap: nowrap;
+}
+.st-edit label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 16px;
+}
+.st-edit input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--focus);
+}

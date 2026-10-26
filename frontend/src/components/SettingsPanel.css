@@ -1,0 +1,220 @@
+/* 설정 패널. 색은 index.css 토큰만 쓴다. */
+.sp {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sp-gear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sp-gear:hover,
+.sp-gear[aria-expanded='true'] {
+  background: var(--surface);
+  border-color: var(--focus);
+}
+.sp-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 360px;
+  max-height: calc(100vh / var(--pz, 1) - 80px);
+  overflow: auto;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  z-index: 1000;
+  text-align: left;
+  white-space: normal;
+  font-size: 15px;
+}
+.sp-me {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.sp-me strong {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.sp-me dl {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.sp-me dt {
+  color: var(--muted);
+}
+.sp-me dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.sp-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.sp-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-row h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sp-row p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.sp-row select {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.sp-choice {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sp-choice button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sp-choice button + button {
+  border-left: 1px solid var(--border);
+}
+.sp-choice button[aria-checked='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.sp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sp-knob {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border);
+  transition: background 0.15s;
+}
+.sp-knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  transition: translate 0.15s;
+}
+.sp-switch[aria-checked='true'] .sp-knob {
+  background: var(--ok);
+}
+.sp-switch[aria-checked='true'] .sp-knob::after {
+  translate: 18px 0;
+}
+.sp-switch[aria-checked='true'] {
+  color: var(--ink);
+}
+/* 로그아웃 확인 — 리포트 모달(.mvp3-dialog)과 같은 모양 */
+.sp-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+.sp-confirm {
+  width: min(420px, calc(100vw / var(--pz, 1) - 40px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.7);
+}
+.sp-confirm h2 {
+  margin: 0;
+  padding: 18px 22px 6px;
+  font-size: 20px;
+}
+.sp-confirm p {
+  margin: 0;
+  padding: 0 22px 18px;
+  color: var(--muted);
+}
+.sp-confirm-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 4px 16px 16px;
+}
+/* 취소는 글자 버튼, 로그아웃만 채운 버튼 — 두 상자가 나란히 서지 않게 */
+.sp-confirm-foot button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-confirm-foot button:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.sp-confirm-foot button.primary {
+  padding: 0 22px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.sp-confirm-foot button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

@@ -2,7 +2,7 @@
 // 작업자: 담당 공정 TASK(결함·판단 보류) 목록 + 「확인」(PATCH /api/tasks/{id}/acknowledge, FR-25)
 // 관리자: 관리자 호출 목록 + 「확인」(PATCH /api/calls/{id}/seen, FR-27)
 // 배지 숫자도 같은 데이터를 쓰므로 AppLayout 에서 한 번 만들고 패널에 넘긴다.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   acknowledgeTask,
   getInspection,
@@ -18,6 +18,7 @@ import {
   type TaskOut,
 } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
+import { playAlert } from '../settings/alertSound'
 import { toRecord, type Lookup, type Record_ } from './result-model'
 
 const POLL_MS = 5000
@@ -143,6 +144,14 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
   const badge = manager
     ? calls.filter((c) => !c.seen_at && !c.completed_at).length
     : records.filter((r) => r.model !== 'ok' && !r.memo).length
+  // 새 결과 도착(작업자)·관리자 호출(관리자)로 배지가 늘면 알림음. 첫 로드와 설정 「알림 소리」 끔은 제외
+  const lastBadge = useRef<number | null>(null)
+  useEffect(() => {
+    if (!base) return
+    if (lastBadge.current !== null && badge > lastBadge.current)
+      playAlert('alert')
+    lastBadge.current = badge
+  }, [badge, base])
   const acknowledge = useCallback(async (task: TaskOut) => {
     const next = await acknowledgeTask(task.task_id)
     setTasks((ts) => ts.map((t) => (t.task_id === next.task_id ? next : t)))

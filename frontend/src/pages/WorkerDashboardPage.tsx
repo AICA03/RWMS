@@ -610,7 +610,7 @@ export default function WorkerDashboardPage() {
               </p>
               <div
                 id="defectWrap"
-                style={{ position: 'relative', maxWidth: 'calc(100vw - 96px)' }}
+                style={{ position: 'relative', maxWidth: 'calc(100vw / var(--pz, 1) - 96px)' }}
               >
                 <Defects ranked={ranked} hasRows={dTotal > 0} />
               </div>

@@ -3,36 +3,36 @@
   inset: 50% auto auto 50%;
   translate: -50% -50%;
   margin: 0;
-  width: min(420px, calc(100vw - 32px));
+  width: min(420px, calc(100vw / var(--pz, 1) - 32px));
   box-sizing: border-box;
   padding: 15px 42px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #243244;
+  background: var(--surface);
+  color: var(--ink);
   font:
     15px/1.55 'Malgun Gothic',
     sans-serif;
   text-align: center;
   overflow-wrap: anywhere;
-  box-shadow: 0 8px 24px #0005;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.33);
   z-index: 100000;
   animation: notice-in 0.18s ease-out;
 }
 .react-notice[data-tone='success'] {
-  background: #213b32;
-  border-color: #6bb697;
-  color: #b2e6c9;
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
 }
 .react-notice[data-tone='warning'] {
-  background: #393322;
-  border-color: #d6aa54;
-  color: #f3d698;
+  background: var(--hold-bg);
+  border-color: var(--hold-border);
+  color: var(--hold-text);
 }
 .react-notice[data-tone='error'] {
-  background: #3d292d;
-  border-color: #dd8181;
-  color: #ffc0ba;
+  background: var(--ng-bg);
+  border-color: var(--ng-border);
+  color: var(--ng-text);
 }
 .react-notice > button {
   position: absolute;

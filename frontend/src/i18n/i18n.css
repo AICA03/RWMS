@@ -1,0 +1,21 @@
+/* 한국어가 아닌 언어는 문구가 길어 상단 바가 화면 밖으로 넘친다(싱할라어 1260px 등).
+   폭이 모자랄 때만 브랜드·메뉴·라인 공정 글자를 두 줄로 접어 한 줄 배치를 유지한다. 한국어 화면은 그대로 */
+html:not([lang='ko']) .v82-app .brand,
+html:not([lang='ko']) .v82-app .brand *,
+html:not([lang='ko']) .v82-app .topnav > a,
+html:not([lang='ko']) .v82-app .topbar > div:last-child,
+html:not([lang='ko']) .v82-app .topbar > div:last-child * {
+  white-space: normal !important;
+  line-height: 1.2;
+}
+html:not([lang='ko']) .v82-app .brand,
+html:not([lang='ko']) .v82-app .topbar > div:last-child {
+  flex-shrink: 1 !important;
+  min-width: 0;
+}
+html:not([lang='ko']) .v82-app .topbar > div:last-child {
+  gap: 10px !important;
+}
+html:not([lang='ko']) .v82-app .topnav > a {
+  text-align: center;
+}

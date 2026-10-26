@@ -36,12 +36,25 @@ def _normalize(text: str) -> str:
     return "".join(ch for ch in text if ch.isalnum())
 
 
+_HINT_TERMS = sorted(
+    (t for t in (_normalize(p) for p in DOMAIN_TERMS.replace(".", ",").split(",")) if t),
+    key=len,
+    reverse=True,
+)
+
+
 def _is_prompt_echo(text: str) -> bool:
     """말소리가 없으면 모델이 용어 힌트를 그대로 받아 적는다(2026-10-16 실측: 2초 시험음 →
-    DOMAIN_TERMS 전문 반환). 힌트의 일부를 12자(공백·문장부호 제외) 이상 그대로 베낀 결과는 "말 없음"으로 본다.
-    "기공"처럼 짧은 진짜 메모는 걸리지 않게 길이 기준을 둔다."""
+    DOMAIN_TERMS 전문 반환). 모델이 용어를 일부 빼거나 순서를 바꿔 되울리기도 하므로(10-22 실측:
+    '융합불량' 중복을 하나로 합쳐 돌려줌) 힌트 용어를 전부 지운 뒤 남는 글자가 거의 없으면 "말 없음"으로 본다.
+    "기공"처럼 짧은 진짜 메모는 걸리지 않게 12자 길이 기준을 둔다."""
     normalized = _normalize(text)
-    return len(normalized) >= ECHO_MIN_CHARS and normalized in _normalize(DOMAIN_TERMS)
+    if len(normalized) < ECHO_MIN_CHARS:
+        return False
+    rest = normalized
+    for term in _HINT_TERMS:
+        rest = rest.replace(term, "")
+    return len(rest) <= 2
 
 
 class SttError(Exception):

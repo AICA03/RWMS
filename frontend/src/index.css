@@ -15,8 +15,22 @@
 
   /* Action */
   --primary: #e5e7eb;
+  --on-primary: #19212c; /* 주 버튼 글자색 (배경 --primary 위) */
   --link: #dfdfdf;
   --focus: #9ac9ed;
+  --accent-text: #b8d8f1; /* 강조 보조 글자(담당 범위·칩) */
+  --ink-strong: #ffffff; /* 가장 진한 글자(선택 탭·브랜드) */
+
+  /* Surfaces beyond the three basics (v82 화면이 쓰던 고정색) */
+  --surface-2: #263343;
+  --surface-3: #2b3c50;
+  --surface-deep: #111923;
+
+  /* Charts */
+  --chart-neutral: #39465b; /* 정상 조각·빈 막대 */
+  --chart-accent: #7b8cf0; /* 진행 점·강조 */
+  --chart-grid: #394657;
+  --chart-tick: #b8c3d1;
 
   /* Status: 정상 */
   --ok: #65d69a;
@@ -49,6 +63,79 @@
   /* Control */
   --control-h: 38px;
   --btn-h: 40px;
+}
+
+/* 라이트 테마 — 설정 패널에서 고른다. v82.css 가 .v82-app 안에서 같은 토큰을 다시 정의하므로 거기에도 건다. */
+:root[data-theme='light'],
+:root[data-theme='light'] .v82-app {
+  color-scheme: light;
+  --bg: #e9edf2;
+  --surface-soft: #f5f7fa;
+  --surface: #fbfcfd;
+  --border: #c9d2dc;
+  --divider: #dde3ea;
+  --ink: #19212c;
+  --ink-2: #2a3442;
+  --secondary: #4b5564;
+  --muted: #6b7480;
+  --disabled: #8a94a1;
+  --disabled-soft: #8a94a1;
+  --primary: #19212c;
+  --on-primary: #f5f7fa;
+  --link: #1f3a57;
+  --focus: #2f6fa3;
+  --accent-text: #2f6fa3;
+  --ink-strong: #0f1720;
+  --accent-soft: #dde3ea;
+  --rag-bg: #f5f7fa;
+  --rag-border: #8a94a1;
+  --rag-text: #1f3a57;
+  --rag-muted: #4b5564;
+  --surface-2: #e3e8ee;
+  --surface-3: #d8dfe7;
+  --surface-deep: #d0d8e1;
+  --chart-neutral: #b8c3d1;
+  --chart-accent: #4f63c9;
+  --chart-grid: #c9d2dc;
+  --chart-tick: #4b5564;
+  --ok: #1f8a4c;
+  --ok-text: #166e3c;
+  --ok-bg: #e3f5ea;
+  --ok-border: #a9dcbd;
+  --ok-soft: #eef8f2;
+  --ng: #d9453a;
+  --ng-text: #b8322a;
+  --ng-bg: #fdeae8;
+  --ng-border: #f3b8b1;
+  --ng-soft: #fbf1f0;
+  --hold: #b7791f;
+  --hold-text: #8f5e12;
+  --hold-bg: #fcf1dc;
+  --hold-border: #ecd09a;
+  --hold-soft: #fbf5ea;
+}
+
+/* 라이트 테마 — 요약 타일(v82 .summary-item)의 색은 상태 토큰으로 맞춘다 */
+:root[data-theme='light'] .v82-app .summary-item.tone-ok {
+  --card-fill: var(--ok-bg);
+  --card-edge: var(--ok-border);
+  --card-ink: var(--ok-text);
+}
+:root[data-theme='light'] .v82-app .summary-item.tone-ng {
+  --card-fill: var(--ng-bg);
+  --card-edge: var(--ng-border);
+  --card-ink: var(--ng-text);
+}
+:root[data-theme='light'] .v82-app .summary-item.tone-hold {
+  --card-fill: var(--hold-bg);
+  --card-edge: var(--hold-border);
+  --card-ink: var(--hold-text);
+}
+:root[data-theme='light'] .v82-app .summary-item.tone-purple,
+:root[data-theme='light'] .v82-app .summary-item.tone-blue {
+  --card-fill: var(--surface-2);
+  --card-edge: var(--border);
+  --card-ink: var(--link);
 }
 
 * {
@@ -89,7 +176,7 @@ button {
 
 ::selection {
   background: var(--focus);
-  color: var(--bg);
+  color: var(--on-primary);
 }
 input,
 textarea {
@@ -100,7 +187,7 @@ a {
   text-underline-offset: 4px;
 }
 .session-state {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--pz, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -116,7 +203,7 @@ a {
   min-height: 44px;
   padding: 10px 20px;
   background: var(--primary);
-  color: var(--bg);
+  color: var(--on-primary);
   border: 0;
   border-radius: 6px;
 }
