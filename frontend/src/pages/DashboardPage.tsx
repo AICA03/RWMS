@@ -446,9 +446,7 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="summary-interval">지난 30일</p>
-                {hasPrevious && (
-                  <Spark values={m.daily} start={monthStart} unit={m.unit} />
-                )}
+                <Spark values={m.daily} start={monthStart} unit={m.unit} />
                 <p>{m.note}</p>
               </section>
             ))}
