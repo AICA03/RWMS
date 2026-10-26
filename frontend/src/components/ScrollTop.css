@@ -1,0 +1,50 @@
+/* 맨 위로 버튼. 색은 index.css 토큰만. */
+.st-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.st-top {
+  position: fixed;
+  right: calc(24px / var(--pz, 1));
+  bottom: calc(24px / var(--pz, 1));
+  z-index: 900;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+.st-top.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.st-top:hover {
+  background: var(--surface);
+  border-color: var(--focus);
+}
+.st-top:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-top {
+    transition: none;
+  }
+}

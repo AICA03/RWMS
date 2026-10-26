@@ -4,6 +4,7 @@ import { logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/PreviewContext'
 import { DemoArrival } from '../v82/DemoArrival'
 import { DemoControls } from '../components/DemoControls'
+import { ScrollTop } from '../components/ScrollTop'
 import { StageThreeProvider } from '../v82/StageThree'
 import { isPreview } from '../v82/data'
 import { Notifications } from '../v82/Notifications'
@@ -251,7 +252,8 @@ export default function AppLayout() {
             </div>
           </header>
           {error && <p role="alert">{error}</p>}
-          <main className="workspace">
+          <main className="workspace" style={{ position: 'relative' }}>
+            <ScrollTop />
             {user && !isPreview() && !manager && <NoticeBanner />}
             <div className="back-row">
               <button

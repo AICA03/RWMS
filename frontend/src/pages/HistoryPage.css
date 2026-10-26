@@ -204,8 +204,14 @@
 }
 
 /* 목록 */
+/* 10-26 스크롤 인터랙션 2: 표 머리글 sticky. overflow 래퍼는 좁은 화면에서만(sticky 는 스크롤 컨테이너 기준) */
 .hs-table-wrap {
-  overflow: auto;
+  overflow: visible;
+}
+@media (max-width: 1200px) {
+  .hs-table-wrap {
+    overflow: auto;
+  }
 }
 .hs table {
   width: 100%;
@@ -213,6 +219,11 @@
   border-collapse: collapse;
 }
 .hs th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-soft);
+  box-shadow: 0 1px 0 var(--border);
   padding: 15px 12px;
   font-size: 15px;
   font-weight: 600;

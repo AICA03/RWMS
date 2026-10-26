@@ -52,3 +52,19 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* 10-26 스크롤 인터랙션 2: 근무자 표 머리글 sticky (넓은 화면에서는 가로 스크롤 래퍼를 풀어 페이지 기준으로 붙게) */
+.v82-app #ovWorkers .wm-table-wrap {
+  overflow: visible;
+}
+@media (max-width: 1200px) {
+  .v82-app #ovWorkers .wm-table-wrap {
+    overflow: auto;
+  }
+}
+.v82-app #ovWorkers .wm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--border);
+}

@@ -330,6 +330,24 @@ export default function ResultPage() {
     }
   }
 
+  // 1) 원래 판정 배너가 화면 밖으로 나가면 상단에 한 줄 띠로 따라온다 (IntersectionObserver 로 가시성만 감시)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const el = bannerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [record?.id])
+  // 4) TASK 패널·판정 이력·호출에서 ?inspection_id= 로 들어오면 판정 폼으로 맞춘다
+  useEffect(() => {
+    if (!wanted) return
+    document
+      .querySelector<HTMLElement>('.rs-final')
+      ?.scrollIntoView({ block: 'start' })
+  }, [wanted, record?.id])
+
   if (loadError)
     return (
       <section className="rs rs-state" role="alert">
@@ -418,6 +436,17 @@ export default function ResultPage() {
 
   return (
     <section className={'rs rs-' + r.model} aria-busy={busy}>
+      <div
+        className={'rs-sticky ' + headModel + (stuck ? ' on' : '')}
+        aria-hidden={!stuck}
+      >
+        <span className="rs-sticky-id mono">{r.code}</span>
+        <span className="rs-sticky-where">{r.where}</span>
+        <span className="rs-sticky-judge">
+          <span className="rs-sticky-dot" />
+          {headText}
+        </span>
+      </div>
       <div className="rs-heading">
         <div>
           <span className="rs-title">분석 결과</span>
@@ -598,7 +627,7 @@ export default function ResultPage() {
         </div>
 
         <div className="rs-card">
-          <div className={'rs-card-head ' + headModel}>
+          <div className={'rs-card-head ' + headModel} ref={bannerRef}>
             <div>
               <span className="rs-card-dot" />
               <span className="rs-card-title">{headText}</span>
