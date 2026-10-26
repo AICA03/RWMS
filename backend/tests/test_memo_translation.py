@@ -265,3 +265,22 @@ def test_handover_draft_uses_memo_in_managers_language(people, monkeypatch):
     assert r.status_code == 201, r.text
     people["reports"].append(r.json()["report_id"])
     assert "[판정:결함] ko:en:รูไม่ใหญ่" in r.json()["draft_content"]
+
+
+def test_report_sections_show_memo_in_managers_language(people, monkeypatch):
+    import json
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    _set_language(people, "worker", "th")
+    w = login_as(people, "worker")
+    iid = _make_inspection(people, w)
+    w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] รูไม่ใหญ่"})
+
+    r = login_as(people, "manager").post(
+        "/api/reports/nonconformance", json={"inspection_ids": [iid]}
+    )
+
+    assert r.status_code == 201, r.text
+    people["reports"].append(r.json()["report_id"])
+    text = json.dumps(r.json(), ensure_ascii=False)
+    assert "[판정:결함] ko:en:รูไม่ใหญ่" in text

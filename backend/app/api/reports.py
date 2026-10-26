@@ -51,8 +51,10 @@ def _place_of(db: DbDep, process_id: int | None) -> str:
     return f"{p.line_code}라인 {p.process_no}공정"
 
 
-def _rows_by_ids(db: DbDep, principal: Principal, inspection_ids: list[int]) -> list[rs.Row]:
-    rows = rs.load_rows(db, rs.ids_stmt(principal, inspection_ids))
+def _rows_by_ids(
+    db: DbDep, principal: Principal, inspection_ids: list[int], language: str
+) -> list[rs.Row]:
+    rows = rs.load_rows(db, rs.ids_stmt(principal, inspection_ids), language)
     missing = set(inspection_ids) - {r.inspection_id for r in rows}
     if missing:
         raise HTTPException(
@@ -102,8 +104,13 @@ def create_quality_report(
     rows = rs.load_rows(
         db,
         rs.period_stmt(who.principal, payload.period_from, payload.period_to, payload.process_id),
+        who.user.language,
     )
-    reps = _rows_by_ids(db, who.principal, payload.inspection_ids) if payload.inspection_ids else []
+    reps = (
+        _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
+        if payload.inspection_ids
+        else []
+    )
     sections = rs.build_sections(
         "QUALITY",
         rows,
@@ -136,8 +143,13 @@ def create_performance_report(
     rows = rs.load_rows(
         db,
         rs.period_stmt(who.principal, payload.period_from, payload.period_to, payload.process_id),
+        who.user.language,
     )
-    reps = _rows_by_ids(db, who.principal, payload.inspection_ids) if payload.inspection_ids else []
+    reps = (
+        _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
+        if payload.inspection_ids
+        else []
+    )
     sections = rs.build_sections(
         "PERFORMANCE",
         rows,
@@ -174,7 +186,9 @@ def create_change_report(
     change_at = payload.params.change_at
     if change_at.tzinfo is None:
         change_at = change_at.replace(tzinfo=rs.KST)  # 화면의 datetime-local 은 현장 시각
-    before, after = rs.change_rows(db, who.principal, change_at, payload.process_id)
+    before, after = rs.change_rows(
+        db, who.principal, change_at, payload.process_id, who.user.language
+    )
     rows = before + after
     sections = rs.build_sections(
         "CHANGE",
@@ -201,7 +215,7 @@ def create_change_report(
 
 def _issue_report(report_type: str, payload: IssueCreate, db: DbDep, who: CurrentUser) -> Report:
     _require_manager(who.principal)
-    rows = _rows_by_ids(db, who.principal, payload.inspection_ids)
+    rows = _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
     sections = rs.build_sections(report_type, rows, db, writer=who.user.name)
     days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
     return _save(
