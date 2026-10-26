@@ -10,3 +10,4 @@ class TranscriptOut(BaseModel):
 
     text: str
     model: str
+    language: str  # 이 언어로 들었다 — 계정 언어 (10-26)

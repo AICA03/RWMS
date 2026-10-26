@@ -26,6 +26,7 @@ from app.schemas.inspections import (
     InspectionOut,
     SeverityUpdate,
 )
+from app.services import memo_translation, translate
 from app.services.inspections import judge_sample
 from app.services.ml_bridge import DEFECT_NAMES
 
@@ -45,7 +46,7 @@ def _to_out(
     defects: list[InspectionDefect],
     sample: WeldSample | None,
     stub_note: str | None = None,
-    actions: list[ActionRecord] | None = None,
+    actions: list[ActionOut] | None = None,
 ) -> InspectionOut:
     return InspectionOut(
         inspection_id=inspection.inspection_id,
@@ -77,8 +78,26 @@ def _to_out(
         ],
         image_urls=_photo_of(inspection, sample),
         stub_note=stub_note,
-        actions=[ActionOut.model_validate(a) for a in (actions or [])],
+        actions=actions or [],
     )
+
+
+def _actions_out(db: DbDep, actions: list[ActionRecord], language: str) -> list[ActionOut]:
+    """조치 기록을 보는 사람 언어로 (10-26). 순서는 받은 그대로."""
+    shown = memo_translation.localize(db, actions, language)
+    return [
+        ActionOut(
+            action_id=a.action_id,
+            inspection_id=a.inspection_id,
+            content=shown[a.action_id][0],
+            content_language=shown[a.action_id][1],
+            source_language=a.source_language,
+            result_status=a.result_status,
+            performed_by=a.performed_by,
+            performed_at=a.performed_at,
+        )
+        for a in actions
+    ]
 
 
 @router.post("", response_model=InspectionOut, status_code=status.HTTP_201_CREATED)
@@ -160,12 +179,16 @@ def list_inspections(
             select(WeldSample).where(WeldSample.sample_id.in_({i.sample_id for i in inspections}))
         )
     }
-    actions_by: dict[int, list[ActionRecord]] = {}
-    for a in db.scalars(
-        select(ActionRecord)
-        .where(ActionRecord.inspection_id.in_(ids))
-        .order_by(ActionRecord.performed_at)
-    ):
+    all_actions = list(
+        db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id.in_(ids))
+            .order_by(ActionRecord.performed_at)
+        )
+    )
+    # 번역은 목록 전체를 한 번에 — 저장된 번역은 한 번의 질의로, 없는 것만 묶어서 번역한다
+    actions_by: dict[int, list[ActionOut]] = {}
+    for a in _actions_out(db, all_actions, who.user.language):
         actions_by.setdefault(a.inspection_id, []).append(a)
 
     return [
@@ -202,7 +225,12 @@ def get_inspection(
             .order_by(ActionRecord.performed_at)
         )
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
+    return _to_out(
+        inspection,
+        defects,
+        db.get(WeldSample, inspection.sample_id),
+        actions=_actions_out(db, actions, who.user.language),
+    )
 
 
 @router.patch("/{inspection_id}/severity", response_model=InspectionOut)
@@ -234,7 +262,12 @@ def update_severity(
             .order_by(ActionRecord.performed_at)
         )
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
+    return _to_out(
+        inspection,
+        defects,
+        db.get(WeldSample, inspection.sample_id),
+        actions=_actions_out(db, actions, who.user.language),
+    )
 
 
 @router.post(
@@ -251,9 +284,24 @@ def create_action(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "판정을 찾을 수 없습니다")
     require_process(who.principal, inspection.process_id)
 
+    # 메모는 영어로 저장한다 (10-26). 번역이 안 되면 저장하지 않는다 — 화면에 쓴 글이 남아 있어 다시 누르면 된다
+    language = who.user.language
+    try:
+        content = memo_translation.to_storage(payload.content, language)
+    except translate.TranslateError as exc:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"메모를 영어로 바꾸지 못해 저장하지 않았습니다 — {exc}"
+        ) from exc
+    except memo_translation.TranslationUnavailable as exc:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "번역이 설정되지 않아 저장하지 않았습니다(OPENAI_API_KEY 없음)",
+        ) from exc
+
     action = ActionRecord(
         inspection_id=inspection_id,
-        content=payload.content,
+        content=content,
+        source_language=language,
         param_before=payload.param_before,
         param_after=payload.param_after,
         result_status=payload.result_status,
@@ -272,4 +320,6 @@ def create_action(
 
     db.commit()
     db.refresh(action)
-    return ActionOut.model_validate(action)
+    # 다른 언어 번역을 미리 만들어 둔다 — 관리자·다음 교대가 볼 때 기다리지 않게
+    memo_translation.warm_cache(db, action)
+    return _actions_out(db, [action], language)[0]

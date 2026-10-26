@@ -10,8 +10,11 @@ from __future__ import annotations
 import httpx
 import pytest
 from conftest import login_as
+from sqlalchemy import update
 
 from app.api import stt as stt_api
+from app.db.models import AppUser
+from app.db.session import SessionLocal
 from app.services import stt
 
 PATH = "/api/stt/transcribe"
@@ -52,13 +55,39 @@ def test_transcribe_returns_text(people, fake_openai):
     res = login_as(people, "worker").post(PATH, files=[AUDIO])
 
     assert res.status_code == 200
-    assert res.json() == {"text": "기공 발생, 가스 유량 확인함", "model": stt.STT_MODEL}
+    assert res.json() == {
+        "text": "기공 발생, 가스 유량 확인함",
+        "model": stt.STT_MODEL,
+        "language": "ko",
+    }
     sent = fake_openai[0]
     assert sent["url"] == stt.OPENAI_TRANSCRIBE_URL
     assert sent["data"]["model"] == stt.STT_MODEL
-    assert "기공" in sent["data"]["prompt"]  # 현장 용어 힌트가 함께 간다
-    assert "융합 불량" in sent["data"]["prompt"]  # 화면 결함명(C07)과 같은 표기
+    assert sent["data"]["language"] == "ko"  # 계정 언어로 듣는다 (10-26)
+    assert "prompt" not in sent["data"]  # 용어 힌트는 마이크 실험 뒤 정한다 — 지금은 없음
     assert sent["headers"]["Authorization"] == "Bearer sk-test"
+
+
+def test_transcribe_uses_account_language(people, fake_openai):
+    with SessionLocal() as s:
+        s.execute(
+            update(AppUser).where(AppUser.user_id == people["ids"]["worker"]).values(language="th")
+        )
+        s.commit()
+
+    res = login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    assert res.json()["language"] == "th"
+    assert fake_openai[0]["data"]["language"] == "th"
+
+
+def test_term_hint_is_sent_only_for_its_language(people, fake_openai, monkeypatch):
+    monkeypatch.setattr(stt, "TERM_HINTS", {"th": "ข้อบกพร่อง, ปกติ"})
+
+    login_as(people, "worker").post(PATH, files=[AUDIO])  # 한국어 계정
+
+    assert "prompt" not in fake_openai[0]["data"]  # 다른 언어 힌트를 붙이지 않는다
+    assert stt._prompt_for("th") == "ข้อบกพร่อง, ปกติ"
 
 
 def test_accepts_iphone_mp4(people, fake_openai):
@@ -131,12 +160,14 @@ def test_network_error_returns_502(people, monkeypatch):
     assert res.status_code == 502
 
 
+HINT = "기공, 스패터, 언더컷, 오버랩, 과볼록, 과용입, 융합 불량, 용락"
+
+
 def test_prompt_echo_on_silence_returns_empty(people, monkeypatch):
     """말소리가 없으면 모델이 용어 힌트를 그대로 받아 적는다(10-16 실측) — 빈 결과로 바꾼다."""
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    monkeypatch.setattr(
-        stt.httpx, "post", lambda url, **kwargs: FakeResponse(200, {"text": stt.DOMAIN_TERMS})
-    )
+    monkeypatch.setattr(stt, "TERM_HINTS", {"ko": HINT})
+    monkeypatch.setattr(stt.httpx, "post", lambda url, **kwargs: FakeResponse(200, {"text": HINT}))
 
     res = login_as(people, "worker").post(PATH, files=[AUDIO])
 
@@ -146,6 +177,7 @@ def test_prompt_echo_on_silence_returns_empty(people, monkeypatch):
 
 def test_short_real_memo_with_defect_name_is_kept():
     """'기공'처럼 힌트에 있는 짧은 단어만 말해도 베끼기로 오인하면 안 된다."""
-    assert not stt._is_prompt_echo("기공")
-    assert not stt._is_prompt_echo("기공 발생해서 가스 유량을 다시 맞췄습니다")
-    assert stt._is_prompt_echo("기공, 스패터, 언더컷, 오버랩, 과볼록, 과용입")
+    assert not stt._is_prompt_echo("기공", HINT)
+    assert not stt._is_prompt_echo("기공 발생해서 가스 유량을 다시 맞췄습니다", HINT)
+    assert stt._is_prompt_echo("기공, 스패터, 언더컷, 오버랩, 과볼록, 과용입", HINT)
+    assert not stt._is_prompt_echo("기공, 스패터, 언더컷, 오버랩, 과볼록, 과용입", None)

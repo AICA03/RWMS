@@ -209,16 +209,48 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 | 메서드 · 경로 | 하는 일 | 응답 |
 |---|---|---|
-| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-4o-mini-transcribe` 로 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
+| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-4o-mini-transcribe` 로 **계정 언어로** 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model, language}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `OPENAI_API_KEY` | 없음 = 503 | 없으면 화면이 브라우저 내장 음성 인식으로 대신한다. 저장소에 넣지 않는다 |
 | `STT_MODEL` | `gpt-4o-mini-transcribe` | 전사 모델 |
 
-- 말소리가 없으면 모델이 용어 힌트(`DOMAIN_TERMS`)를 그대로 받아 적는다(10-16 실측) → 빈 문자열로 바꿔 돌려준다.
+- **계정 언어로 듣는다** (10-26) — `app_user.language` 를 OpenAI `language` 로 넘긴다. 응답에 `language` 가 추가됐다.
+- 용어 힌트는 언어별(`services/stt.py` `TERM_HINTS`)이고 **지금은 비어 있다** — 넣을 단어는 마이크 실험 뒤 정한다. 다른 언어 힌트를 붙이면 그 언어로 번역해 적는 일이 생겨(10-22 실측) 계정 언어 것만 쓴다.
+- 힌트를 넣으면, 말소리가 없을 때 모델이 힌트를 그대로 받아 적는 것(10-16 실측)을 빈 문자열로 바꿔 돌려준다.
 - 의존성: `httpx`(이미 있음) + `python-multipart`(업로드 파싱, 10-21 추가). `pip install -r requirements.txt` 다시 한 번.
-- `tests/test_stt.py` 11항목 — OpenAI 는 부르지 않고 `httpx.post` 를 가짜로 바꿔 검사한다.
+- `tests/test_stt.py` — OpenAI 는 부르지 않고 `httpx.post` 를 가짜로 바꿔 검사한다.
+
+### 메모 다국어 — 영어로 저장, 보는 사람 언어로 표시 (10-26)
+
+작업자가 모국어로 남긴 조치 메모를 관리자·다음 교대 작업자가 **각자 계정 언어로** 본다. **프론트는 바꿀 것이 없다** —
+지금처럼 `POST /api/inspections/{id}/actions` 로 `[판정:결함] 메모` 를 보내고, 판정 조회의 `actions[].content` 를 그대로 읽으면 된다.
+
+```
+녹음 → POST /api/stt/transcribe          → {text, language}    계정 언어로 받아쓰기 (작업자가 확인·수정)
+저장 → POST /api/inspections/{id}/actions {content}            서버가 영어로 번역해 저장 (+ 다른 언어 번역 미리 생성)
+보기 → GET /api/inspections[/{id}]        → actions[].content   보는 사람 계정 언어로 번역된 메모
+```
+
+| 무엇 | 내용 |
+|---|---|
+| 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`, 기본 `ko`). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
+| 저장 | `action_record.content` 는 **영어**, `source_language` 에 작업자 언어. **번역이 안 되면 저장하지 않는다** — 502(OpenAI 실패) · 503(키 없음). 화면의 입력 글은 남아 있으니 다시 저장하면 된다 |
+| 표시 | `actions[].content` = 보는 사람 언어, `content_language` = 그 언어(번역 실패 시 `en`, 다국어 도입 전 기록은 `null` — 원문 그대로), `source_language` = 작업자 언어 |
+| 표시 문자열 | `[판정:…]`·`[변경 사유]`·`(메모 없음)` 은 **번역하지 않는다** — 화면의 `parseContent` 가 그대로 동작한다 |
+| 번역 저장 | `action_record_translation(action_id, language, content)` — 한 번 번역한 것을 다시 쓴다. 번역 모델을 바꾸면 이 테이블만 비운다 |
+| 작업자 본인 | 원문은 저장하지 않으므로 **영어를 다시 번역한 문장**이 보인다 (10-22 결정) |
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `TRANSLATE_MODEL` | `gpt-4o-mini` | 번역 모델. **임시** — 마이크 실험 뒤 확정 (10-22). 키는 STT 와 같은 `OPENAI_API_KEY` |
+
+- 코드: `services/languages.py`(언어 목록) · `services/translate.py`(OpenAI 채팅 API, httpx) · `services/memo_translation.py`(표시 문자열 보존·저장·표시·번역 저장)
+- 번역 지시문: 용접 작업자 메모를 번역하되 **더하거나 빼거나 누그러뜨리지 말고 부정어·숫자·공정 번호를 지킬 것** — 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다
+- 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `source_language` 가 비어 있어 번역 없이 그대로 보인다
+- 보고서 초안(`report_sections.py`·`report_agent.py`)은 `content` 를 그대로 읽는다 — 새 조치는 **영어로** 들어간다. 한국어 보고서에 맞추려면 별도 처리 필요(미처리)
+- 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `en:원문` 을 돌려준다 — 조치를 저장하는 다른 테스트도 키 없이 돈다
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
@@ -389,6 +421,10 @@ ALTER TABLE report ADD COLUMN IF NOT EXISTS sections JSONB;
 ALTER TABLE report DROP CONSTRAINT IF EXISTS ck_report_type;
 ALTER TABLE report ADD CONSTRAINT ck_report_type
   CHECK (report_type IN ('QUALITY','HANDOVER','PERFORMANCE','CHANGE','NONCONFORMANCE','NOTICE'));
+
+-- 10-26 · 메모 다국어 (설계서 v1.9) — 계정 언어, 조치 작성 언어. 조치 번역(action_record_translation)은 새 테이블이라 create_all() 이 만든다
+ALTER TABLE app_user ADD COLUMN IF NOT EXISTS language VARCHAR(5) NOT NULL DEFAULT 'ko';
+ALTER TABLE action_record ADD COLUMN IF NOT EXISTS source_language VARCHAR(5);
 
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id

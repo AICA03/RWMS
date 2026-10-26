@@ -28,6 +28,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.services.languages import DEFAULT_LANGUAGE
+
 # 노하우 임베딩 차원. intfloat/multilingual-e5-base (설계서 3.7)
 EMBEDDING_DIM = 768
 
@@ -111,6 +113,10 @@ class AppUser(Base):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     org: Mapped[str | None] = mapped_column(String(100))
     role: Mapped[str] = mapped_column(String(20), nullable=False)
+    # 음성 메모를 듣고 메모를 보여 줄 언어 (10-26, services/languages.py). 기본 한국어 — 프론트 기본값과 같다
+    language: Mapped[str] = mapped_column(
+        String(5), nullable=False, default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE
+    )
     # 담당 공정 목록. 배열이라 FK가 없어 원소 검증은 애플리케이션이 한다.
     process_ids: Mapped[list[int] | None] = mapped_column(ARRAY(BigInteger))
     created_at: Mapped[dt.datetime] = _now()
@@ -241,7 +247,10 @@ class ActionRecord(Base):
     inspection_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("inspection.inspection_id"), nullable=False, index=True
     )
+    # 영어로 저장한다 (10-26). 작업자가 쓴 언어 → 영어 번역은 API 가 저장 직전에 한다
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    # 작업자가 쓴(말한) 언어. NULL 이면 다국어 도입 전 기록 — content 가 영어가 아닐 수 있어 번역 없이 보여 준다
+    source_language: Mapped[str | None] = mapped_column(String(5))
     # 바꾼 항목만 담기 위해 JSON으로 둔다.
     param_before: Mapped[dict | None] = mapped_column(JSONB)
     param_after: Mapped[dict | None] = mapped_column(JSONB)
@@ -250,6 +259,24 @@ class ActionRecord(Base):
         BigInteger, ForeignKey("app_user.user_id"), nullable=False
     )
     performed_at: Mapped[dt.datetime] = _now()
+
+
+class ActionRecordTranslation(Base):
+    """조치 기록 content 의 언어별 번역 (10-26). 볼 때마다 번역하지 않도록 한 번 만든 것을 다시 쓴다.
+
+    조치 기록을 지우면 같이 지워진다. 번역 모델을 바꾸면 이 테이블만 비우면 된다.
+    """
+
+    __tablename__ = "action_record_translation"
+
+    action_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("action_record.action_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    language: Mapped[str] = mapped_column(String(5), primary_key=True)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[dt.datetime] = _now()
 
 
 class Task(Base):

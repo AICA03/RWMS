@@ -45,6 +45,19 @@ def _stub_hold(monkeypatch):
     monkeypatch.setattr(ml_bridge, "_classifier", None)
 
 
+@pytest.fixture(autouse=True)
+def _fake_translate(monkeypatch):
+    """조치 저장이 메모를 영어로 번역한다 (10-26). 테스트는 OpenAI 를 부르지 않는다 —
+    `en:원문` 처럼 대상 언어 코드만 앞에 붙여 돌려준다. 번역 자체를 보는 테스트는 이걸 다시 덮어쓴다."""
+    from app.services import translate
+
+    monkeypatch.setattr(
+        translate,
+        "translate",
+        lambda text, source, target: text if source == target else f"{target}:{text}",
+    )
+
+
 @pytest.fixture()
 def client() -> TestClient:
     return TestClient(create_app())

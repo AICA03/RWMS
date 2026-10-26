@@ -24,12 +24,15 @@ class InspectionCreate(BaseModel):
 class ActionOut(BaseModel):
     action_id: int
     inspection_id: int
+    # 보는 사람 계정 언어로 번역한 조치 내용 (10-26). `[판정:…]` 같은 표시는 번역하지 않는다
     content: str
+    # content 가 어떤 언어인가. 번역이 실패하면 "en"(저장된 영어). null 이면 다국어 도입 전 기록(원문 그대로)
+    content_language: str | None = None
+    # 작업자가 쓴(말한) 언어. null 이면 다국어 도입 전 기록
+    source_language: str | None = None
     result_status: str | None
     performed_by: int
     performed_at: dt.datetime
-
-    model_config = {"from_attributes": True}
 
 
 class InspectionOut(BaseModel):

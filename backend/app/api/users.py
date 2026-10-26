@@ -39,6 +39,7 @@ def _to_out(u: AppUser) -> UserOut:
         org=u.org,
         role=u.role,
         process_ids=list(u.process_ids or []),
+        language=u.language,
         created_at=u.created_at,
     )
 
@@ -93,6 +94,7 @@ def create_user(
         name=body.name.strip(),
         role="WORKER",
         process_ids=_checked_process_ids(db, body.process_ids),
+        language=body.language,
     )
     db.add(user)
     db.commit()
@@ -113,6 +115,8 @@ def update_user(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "근무자를 찾을 수 없습니다")
 
     user.process_ids = _checked_process_ids(db, body.process_ids)
+    if body.language is not None:
+        user.language = body.language
     db.commit()
     db.refresh(user)
     return _to_out(user)

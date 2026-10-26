@@ -20,3 +20,5 @@ class UserOut(BaseModel):
     role: str
     # 세션에 실린 담당 공정. app_user 의 현재 값이 아니라 로그인 시점 값이다 (설계서 3.11)
     process_ids: list[int]
+    # 계정 언어 (10-26). 화면 언어 기본값·음성 메모 언어·메모 표시 언어
+    language: str
