@@ -248,3 +248,20 @@ def test_unknown_language_is_rejected(people):
     )
 
     assert r.status_code == 422
+
+
+# ── 인수인계 초안: 메모는 만드는 관리자 계정 언어로 넣는다 ──────────
+
+
+def test_handover_draft_uses_memo_in_managers_language(people, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)  # LLM 없이 목록만 나오는 초안
+    _set_language(people, "worker", "th")
+    w = login_as(people, "worker")
+    iid = _make_inspection(people, w)  # 더미 모델이 HOLD → 열린 TASK 가 생긴다
+    w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] รูไม่ใหญ่"})
+
+    r = login_as(people, "manager").post("/api/reports/handover")
+
+    assert r.status_code == 201, r.text
+    people["reports"].append(r.json()["report_id"])
+    assert "[판정:결함] ko:en:รูไม่ใหญ่" in r.json()["draft_content"]
