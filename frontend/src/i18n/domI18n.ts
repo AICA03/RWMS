@@ -14,7 +14,10 @@ let cur: Language = 'ko'
 let user = ''
 // 노드마다 한국어 원문과 마지막으로 넣은 번역을 기억한다. 화면이 글자를 바꾸면 그걸 새 원문으로 본다
 const texts = new WeakMap<Text, { orig: string; out: string }>()
-const attrs = new WeakMap<Element, Record<string, { orig: string; out: string }>>()
+const attrs = new WeakMap<
+  Element,
+  Record<string, { orig: string; out: string }>
+>()
 
 function tr(s: string): string {
   if (cur === 'ko') return s
@@ -25,10 +28,7 @@ function tr(s: string): string {
   for (let j = 0; j < P.length && !v; j++) {
     const m = t.match(P[j][0])
     // 패턴 안 단어(결함 종류·라인 공정 등)도 사전·패턴으로 번역
-    if (m)
-      v = P[j][1]
-        .split('|')
-        [li].replace(/\$(\d)/g, (_, n) => tr(m[n]))
+    if (m) v = P[j][1].split('|')[li].replace(/\$(\d)/g, (_, n) => tr(m[n]))
   }
   if (!v) return s
   const i = s.indexOf(t)
@@ -47,8 +47,30 @@ function text(n: Text) {
     texts.set(n, r)
   }
   if (skip(n.parentElement)) return
-  r.out = tr(r.orig)
+  r.out = spaceAfterNumber(n, tr(r.orig))
   if (n.data !== r.out) n.data = r.out
+}
+
+// '8' 과 '건' 이 따로 그려지는 곳: 번역이 영문자로 시작하고 바로 앞 글자가 숫자면 공백을 넣고, 1 이면 단수로
+const SINGULAR: Record<string, string> = {
+  items: 'item',
+  people: 'person',
+  cases: 'case',
+  days: 'day',
+}
+function spaceAfterNumber(n: Text, out: string): string {
+  if (cur === 'ko' || !/^[A-Za-z·]/.test(out)) return out
+  const before =
+    (
+      n.previousSibling ?? n.parentElement?.previousSibling
+    )?.textContent?.trimEnd() ?? ''
+  if (!/\d$/.test(before)) return out
+  let v = out
+  if (cur === 'en' && /(^|\D)1$/.test(before)) {
+    const w = v.split(/\s/)[0]
+    if (SINGULAR[w]) v = SINGULAR[w] + v.slice(w.length)
+  }
+  return ' ' + v
 }
 
 function attr(el: Element) {
@@ -73,7 +95,10 @@ function walk(root: Node) {
   if (root.nodeType === Node.TEXT_NODE) return text(root as Text)
   if (root.nodeType !== Node.ELEMENT_NODE) return
   attr(root as Element)
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
+  const w = document.createTreeWalker(
+    root,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+  )
   for (let n = w.nextNode(); n; n = w.nextNode())
     if (n.nodeType === Node.TEXT_NODE) text(n as Text)
     else attr(n as Element)

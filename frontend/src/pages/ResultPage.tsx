@@ -686,9 +686,7 @@ export default function ResultPage() {
         <div className={'rs-judge' + (readOnly ? ' ro' : '')}>
           <div className="rs-judge-in">
             <div className="rs-jgrp">
-              <div className="rs-jlabel">
-                <span className="rs-jnum">1</span>작업자 최종 판정
-              </div>
+              <div className="rs-jlabel">작업자 최종 판정</div>
               <div
                 className="rs-picks"
                 role="group"
@@ -710,9 +708,7 @@ export default function ResultPage() {
             <div className="rs-jdivider" />
             <div>
               <div className="rs-jmemo-head">
-                <span className="rs-jlabel">
-                  <span className="rs-jnum">2</span>조치 메모
-                </span>
+                <span className="rs-jlabel">조치 메모</span>
                 <span className="rs-jcount mono">{memo.length} / 200</span>
               </div>
               <textarea

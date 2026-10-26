@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCurrentNotice, type NoticeOut } from '../api/inspections'
 import { kst } from '../pages/result-model'
+import { NoticeText } from './NoticeText'
 import { playAlert } from '../settings/alertSound'
 import './NoticeBanner.css'
 
@@ -62,7 +63,7 @@ export function NoticeBanner() {
     <div className="nb" role="status" aria-live="polite">
       <div className="nb-body">
         <strong>새 전체 공지</strong>
-        <p>{notice.content}</p>
+        <NoticeText notice={notice} />
         <small>
           {notice.created_by_name ?? '관리자'} ·{' '}
           {kst(notice.created_at).join(' ')}

@@ -553,19 +553,6 @@
   font-size: 17px;
   font-weight: 600;
 }
-.rs-jnum {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--surface-soft);
-  font-size: 15px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
 .rs-picks {
   display: flex;
   flex: 1;
@@ -917,14 +904,10 @@
   text-align: left;
   min-height: 170px;
 }
-.rs-card-recent.ok {
-  background: var(--ok-bg);
-}
-.rs-card-recent.ng {
-  background: var(--ng-bg);
-}
-.rs-card-recent.hold {
-  background: var(--hold-bg);
+/* 10-26 디자인 감사 3: 카드 전체 상태색 배경 대신 중립 배경 + 상태 점·글자색 */
+.rs-card-recent {
+  background: var(--surface-soft);
+  border: 1px solid var(--divider);
 }
 .rs-card-recent .dot {
   width: 10px;

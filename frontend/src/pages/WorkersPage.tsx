@@ -797,9 +797,7 @@ export default function WorkersPage() {
                 </div>
               </div>
               <div className="wm-month-bar">
-                <h4>
-                  {year}년 {mon}월
-                </h4>
+                <h4>{`${year}년 ${mon}월`}</h4>
                 <div>
                   <button
                     type="button"

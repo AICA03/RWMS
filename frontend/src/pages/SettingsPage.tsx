@@ -81,10 +81,10 @@ function Pick<T extends string>({
 // 현지어 + 흐린 영어 이름
 function LangName({ k }: { k: Language }) {
   return (
-    <>
+    <span translate="no">
       {LANGUAGE_LABEL[k]}
       {LANGUAGE_EN[k] && <span className="st-lang-en">{LANGUAGE_EN[k]}</span>}
-    </>
+    </span>
   )
 }
 
@@ -441,7 +441,7 @@ export default function SettingsPage() {
                         }
                       >
                         {editing.allow.map((k) => (
-                          <option key={k} value={k}>
+                          <option key={k} value={k} translate="no">
                             {languageName(k)}
                           </option>
                         ))}

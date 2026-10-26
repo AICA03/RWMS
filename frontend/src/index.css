@@ -117,24 +117,16 @@
 
 /* 라이트 테마 — 요약 타일(v82 .summary-item)의 색은 상태 토큰으로 맞춘다 */
 :root[data-theme='light'] .v82-app .summary-item.tone-ok {
-  --card-fill: var(--ok-bg);
-  --card-edge: var(--ok-border);
   --card-ink: var(--ok-text);
 }
 :root[data-theme='light'] .v82-app .summary-item.tone-ng {
-  --card-fill: var(--ng-bg);
-  --card-edge: var(--ng-border);
   --card-ink: var(--ng-text);
 }
 :root[data-theme='light'] .v82-app .summary-item.tone-hold {
-  --card-fill: var(--hold-bg);
-  --card-edge: var(--hold-border);
   --card-ink: var(--hold-text);
 }
 :root[data-theme='light'] .v82-app .summary-item.tone-purple,
 :root[data-theme='light'] .v82-app .summary-item.tone-blue {
-  --card-fill: var(--surface-2);
-  --card-edge: var(--border);
   --card-ink: var(--link);
 }
 

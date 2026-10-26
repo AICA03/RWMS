@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentNotice, type NoticeOut } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
+import { NoticeText } from './NoticeText'
 import { kst } from '../pages/result-model'
 import { useSettings } from '../settings/settings'
 import type { Record_ } from '../pages/result-model'
@@ -122,7 +123,7 @@ export function HandoffSummary({
         {notice && (
           <section className="ho-notice" aria-label="전체 공지">
             <strong>전체 공지</strong>
-            <p>{notice.content}</p>
+            <NoticeText notice={notice} />
             <small>
               {notice.created_by_name ?? '관리자'} ·{' '}
               {kst(notice.created_at).join(' ')}
@@ -224,10 +225,8 @@ export function HandoffSummary({
           {rep.length ? (
             rep.map(([name, n]) => (
               <div key={name} className="ho-issue">
-                <strong>{name} 반복 발생</strong>
-                <p>
-                  {last} 에 {n}건 확인
-                </p>
+                <strong>{`${name} 반복 발생`}</strong>
+                <p>{`${last}에 ${n}건 확인`}</p>
               </div>
             ))
           ) : (

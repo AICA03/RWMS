@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   type Counts,
   type Row,
@@ -28,7 +28,6 @@ export function Spark({
   unit: string
 }) {
   const [index, setIndex] = useState<number | null>(null)
-  const id = useId().replace(/:/g, '')
   const max = Math.max(1, ...values),
     points = values.map((v, i) => [4 + (i * 192) / 29, 53 - (v / max) * 44])
   const linePath = points.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' ')
@@ -76,13 +75,11 @@ export function Spark({
           }
         }}
       >
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="currentColor" stopOpacity=".3" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={`${linePath} L196 57 L4 57 Z`} fill={`url(#${id})`} />
+        <path
+          d={`${linePath} L196 57 L4 57 Z`}
+          fill="currentColor"
+          fillOpacity="0.14"
+        />
         <path
           d={linePath}
           fill="none"
