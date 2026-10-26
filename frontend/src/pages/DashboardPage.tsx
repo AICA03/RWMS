@@ -446,7 +446,9 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="summary-interval">지난 30일</p>
-                <Spark values={m.daily} start={monthStart} unit={m.unit} />
+                {hasPrevious && (
+                  <Spark values={m.daily} start={monthStart} unit={m.unit} />
+                )}
                 <p>{m.note}</p>
               </section>
             ))}
@@ -590,37 +592,23 @@ export default function DashboardPage() {
                         탐지되었습니다.
                         {beforeTotal
                           ? ` 이전 30일 일평균 ${average.toFixed(1)}건 대비 `
-                          : ' 이전 30일 기록이 없어 비교할 수 없습니다.'}
+                          : ''}
                         {beforeTotal ? (
                           delta === 0 ? (
                             '비슷한 수준입니다.'
                           ) : (
                             <>
-                              <strong
-                                style={
-                                  delta > 0 ? { color: 'var(--ng)' } : undefined
-                                }
-                              >
-                                {Math.abs(delta).toFixed(1)}건{' '}
-                                {delta > 0 ? '더 많이' : '더 적게'}
-                              </strong>{' '}
-                              발생했습니다.
+                              {Math.abs(delta).toFixed(1)}건{' '}
+                              {delta > 0 ? '더 많이' : '더 적게'} 발생했습니다.
                             </>
                           )
                         ) : null}
                       </p>
                       {topCount ? (
                         <p>
-                          가장 많이 탐지된 유형은{' '}
-                          <strong style={{ color: 'var(--hold)' }}>
-                            {short(topTypes, '종')}
-                          </strong>
-                          입니다.{' '}
-                          <strong style={{ color: 'var(--hold)' }}>
-                            {short(leaders, '곳')}
-                          </strong>
-                          의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해
-                          주세요.
+                          가장 많이 탐지된 유형은 {short(topTypes, '종')}입니다.{' '}
+                          {short(leaders, '곳')}의 결함 작업을 우선 확인하고
+                          설비·용접 조건을 점검해 주세요.
                         </p>
                       ) : (
                         <p>
@@ -628,8 +616,8 @@ export default function DashboardPage() {
                           {todayHold ? (
                             <>
                               {' '}
-                              판단 보류 <strong>{todayHold}건</strong>의 분석
-                              근거를 확인해 주세요.
+                              판단 보류 {todayHold}건의 분석 근거를 확인해
+                              주세요.
                             </>
                           ) : null}
                         </p>
@@ -641,8 +629,12 @@ export default function DashboardPage() {
                 </div>
                 <p className="admin-sub">
                   기준일 {base} · 전체 라인·공정
-                  <br />
-                  비교: 이전 30일 · 기록 없는 날은 0건
+                  {beforeTotal ? (
+                    <>
+                      <br />
+                      비교: 이전 30일 · 기록 없는 날은 0건
+                    </>
+                  ) : null}
                   <br />
                   원인은 추가 확인 필요
                 </p>

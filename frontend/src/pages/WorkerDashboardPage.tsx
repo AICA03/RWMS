@@ -174,6 +174,7 @@ export default function WorkerDashboardPage() {
   const avg =
     scoped.filter((r) => r.date < base && r.st === 'ng').length / prevDays
   const diff = d.ng - avg
+  const hasPrev = scoped.some((r) => r.date < base)
   const defectCounts: Record<string, number> = {}
   scoped.forEach((r) =>
     r.probs.forEach(
@@ -378,33 +379,28 @@ export default function WorkerDashboardPage() {
             />
             <section className="briefing">
               <h2>오늘의 브리핑</h2>
-              <span className="brief-tag">AI 요약</span>
               <div>
                 <p>
-                  오늘 결함은 <strong>{d.ng}건</strong> 탐지되었습니다. 이전
-                  기간 일평균 {avg.toFixed(1)}건 대비{' '}
-                  <strong>
-                    {Math.abs(diff).toFixed(1)}건{' '}
-                    {diff >= 0 ? '더 많이' : '더 적게'}
-                  </strong>{' '}
-                  발생했습니다.
+                  오늘 결함은 <strong>{d.ng}건</strong> 탐지되었습니다.
+                  {hasPrev
+                    ? ` 이전 기간 일평균 ${avg.toFixed(1)}건 대비 ${Math.abs(diff).toFixed(1)}건 ${diff >= 0 ? '더 많이' : '더 적게'} 발생했습니다.`
+                    : ''}
                 </p>
                 <p>
-                  가장 많이 탐지된 유형은{' '}
-                  <strong>{topDefect ? topDefect[0] : '없음'}</strong>입니다.{' '}
-                  {topPlace ? (
-                    <>
-                      <strong>{topPlace[0]}</strong>의 결함 작업을 우선 확인하고
-                      설비·용접 조건을 점검해 주세요.
-                    </>
-                  ) : (
-                    '현재 점검 권고 대상이 없습니다.'
-                  )}
+                  가장 많이 탐지된 유형은 {topDefect ? topDefect[0] : '없음'}
+                  입니다.{' '}
+                  {topPlace
+                    ? `${topPlace[0]}의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해 주세요.`
+                    : '현재 점검 권고 대상이 없습니다.'}
                 </p>
                 <p className="brief-foot">
                   원인은 추가 확인 필요
-                  <br />
-                  비교 기준: 기준일 이전 일평균
+                  {hasPrev ? (
+                    <>
+                      <br />
+                      비교 기준: 기준일 이전 일평균
+                    </>
+                  ) : null}
                 </p>
               </div>
             </section>
@@ -677,16 +673,11 @@ function TrendSeries({
             />
           </g>
         ))}
-        <defs>
-          <linearGradient id={`wd-area-${k}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.3" />
-            <stop offset="100%" stopColor={color} stopOpacity="0" />
-          </linearGradient>
-        </defs>
         <path
           className="series-area"
           d={`M ${pts[0][0]} 130 L ${pts.map((p) => p.join(' ')).join(' L ')} L ${pts[pts.length - 1][0]} 130 Z`}
-          fill={`url(#wd-area-${k})`}
+          fill={color}
+          fillOpacity="0.14"
         />
         <polyline
           points={pts.map((p) => p.join(',')).join(' ')}
