@@ -224,10 +224,8 @@ export function HandoffSummary({
           {rep.length ? (
             rep.map(([name, n]) => (
               <div key={name} className="ho-issue">
-                <strong>{name} 반복 발생</strong>
-                <p>
-                  {last} 에 {n}건 확인
-                </p>
+                <strong>{`${name} 반복 발생`}</strong>
+                <p>{`${last}에 ${n}건 확인`}</p>
               </div>
             ))
           ) : (

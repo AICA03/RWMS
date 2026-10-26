@@ -51,12 +51,13 @@
 }
 .sp-me dl {
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: max-content 1fr;
   gap: 4px 12px;
   margin: 0;
 }
 .sp-me dt {
   color: var(--muted);
+  white-space: nowrap;
 }
 .sp-me dd {
   margin: 0;
