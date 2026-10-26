@@ -473,6 +473,13 @@ function NoticeEditor() {
         로그인한 작업자에게는 화면 위에 새 공지 띠가 뜹니다. 게시 기간이 지나면
         자동으로 내려가고, 새 공지를 올리면 이전 공지는 내려갑니다.
       </p>
+      <p className="mentor-muted">
+        작업자 언어로 자동 번역됩니다{' '}
+        <small>
+          (영어·인도네시아어·태국어·크메르어·싱할라어 — 서버가 외부 번역 API 로
+          만들고, 실패하면 원문만 보입니다)
+        </small>
+      </p>
       {current && (
         <div className="ops-notice-current">
           <div>

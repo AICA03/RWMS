@@ -1,0 +1,23 @@
+/* 공지 본문 — 번역문 크게, 원문 작게 */
+.nt p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.nt-tr {
+  font-size: 1.05em;
+  line-height: 1.55;
+}
+.nt-orig {
+  margin-top: 6px !important;
+  font-size: 0.88em;
+  color: var(--secondary);
+}
+.nt-orig-label {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85em;
+  color: var(--muted);
+}

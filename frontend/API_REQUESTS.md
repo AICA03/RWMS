@@ -96,6 +96,7 @@
 
 응답 `NoticeOut`: `{notice_id, content, created_by, created_by_name, created_at, ends_at, closed_at}`. 게시 중 = `closed_at` 없음 **그리고** (`ends_at` 없음 또는 `ends_at` > 지금).
 
+- **번역 (2026-10-26, 팀 결정: 서버가 외부 번역 API 로 번역)**: `POST /api/notices` 응답과 `GET /api/notices/current`·`GET /api/notices` 의 `NoticeOut` 에 `translations: {en, id, th, km, si}` 를 포함한다. 서버가 저장 시점에 외부 번역 API 로 생성하고, 실패한 언어는 빈 문자열(또는 키 생략)로 둔다 — 화면은 번역이 있으면 번역문을 크게, 한국어 원문을 작게 함께 보이고 없으면 원문만 보인다. `GET /api/notices/current?lang=xx` 로 한 언어만 받는 것은 선택(없어도 됨). 번역 API 키·비용은 백엔드가 관리한다.
 - 읽음 처리는 서버에 두지 않는다 — 새 공지 띠의 「확인」은 브라우저(localStorage)에만 기억한다. 서버 읽음 기록이 필요해지면 그때 요청.
 - 모의 구현: `preview/mock-api.cjs` 의 `/api/notices` (메모리).
 
