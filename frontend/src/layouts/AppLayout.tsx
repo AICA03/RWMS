@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/PreviewContext'
 import { DemoArrival } from '../v82/DemoArrival'
+import { DemoControls } from '../components/DemoControls'
 import { StageThreeProvider } from '../v82/StageThree'
 import { isPreview } from '../v82/data'
 import { Notifications } from '../v82/Notifications'
@@ -158,7 +159,11 @@ export default function AppLayout() {
                 flexShrink: 0,
               }}
             >
-              <DemoArrival />
+              {isPreview() ? (
+                <DemoArrival />
+              ) : (
+                user && <DemoControls user={user} />
+              )}
               <span
                 id="userName"
                 style={{ display: 'flex', alignItems: 'center', gap: 8 }}
