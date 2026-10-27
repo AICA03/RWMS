@@ -172,10 +172,10 @@ export function Defects({
               </g>
             ))}
             {chunk.map(([name, n], i) => {
-              const x = 40 + ((i + 0.5) * (W - 48)) / chunk.length,
+              const slot = (W - 48) / chunk.length,
+                x = 40 + (i + 0.5) * slot,
                 h = (n / max) * 180,
-                y = 220 - h,
-                parts = name.split(' ').flatMap((w) => w.match(/.{1,4}/g) || [])
+                y = 220 - h
               return (
                 <g key={name}>
                   <g
@@ -212,13 +212,15 @@ export function Defects({
                   >
                     {n}
                   </text>
-                  <text textAnchor="middle" fill="var(--ink)" fontSize="14">
-                    {parts.map((part, k) => (
-                      <tspan key={k} x={x} y={245 + k * 19}>
-                        {part}
-                      </tspan>
-                    ))}
-                  </text>
+                  {/* 번역 후 라벨 길이가 언어마다 달라서 SVG 글자 대신 HTML 상자에 넣어 슬롯 너비에 맞춰 자동 줄바꿈 */}
+                  <foreignObject
+                    x={x - slot / 2}
+                    y={232}
+                    width={slot}
+                    height={63}
+                  >
+                    <div className="defect-label">{name}</div>
+                  </foreignObject>
                 </g>
               )
             })}
