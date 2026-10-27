@@ -1,0 +1,20 @@
+# -*- coding: utf-8 -*-
+"""현장 분류 공통 라벨 정의 — 매니페스트 한글 라벨 ↔ 클래스 폴더명 매핑.
+
+train/eval/빌드가 같은 매핑을 쓰도록 한 파일에 둔다. 매핑에 없는 라벨(기타 등)은
+학습에서 제외하고 건수를 보고한다.
+"""
+from __future__ import annotations
+
+# 폴더명은 ASCII — 파드/윈도우 혼용 환경에서 한글 경로 사고를 피한다
+LABEL_TO_CLASS = {
+    "정상": "good",
+    "기공": "porosity",
+    "크레이터 크랙": "crack",
+    "용락": "burnthrough",
+    "과볼록": "overconvex",
+    "작업 누락": "missing",
+    "편용접": "offweld",
+}
+CLASS_TO_LABEL = {v: k for k, v in LABEL_TO_CLASS.items()}
+GOOD = "good"
