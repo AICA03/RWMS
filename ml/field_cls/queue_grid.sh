@@ -7,6 +7,12 @@
 #   3단: ... SEEDS="42 1337 2026 7 123" MODELS="..."(상위 3)
 set -u
 cd /data/field_cls
+# 10/27 팀장 계획 변경: 격자는 해상도·비율 레시피 확정 후로 보류. HOLD_GRID 가 있으면
+# 격자 대신 해상도 스캔(queue_resscan.sh)으로 전환한다. 격자 재개 시 HOLD_GRID 를 지운다.
+if [ -f /data/field_cls/HOLD_GRID ]; then
+  echo "HOLD_GRID — 격자 보류, 해상도 스캔으로 전환 $(date)"
+  exec bash /data/field_cls/queue_resscan.sh
+fi
 export PYTHONIOENCODING=utf-8
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
 RES=${RES:?확정 해상도} DATA=${DATA:?빌드 폴더} PREFIX=${PREFIX:?런 접두사}
