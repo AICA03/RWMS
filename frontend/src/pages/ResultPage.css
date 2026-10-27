@@ -904,10 +904,14 @@
   text-align: left;
   min-height: 170px;
 }
-/* 10-26 디자인 감사 3: 카드 전체 상태색 배경 대신 중립 배경 + 상태 점·글자색 */
-.rs-card-recent {
-  background: var(--surface-soft);
-  border: 1px solid var(--divider);
+.rs-card-recent.ok {
+  background: var(--ok-bg);
+}
+.rs-card-recent.ng {
+  background: var(--ng-bg);
+}
+.rs-card-recent.hold {
+  background: var(--hold-bg);
 }
 .rs-card-recent .dot {
   width: 10px;
@@ -1058,5 +1062,78 @@
   }
   .rs-log {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 10-26 스크롤 인터랙션 1: 판정 배너가 화면 밖이면 상단에 붙는 한 줄 띠 (상단 바는 고정이 아니라 top 0) */
+.rs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 -40px;
+  padding: 8px 40px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+.rs-sticky.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.rs-sticky-id {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rs-sticky-where {
+  color: var(--secondary);
+}
+.rs-sticky-judge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-weight: 600;
+}
+.rs-sticky-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chart-neutral);
+}
+.rs-sticky.ok .rs-sticky-judge {
+  color: var(--ok-text);
+}
+.rs-sticky.ok .rs-sticky-dot {
+  background: var(--ok);
+}
+.rs-sticky.ng .rs-sticky-judge {
+  color: var(--ng-text);
+}
+.rs-sticky.ng .rs-sticky-dot {
+  background: var(--ng);
+}
+.rs-sticky.hold .rs-sticky-judge {
+  color: var(--hold-text);
+}
+.rs-sticky.hold .rs-sticky-dot {
+  background: var(--hold);
+}
+/* 4: 이동 후 위치 보정 — 판정 폼이 상단 띠에 가리지 않게 */
+.rs-final {
+  scroll-margin-top: 56px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-sticky {
+    transition: none;
   }
 }

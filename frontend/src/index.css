@@ -31,6 +31,11 @@
   --chart-accent: #7b8cf0; /* 진행 점·강조 */
   --chart-grid: #394657;
   --chart-tick: #b8c3d1;
+  /* 상태색 채움 전용 — 글자용 --ok/--ng/--hold 와 분리. 다크에서는 같은 값 */
+  --chart-ok: #65d69a;
+  --chart-ng: #ff8077;
+  --chart-hold: #efb858;
+  --chart-sep: #222d3b; /* 원그래프 조각 사이 선 */
 
   /* Status: 정상 */
   --ok: #65d69a;
@@ -98,35 +103,50 @@
   --chart-accent: #4f63c9;
   --chart-grid: #c9d2dc;
   --chart-tick: #4b5564;
+  /* 채움은 글자색보다 채도를 낮춰 넓은 면적에서 튀지 않게 */
+  --chart-neutral: #9aa8b8;
+  --chart-ok: #6fb98a;
+  --chart-ng: #e8857c;
+  --chart-hold: #d9a85c;
+  --chart-sep: #e9edf2;
   --ok: #1f8a4c;
   --ok-text: #166e3c;
-  --ok-bg: #e3f5ea;
-  --ok-border: #a9dcbd;
-  --ok-soft: #eef8f2;
+  /* 면 색은 페이지 배경에 상태색을 살짝 섞어 바탕과 같은 계열로 */
+  --ok-bg: color-mix(in srgb, var(--ok) 10%, var(--bg));
+  --ok-border: color-mix(in srgb, var(--ok) 28%, var(--bg));
+  --ok-soft: color-mix(in srgb, var(--ok) 6%, var(--bg));
   --ng: #d9453a;
   --ng-text: #b8322a;
-  --ng-bg: #fdeae8;
-  --ng-border: #f3b8b1;
-  --ng-soft: #fbf1f0;
+  --ng-bg: color-mix(in srgb, var(--ng) 10%, var(--bg));
+  --ng-border: color-mix(in srgb, var(--ng) 28%, var(--bg));
+  --ng-soft: color-mix(in srgb, var(--ng) 6%, var(--bg));
   --hold: #b7791f;
   --hold-text: #8f5e12;
-  --hold-bg: #fcf1dc;
-  --hold-border: #ecd09a;
-  --hold-soft: #fbf5ea;
+  --hold-bg: color-mix(in srgb, var(--hold) 10%, var(--bg));
+  --hold-border: color-mix(in srgb, var(--hold) 28%, var(--bg));
+  --hold-soft: color-mix(in srgb, var(--hold) 6%, var(--bg));
 }
 
 /* 라이트 테마 — 요약 타일(v82 .summary-item)의 색은 상태 토큰으로 맞춘다 */
 :root[data-theme='light'] .v82-app .summary-item.tone-ok {
+  --card-fill: var(--ok-bg);
+  --card-edge: var(--ok-border);
   --card-ink: var(--ok-text);
 }
 :root[data-theme='light'] .v82-app .summary-item.tone-ng {
+  --card-fill: var(--ng-bg);
+  --card-edge: var(--ng-border);
   --card-ink: var(--ng-text);
 }
 :root[data-theme='light'] .v82-app .summary-item.tone-hold {
+  --card-fill: var(--hold-bg);
+  --card-edge: var(--hold-border);
   --card-ink: var(--hold-text);
 }
 :root[data-theme='light'] .v82-app .summary-item.tone-purple,
 :root[data-theme='light'] .v82-app .summary-item.tone-blue {
+  --card-fill: var(--surface-2);
+  --card-edge: var(--border);
   --card-ink: var(--link);
 }
 
@@ -138,6 +158,14 @@ html,
 body {
   margin: 0;
   padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {

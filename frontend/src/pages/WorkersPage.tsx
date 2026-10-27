@@ -499,13 +499,6 @@ export default function WorkersPage() {
                 <button
                   type="button"
                   className="wm-primary"
-                  onClick={() => navigate('/settings?tab=lang')}
-                >
-                  작업자 언어 설정
-                </button>
-                <button
-                  type="button"
-                  className="wm-primary"
                   onClick={() => setAccountOpen(true)}
                 >
                   + 계정 추가

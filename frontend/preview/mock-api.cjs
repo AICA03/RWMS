@@ -178,6 +178,102 @@ for (const r of fixture.records) {
     })
 }
 inspections.sort((a, b) => (a.inspected_at < b.inspected_at ? 1 : -1))
+// 시연 조작: 단건 도착·스트림 (FR-05 더미). 샘플 이름으로 정상/결함을 정한다
+const stream = {
+  running: false,
+  interval_sec: 5,
+  limit: null,
+  judged: 0,
+  last_inspection_id: null,
+  started_at: null,
+  stopped_at: null,
+  error: null,
+  timer: null,
+  pids: null,
+}
+const DEMO_DEFECT = [
+  ['spatter', 'C02'],
+  ['porosity', 'C01'],
+  ['undercut', 'C03'],
+  ['overlap', 'C04'],
+  ['burn_through', 'C08'],
+  ['crater', 'C09'],
+  ['lack_of_fusion', 'C07'],
+]
+let nextInspection = 0
+function demoInspection(sample_id, process_id, image_no) {
+  if (!nextInspection)
+    nextInspection = Math.max(0, ...inspections.map((x) => x.inspection_id)) + 1
+  const id = nextInspection++
+  const good = /good/.test(sample_id)
+  const code = good
+    ? null
+    : (DEMO_DEFECT.find(([k]) => sample_id.includes(k)) || [null, 'C02'])[1]
+  const now = new Date().toISOString()
+  const defects = Object.keys(ENAME).map((c) => {
+    const pr = c === code ? 0.9 : good ? 0.05 : 0.12
+    return {
+      defect_code: c,
+      name: ENAME[c],
+      probability: pr,
+      is_over_threshold: pr >= fixture.cut / 100,
+    }
+  })
+  const x = {
+    inspection_id: id,
+    sample_id,
+    process_id,
+    status: good ? 'NORMAL' : 'DEFECT',
+    threshold: fixture.cut / 100,
+    is_conflict: false,
+    inspected_at: now,
+    image_no: image_no ?? 0,
+    image_score: good ? 0.1 : 0.9,
+    image_missing: false,
+    audio_score: null,
+    audio_missing: true,
+    sensor_score: null,
+    sensor_missing: true,
+    severity_grade: null,
+    severity_note: null,
+    defects,
+    image_urls: [`/api/mock-images/${id}.svg`],
+    stub_note: null,
+  }
+  inspections.unshift(x)
+  if (!good)
+    tasks.push({
+      task_id: nextTask++,
+      inspection_id: id,
+      process_id,
+      status: 'NEW',
+      acknowledged_by: null,
+      acknowledged_at: null,
+      ack_source: null,
+      completed_by: null,
+      completed_at: null,
+      created_at: now,
+    })
+  return x
+}
+const streamOut = () => ({
+  running: stream.running,
+  interval_sec: stream.interval_sec,
+  limit: stream.limit,
+  judged: stream.judged,
+  last_inspection_id: stream.last_inspection_id,
+  started_at: stream.started_at,
+  stopped_at: stream.stopped_at,
+  error: stream.error,
+})
+function stopStream() {
+  if (stream.timer) clearInterval(stream.timer)
+  stream.timer = null
+  if (stream.running) {
+    stream.running = false
+    stream.stopped_at = new Date().toISOString()
+  }
+}
 
 // 현장 지식 예시 (reference-v43.html knowledgeSeed 를 KnowhowOut 모양으로)
 const knowhow = [
@@ -889,6 +985,66 @@ http
         if (!c) return send(404, { detail: '호출을 찾을 수 없습니다' })
         if (!c.seen_at) c.seen_at = new Date().toISOString()
         return send(200, c)
+      }
+      if (p === '/api/inspections' && m === 'POST') {
+        // 시연 단건 도착: 샘플 이름으로 정상/결함을 정해 판정을 하나 만든다 (모델 호출 없음)
+        const { sample_id, process_id, image_no } = await readBody()
+        if (!sample_id || !processes.some((pr) => pr.process_id === process_id))
+          return send(422, { detail: 'sample_id·process_id 를 확인해 주세요' })
+        if (!scope(me, process_id))
+          return send(403, { detail: '담당 공정이 아닙니다' })
+        return send(
+          201,
+          withActions(demoInspection(String(sample_id), process_id, image_no)),
+        )
+      }
+      if (p === '/api/stream/status' && m === 'GET')
+        return send(200, streamOut())
+      if (p === '/api/stream/start' && m === 'POST') {
+        if (stream.running)
+          return send(409, { detail: '이미 스트림이 돌고 있습니다' })
+        const { interval_sec, limit, process_ids } = await readBody()
+        const sec = Number(interval_sec) || 5
+        const ids =
+          Array.isArray(process_ids) && process_ids.length
+            ? process_ids
+            : processes.map((pr) => pr.process_id)
+        if (me.role !== 'MANAGER' && ids.some((id) => !scope(me, id)))
+          return send(403, { detail: '담당 공정이 아닙니다' })
+        Object.assign(stream, {
+          running: true,
+          interval_sec: sec,
+          limit: limit ?? null,
+          judged: 0,
+          started_at: new Date().toISOString(),
+          stopped_at: null,
+          error: null,
+          pids: ids,
+        })
+        let n = 0
+        const samples = [
+          '13_good_weld_butt/12-31-22-0018-00',
+          '7_spatter/12-31-22-0001-09',
+          'porosity_weld_10_10-30-22_plane_plate/10-30-22-0161-03',
+          '13_good_weld_butt/12-31-22-0019-00',
+          '13_undercut_1_03-20-23_BSK46/04-03-23-0001-05',
+        ]
+        stream.timer = setInterval(() => {
+          const x = demoInspection(
+            samples[n % samples.length],
+            ids[n % ids.length],
+            n % 5,
+          )
+          n++
+          stream.judged++
+          stream.last_inspection_id = x.inspection_id
+          if (stream.limit && stream.judged >= stream.limit) stopStream()
+        }, sec * 1000)
+        return send(200, streamOut())
+      }
+      if (p === '/api/stream/stop' && m === 'POST') {
+        stopStream()
+        return send(200, streamOut())
       }
       if (p === '/api/inspections' && m === 'GET') {
         let list = inspections.filter((x) => scope(me, x.process_id))

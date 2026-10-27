@@ -4168,37 +4168,3 @@
   color: var(--muted) !important;
   cursor: not-allowed;
 }
-
-/* 10-26 디자인 감사 1: 요약 타일 — 다색 배경·왼쪽 띠를 없애고 배경은 --surface-soft 로 통일. 색은 숫자와 제목 앞 작은 점에만 */
-.v82-app .summary-item,
-.v82-app .summary-item.tone-ok,
-.v82-app .summary-item.tone-ng,
-.v82-app .summary-item.tone-hold,
-.v82-app .summary-item.tone-purple,
-.v82-app .summary-item.tone-blue,
-.v82-app #adminPane .summary-item {
-  --card-fill: var(--surface-soft);
-  --card-edge: transparent;
-  background: var(--surface-soft) !important;
-  border-left: 0 !important;
-  border: 1px solid var(--divider) !important;
-}
-.v82-app .summary-item h2 {
-  color: var(--secondary) !important;
-}
-.v82-app .summary-item h2::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  border-radius: 50%;
-  vertical-align: 1px;
-  background: var(--card-ink, var(--border));
-}
-.v82-app .summary-item > strong {
-  color: var(--card-ink, var(--ink)) !important;
-}
-.v82-app .summary-item small {
-  color: var(--secondary) !important;
-}

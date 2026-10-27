@@ -301,6 +301,41 @@ export const changePassword = (input: {
     body: JSON.stringify(input),
   })
 
+// ── 시연 조작(상단 바 「시연 · 새 결과 도착」). 단건 도착은 POST /api/inspections, 연속은 /api/stream/* (FR-05)
+export type StreamStatusOut = {
+  running: boolean
+  interval_sec: number
+  limit: number | null
+  judged: number
+  last_inspection_id: number | null
+  started_at: string | null
+  stopped_at: string | null
+  error: string | null
+}
+export const getStreamStatus = (signal?: AbortSignal) =>
+  apiRequest<StreamStatusOut>('/api/stream/status', { signal })
+export const startStream = (body: {
+  interval_sec: number
+  limit: number
+  process_ids?: number[]
+}) =>
+  apiRequest<StreamStatusOut>('/api/stream/start', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+export const stopStream = () =>
+  apiRequest<StreamStatusOut>('/api/stream/stop', { method: 'POST' })
+/** 단건 판정 생성(시연). 서버가 모델을 돌려 판정을 만들고, 결함·보류면 TASK 도 만든다 */
+export const createInspection = (body: {
+  sample_id: string
+  process_id: number
+  image_no?: number
+}) =>
+  apiRequest<InspectionOut>('/api/inspections', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+
 export type ReportKind =
   | 'quality'
   | 'performance'
