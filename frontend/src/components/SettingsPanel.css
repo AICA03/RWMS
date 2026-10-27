@@ -219,3 +219,61 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* 비밀번호 변경 — 팝업 맨 아래 접힘 영역 */
+.sp-pw {
+  padding: 12px 0 4px;
+}
+.sp-pw summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+.sp-pw summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sp-pw form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sp-pw label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-pw input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.sp-pw-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-pw-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+.sp-pw-save {
+  justify-self: end;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sp-pw-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
