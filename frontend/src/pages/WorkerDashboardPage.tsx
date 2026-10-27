@@ -312,7 +312,6 @@ export default function WorkerDashboardPage() {
     ],
     ['확인 필요', waiting, '건', '판정 미완료', 'hold'],
     ['조치 기록', recorded, '건', '기록 보유', 'purple'],
-    ['생성된 보고서', '—', '', '관리자 화면에서 확인', 'blue'],
   ]
 
   return (
