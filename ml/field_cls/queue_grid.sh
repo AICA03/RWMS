@@ -1,29 +1,26 @@
 #!/usr/bin/env bash
-# ③ 버전×스케일 격자 — v8/11/26 × n/s/m/l/x = 15모델 × 시드 3, 확정 해상도·확정 입력 방식으로
+# ③ 버전×스케일 — 3단 절차(10/27 팀장 확정): 시드1 스크리닝 15모델 → 상위 5개 시드3 → 상위 3개 시드5
+# 같은 이름 런은 skip 되므로 단계마다 SEEDS·MODELS 만 바꿔 다시 발사하면 된다.
 #
-#   RES=480 DATA=ds_v23pad PREFIX=v23pad setsid nohup bash /data/field_cls/queue_grid.sh > /data/field_cls/queue_grid.log 2>&1 < /dev/null &
-#   (정사각이 이겼으면 DATA=ds_v23 PREFIX=v23)
-#
-# 러닝 네이밍이 해상도 스캔·레터박스 런과 같아서(prefix_model_res_seed) 이미 돈 조건은 자동 skip 된다.
+#   1단: RES=480 DATA=ds_v234pad PREFIX=v234pad SEEDS=42 setsid nohup bash queue_grid.sh > queue_grid1.log 2>&1 < /dev/null &
+#   2단: ... SEEDS="42 1337 2026" MODELS="yolo11m-cls.pt ..."(상위 5)
+#   3단: ... SEEDS="42 1337 2026 7 123" MODELS="..."(상위 3)
 set -u
 cd /data/field_cls
 export PYTHONIOENCODING=utf-8
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
-RES=${RES:?확정 해상도} DATA=${DATA:?ds_v23 또는 ds_v23pad} PREFIX=${PREFIX:?v23 또는 v23pad}
+RES=${RES:?확정 해상도} DATA=${DATA:?빌드 폴더} PREFIX=${PREFIX:?런 접두사}
+SEEDS=${SEEDS:-"42"}
 
-if [ "$DATA" = "ds_v23pad" ]; then
-  SRCS="/data/field_cls/dataset_v23pad"
-else
-  SRCS="/data/field_cls/dataset_v2 /data/field_cls/dataset_v3"
-fi
+SRCS=${SRCS:?평가 매니페스트 루트(공백 구분, 예: /data/field_cls/dataset_v234pad)}
 
-MODELS="yolov8n-cls.pt yolov8s-cls.pt yolov8m-cls.pt yolov8l-cls.pt yolov8x-cls.pt \
+MODELS=${MODELS:-"yolov8n-cls.pt yolov8s-cls.pt yolov8m-cls.pt yolov8l-cls.pt yolov8x-cls.pt \
 yolo11n-cls.pt yolo11s-cls.pt yolo11m-cls.pt yolo11l-cls.pt yolo11x-cls.pt \
-yolo26n-cls.pt yolo26s-cls.pt yolo26m-cls.pt yolo26l-cls.pt yolo26x-cls.pt"
+yolo26n-cls.pt yolo26s-cls.pt yolo26m-cls.pt yolo26l-cls.pt yolo26x-cls.pt"}
 
 for m in $MODELS; do
   tag=${m%-cls.pt}; tag=${tag#yolo}   # yolov8n→v8n · yolo11m→11m · yolo26x→26x
-  for seed in 42 1337 2026; do
+  for seed in $SEEDS; do
     out="runs_cls/${PREFIX}_${tag}_${RES}_s${seed}"
     if [ -f "$out/metrics.json" ]; then echo "skip $out"; continue; fi
     echo "[$(date +%H:%M:%S)] start $out"
