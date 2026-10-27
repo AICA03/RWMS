@@ -6,7 +6,7 @@
 // - 라인·공정·작업자로 좁힌 판정 현황·결함 유형, 라인·공정별 품질 현황, 미처리 호출·조치 기록 타일, 브리핑의
 //   우선 확인 위치: 서버에 그 집계가 없어 GET /api/inspections(최대 1,000건)·/api/calls 를 화면에서 센다
 // - 기준일: 담당 범위의 가장 최근 판정 날짜(없으면 오늘). 원본의 "시연 기준일"과 같은 자리
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   getStats,
@@ -25,6 +25,7 @@ import { ApiError } from '../api/client'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import { Defects, Pie, Quality, Spark, TrendBadge } from '../v82/Charts'
+import './DashboardPage.css'
 import type { Row } from '../v82/data'
 import {
   callPending,
@@ -106,6 +107,23 @@ export default function DashboardPage() {
   const [data, setData] = useState<Loaded | null>(null)
   const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useNotice()
+  // 3) 좌측 요약 레일 sticky — 레일이 뷰포트보다 길면 sticky 를 푼다
+  const railRef = useRef<HTMLElement>(null)
+  const [railTall, setRailTall] = useState(false)
+  useEffect(() => {
+    const el = railRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const check = () => setRailTall(el.offsetHeight + 48 > window.innerHeight)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    window.addEventListener('resize', check)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', check)
+    }
+    // data 가 오기 전에는 로딩 화면이라 레일이 없다 — 레일이 생긴 뒤 다시 건다
+  }, [data])
   useEffect(() => {
     const c = new AbortController()
     Promise.all([
@@ -422,7 +440,8 @@ export default function DashboardPage() {
         </header>
         <div className="dash-body">
           <aside
-            className="summary-rail"
+            ref={railRef}
+            className={'summary-rail' + (railTall ? ' is-tall' : '')}
             aria-label="전체 라인 지난 30일 작업 요약"
           >
             {metrics.map((m) => (
@@ -446,9 +465,7 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="summary-interval">지난 30일</p>
-                {hasPrevious && (
-                  <Spark values={m.daily} start={monthStart} unit={m.unit} />
-                )}
+                <Spark values={m.daily} start={monthStart} unit={m.unit} />
                 <p>{m.note}</p>
               </section>
             ))}

@@ -1,12 +1,17 @@
-// 상단 바 톱니바퀴 → 설정 패널. 내 정보(읽기 전용) · 테마 · 언어 · 알림 소리 · 이전 근무 요약 팝업(작업자).
+// 상단 바 톱니바퀴 → 설정 패널(관리자·작업자 공통). 내 정보(읽기 전용) · 테마 · 언어 · 글자 크기 · 알림 소리 · 이전 근무 요약 팝업(작업자) · 비밀번호 변경.
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router'
-import { allowedLanguages } from '../settings/workerLanguages'
-import { isUnsupported, updateMe } from '../api/inspections'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
+import { changePassword, isUnsupported, updateMe } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import {
-  LANGUAGE_LABEL,
+  LANGUAGES,
   languageName,
   updateSettings,
   useSettings,
@@ -40,7 +45,10 @@ export function SettingsPanel({
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
   const manager = user.role === 'MANAGER'
-  const navigate = useNavigate()
+  // 비밀번호 변경(팝업 맨 아래 접힘 영역)
+  const [pw, setPw] = useState({ cur: '', next: '', again: '' })
+  const [pwNote, setPwNote] = useState('')
+  const [pwBusy, setPwBusy] = useState(false)
 
   // 바깥 클릭·ESC 로 닫기, 열릴 때 첫 조작 요소로 포커스
   useEffect(() => {
@@ -97,6 +105,32 @@ export function SettingsPanel({
     }
   }
 
+  // 서버 길이 제한(4~128자)에 맞춘다. 서버에 API 가 없으면 안내만
+  async function submitPassword(e: FormEvent) {
+    e.preventDefault()
+    if (pw.next.length < 4)
+      return setPwNote('새 비밀번호는 4자 이상이어야 해요')
+    if (pw.next !== pw.again) return setPwNote('새 비밀번호 확인이 달라요')
+    if (pw.next === pw.cur)
+      return setPwNote('지금 비밀번호와 다르게 정해 주세요')
+    setPwBusy(true)
+    try {
+      await changePassword({ current_password: pw.cur, new_password: pw.next })
+      setPw({ cur: '', next: '', again: '' })
+      setPwNote('✓ 비밀번호를 바꿨어요')
+    } catch (err) {
+      setPwNote(
+        isUnsupported(err)
+          ? '비밀번호 변경은 서버 반영 뒤에 돼요'
+          : err instanceof Error
+            ? err.message
+            : '바꾸지 못했어요',
+      )
+    } finally {
+      setPwBusy(false)
+    }
+  }
+
   return (
     <div className="sp" ref={wrap}>
       <button
@@ -107,8 +141,7 @@ export function SettingsPanel({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={id}
-        // 관리자는 팝업 대신 설정 페이지로 간다
-        onClick={() => (manager ? navigate('/settings') : setOpen((o) => !o))}
+        onClick={() => setOpen((o) => !o)}
       >
         <svg
           width="20"
@@ -219,16 +252,13 @@ export function SettingsPanel({
             />
           </Row>
 
-          <Row title="언어" hint={langNote || '관리자가 허용한 언어만 보여요'}>
+          <Row title="언어" hint={langNote || '화면 글자를 이 언어로 보여요'}>
             <select
               aria-label="언어"
               value={settings.language}
               onChange={(e) => void changeLanguage(e.target.value as Language)}
             >
-              {(
-                (manager ? null : allowedLanguages(user.login_id)) ??
-                (Object.keys(LANGUAGE_LABEL) as Language[])
-              ).map((k) => (
+              {LANGUAGES.map((k) => (
                 <option key={k} value={k} translate="no">
                   {languageName(k)}
                 </option>
@@ -272,6 +302,48 @@ export function SettingsPanel({
               />
             </Row>
           )}
+
+          <details className="sp-pw">
+            <summary>비밀번호 변경</summary>
+            <form onSubmit={(e) => void submitPassword(e)}>
+              <label>
+                현재 비밀번호
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={pw.cur}
+                  onChange={(e) => setPw({ ...pw, cur: e.target.value })}
+                />
+              </label>
+              <label>
+                새 비밀번호
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={pw.next}
+                  onChange={(e) => setPw({ ...pw, next: e.target.value })}
+                />
+              </label>
+              <label>
+                새 비밀번호 확인
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={pw.again}
+                  onChange={(e) => setPw({ ...pw, again: e.target.value })}
+                />
+              </label>
+              <p className="sp-pw-hint">4자 이상 입력해 주세요.</p>
+              {pwNote && (
+                <p className="sp-pw-note" role="alert">
+                  {pwNote}
+                </p>
+              )}
+              <button type="submit" className="sp-pw-save" disabled={pwBusy}>
+                저장
+              </button>
+            </form>
+          </details>
         </div>
       )}
     </div>

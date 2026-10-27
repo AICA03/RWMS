@@ -6,8 +6,8 @@ export const statusPie = function (c, admin = false) {
     EX = 12,
     fills = {
       ok: 'var(--chart-neutral)',
-      ng: 'var(--ng)',
-      hold: 'var(--hold)',
+      ng: 'var(--chart-ng)',
+      hold: 'var(--chart-hold)',
     },
     strong = { ok: 'var(--ink)', ng: 'var(--ng)', hold: 'var(--hold)' },
     weak = { ok: 'var(--muted)', ng: 'var(--ng)', hold: 'var(--hold)' },

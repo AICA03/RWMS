@@ -2,7 +2,6 @@
 // 언어는 사번별로 기억한다(fp-lang.<사번>). 로그인 전(로그인 화면)은 항상 한국어
 import { getSettings, LANGUAGES, updateSettings } from '../settings/settings'
 import type { Language } from '../settings/settings'
-import { getWorkerLanguages } from '../settings/workerLanguages'
 import { P, R } from './dict'
 import './i18n.css'
 
@@ -104,29 +103,22 @@ function walk(root: Node) {
     else attr(n as Element)
 }
 
-function allowed(id: string): Language[] {
-  return getWorkerLanguages().find((w) => w.login_id === id)?.allow ?? LANGUAGES
-}
-
-// 그 사번이 쓸 언어: 저장해 둔 언어 → 관리자가 정한 기본 언어 → 허용 언어 첫째
+// 그 사번이 쓸 언어: 저장해 둔 언어, 없으면 한국어 (10-27: 관리자 허용 언어 제한은 철회, 작업자가 직접 고른다)
 function langFor(id: string): Language {
-  const a = allowed(id)
   let saved: string | null = null
   try {
     saved = localStorage.getItem(`fp-lang.${id}`)
   } catch {
     /* 무시 */
   }
-  if (a.includes(saved as Language)) return saved as Language
-  const def = getWorkerLanguages().find((w) => w.login_id === id)?.def
-  return def && a.includes(def) ? def : a[0]
+  return LANGUAGES.includes(saved as Language) ? (saved as Language) : 'ko'
 }
 
 function apply() {
   let l: Language = 'ko'
   if (user) {
     l = getSettings().language
-    if (!allowed(user).includes(l)) {
+    if (!LANGUAGES.includes(l)) {
       l = langFor(user)
       updateSettings({ language: l })
     }

@@ -21,7 +21,6 @@ import { DocumentsPage } from './v82/StageThree'
 import ReportsPage from './pages/ReportsPage'
 import KnowhowPage from './pages/KnowhowPage'
 import OpsPage from './pages/OpsPage'
-import SettingsPage from './pages/SettingsPage'
 import { isPreview } from './v82/data'
 const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
 
@@ -48,6 +47,7 @@ const reactPaths = [
   '/knowhow',
   '/reports',
   '/operations',
+  // 설정 페이지는 10-27 에 없앴다 — React 가 받아 404 화면을 보여 주려고 남겨 둔다
   '/settings',
 ]
 const isReactPath = (path: string) => reactPaths.includes(path)
@@ -96,7 +96,6 @@ function SessionRoutes() {
           <Route element={<RequireAuth managerOnly />}>
             <Route path="workers" element={<WorkersPage />} />
             <Route path="operations" element={<OpsPage />} />
-            <Route path="settings" element={<SettingsPage />} />
             <Route
               path="reports"
               element={
