@@ -102,7 +102,7 @@ export function Spark({
               cy={points[index][1]}
               r="3"
               fill="currentColor"
-              stroke="var(--surface-soft)"
+              stroke="var(--chart-sep)"
               strokeWidth="1.5"
             />
           </>
@@ -196,7 +196,7 @@ export function Defects({
                       cx={x}
                       cy={y}
                       r="7"
-                      fill={n ? 'var(--ng)' : 'var(--chart-neutral)'}
+                      fill={n ? 'var(--chart-ng)' : 'var(--chart-neutral)'}
                     />
                     <title>
                       {name} {n}건
@@ -369,8 +369,8 @@ export function Quality({
                               height={h}
                               fill={
                                 {
-                                  ng: 'var(--ng)',
-                                  hold: 'var(--hold)',
+                                  ng: 'var(--chart-ng)',
+                                  hold: 'var(--chart-hold)',
                                   ok: 'var(--chart-neutral)',
                                 }[k]
                               }
