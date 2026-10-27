@@ -904,10 +904,14 @@
   text-align: left;
   min-height: 170px;
 }
-/* 10-26 디자인 감사 3: 카드 전체 상태색 배경 대신 중립 배경 + 상태 점·글자색 */
-.rs-card-recent {
-  background: var(--surface-soft);
-  border: 1px solid var(--divider);
+.rs-card-recent.ok {
+  background: var(--ok-bg);
+}
+.rs-card-recent.ng {
+  background: var(--ng-bg);
+}
+.rs-card-recent.hold {
+  background: var(--hold-bg);
 }
 .rs-card-recent .dot {
   width: 10px;
