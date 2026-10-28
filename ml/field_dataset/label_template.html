@@ -27,6 +27,13 @@ button{cursor:pointer}
 .ebar .spacer{flex:1}
 .ebar select{max-width:170px} .ebar input{flex:1;min-width:140px}
 .hint{color:#888;font-size:12px}
+/* 단축키 안내 — 목록 페이지 헤더와 편집기 상단에 같은 내용을 띄운다 */
+.keys{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}
+.k{display:inline-flex;align-items:center;gap:5px;background:#eef1f4;border:1px solid #d2d8de;
+  border-radius:4px;padding:2px 7px;font-size:12px;color:#333;white-space:nowrap}
+.k b{display:inline-block;min-width:15px;text-align:center;background:#37474f;color:#fff;
+  border-radius:3px;padding:1px 4px;font-size:11px}
+.k.t{background:#fff4e5;border-color:#f0d6ae} .k.t b{background:#b26a00}
 .mode{border:1px solid #999;background:#eee;border-radius:4px;padding:4px 10px}
 .mode.on.box{background:#c62828;border-color:#c62828;color:#fff}
 .mode.on.crop{background:#1e88e5;border-color:#1e88e5;color:#fff}
@@ -44,6 +51,7 @@ button{cursor:pointer}
   <span class="help">사진을 클릭하면 큰 화면에서 <b style="color:#c62828">바운딩 박스</b>(비드마다 하나)와
     <b style="color:#1e88e5">자르기</b>(사진당 하나)를 그릴 수 있습니다. 라벨을 고르면 카드가 초록색이 됩니다.
     <b>박스를 그리면 4:3 자르기가 자동 제안</b>되니 확인 후 필요하면 고치기만 하면 됩니다 (자르기를 직접 수정하면 그때부터 자동 제안이 덮어쓰지 않음).</span>
+  <div class="keys" id="keysTop"></div>
   <div class="bar"><div id="fill"></div></div>
 </header>
 <main id="grid"></main>
@@ -55,12 +63,12 @@ button{cursor:pointer}
     <button id="mCrop" class="mode crop">자르기</button>
     <button id="delBox" disabled>선택 박스 삭제</button>
     <button id="clrCrop">자르기 해제</button>
-    <span class="hint"><b>Q</b> = 바운딩 박스 모드 · <b>W</b> = 선택 박스 삭제 · <b>E</b> = 자르기 모드 · <b>R</b> = 자르기 삭제<br />
-      드래그 = 그리기 · 클릭 = 선택 · 선택 후 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 자르기 = 4:3 고정 · Delete = 삭제 · 휠 = 확대/축소, 더블클릭 = 100% · A ← → D = 사진 이동 · 숫자 1~9 0 - = 라벨 순서대로 · Esc = 닫기</span>
+    <span class="hint">드래그 = 그리기 · 클릭 = 선택 · 선택 후 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 자르기 = 4:3 고정 · 휠 = 확대/축소, 더블클릭 = 100%</span>
     <span class="spacer"></span>
     <button id="prev">◀ 이전</button>
     <button id="next">다음 ▶</button>
     <button id="close">닫기 ✕</button>
+    <div class="keys" id="keysEd"></div>
   </div>
   <div class="ewrap"><canvas id="cv"></canvas></div>
   <div class="ebar">
@@ -74,7 +82,28 @@ button{cursor:pointer}
 <script src="items.js"></script>
 <script>
 // ───────── 라벨 목록: 항목 추가는 이 배열에만 하면 된다 (순서 = 화면 순서) ─────────
-const LABELS = ['정상', '기공', '크레이터 크랙', '용락', '과볼록', '편용접', '기타', '작업 누락', '수정 작업', '라벨', '비드가 아닌 것', '삭제 요망'];
+const LABELS = ['정상', '기공', '크레이터 크랙', '용락', '과볼록', '오버랩', '편용접', '기타', '작업 누락', '수정 작업', '라벨', '비드가 아닌 것', '삭제 요망'];
+
+// ───────── 라벨 단축키 (ev.code 기준 — 한/영 상태 무관) ─────────
+// 여기만 고치면 화면 위 안내도 같이 바뀐다. 라벨명은 LABELS 의 문자열과 정확히 같아야 한다
+// (병합 스크립트·Intel 클래스 매핑이 이 문자열로 대조한다). 키 없는 라벨은 드롭다운에서 고른다.
+const LABEL_KEYS = [
+  ['Digit1', '정상'], ['Digit2', '기공'], ['Digit3', '크레이터 크랙'],
+  ['Digit4', '용락'], ['Digit5', '과볼록'],
+  ['KeyZ', '라벨'], ['KeyX', '오버랩'], ['KeyC', '편용접'], ['KeyV', '작업 누락'],
+  ['KeyF', '삭제 요망'], ['KeyG', '비드가 아닌 것'], ['KeyB', '수정 작업'],
+];
+const TOOL_KEYS = [['Q', '박스 그리기·수정'], ['W', '선택 박스 삭제'],
+                   ['E', '자르기 그리기·수정'], ['R', '자르기 삭제'],
+                   ['A / D', '이전·다음 사진'], ['Esc', '닫기']];
+const keyName = c => c.replace('Digit', '').replace('Key', '');
+function keyLegend() {
+  return TOOL_KEYS.map(([k, l]) => `<span class="k t"><b>${k}</b>${l}</span>`).join('')
+       + LABEL_KEYS.map(([c, l]) => `<span class="k"><b>${keyName(c)}</b>${l}</span>`).join('');
+}
+// LABEL_KEYS 의 라벨이 LABELS 에 없으면 즉시 드러나게 한다 (오타 방지)
+for (const [, l] of LABEL_KEYS)
+  if (!LABELS.includes(l)) console.error('단축키 라벨이 LABELS 에 없다:', l);
 
 const KEY = 'field-labels:' + SHEET;
 document.title = '현장 사진 라벨링 — ' + SHEET;
@@ -484,9 +513,6 @@ const edSave = () => {
 };
 $('el1').onchange = edSave; $('el2').onchange = edSave; $('ememo').oninput = edSave;
 
-// 숫자열 물리 키 → LABELS 순서 매핑 (ev.code 기준 — 한/영 상태 무관)
-const LABEL_KEYCODES = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6',
-                        'Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
 document.addEventListener('keydown', ev => {
   if (!ed) return;
   const t = ev.target.tagName;
@@ -504,10 +530,12 @@ document.addEventListener('keydown', ev => {
   else if (ev.code === 'KeyE') { if (ed.mode !== 'crop') setMode('crop'); }
   else if (ev.code === 'KeyR') clearCrop();         // 자르기 박스 삭제
   else {
-    const i = LABEL_KEYCODES.indexOf(ev.code);
-    if (i >= 0 && i < LABELS.length) { $('el1').value = LABELS[i]; edSave(); }
+    const hit = LABEL_KEYS.find(([code]) => code === ev.code);
+    if (hit) { $('el1').value = hit[1]; edSave(); }
   }
 });
 
+$('keysTop').innerHTML = keyLegend();
+$('keysEd').innerHTML = keyLegend();
 render();
 </script></body></html>
