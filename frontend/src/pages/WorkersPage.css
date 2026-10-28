@@ -138,14 +138,14 @@
   margin-top: 12px;
 }
 
-/* 10-28 계정 표 크기: 제목 20px, 머리글 13px·띠 조금 높게, 행은 한 줄로 61px 안팎 */
+/* 10-28 계정 표 크기: 제목 20px, 머리글 15px·띠 조금 높게, 행은 한 줄로 61px 안팎 */
 .v82-app #ovWorkers.wm-page h3 {
   font-size: 20px;
 }
 .v82-app #ovWorkers .wm-table th {
   padding-top: 13px;
   padding-bottom: 13px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .v82-app #ovWorkers .wm-table td {
   padding-top: 14px;
@@ -153,9 +153,12 @@
 }
 /* 사번·이름·역할 머리글은 아래 값 글자 가운데 위에 오게 살짝 안쪽으로 */
 .v82-app #ovWorkers .wm-table th:nth-child(1) {
-  padding-left: 38px;
+  padding-left: 34px;
 }
-.v82-app #ovWorkers .wm-table th:nth-child(2),
-.v82-app #ovWorkers .wm-table th:nth-child(3) {
+.v82-app #ovWorkers .wm-table th:nth-child(2) {
   padding-left: 24px;
+}
+/* 역할 머리글은 가운데가 아래 '작업자' 글자 가운데에 오게 */
+.v82-app #ovWorkers .wm-table th:nth-child(3) {
+  padding-left: 21px;
 }
