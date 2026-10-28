@@ -15,6 +15,7 @@ LABEL_TO_CLASS = {
     "과볼록": "overconvex",
     "작업 누락": "missing",
     "편용접": "offweld",
+    "오버랩": "overlap",   # v5(10/27 수집)부터 — 신규 결함, 한 공정 한정(아이폰만). v2~v4 엔 없음
 }
 CLASS_TO_LABEL = {v: k for k, v in LABEL_TO_CLASS.items()}
 GOOD = "good"
