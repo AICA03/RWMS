@@ -13,10 +13,18 @@
   - 시드 고정(문자열 시드, 층별 독립), 선택 결과는 balance_train_{N}.csv 로 기록.
   - val 은 세 셋 모두 전체 410장 동일(ds_v234 와 같음).
 
-사용법 (파드): python3 make_balance_sets.py   # /data/field_cls 에서, 멱등
+사용법 (파드, /data/field_cls 에서 · 멱등):
+  python3 make_balance_sets.py                       # 원본 크롭 → ds_v234bal{33,50,66,75}
+  python3 make_balance_sets.py --img-root dataset_v234pad --out-prefix ds_v234padbal
+  python3 make_balance_sets.py --img-root dataset_v234str --out-prefix ds_v234strbal
+
+**선택은 언제나 원본 3개 매니페스트로만 한다** — `--img-root` 는 이미지 링크 경로만 바꾼다.
+그래서 "같은 파일 선택, 다른 픽셀"이 구조적으로 보장된다(가로세로비 4-arm 을 균형셋 위에서
+돌릴 때 필요). 사본 루트는 파일명이 원본과 같아야 한다(make_letterbox/stretch_copies 규약).
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import os
@@ -34,6 +42,7 @@ SRCS = [
 ]
 LEVELS = {33: 0.5, 50: 1.0, 66: 2.0, 75: 3.0}  # 레벨(정상 비중 %) → 정상/결함 배수
 SEED_TAG = "bal42"
+IMG_ROOT = None  # --img-root 지정 시 이미지만 이 루트에서 링크
 
 
 def load_rows(split):
@@ -44,7 +53,7 @@ def load_rows(split):
                 cls = LABEL_TO_CLASS.get(r["label"].strip())
                 if cls is None:
                     continue
-                rows.append({"file": r["file"], "src_root": root, "gen": gen,
+                rows.append({"file": r["file"], "src_root": IMG_ROOT or root, "gen": gen,
                              "source": r.get("source", gen), "cls": cls})
     return rows
 
@@ -60,6 +69,17 @@ def link(row, split, out_root):
 
 
 def main():
+    global IMG_ROOT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--img-root", help="이미지만 이 루트에서 링크 (예: dataset_v234pad). "
+                                       "선택 자체는 항상 원본 매니페스트 기준")
+    ap.add_argument("--out-prefix", default="ds_v234bal", help="출력 폴더 접두사")
+    ap.add_argument("--list-prefix", default="balance_train_", help="선택 내역 CSV 접두사")
+    args = ap.parse_args()
+    if args.img_root:
+        IMG_ROOT = os.path.join(BASE, args.img_root) if not os.path.isabs(args.img_root) \
+            else args.img_root
+
     train = load_rows("train")
     val = load_rows("val")
     defects = [r for r in train if r["cls"] != "good"]
@@ -105,7 +125,7 @@ def main():
             picked.extend(rows[: quota[key]])
         prev_quota = quota
 
-        out_root = os.path.join(BASE, "ds_v234bal%d" % level)
+        out_root = os.path.join(BASE, "%s%d" % (args.out_prefix, level))
         sel = defects + good_v2 + picked
         for split in ("train", "val"):
             for cls in LABEL_TO_CLASS.values():
@@ -115,7 +135,7 @@ def main():
         for r in val:
             link(r, "val", out_root)
 
-        with open(os.path.join(BASE, "balance_train_%d.csv" % level), "w", newline="",
+        with open(os.path.join(BASE, "%s%d.csv" % (args.list_prefix, level)), "w", newline="",
                   encoding="utf-8-sig") as f:
             w = csv.DictWriter(f, fieldnames=["file", "gen", "source", "cls"])
             w.writeheader()
