@@ -21,6 +21,14 @@ import {
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import { toRecord, type Lookup, type Record_ } from './result-model'
+import {
+  LANGUAGE_EN,
+  LANGUAGE_LABEL,
+  LANGUAGES,
+  languageName,
+  type Language,
+} from '../settings/settings'
+import { seedLanguage, type WorkerLanguage } from './workerLanguages'
 import './WorkersPage.css'
 
 const SHIFT_KEY = 'fp-workers-shifts'
@@ -307,6 +315,36 @@ export default function WorkersPage() {
       setBusy(false)
     }
   }
+
+  // ── 화면 언어 (API 없음: 화면 안에서만 바뀐다) ──
+  const [langs, setLangs] = useState<Record<string, WorkerLanguage>>({})
+  const langOf = (u: UserOut) => langs[u.login_id] ?? seedLanguage(u.login_id)
+  const [editLang, setEditLang] = useState<WorkerLanguage | null>(null)
+  // 마지막 허용 언어는 끌 수 없고, 기본 언어를 끄면 남은 첫 언어가 기본이 된다
+  function toggleLang(k: Language) {
+    if (!editLang) return
+    const has = editLang.allow.includes(k)
+    if (has && editLang.allow.length === 1) return
+    const allow = LANGUAGES.filter((x) =>
+      x === k ? !has : editLang.allow.includes(x),
+    )
+    setEditLang({
+      allow,
+      def: allow.includes(editLang.def) ? editLang.def : allow[0],
+    })
+  }
+  function saveLang() {
+    if (!editLang) return
+    setLangs((m) => ({ ...m, [selected.login_id]: editLang }))
+    setEditLang(null)
+    setNotice('화면 언어를 저장했습니다.', 'success')
+  }
+  const langChip = (k: Language) => (
+    <span key={k} className="wm-lang-chip">
+      {LANGUAGE_LABEL[k]}
+      {LANGUAGE_EN[k] && <small>{LANGUAGE_EN[k]}</small>}
+    </span>
+  )
 
   // ── 담당 공정 수정 (PATCH /api/users/{id}) ──
   const [editScope, setEditScope] = useState<number[] | null>(null)
@@ -611,6 +649,7 @@ export default function WorkersPage() {
                     <th>역할</th>
                     <th>담당 라인·공정</th>
                     <th>미처리 TASK</th>
+                    <th>화면 언어</th>
                     <th>상세</th>
                   </tr>
                 </thead>
@@ -634,6 +673,7 @@ export default function WorkersPage() {
                               onClick={() => {
                                 setSelectedId(u.user_id)
                                 setEditScope(null)
+                                setEditLang(null)
                                 document
                                   .getElementById('wmTasks')
                                   ?.scrollIntoView({ block: 'nearest' })
@@ -644,12 +684,18 @@ export default function WorkersPage() {
                           )}
                         </td>
                         <td>
+                          {u.role === 'MANAGER'
+                            ? '—'
+                            : `${LANGUAGE_LABEL[langOf(u).def]} · ${langOf(u).allow.length}개`}
+                        </td>
+                        <td>
                           <button
                             type="button"
                             aria-pressed={on}
                             onClick={() => {
                               setSelectedId(u.user_id)
                               setEditScope(null)
+                              setEditLang(null)
                             }}
                           >
                             {on ? '선택됨' : '선택'}
@@ -729,6 +775,74 @@ export default function WorkersPage() {
                     >
                       담당 공정 수정
                     </button>
+                  )}
+                </div>
+              )}
+              {selected.role === 'WORKER' && (
+                <div className="wm-lang">
+                  <div className="wm-section-head wm-detail-sub">
+                    <h4>화면 언어</h4>
+                  </div>
+                  {editLang ? (
+                    <>
+                      <div className="wm-scope-grid">
+                        {LANGUAGES.map((k) => (
+                          <label key={k}>
+                            <input
+                              type="checkbox"
+                              checked={editLang.allow.includes(k)}
+                              onChange={() => toggleLang(k)}
+                            />
+                            {languageName(k)}
+                          </label>
+                        ))}
+                      </div>
+                      <label className="wm-lang-def">
+                        기본 언어
+                        <select
+                          value={editLang.def}
+                          onChange={(e) =>
+                            setEditLang({
+                              ...editLang,
+                              def: e.target.value as Language,
+                            })
+                          }
+                        >
+                          {editLang.allow.map((k) => (
+                            <option key={k} value={k}>
+                              {languageName(k)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="wm-actions">
+                        <button type="button" onClick={() => setEditLang(null)}>
+                          취소
+                        </button>
+                        <button
+                          type="button"
+                          className="wm-primary"
+                          onClick={saveLang}
+                        >
+                          언어 저장
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="wm-lang-chips">
+                        {langOf(selected).allow.map(langChip)}
+                      </div>
+                      <p className="wm-lang-now">
+                        기본: {languageName(langOf(selected).def)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setEditLang(langOf(selected))}
+                      >
+                        언어 수정
+                      </button>
+                    </>
                   )}
                 </div>
               )}
@@ -857,6 +971,7 @@ export default function WorkersPage() {
                             onClick={() => {
                               setSelectedId(s.userId)
                               setEditScope(null)
+                              setEditLang(null)
                               setDay(s.date)
                             }}
                           >
