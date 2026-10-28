@@ -1289,6 +1289,10 @@
   display: flex;
   flex-direction: column;
 }
+/* 화면보다 길어지면(결함 전체 보기 펼침 등) 칸이 눌려 겹치지 않고 팝업이 스크롤되게 */
+.rs-dt > * {
+  flex-shrink: 0;
+}
 .rs-dt-head {
   height: 48px;
   flex: none;
