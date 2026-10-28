@@ -373,9 +373,7 @@ const withActions = (x) => ({
 })
 function imageSvg(id, bead) {
   const seed = (id + (bead || 0)) % 7
-  const title = bead
-    ? `모의 용접부 이미지 W-${id} · 비드 ${bead}`
-    : `모의 용접부 이미지 W-${id}`
+  const title = `W-${id}` // 모의 사진 안 글자는 ID 만 (사용자 결정 10-28)
   // 현장 사진 비율 4:3(4000×3000)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#4a4e55"/><rect y="230" width="800" height="140" fill="#6c7079"/><path d="M0 300 ${Array.from({ length: 40 }, (_, i) => `Q${i * 20 + 10} ${270 + ((i + seed) % 3) * 20} ${i * 20 + 20} 300`).join(' ')}" stroke="#9aa0a8" stroke-width="26" fill="none" stroke-linecap="round"/><text x="24" y="40" fill="#d7d9dd" font-size="22" font-family="sans-serif">${title}</text></svg>`
 }
