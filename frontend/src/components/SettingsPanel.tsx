@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { changePassword, isUnsupported, updateMe } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
+import { getWorkerLanguage } from '../pages/workerLanguages'
 import {
   LANGUAGES,
   languageName,
@@ -252,13 +253,24 @@ export function SettingsPanel({
             />
           </Row>
 
-          <Row title="언어" hint={langNote || '화면 글자를 이 언어로 보여요'}>
+          <Row
+            title="언어"
+            hint={
+              langNote ||
+              (manager
+                ? '화면 글자를 이 언어로 보여요'
+                : '관리자가 허용한 언어 중에서 고를 수 있어요')
+            }
+          >
             <select
               aria-label="언어"
               value={settings.language}
               onChange={(e) => void changeLanguage(e.target.value as Language)}
             >
-              {LANGUAGES.map((k) => (
+              {(manager
+                ? LANGUAGES
+                : getWorkerLanguage(user.login_id).allow
+              ).map((k) => (
                 <option key={k} value={k} translate="no">
                   {languageName(k)}
                 </option>
