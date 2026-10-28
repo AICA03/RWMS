@@ -179,6 +179,8 @@ export type KnowhowCreate = {
   content: string
   conditions: Record<string, string>
   defect_codes: string[]
+  /** 요청 중인 필드 — 대신 등록할 때 작성자. 없으면 서버가 로그인한 사람으로 둔다 */
+  author_id?: number
 }
 export const listKnowhow = (signal: AbortSignal) =>
   apiRequest<KnowhowOut[]>('/api/knowhow', { signal })
@@ -242,7 +244,9 @@ export const deleteKnowhow = (id: number) =>
   apiRequest<void>(`/api/knowhow/${id}`, { method: 'DELETE' })
 /** 모든 사용자가 읽는 이름 목록(요청 중). 없으면 관리자만 /api/users 를 쓴다 */
 export const listUserNames = (signal: AbortSignal) =>
-  apiRequest<{ user_id: number; login_id: string; name: string }[]>(
+  apiRequest<
+    { user_id: number; login_id: string; name: string; role?: UserOut['role'] }[]
+  >(
     '/api/users/names',
     { signal },
   )

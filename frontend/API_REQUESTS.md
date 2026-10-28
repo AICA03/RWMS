@@ -14,6 +14,7 @@
 | `DELETE /api/knowhow/{knowhow_id}` | 본인 글 또는 관리자만. 204                                                                                     |
 
 - `KnowhowOut`에 `author_name: str`(작성자 이름)을 넣어 주면 좋겠다. 지금은 `/api/users`가 관리자 전용이라 작업자 화면에서는 다른 작성자가 `#id`로 보인다. 같은 이유로 `ActionOut.performed_by`, `CallOut.requested_by`도 이름이 없다 → 대안: 모든 사용자가 읽을 수 있는 `GET /api/users/names` → `[{user_id, login_id, name}]`.
+- 현장 지식 등록 작성자: `KnowhowCreate`/수정에 `author_id?: int`를 받아 주면 좋겠다. 프론트는 로그인한 본인과 관리자만 고르게 한다 → 서버도 그 밖의 값은 막아 주면 좋겠다. 이를 위해 `GET /api/users/names`에 `role`(MANAGER/WORKER)도 넣어 달라.
 - `conditions` 키는 프론트가 정했다: `source`(연결 작업 `W-…`), `material`, `thickness`, `current`, `voltage`, `gas`, `other`, `situation`, `judgment`, `result`(done/unchecked/needed/waiting), `caution`. 백엔드에서 검증하거나 컬럼으로 올려도 된다.
 
 ## 2. 보고서 종류 확장 (FR-08)

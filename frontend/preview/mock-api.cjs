@@ -384,7 +384,7 @@ http
       let body = ''
       for await (const chunk of req) {
         body += chunk
-        if (body.length > 8192) throw new Error('too large')
+        if (body.length > 8 * 1024 * 1024) throw new Error('too large') // 현장 지식 사진(data URL 최대 5장)이 들어온다
       }
       return body ? JSON.parse(body) : {}
     }
@@ -567,14 +567,17 @@ http
         )
       }
       if (p === '/api/knowhow' && m === 'POST') {
-        const { title, content, conditions, defect_codes } = await readBody()
+        const { title, content, conditions, defect_codes, author_id } =
+          await readBody()
         if (typeof content !== 'string' || !content.trim())
           return send(422, { detail: 'content' })
+        if (author_id != null && !users.some((u) => u.user_id === author_id))
+          return send(422, { detail: '없는 작성자입니다' })
         if ((defect_codes || []).some((c) => !ENAME[c]))
           return send(422, { detail: '결함 코드는 C01~C09 만 가능합니다' })
         const k = {
           knowhow_id: knowhow.length + 1,
-          author_id: me.user_id,
+          author_id: author_id ?? me.user_id,
           title: title ?? null,
           content,
           conditions: conditions ?? null,
@@ -712,6 +715,7 @@ http
             user_id: u.user_id,
             login_id: u.login_id,
             name: u.name,
+            role: u.role,
           })),
         )
       if (p.startsWith('/api/knowhow/') && (m === 'PATCH' || m === 'DELETE')) {
@@ -724,9 +728,13 @@ http
           res.writeHead(204)
           return res.end()
         }
-        const { title, content, conditions, defect_codes } = await readBody()
+        const { title, content, conditions, defect_codes, author_id } =
+          await readBody()
         if (typeof content !== 'string' || !content.trim())
           return send(422, { detail: 'content' })
+        if (author_id != null && !users.some((u) => u.user_id === author_id))
+          return send(422, { detail: '없는 작성자입니다' })
+        if (author_id != null) k.author_id = author_id
         Object.assign(k, {
           title: title ?? null,
           content,

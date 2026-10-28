@@ -196,3 +196,130 @@
   margin-top: 0 !important;
   flex: none;
 }
+/* 등록 작성자 선택 · 직접 올린 현장 사진 */
+/* 라벨 모양은 다른 폼 칸(소재·두께 등)과 같은 공통 label 규칙을 따른다 */
+.kh-author {
+  margin-bottom: 14px;
+}
+.kh-author select {
+  min-width: 220px;
+}
+.kh-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.kh-photo-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.kh-photo-drop:hover,
+.kh-photo-drop:focus-within {
+  border-color: var(--focus);
+}
+.kh-photo-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.kh-photo-drop small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.kh-photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kh-photo-item {
+  position: relative;
+  width: 120px;
+  height: 90px;
+}
+.kh-photo-item img {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  object-fit: cover;
+}
+.kh-photo-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 14px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.mvp3-record-card .mvp3-image-placeholder {
+  position: relative;
+}
+.kh-photo-count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 11px;
+}
+/* 상세보기 사진 칸: 카드 아래 썸네일 줄 */
+.kh-photo-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -4px 0 18px;
+}
+.kh-photo-thumbs button {
+  width: 100px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  overflow: hidden;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.kh-photo-thumbs button.on {
+  border-color: var(--ink);
+  opacity: 1;
+}
+.kh-photo-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* 연결된 작업이 없는 글: 안내 문구는 다른 카드의 버튼 자리(오른쪽 아래)에 둔다 */
+/* 정보 칸은 사진 높이에 맞춰 세로 가운데, 줄 간격을 넓혀 고르게 */
+.kh-record-info > dl {
+  align-self: center;
+  gap: 12px 10px;
+  padding-left: 6px;
+}
+.kh-record-info p {
+  flex: none;
+  align-self: flex-end;
+  margin: 0;
+  font-size: 12px;
+}
