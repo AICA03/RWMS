@@ -393,17 +393,19 @@
   background: color-mix(in srgb, var(--hold) 35%, transparent);
 }
 .rs-thumb.ok {
-  border-color: var(--ok-border);
+  border-color: var(--ok);
 }
 .rs-thumb.ng {
-  border-color: var(--ng-border);
+  border-color: var(--ng);
 }
 .rs-thumb.hold {
-  border-color: var(--hold-border);
+  border-color: var(--hold);
 }
+/* 선택 표시는 상태색 테두리를 가리지 않도록 바깥 링으로 */
 .rs-thumb.sel {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 30%, transparent);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--focus);
 }
 .rs-thumb .no,
 .rs-thumb .st {
