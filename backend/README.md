@@ -185,6 +185,12 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 일별 추세 · 확인 필요 TASK(NEW). **여기만 라인 범위다** — 작업자는 담당 공정이 속한
 라인 전체, 관리자는 전 라인 (설계서 5장). 날짜는 `Asia/Seoul` 기준 하루다.
 
+`?basis=final` (10-28, API_REQUESTS.md 4절)은 **확정 판정** 기준으로 센다 — 마지막 조치의
+`[판정:정상]`→정상 · `[판정:결함]`→결함 · 그 밖(`추가 검사 필요`)→보류, 표시가 없으면
+`result_status`(NORMAL 이면 정상, 아니면 결함), 조치가 없으면 모델 판정. 화면(`result-model.ts`)과
+같은 규칙이라 서버·화면 숫자가 맞는다. 기본 `basis=model` 은 그대로 모델 판정(`status`).
+결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다.
+
 `GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
 로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더. 결함 코드
 필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
@@ -198,6 +204,26 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 (설계서 3.11). `POST /api/users` `{login_id(8자리), name, password, process_ids}` 로 작업자
 계정을 발급한다 (10-13, 근무자 관리 화면의 계정 추가). 관리자 계정은 만들지 않고, 사번이
 겹치면 409. 비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
+
+**본인 설정 (10-28, API_REQUESTS.md 7·9·10절)** — `PATCH /api/users/me` `{language}` 로 본인 화면
+언어를 바꾼다. `POST /api/users/me/password` `{current_password, new_password(4~128자)}` 는 204,
+현재 비밀번호가 틀리면 400. 다른 기기 세션은 끊지 않는다. 관리자는 `PATCH /api/users/{id}`
+`{allowed_languages?, language?, process_ids?}` 로 작업자마다 **허용 언어**와 기본 언어를 정한다
+(안 준 항목은 그대로). 언어 코드는 `ko·en·id·th·km·si` 6종, `language` 는 `allowed_languages`
+안에 있어야 하며 아니면 422 — 본인이 `/me` 로 바꿀 때도 같다. `GET /api/auth/me`·`/api/users`
+응답에 `allowed_languages` 가 실린다 (기본 `["ko"]`).
+
+### 전체 공지 — `/api/notices` (10-28 · API_REQUESTS.md 8절)
+
+관리자가 `POST /api/notices` `{content(1~500자), ends_at|null}` 로 올리면 게시 중이던 공지는 그
+시각으로 내려간다 (게시 중은 하나). `GET /api/notices/current` 는 게시 중인 공지(없으면 204),
+`GET /api/notices` 는 지난 것 포함 최신순, `PATCH /api/notices/{id}/close` 는 지금 내린다(이미
+내려갔으면 409). 게시 중 = `closed_at` 없음 그리고 (`ends_at` 없음 또는 아직 안 지남).
+
+응답 `translations` 는 쓴 사람 계정 언어를 뺀 나머지 지원 언어의 번역이다 — 저장 때 메모 다국어와
+같은 모듈(`services/translate.py`, 같은 `OPENAI_API_KEY`·`TRANSLATE_MODEL`)로 만들고, 실패한 언어는
+`""`. 키가 없으면 전부 `""` 이고 공지는 그대로 올라간다 — 화면은 번역이 있으면 번역문을 크게·원문을
+작게, 없으면 원문만 보인다. 읽음 처리는 서버에 없다(브라우저만).
 
 관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
 /api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
@@ -235,7 +261,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 | 무엇 | 내용 |
 |---|---|
-| 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`, 기본 `ko`). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
+| 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`·`km`·`si`, 기본 `ko`; `km`·`si` 는 10-28 추가). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
 | 저장 | `action_record.content` 는 **영어**, `source_language` 에 작업자 언어. **번역이 안 되면 저장하지 않는다** — 502(OpenAI 실패) · 503(키 없음). 화면의 입력 글은 남아 있으니 다시 저장하면 된다 |
 | 표시 | `actions[].content` = 보는 사람 언어, `content_language` = 그 언어(번역 실패 시 `en`, 다국어 도입 전 기록은 `null` — 원문 그대로), `source_language` = 작업자 언어 |
 | 표시 문자열 | `[판정:…]`·`[변경 사유]`·`(메모 없음)` 은 **번역하지 않는다** — 화면의 `parseContent` 가 그대로 동작한다 |
@@ -249,7 +275,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 - 코드: `services/languages.py`(언어 목록) · `services/translate.py`(OpenAI 채팅 API, httpx) · `services/memo_translation.py`(표시 문자열 보존·저장·표시·번역 저장)
 - 번역 지시문: 용접 작업자 메모를 번역하되 **더하거나 빼거나 누그러뜨리지 말고 부정어·숫자·공정 번호를 지킬 것** — 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다
 - 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `source_language` 가 비어 있어 번역 없이 그대로 보인다
-- 보고서 초안(`report_sections.py`·`report_agent.py`)은 `content` 를 그대로 읽는다 — 새 조치는 **영어로** 들어간다. 한국어 보고서에 맞추려면 별도 처리 필요(미처리)
+- 보고서 5종(`report_sections.py`)·인수인계 초안(`report_agent.py`)의 "최근 조치"는 **만드는 관리자 계정 언어**로 번역해 넣는다 (10-26, `memo_translation.localize`). 번역 실패 시 영어 그대로, 옛 기록은 원문 그대로
 - 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `en:원문` 을 돌려준다 — 조치를 저장하는 다른 테스트도 키 없이 돈다
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
@@ -425,6 +451,11 @@ ALTER TABLE report ADD CONSTRAINT ck_report_type
 -- 10-26 · 메모 다국어 (설계서 v1.9) — 계정 언어, 조치 작성 언어. 조치 번역(action_record_translation)은 새 테이블이라 create_all() 이 만든다
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS language VARCHAR(5) NOT NULL DEFAULT 'ko';
 ALTER TABLE action_record ADD COLUMN IF NOT EXISTS source_language VARCHAR(5);
+
+-- 10-28 · 작업자 허용 언어 (API_REQUESTS.md 10절). 전체 공지(notice)는 새 테이블이라 create_all() 이 만든다
+ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';
+UPDATE app_user SET allowed_languages = array_append(allowed_languages, language)
+  WHERE NOT (language = ANY(allowed_languages));
 
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id

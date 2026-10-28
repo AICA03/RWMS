@@ -94,3 +94,70 @@ def test_editing_does_not_change_a_live_session(people):
     assert _client(people, "worker").get("/api/auth/me").json()["process_ids"] == [
         people["p_other"]
     ]
+
+
+def test_allowed_languages_bound_language_for_manager_and_self(people):
+    """작업자 언어 (10-28 · API_REQUESTS.md 7·10절): 허용 언어 밖이면 422, 언어만 보내도 담당은 그대로."""
+    m = _client(people, "manager")
+    w = _client(people, "worker")
+    uid = people["ids"]["worker"]
+
+    me = w.get("/api/auth/me").json()
+    assert me["language"] == "ko" and me["allowed_languages"] == ["ko"]
+
+    assert m.patch(f"/api/users/{uid}", json={"language": "th"}).status_code == 422
+    assert m.patch(f"/api/users/{uid}", json={"allowed_languages": ["ko", "xx"]}).status_code == 422
+    assert (
+        m.patch(f"/api/users/{uid}", json={"allowed_languages": ["th"]}).status_code == 422
+    )  # ko 가 빠짐
+    r = m.patch(
+        f"/api/users/{uid}", json={"allowed_languages": ["ko", "th", "km"], "language": "th"}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["allowed_languages"] == ["ko", "th", "km"] and r.json()["language"] == "th"
+    assert r.json()["process_ids"] == [people["p_mine"]]  # 언어만 보냈으니 담당은 그대로
+
+    assert w.patch("/api/users/me", json={"language": "si"}).status_code == 422
+    assert w.patch("/api/users/me", json={"language": "km"}).status_code == 200
+    me = w.get("/api/auth/me").json()
+    assert me["language"] == "km" and me["allowed_languages"] == ["ko", "th", "km"]
+
+
+def test_change_my_password(people):
+    """비밀번호 변경 (10-28 · 9절): 틀리면 400, 짧으면 422, 바꾼 뒤 옛 비밀번호 로그인 401."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    w = _client(people, "worker")
+    new_pw = "new-" + people["pw"]
+    assert (
+        w.post(
+            "/api/users/me/password", json={"current_password": "wrong", "new_password": new_pw}
+        ).status_code
+        == 400
+    )
+    assert (
+        w.post(
+            "/api/users/me/password", json={"current_password": people["pw"], "new_password": "abc"}
+        ).status_code
+        == 422
+    )
+    r = w.post(
+        "/api/users/me/password", json={"current_password": people["pw"], "new_password": new_pw}
+    )
+    assert r.status_code == 204, r.text
+    assert w.get("/api/auth/me").status_code == 200  # 기존 세션은 그대로
+
+    login = people["logins"]["worker"]
+    fresh = TestClient(create_app())
+    assert (
+        fresh.post(
+            "/api/auth/login", json={"login_id": login, "password": people["pw"]}
+        ).status_code
+        == 401
+    )
+    assert (
+        fresh.post("/api/auth/login", json={"login_id": login, "password": new_pw}).status_code
+        == 200
+    )

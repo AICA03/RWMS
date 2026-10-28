@@ -139,7 +139,13 @@ def test_translations_are_made_once_and_reused(people, monkeypatch):
                 )
             )
         )
-    assert languages == {"ko", "id", "th"}  # 저장할 때 다른 언어를 미리 만든다
+    assert languages == {
+        "ko",
+        "id",
+        "th",
+        "km",
+        "si",
+    }  # 저장할 때 다른 언어를 미리 만든다 (km·si 는 10-28 추가)
 
     monkeypatch.setattr(translate, "translate", lambda *a: pytest.fail("저장된 번역을 써야 한다"))
     m = login_as(people, "manager")
@@ -232,7 +238,12 @@ def test_manager_sets_language_on_update(people):
 
     r = m.patch(
         f"/api/users/{people['ids']['worker']}",
-        json={"process_ids": [people["p_mine"]], "language": "th"},
+        # 10-28 부터 language 는 allowed_languages 안에 있어야 한다 (API_REQUESTS.md 10절)
+        json={
+            "process_ids": [people["p_mine"]],
+            "language": "th",
+            "allowed_languages": ["ko", "th"],
+        },
     )
 
     assert r.status_code == 200, r.text

@@ -23,6 +23,7 @@ from app.db.models import (  # noqa: E402
     Inspection,
     InspectionDefect,
     Knowhow,
+    Notice,
     Process,
     Report,
     Shift,
@@ -149,6 +150,7 @@ def people():
         s.execute(delete(Shift).where(Shift.user_id.in_(uids)))
         s.execute(delete(Report).where(Report.report_id.in_(ctx["reports"])))
         s.execute(delete(Knowhow).where(Knowhow.author_id.in_(uids)))
+        s.execute(delete(Notice).where(Notice.created_by.in_(uids)))
         s.execute(delete(ActionRecord).where(ActionRecord.inspection_id.in_(iids)))
         s.execute(delete(Task).where(Task.inspection_id.in_(iids)))
         s.execute(delete(InspectionDefect).where(InspectionDefect.inspection_id.in_(iids)))

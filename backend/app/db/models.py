@@ -117,6 +117,13 @@ class AppUser(Base):
     language: Mapped[str] = mapped_column(
         String(5), nullable=False, default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE
     )
+    # 관리자가 정한 이 계정의 허용 언어 (10-28, API_REQUESTS.md 10절). language 는 이 안에 있어야 한다
+    allowed_languages: Mapped[list[str]] = mapped_column(
+        ARRAY(String(5)),
+        nullable=False,
+        default=lambda: [DEFAULT_LANGUAGE],
+        server_default="{" + DEFAULT_LANGUAGE + "}",
+    )
     # 담당 공정 목록. 배열이라 FK가 없어 원소 검증은 애플리케이션이 한다.
     process_ids: Mapped[list[int] | None] = mapped_column(ARRAY(BigInteger))
     created_at: Mapped[dt.datetime] = _now()
@@ -277,6 +284,29 @@ class ActionRecordTranslation(Base):
     language: Mapped[str] = mapped_column(String(5), primary_key=True)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[dt.datetime] = _now()
+
+
+class Notice(Base):
+    """전체 공지 (10-28, API_REQUESTS.md 8절). 관리자가 쓰고 작업자 요약 팝업·화면 위 띠에 보인다.
+
+    게시 중 = closed_at 이 없고 (ends_at 이 없거나 아직 안 지남). 게시 중인 공지는 하나만 —
+    새로 올리면 게시 중이던 것은 그 시각으로 닫힌다. 지난 공지도 목록에 남는다.
+    """
+
+    __tablename__ = "notice"
+
+    notice_id: Mapped[int] = _pk()
+    content: Mapped[str] = mapped_column(String(500), nullable=False)
+    # 쓴 사람 계정 언어 (translations 의 원문 언어)
+    source_language: Mapped[str] = mapped_column(String(5), nullable=False)
+    # 언어 코드 → 번역문. 저장 시점에 외부 번역 API 로 만들고, 실패한 언어는 빈 문자열
+    translations: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    created_by: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False
+    )
+    created_at: Mapped[dt.datetime] = _now()
+    ends_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Task(Base):
