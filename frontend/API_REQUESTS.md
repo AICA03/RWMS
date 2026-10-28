@@ -14,6 +14,7 @@
 | `DELETE /api/knowhow/{knowhow_id}` | 본인 글 또는 관리자만. 204                                                                                     |
 
 - `KnowhowOut`에 `author_name: str`(작성자 이름)을 넣어 주면 좋겠다. 지금은 `/api/users`가 관리자 전용이라 작업자 화면에서는 다른 작성자가 `#id`로 보인다. 같은 이유로 `ActionOut.performed_by`, `CallOut.requested_by`도 이름이 없다 → 대안: 모든 사용자가 읽을 수 있는 `GET /api/users/names` → `[{user_id, login_id, name}]`.
+- 현장 지식 등록 작성자: `KnowhowCreate`/수정에 `author_id?: int`를 받아 주면 좋겠다. 프론트는 로그인한 본인과 관리자만 고르게 한다 → 서버도 그 밖의 값은 막아 주면 좋겠다. 이를 위해 `GET /api/users/names`에 `role`(MANAGER/WORKER)도 넣어 달라.
 - `conditions` 키는 프론트가 정했다: `source`(연결 작업 `W-…`), `material`, `thickness`, `current`, `voltage`, `gas`, `other`, `situation`, `judgment`, `result`(done/unchecked/needed/waiting), `caution`. 백엔드에서 검증하거나 컬럼으로 올려도 된다.
 
 ## 2. 보고서 종류 확장 (FR-08)
@@ -125,6 +126,20 @@
 
 - 본인이 `PATCH /api/users/me {language}` 로 바꿀 때도 `allowed_languages` 밖이면 422.
 - 모의 구현: `preview/mock-api.cjs` 에 아직 없음(브라우저 저장만). 서버 확정 후 `workerLanguages.ts` 를 API 호출로 바꾼다.
+
+## 11. 비드 5개 세트 판정 (분석 결과, 2026-10-28)
+
+제품 1건은 **비드 5개가 한 세트**다(10-28 사용자 결정, 기존 "공정당 사진 1장"을 대체). 분석 결과 화면은 맨 위에 세트 전체 판정, 아래에 비드 5장 썸네일과 선택한 비드의 판정을 보여 준다. 사진은 4:3(4000×3000) 고정.
+
+| 요청                                                | 설명                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/inspections`, `GET /api/inspections/{id}` | `InspectionOut` 에 `beads: BeadOut[]` 추가. `BeadOut = {bead_no: 1~5, image_url: string \| null, status: NORMAL \| DEFECT \| HOLD, image_score: number \| null, defects: DefectProbabilityOut[]}`. 기존 `status`·`defects`·`image_score` 는 **세트 판정**으로 유지(하나라도 DEFECT 면 DEFECT, 아니면 하나라도 HOLD 면 HOLD, 아니면 NORMAL). `image_urls` 는 비드 순서대로 5장 |
+| `POST /api/inspections` (시연 도착)                 | 세트 1건 생성 시 비드 5개를 함께 만든다. 입력 모양은 백엔드 판단                                                                                                                                                                                                                                                                                                              |
+
+- `beads` 가 없으면(구 API) 화면은 세트 판정 1건을 비드 1개로 보여 준다 — 썸네일 줄·세트 배너가 안 뜨고 지금과 같다.
+- 작업자 최종 판정(조치 메모)은 **세트 단위 1회** 그대로. 비드별 최종 판정은 두지 않는다 [확인 필요].
+- 판정 이력·통계는 세트 단위로 센다 [확인 필요].
+- 모의 구현: `preview/mock-api.cjs` 의 `makeBeads()` — 세트가 DEFECT 면 1~2개 비드가 결함, HOLD 면 1개가 보류. 이미지는 `/api/mock-images/{id}-{bead_no}.svg`.
 
 ## 5. 확인 필요 (프론트가 임의로 정한 것)
 

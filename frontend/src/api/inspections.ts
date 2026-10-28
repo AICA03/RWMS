@@ -17,9 +17,18 @@ export type ActionOut = {
   performed_by: number
   performed_at: string
 }
+/** 비드 1개의 판정 (API_REQUESTS.md 11절, 2026-10-28). 제품 1건 = 비드 5개 세트 */
+export type BeadOut = {
+  bead_no: number
+  image_url: string | null
+  status: 'NORMAL' | 'DEFECT' | 'HOLD'
+  image_score: number | null
+  defects: DefectOut[]
+}
 export type InspectionOut = {
   inspection_id: number
   process_id: number
+  /** 세트 판정 — 비드 하나라도 DEFECT 면 DEFECT, 아니면 하나라도 HOLD 면 HOLD */
   status: 'NORMAL' | 'DEFECT' | 'HOLD'
   threshold: number | null
   inspected_at: string
@@ -28,6 +37,8 @@ export type InspectionOut = {
   stub_note: string | null
   defects: DefectOut[]
   actions?: ActionOut[]
+  /** 비드별 판정. 서버가 아직 안 주면(구 API) 화면은 세트 판정 1건을 비드 1개로 보여 준다 */
+  beads?: BeadOut[]
 }
 export type TaskOut = {
   task_id: number
@@ -179,6 +190,8 @@ export type KnowhowCreate = {
   content: string
   conditions: Record<string, string>
   defect_codes: string[]
+  /** 요청 중인 필드 — 대신 등록할 때 작성자. 없으면 서버가 로그인한 사람으로 둔다 */
+  author_id?: number
 }
 export const listKnowhow = (signal: AbortSignal) =>
   apiRequest<KnowhowOut[]>('/api/knowhow', { signal })
@@ -242,10 +255,14 @@ export const deleteKnowhow = (id: number) =>
   apiRequest<void>(`/api/knowhow/${id}`, { method: 'DELETE' })
 /** 모든 사용자가 읽는 이름 목록(요청 중). 없으면 관리자만 /api/users 를 쓴다 */
 export const listUserNames = (signal: AbortSignal) =>
-  apiRequest<{ user_id: number; login_id: string; name: string }[]>(
-    '/api/users/names',
-    { signal },
-  )
+  apiRequest<
+    {
+      user_id: number
+      login_id: string
+      name: string
+      role?: UserOut['role']
+    }[]
+  >('/api/users/names', { signal })
 
 /** 내 계정 설정 저장(요청 중 · frontend/API_REQUESTS.md 7절). 지금은 언어만. 서버에 없으면 404/405 */
 // ── 전체 공지 (요청 중 · frontend/API_REQUESTS.md 8절). 관리자가 쓰고 작업자 이전 근무 요약 팝업 맨 위에 보인다.

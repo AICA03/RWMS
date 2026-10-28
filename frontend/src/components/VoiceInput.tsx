@@ -40,9 +40,12 @@ const speechApi = (): (new () => SpeechRecognitionLike) | null => {
 
 export function VoiceInput({
   disabled,
+  hint,
   onText,
 }: {
   disabled?: boolean
+  /** 대기 중 안내 문구. 없으면 조치 메모용 기본 문구 */
+  hint?: string
   /** 변환된 글. 호출한 쪽이 메모 뒤에 이어 붙인다 */
   onText: (text: string) => void
 }) {
@@ -270,7 +273,9 @@ export function VoiceInput({
             : '누르고 말하기'}
       </button>
       <span className="vi-msg" role="status" aria-live="polite">
-        {phase === 'error' ? message : message || LABEL[phase]}
+        {phase === 'error'
+          ? message
+          : message || (phase === 'idle' && hint) || LABEL[phase]}
         {busy && <span className="vi-dot" aria-hidden="true" />}
       </span>
     </div>
