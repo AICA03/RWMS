@@ -70,9 +70,10 @@
 }
 .sp-row-head {
   display: flex;
+  flex-wrap: wrap; /* 번역 제목이 길면(th 등) 버튼이 팝업 밖으로 밀리지 않게 다음 줄로 — 언어 QA 10-28 */
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 .sp-row h3 {
   margin: 0;

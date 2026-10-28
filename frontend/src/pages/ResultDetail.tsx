@@ -1,6 +1,6 @@
 // 상세 분석 결과 모달 — 10/1 이관본(v82 v4-3) ovDetail 구성 그대로.
 // 폼 상태(판정·메모·사유)와 저장은 ResultPage 것을 그대로 받아 쓴다.
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { VoiceInput } from '../components/VoiceInput'
 import {
   JUDGES,
@@ -279,7 +279,7 @@ export function ResultDetail(p: Props) {
           </div>
           <div className="top">
             <small>주요 감지 결함</small>
-            <span>{top3.map(([n, v]) => `${n} ${v}%`).join(' · ')}</span>
+            <span>{top3.map(([n, v], i) => <Fragment key={n}>{i > 0 && ' · '}{n} {v}%</Fragment>)}</span>
           </div>
           {heroNote}
         </div>
@@ -351,7 +351,7 @@ export function ResultDetail(p: Props) {
               <em>과거 기록 · 참고용</em>
             </div>
             <div className="rs-dt-rsub">
-              <strong>{top3.map(([n, v]) => `${n} ${v}%`).join(' · ')}</strong>
+              <strong>{top3.map(([n, v], i) => <Fragment key={n}>{i > 0 && ' · '}{n} {v}%</Fragment>)}</strong>
               와 비슷했던 과거 건에서 실제로 한 조치 — 가까운 순{' '}
               <strong>{past.length}건</strong>
               <br />

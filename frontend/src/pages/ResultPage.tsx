@@ -37,6 +37,7 @@ import {
   type Judge,
   type Lookup,
 } from './result-model'
+import { tr } from '../i18n/domI18n'
 import { ResultDetail } from './ResultDetail'
 import './ResultPage.css'
 
@@ -223,7 +224,7 @@ export default function ResultPage() {
       reason !== (record.memo?.reason ?? ''))
 
   function go(id: number) {
-    if (dirty && !confirm('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+    if (dirty && !confirm(tr('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?')))
       return
     setNeedOpen(false)
     navigate('/result?inspection_id=' + id)
@@ -299,7 +300,7 @@ export default function ResultPage() {
     }
   }
   function cancel() {
-    if (dirty && !confirm('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+    if (dirty && !confirm(tr('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?')))
       return
     setFormState(blankForm())
   }

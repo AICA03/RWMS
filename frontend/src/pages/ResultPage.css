@@ -208,7 +208,7 @@
   padding-left: 22px;
   color: var(--secondary);
   font-size: 15px;
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* si·km 처럼 긴 언어에서 카드 밖으로 안 넘치게 줄바꿈 (10-28) */
 }
 .rs-need-row .go {
   margin-left: auto;
@@ -1267,6 +1267,19 @@
 /* 4: 이동 후 위치 보정 — 판정 폼이 상단 띠에 가리지 않게 */
 .rs-final {
   scroll-margin-top: 56px;
+}
+/* workspace 좌우 여백(v82.css: 1150px 이하 24px, 850px 이하 20px)에 맞춤 — 안 맞으면 창 밖으로 삐져나감 */
+@media (max-width: 1150px) {
+  .rs-sticky {
+    margin: 0 -24px;
+    padding: 8px 24px;
+  }
+}
+@media (max-width: 850px) {
+  .rs-sticky {
+    margin: 0 -20px;
+    padding: 8px 20px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rs-sticky {

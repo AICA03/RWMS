@@ -213,6 +213,12 @@
     overflow: auto;
   }
 }
+/* 번역 글자가 길면(si·km) 1280 화면에서도 표가 밖으로 밀림 → 한국어 외엔 1400까지 가로 스크롤 — 언어 QA 10-28 */
+@media (max-width: 1400px) {
+  html:not([lang='ko']) .hs-table-wrap {
+    overflow: auto;
+  }
+}
 .hs table {
   width: 100%;
   min-width: 1250px;

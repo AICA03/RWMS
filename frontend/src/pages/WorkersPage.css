@@ -151,6 +151,11 @@
   padding-top: 14px;
   padding-bottom: 14px;
 }
+/* 이름·역할은 안 꺾이게 — 좁은 창·긴 언어(si/km)에서 글자 단위로 세로로 쪼개짐. 넘치면 표 래퍼가 가로 스크롤 */
+.v82-app #ovWorkers .wm-table td:nth-child(2),
+.v82-app #ovWorkers .wm-table td:nth-child(3) {
+  white-space: nowrap;
+}
 /* 사번·이름·역할 머리글은 아래 값 글자 가운데 위에 오게 살짝 안쪽으로 */
 .v82-app #ovWorkers .wm-table th:nth-child(1) {
   padding-left: 34px;
