@@ -55,7 +55,8 @@ button{cursor:pointer}
     <button id="mCrop" class="mode crop">자르기</button>
     <button id="delBox" disabled>선택 박스 삭제</button>
     <button id="clrCrop">자르기 해제</button>
-    <span class="hint">드래그 = 그리기 · 클릭 = 선택 · 선택 후 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 자르기 = 4:3 고정 · Delete = 삭제 · 휠 = 확대/축소, 더블클릭 = 100% · ← → = 사진 이동 · Esc = 닫기</span>
+    <span class="hint"><b>Q</b> = 바운딩 박스 모드 · <b>W</b> = 선택 박스 삭제 · <b>E</b> = 자르기 모드 · <b>R</b> = 자르기 삭제<br />
+      드래그 = 그리기 · 클릭 = 선택 · 선택 후 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 자르기 = 4:3 고정 · Delete = 삭제 · 휠 = 확대/축소, 더블클릭 = 100% · A ← → D = 사진 이동 · 숫자 1~9 0 - = 라벨 순서대로 · Esc = 닫기</span>
     <span class="spacer"></span>
     <button id="prev">◀ 이전</button>
     <button id="next">다음 ▶</button>
@@ -167,7 +168,7 @@ $('save').onclick = () => {
   if (lines.length === 1) { alert('아직 작업한 내용이 없습니다.'); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type: 'text/csv'}));
-  a.download = `labels_${state.who}_${state.from}-${state.to}.csv`; a.click();
+  a.download = `labels_${state.who}.csv`; a.click();
 };
 
 // ───────── CSV 불러오기 (팀원 작업물 적용) ─────────
@@ -459,7 +460,12 @@ function delSelected() {
   setEntry(ed.it.id, e); updateEditorBar(); redraw();
 }
 $('delBox').onclick = delSelected;
-$('clrCrop').onclick = () => { const e = entry(ed.it.id); e.crop = null; e.cropAuto = false; setEntry(ed.it.id, e); updateEditorBar(); redraw(); };
+function clearCrop() {
+  if (!ed) return;
+  const e = entry(ed.it.id); e.crop = null; e.cropAuto = false;
+  setEntry(ed.it.id, e); updateEditorBar(); redraw();
+}
+$('clrCrop').onclick = clearCrop;
 
 function nav(step) {
   const n = ed.idx + step;
@@ -478,14 +484,29 @@ const edSave = () => {
 };
 $('el1').onchange = edSave; $('el2').onchange = edSave; $('ememo').oninput = edSave;
 
+// 숫자열 물리 키 → LABELS 순서 매핑 (ev.code 기준 — 한/영 상태 무관)
+const LABEL_KEYCODES = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6',
+                        'Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
 document.addEventListener('keydown', ev => {
   if (!ed) return;
   const t = ev.target.tagName;
   if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key === 'Escape') closeEditor();
-  else if (ev.key === 'ArrowLeft') nav(-1);
-  else if (ev.key === 'ArrowRight') nav(1);
+  else if (ev.key === 'ArrowLeft' || ev.code === 'KeyA') nav(-1);
+  else if (ev.key === 'ArrowRight' || ev.code === 'KeyD') nav(1);
   else if (ev.key === 'Delete' || ev.key === 'Backspace') delSelected();
+  // Q·W·E·R — ev.code 기준이라 한/영 상태와 무관하다.
+  // 같은 모드에서 Q·E 를 다시 누를 때 setMode 를 타지 않게 막는다 (setMode 가 선택을 해제해서
+  // 박스를 고른 뒤 Q→W 로 지우려 하면 W 가 먹지 않는다)
+  else if (ev.code === 'KeyQ') { if (ed.mode !== 'box') setMode('box'); }
+  else if (ev.code === 'KeyW') delSelected();       // 선택한 바운딩 박스 삭제
+  else if (ev.code === 'KeyE') { if (ed.mode !== 'crop') setMode('crop'); }
+  else if (ev.code === 'KeyR') clearCrop();         // 자르기 박스 삭제
+  else {
+    const i = LABEL_KEYCODES.indexOf(ev.code);
+    if (i >= 0 && i < LABELS.length) { $('el1').value = LABELS[i]; edSave(); }
+  }
 });
 
 render();
