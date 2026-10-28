@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
-"""정상:결함 비율 데이터셋 생성 — ds_v234bal{50,66,75} (10/28 팀장 확정 미니 스캔용).
+"""정상:결함 비율 데이터셋 생성 — ds_v234bal{33,50,66,75} (10/28 팀장 확정 5점 곡선용).
+
+5점 곡선 = 신규 4점(아래) + 기준선(정상 83.2%, 측정 완료). 산출물은 장수가 아니라
+**비율(정상:결함 배수)** — 데이터가 늘어도 같은 비율 규칙을 적용할 수 있게 한다(팀장 지시).
+1단계 = 정상 vs 결함 비율, 2단계(후속) = 결함 클래스 간 비율.
 
 규칙:
   - 결함(전 클래스)은 전량 유지. v2 정상(143)도 전량 유지.
   - v3·v4 정상만 source(기기·세대) 비례 층화 샘플링으로 줄여
-    정상:결함 = 1:1(50%) / 2:1(66%) / 3:1(75%) 세 셋을 만든다.
-  - 누적 확장(nested): 50% 선택분 ⊂ 66% ⊂ 75% — 층 내 셔플 prefix 방식.
+    정상:결함 = 0.5:1(33%) / 1:1(50%) / 2:1(66%) / 3:1(75%) 네 셋을 만든다.
+  - 누적 확장(nested): 33% 선택분 ⊂ 50% ⊂ 66% ⊂ 75% — 층 내 셔플 prefix 방식.
   - 시드 고정(문자열 시드, 층별 독립), 선택 결과는 balance_train_{N}.csv 로 기록.
   - val 은 세 셋 모두 전체 410장 동일(ds_v234 와 같음).
 
@@ -28,7 +32,7 @@ SRCS = [
     (os.path.join(BASE, "dataset_v3"), "v3"),
     (os.path.join(BASE, "dataset_v4"), "v4"),
 ]
-LEVELS = {50: 1, 66: 2, 75: 3}  # 레벨 → 정상/결함 배수
+LEVELS = {33: 0.5, 50: 1.0, 66: 2.0, 75: 3.0}  # 레벨(정상 비중 %) → 정상/결함 배수
 SEED_TAG = "bal42"
 
 
@@ -74,7 +78,7 @@ def main():
 
     prev_quota = {k: 0 for k in strata}
     for level in sorted(LEVELS):
-        target_good = LEVELS[level] * n_def
+        target_good = int(round(LEVELS[level] * n_def))
         need = target_good - len(good_v2)
         if need < 0:
             raise SystemExit("v2 정상(%d)만으로 목표(%d) 초과" % (len(good_v2), target_good))

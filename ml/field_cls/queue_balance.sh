@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# ⑥ 정상:결함 비율 미니 스캔 — 50/66/75% × 시드 3 (320·크롭·30에폭 고정)
-#    비교 상대 = v234 기준선(정상 83.2%, 이미 측정). 판정은 val 410 스윕 곡선.
+# ⑥ 정상:결함 비율 스캔 — 5점 곡선: 신규 4점(33/50/66/75%) × 시드 3 + 기준선(83.2%, 측정 완료)
+#    320·크롭·30에폭 고정. 판정은 val 410 스윕 곡선. 산출물은 장수가 아니라 "비율"(팀장 지시).
 #    10/28 팀장 확정 — 해상도 스캔 직후 투입, 결과로 이후 캐스케이드의 데이터셋 결정.
+#    2단계(후속): 결함 클래스 간 비율 — 1단계 비율 확정 후 설계.
 #
 #   (setsid nohup bash /data/field_cls/queue_balance.sh > /data/field_cls/queue_bal.log 2>&1 < /dev/null &)
 set -u
@@ -17,7 +18,7 @@ for d in runs_cls/v234bal*/; do
   [ -f "${d}metrics.json" ] || { echo "partial 제거 $d"; rm -rf "$d"; }
 done
 
-for bal in 50 66 75; do
+for bal in 33 50 66 75; do
   for seed in 42 1337 2026; do
     out="runs_cls/v234bal${bal}_11n_320_s${seed}"
     if [ -f "$out/metrics.json" ]; then echo "skip $out"; continue; fi
