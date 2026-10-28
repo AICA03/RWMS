@@ -28,7 +28,11 @@ import {
   languageName,
   type Language,
 } from '../settings/settings'
-import { seedLanguage, type WorkerLanguage } from './workerLanguages'
+import {
+  getWorkerLanguage,
+  setWorkerLanguage,
+  type WorkerLanguage,
+} from './workerLanguages'
 import './WorkersPage.css'
 
 const SHIFT_KEY = 'fp-workers-shifts'
@@ -316,9 +320,10 @@ export default function WorkersPage() {
     }
   }
 
-  // ── 화면 언어 (API 없음: 화면 안에서만 바뀐다) ──
+  // ── 화면 언어 (API 없음: 이 브라우저에만 저장, workerLanguages.ts) ──
   const [langs, setLangs] = useState<Record<string, WorkerLanguage>>({})
-  const langOf = (u: UserOut) => langs[u.login_id] ?? seedLanguage(u.login_id)
+  const langOf = (u: UserOut) =>
+    langs[u.login_id] ?? getWorkerLanguage(u.login_id)
   const [editLang, setEditLang] = useState<WorkerLanguage | null>(null)
   // 마지막 허용 언어는 끌 수 없고, 기본 언어를 끄면 남은 첫 언어가 기본이 된다
   function toggleLang(k: Language) {
@@ -335,6 +340,7 @@ export default function WorkersPage() {
   }
   function saveLang() {
     if (!editLang) return
+    setWorkerLanguage(selected.login_id, editLang)
     setLangs((m) => ({ ...m, [selected.login_id]: editLang }))
     setEditLang(null)
     setNotice('화면 언어를 저장했습니다.', 'success')

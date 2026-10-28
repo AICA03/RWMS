@@ -22,7 +22,7 @@ const listeners = new Set<() => void>()
 function publish(next: Session) {
   session = next
   setFontUser(next.user?.login_id ?? null) // 글자 크기는 사번별
-  setLangUser(next.user?.login_id ?? null) // 화면 언어도 사번별
+  setLangUser(next.user?.login_id ?? null, next.user?.role === 'MANAGER') // 화면 언어도 사번별
   listeners.forEach((listener) => listener())
 }
 function subscribe(listener: () => void) {
