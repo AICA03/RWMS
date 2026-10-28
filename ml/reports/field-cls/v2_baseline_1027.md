@@ -16,7 +16,7 @@
 |---|---|
 | 데이터 | dataset_v2 — train 229(정정 라벨: 정상 143·기공 33·용락 20·크랙 16·작업누락 11·과볼록 5·편용접 1) · val 70(정상 61·기공 5·크랙 4) · 시험셋 봉인 유지(미개봉) |
 | 모델 | yolo11n-cls (ImageNet 사전학습) · 7클래스 단일 라벨 |
-| 입력 | 224² — ultralytics 기본 정사각 파이프라인. train=RandomResizedCrop(8~100%), val=Resize+CenterCrop → 4:3 크롭의 좌우 약 12.5%씩이 평가에서 잘림(아래 해석 ③) |
+| 입력 | 224² — ultralytics 기본 정사각 파이프라인. train=RandomResizedCrop(50~100% — 당초 8~100%로 잘못 적어 10/28 정정)+HFlip+RandAugment+RandomErasing, val=Resize+CenterCrop → 4:3 크롭의 좌우 약 12.5%씩이 평가에서 잘림(아래 해석 ③) |
 | 학습 | 30에폭 · 기본 증강 · last.pt 고정(best.pt fitness 결함 회피) · deterministic |
 | 시드 | 42 · 1337 · 2026 · 7 · 123 (팀 표준 5종) |
 | 판정 | argmax(결함=비정상 클래스) + 결함 점수(1−P(정상)) 임계값 스윕 |

@@ -47,6 +47,8 @@ def main():
     ap.add_argument("--imgsz", type=int, default=224)
     ap.add_argument("--device", default="0")
     ap.add_argument("--batch", type=int, default=64)
+    ap.add_argument("--rect", type=int, nargs=2, metavar=("W", "H"),
+                    help="직사각 평가 (예: --rect 1067 800) — predict 대신 수동 전처리 경로")
     ap.add_argument("--out", required=True, help="metrics.json 경로")
     ap.add_argument("--preds", default="", help="예측 CSV 경로 (선택)")
     args = ap.parse_args()
@@ -59,14 +61,43 @@ def main():
 
     model = YOLO(args.weights)
     preds = []  # (row, prob_dict)
-    for i in range(0, len(rows), args.batch):
-        chunk = rows[i:i + args.batch]
-        results = model.predict([r["_path"] for r in chunk], imgsz=args.imgsz,
-                                device=args.device, verbose=False)
-        for r, res in zip(chunk, results):
-            probs = res.probs.data.tolist()
-            names = res.names  # {idx: class}
-            preds.append((r, {names[j]: probs[j] for j in range(len(probs))}))
+    if args.rect:
+        # 직사각 경로: 학습(--rect)과 같은 전처리 — cv2 로드(EXIF 적용, ultralytics 와 동일)
+        # → RGB → Resize((H,W)) → ToTensor. 정규화는 identity(8.4.138 실측)라 생략.
+        # 모델 출력은 (softmax 확률, logits) 튜플 — 확률 합 1.0 실측.
+        import cv2
+        import torch
+        import torchvision.transforms as T
+        from PIL import Image
+
+        w_in, h_in = args.rect
+        tf = T.Compose([T.Resize((h_in, w_in)), T.ToTensor()])
+        dev = torch.device("cuda:%s" % args.device if args.device != "cpu" else "cpu")
+        net = model.model.eval().to(dev)
+        names = model.names
+        with torch.no_grad():
+            for i in range(0, len(rows), args.batch):
+                chunk = rows[i:i + args.batch]
+                ims = []
+                for r in chunk:
+                    im = cv2.imread(r["_path"])
+                    if im is None:
+                        raise FileNotFoundError(r["_path"])
+                    ims.append(tf(Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))))
+                out = net(torch.stack(ims).to(dev))
+                if isinstance(out, (list, tuple)):
+                    out = out[0]
+                for r, p in zip(chunk, out.cpu().tolist()):
+                    preds.append((r, {names[j]: p[j] for j in range(len(p))}))
+    else:
+        for i in range(0, len(rows), args.batch):
+            chunk = rows[i:i + args.batch]
+            results = model.predict([r["_path"] for r in chunk], imgsz=args.imgsz,
+                                    device=args.device, verbose=False)
+            for r, res in zip(chunk, results):
+                probs = res.probs.data.tolist()
+                names = res.names  # {idx: class}
+                preds.append((r, {names[j]: probs[j] for j in range(len(probs))}))
 
     classes = sorted(preds[0][1].keys()) if preds else []
 
