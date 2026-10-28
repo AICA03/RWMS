@@ -208,7 +208,7 @@
   padding-left: 22px;
   color: var(--secondary);
   font-size: 15px;
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* si·km 처럼 긴 언어에서 카드 밖으로 안 넘치게 줄바꿈 (10-28) */
 }
 .rs-need-row .go {
   margin-left: auto;
@@ -500,10 +500,13 @@
   gap: 12px;
 }
 .rs-bar .name {
-  width: 120px;
+  /* 번역 문구가 길면(en·si) 120px 를 넘기지 말고 줄바꿈 — 언어 QA 10-28 */
+  min-width: 120px;
+  max-width: 40%;
   flex-shrink: 0;
   font-size: 16px;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 .rs-bar .track {
@@ -1077,7 +1080,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
+  min-width: 38px; /* 번역 문구(id "Sekarang" 등)가 넘치지 않게 — 언어 QA 10-28 */
   height: 22px;
   font-size: 13px;
   color: var(--secondary);
@@ -1265,6 +1268,19 @@
 .rs-final {
   scroll-margin-top: 56px;
 }
+/* workspace 좌우 여백(v82.css: 1150px 이하 24px, 850px 이하 20px)에 맞춤 — 안 맞으면 창 밖으로 삐져나감 */
+@media (max-width: 1150px) {
+  .rs-sticky {
+    margin: 0 -24px;
+    padding: 8px 24px;
+  }
+}
+@media (max-width: 850px) {
+  .rs-sticky {
+    margin: 0 -20px;
+    padding: 8px 20px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .rs-sticky {
     transition: none;
@@ -1285,6 +1301,10 @@
   box-shadow: 0 20px 80px #0009;
   display: flex;
   flex-direction: column;
+}
+/* 화면보다 길어지면(결함 전체 보기 펼침 등) 칸이 눌려 겹치지 않고 팝업이 스크롤되게 */
+.rs-dt > * {
+  flex-shrink: 0;
 }
 .rs-dt-head {
   height: 48px;

@@ -14,7 +14,10 @@ html:not([lang='ko']) .v82-app .topbar > div:last-child {
   min-width: 0;
 }
 html:not([lang='ko']) .v82-app .topbar > div:last-child {
-  gap: 10px !important;
+  gap: 6px 10px !important;
+  /* 작업자는 라인 공정 글자까지 붙어 줄어든 폭보다 길다(si 1024에서 178px 넘침) → 항목째 다음 줄로 — 언어 QA 10-28 */
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 html:not([lang='ko']) .v82-app .topnav > a {
   text-align: center;

@@ -20,7 +20,7 @@ const attrs = new WeakMap<
   Record<string, { orig: string; out: string }>
 >()
 
-function tr(s: string): string {
+export function tr(s: string): string {
   if (cur === 'ko') return s
   const t = s.trim()
   if (!t) return s
@@ -105,19 +105,27 @@ function walk(root: Node) {
     else attr(n as Element)
 }
 
-// 그 사번이 쓸 언어: 저장해 둔 언어가 관리자 허용 목록 안이면 그것, 아니면 관리자가 정한 기본 언어 (10-28: 10절 복구)
-// 관리자 계정은 허용 목록 개념이 없어 저장값 그대로(없으면 한국어)
+// 그 사번이 쓸 언어: 저장값(새로고침해도 유지), 없으면 작업자는 관리자가 정한 기본 언어·관리자는 한국어
 function langFor(id: string): Language {
+  const w = manager ? null : getWorkerLanguage(id)
   let saved: string | null = null
   try {
     saved = localStorage.getItem(`fp-lang.${id}`)
   } catch {
     /* 무시 */
   }
-  const s = LANGUAGES.includes(saved as Language) ? (saved as Language) : null
-  if (manager) return s ?? 'ko'
-  const w = getWorkerLanguage(id)
-  return s && w.allow.includes(s) ? s : w.def
+  if (LANGUAGES.includes(saved as Language) && (!w || w.allow.includes(saved as Language)))
+    return saved as Language
+  return w ? w.def : 'ko'
+}
+
+/** 작업자 로그인 때 session.ts 가 부른다 — 다른 언어로 바꾼 채 로그아웃해도 다음 로그인은 기본 언어 (10-28) */
+export function forgetWorkerLang(loginId: string) {
+  try {
+    localStorage.removeItem(`fp-lang.${loginId}`)
+  } catch {
+    /* 무시 */
+  }
 }
 
 function apply() {
