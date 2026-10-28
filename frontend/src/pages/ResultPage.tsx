@@ -37,6 +37,7 @@ import {
   type Judge,
   type Lookup,
 } from './result-model'
+import { ResultDetail } from './ResultDetail'
 import './ResultPage.css'
 
 const POLL_MS = 2000
@@ -333,6 +334,7 @@ export default function ResultPage() {
   // 1) 원래 판정 배너가 화면 밖으로 나가면 상단에 한 줄 띠로 따라온다 (IntersectionObserver 로 가시성만 감시)
   const bannerRef = useRef<HTMLDivElement>(null)
   const [stuck, setStuck] = useState(false)
+  const [detailOpen, setDetailOpen] = useState(false)
   useEffect(() => {
     const el = bannerRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
@@ -635,8 +637,7 @@ export default function ResultPage() {
             <button
               type="button"
               className="rs-btn2"
-              disabled
-              title="상세 보기는 연결 전입니다"
+              onClick={() => setDetailOpen(true)}
             >
               <svg
                 width="14"
@@ -968,6 +969,37 @@ export default function ResultPage() {
             <span className="rs-ov-hint">ESC 또는 바깥을 눌러 닫습니다</span>
           </div>
         </div>
+      )}
+      {detailOpen && (
+        <ResultDetail
+          r={r}
+          top3={top3}
+          rest={rest}
+          bar={bar}
+          autoOk={autoOk}
+          judge={judge}
+          setJudge={setJudge}
+          memo={memo}
+          setMemo={setMemo}
+          reason={reason}
+          setReason={setReason}
+          formMsg={formMsg}
+          who={who}
+          busy={busy}
+          setEdit={setEdit}
+          onSave={save}
+          onZoom={() => setZoomOpen(true)}
+          onClose={() => setDetailOpen(false)}
+          similarCount={(k) =>
+            records.filter(
+              (x) =>
+                (x.probs.find(([n]) => n === k)?.[1] ?? 0) >= x.cut &&
+                actOf(x) === '조치 완료',
+            ).length
+          }
+          onKnow={() => navigate('/knowhow')}
+          onSimilar={() => navigate('/history')}
+        />
       )}
       <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </section>

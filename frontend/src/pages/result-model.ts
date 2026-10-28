@@ -68,6 +68,7 @@ export type Record_ = {
   model: Model
   st: Model
   cut: number
+  score: number
   probs: [string, number][]
   over: number
   image: string | null
@@ -151,6 +152,7 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
     model,
     st: memo ? judgeModel(memo.judge) : model,
     cut,
+    score: x.image_score ?? 0,
     probs,
     over: probs.filter(([, v]) => v >= cut).length,
     image: x.image_urls?.[0] || null,
