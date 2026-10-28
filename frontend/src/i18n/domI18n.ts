@@ -3,6 +3,7 @@
 import { getSettings, LANGUAGES, updateSettings } from '../settings/settings'
 import type { Language } from '../settings/settings'
 import { P, R } from './dict'
+import { getWorkerLanguage } from '../pages/workerLanguages'
 import './i18n.css'
 
 const D: Record<string, string[]> = {}
@@ -11,6 +12,7 @@ const ATTRS = ['placeholder', 'title', 'aria-label']
 const HAN = /[가-힣]/
 let cur: Language = 'ko'
 let user = ''
+let manager = false
 // 노드마다 한국어 원문과 마지막으로 넣은 번역을 기억한다. 화면이 글자를 바꾸면 그걸 새 원문으로 본다
 const texts = new WeakMap<Text, { orig: string; out: string }>()
 const attrs = new WeakMap<
@@ -103,7 +105,8 @@ function walk(root: Node) {
     else attr(n as Element)
 }
 
-// 그 사번이 쓸 언어: 저장해 둔 언어, 없으면 한국어 (10-27: 관리자 허용 언어 제한은 철회, 작업자가 직접 고른다)
+// 그 사번이 쓸 언어: 저장해 둔 언어가 관리자 허용 목록 안이면 그것, 아니면 관리자가 정한 기본 언어 (10-28: 10절 복구)
+// 관리자 계정은 허용 목록 개념이 없어 저장값 그대로(없으면 한국어)
 function langFor(id: string): Language {
   let saved: string | null = null
   try {
@@ -111,7 +114,10 @@ function langFor(id: string): Language {
   } catch {
     /* 무시 */
   }
-  return LANGUAGES.includes(saved as Language) ? (saved as Language) : 'ko'
+  const s = LANGUAGES.includes(saved as Language) ? (saved as Language) : null
+  if (manager) return s ?? 'ko'
+  const w = getWorkerLanguage(id)
+  return s && w.allow.includes(s) ? s : w.def
 }
 
 function apply() {
@@ -135,9 +141,10 @@ function apply() {
 }
 
 /** 로그인·로그아웃 때 session.ts 가 부른다 — 그 사번의 언어로 바꾼다 */
-export function setLangUser(loginId: string | null) {
-  if ((loginId ?? '') === user) return
+export function setLangUser(loginId: string | null, isManager = false) {
+  if ((loginId ?? '') === user && isManager === manager) return
   user = loginId ?? ''
+  manager = isManager
   if (user) updateSettings({ language: langFor(user) })
   apply()
 }
