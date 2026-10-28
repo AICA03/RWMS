@@ -146,8 +146,15 @@ export default function KnowhowPage() {
           listInspections(c.signal),
           listProcesses(c.signal),
         ])
-        const users: Record<number, { no: string; name: string; role?: string }> = {
-          [user.user_id]: { no: user.login_id, name: user.name, role: user.role },
+        const users: Record<
+          number,
+          { no: string; name: string; role?: string }
+        > = {
+          [user.user_id]: {
+            no: user.login_id,
+            name: user.name,
+            role: user.role,
+          },
         }
         // 이름 목록(요청 중) → 없으면 관리자만 /api/users
         try {
@@ -585,7 +592,9 @@ export default function KnowhowPage() {
                         ([id, u]) =>
                           Number(id) === user?.user_id || u.role === 'MANAGER',
                       )
-                      .sort(([, a], [, b]) => a.name.localeCompare(b.name, 'ko'))
+                      .sort(([, a], [, b]) =>
+                        a.name.localeCompare(b.name, 'ko'),
+                      )
                       .map(([id, u]) => (
                         <option key={id} value={id}>
                           {u.name} · {u.no}

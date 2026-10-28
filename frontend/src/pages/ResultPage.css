@@ -245,7 +245,7 @@
 }
 .rs-stage {
   position: relative;
-  height: 417px;
+  aspect-ratio: 4 / 3; /* 현장 사진 4000×3000 고정 비율 (10-28) */
   background: var(--surface-soft);
   border-radius: 8px;
   display: flex;
@@ -300,10 +300,141 @@
 .rs-card-recent:hover {
   filter: brightness(1.15);
 }
-@media (min-width: 1600px) {
-  .rs-stage {
-    height: 457px;
-  }
+
+/* 비드 5개 세트 (10-28): 세트 판정 배너는 처리 중 띠 위에 전체 너비 */
+.rs-set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  margin: 0 0 12px;
+  border-radius: 8px;
+}
+.rs-set > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rs-set .rs-card-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.rs-set-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--secondary);
+}
+.rs-card-head .rs-set-sub {
+  font-size: 13px;
+}
+.rs-set.ok {
+  background: var(--ok-bg);
+}
+.rs-set.ok .rs-card-dot {
+  background: var(--ok);
+}
+.rs-set.ok .rs-card-title {
+  color: var(--ok-text);
+}
+.rs-set.ng {
+  background: var(--ng-bg);
+}
+.rs-set.ng .rs-card-dot {
+  background: var(--ng);
+}
+.rs-set.ng .rs-card-title {
+  color: var(--ng-text);
+}
+.rs-set.hold {
+  background: var(--hold-bg);
+}
+.rs-set.hold .rs-card-dot {
+  background: var(--hold);
+}
+.rs-set.hold .rs-card-title {
+  color: var(--hold-text);
+}
+/* 썸네일 5장: 사진 위에 판정 색을 35% 덧입힌다 (A안). 큰 이미지에는 색을 넣지 않는다 */
+.rs-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.rs-thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  border: 2px solid transparent;
+}
+.rs-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rs-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rs-thumb.ok::after {
+  background: color-mix(in srgb, var(--ok) 35%, transparent);
+}
+.rs-thumb.ng::after {
+  background: color-mix(in srgb, var(--ng) 35%, transparent);
+}
+.rs-thumb.hold::after {
+  background: color-mix(in srgb, var(--hold) 35%, transparent);
+}
+.rs-thumb.ok {
+  border-color: var(--ok-border);
+}
+.rs-thumb.ng {
+  border-color: var(--ng-border);
+}
+.rs-thumb.hold {
+  border-color: var(--hold-border);
+}
+.rs-thumb.sel {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 30%, transparent);
+}
+.rs-thumb .no,
+.rs-thumb .st {
+  position: absolute;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.rs-thumb .no {
+  left: 8px;
+  top: 6px;
+  background: color-mix(in srgb, var(--surface-deep) 70%, transparent);
+  color: var(--ink-strong);
+}
+.rs-thumb .st {
+  right: 8px;
+  bottom: 6px;
+}
+.rs-thumb.ok .st {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+.rs-thumb.ng .st {
+  background: var(--ng-bg);
+  color: var(--ng-text);
+}
+.rs-thumb.hold .st {
+  background: var(--hold-bg);
+  color: var(--hold-text);
 }
 
 .rs-card {
