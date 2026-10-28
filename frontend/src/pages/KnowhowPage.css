@@ -92,7 +92,7 @@
 }
 .mvp3-record-card dl {
   display: grid;
-  grid-template-columns: 72px 1fr;
+  grid-template-columns: minmax(72px, max-content) 1fr; /* 번역 라벨이 길면 칸을 늘림 — 언어 QA 10-28 */
   gap: 7px 10px;
   margin: 0;
   font-size: 12px;

@@ -500,10 +500,13 @@
   gap: 12px;
 }
 .rs-bar .name {
-  width: 120px;
+  /* 번역 문구가 길면(en·si) 120px 를 넘기지 말고 줄바꿈 — 언어 QA 10-28 */
+  min-width: 120px;
+  max-width: 40%;
   flex-shrink: 0;
   font-size: 16px;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 .rs-bar .track {
@@ -1077,7 +1080,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
+  min-width: 38px; /* 번역 문구(id "Sekarang" 등)가 넘치지 않게 — 언어 QA 10-28 */
   height: 22px;
   font-size: 13px;
   color: var(--secondary);
