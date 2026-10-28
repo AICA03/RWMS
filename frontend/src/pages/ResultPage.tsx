@@ -1067,6 +1067,7 @@ export default function ResultPage() {
       {detailOpen && (
         <ResultDetail
           r={r}
+          bead={bead}
           top3={top3}
           rest={rest}
           bar={bar}

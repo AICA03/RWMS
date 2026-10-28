@@ -8,11 +8,14 @@ import {
   MODEL_LABEL,
   stampNow,
   type Judge,
+  type Bead,
   type Record_,
 } from './result-model'
 
 type Props = {
   r: Record_
+  /** 오른쪽 패널에서 고른 비드 — 판정·사진·결함 수는 이 비드 기준 */
+  bead: Bead
   top3: [string, number][]
   rest: [string, number][]
   bar: (p: [string, number]) => ReactNode
@@ -96,7 +99,7 @@ const PAST: Record<string, { sim: number; text: string; tags: string[] }[]> = {
 const TABS = ['이미지', '오디오', '센서'] as const
 
 export function ResultDetail(p: Props) {
-  const { r, top3, rest, autoOk } = p
+  const { r, bead, top3, rest, autoOk } = p
   const [tab, setTab] = useState<(typeof TABS)[number]>('이미지')
   const [probs, setProbs] = useState(false)
   // 판정 전 건은 처음부터 작성 모드, 기록이 있으면 '메모 수정'을 눌러야 열린다
@@ -269,10 +272,10 @@ export function ResultDetail(p: Props) {
           </button>
         </div>
 
-        <div className={'rs-dt-hero ' + r.model}>
+        <div className={'rs-dt-hero ' + bead.model}>
           <div className="name">
             <i className="dot" />
-            {MODEL_LABEL[r.model]}
+            {MODEL_LABEL[bead.model]}
           </div>
           <div className="top">
             <small>주요 감지 결함</small>
@@ -303,9 +306,9 @@ export function ResultDetail(p: Props) {
             </div>
             <div className="rs-dt-tabbody">
               {tab === '이미지' ? (
-                r.image ? (
+                bead.image ? (
                   <div className="rs-dt-img">
-                    <img src={r.image} alt={`${r.code} 용접부`} />
+                    <img src={bead.image} alt={`${r.code} 용접부`} />
                     <button
                       type="button"
                       className="rs-dt-zoom"
@@ -419,7 +422,7 @@ export function ResultDetail(p: Props) {
             <div className="rs-dt-ph">
               주요 감지 결함
               <span>
-                기준 초과 {r.over}건 / 전체 {r.probs.length}종
+                기준 초과 {bead.over}건 / 전체 {bead.probs.length}종
               </span>
             </div>
             <div className="rs-dt-bars">
@@ -431,7 +434,7 @@ export function ResultDetail(p: Props) {
                 aria-expanded={probs}
                 onClick={() => setProbs(!probs)}
               >
-                전체 결함 {r.probs.length}종 보기 {probs ? '▴' : '▾'}
+                전체 결함 {bead.probs.length}종 보기 {probs ? '▴' : '▾'}
               </button>
               {probs && (
                 <div className="rs-dt-rest">

@@ -563,6 +563,10 @@ export const R: Record<string, string> = {
 "정상 1건 도착 요청을 보냈습니다":"Requested 1 normal arrival|Permintaan 1 normal dikirim|ส่งคำขอปกติ 1 รายการแล้ว|បានផ្ញើសំណើធម្មតា 1|සාමාන්‍ය 1ක් ඉල්ලීම යවන ලදි",
 "결함 1건 도착 요청을 보냈습니다":"Requested 1 defect arrival|Permintaan 1 cacat dikirim|ส่งคำขอข้อบกพร่อง 1 รายการแล้ว|បានផ្ញើសំណើពិការភាព 1|දෝෂ 1ක් ඉල්ලීම යවන ලදි",
 "누르고 있는 동안 말하면 판정 변경 사유에 받아 적습니다":"Hold and speak to dictate into the change reason|Tahan dan bicara untuk mencatat ke alasan perubahan|กดค้างแล้วพูดเพื่อบันทึกลงเหตุผลการเปลี่ยนผล|ចុចជាប់ហើយនិយាយ ដើម្បីកត់ចូលមូលហេតុផ្លាស់ប្ដូរ|ඔබාගෙන කතා කළ විට වෙනස් කිරීමේ හේතුවට ලියා ගනී",
+// 10-28 소민님 QA: 결과 화면 배너 「최종 판정 · ○○」
+"최종 판정 · 정상":"Final · Normal|Akhir · Normal|ผลสุดท้าย · ปกติ|ចុងក្រោយ · ធម្មតា|අවසන් · සාමාන්‍ය",
+"최종 판정 · 결함":"Final · Defect|Akhir · Cacat|ผลสุดท้าย · ข้อบกพร่อง|ចុងក្រោយ · ពិការភាព|අවසන් · දෝෂය",
+"최종 판정 · 추가 검사 필요":"Final · Further inspection needed|Akhir · Perlu pemeriksaan tambahan|ผลสุดท้าย · ต้องตรวจเพิ่มเติม|ចុងក្រោយ · ត្រូវការត្រួតពិនិត្យបន្ថែម|අවසන් · අමතර පරීක්ෂාවක් අවශ්‍යයි",
 }
 export const P: [RegExp, string][] = [
   [
