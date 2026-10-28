@@ -548,6 +548,7 @@ export const R: Record<string, string> = {
 "이미 도착 시뮬레이션이 돌고 있습니다. 먼저 정지하세요.":"A simulation is already running. Stop it first.|Simulasi sudah berjalan. Hentikan dulu.|การจำลองกำลังทำงานอยู่ หยุดก่อน|ការសាកល្បងកំពុងដំណើរការ។ បញ្ឈប់ជាមុន។|දැනටමත් සමාකරණයක් ධාවනය වේ. පළමුව නවත්වන්න.",
 "정상 1건 도착 요청을 보냈습니다":"Requested 1 normal arrival|Permintaan 1 normal dikirim|ส่งคำขอปกติ 1 รายการแล้ว|បានផ្ញើសំណើធម្មតា 1|සාමාන්‍ය 1ක් ඉල්ලීම යවන ලදි",
 "결함 1건 도착 요청을 보냈습니다":"Requested 1 defect arrival|Permintaan 1 cacat dikirim|ส่งคำขอข้อบกพร่อง 1 รายการแล้ว|បានផ្ញើសំណើពិការភាព 1|දෝෂ 1ක් ඉල්ලීම යවන ලදි",
+"누르고 있는 동안 말하면 판정 변경 사유에 받아 적습니다":"Hold and speak to dictate into the change reason|Tahan dan bicara untuk mencatat ke alasan perubahan|กดค้างแล้วพูดเพื่อบันทึกลงเหตุผลการเปลี่ยนผล|ចុចជាប់ហើយនិយាយ ដើម្បីកត់ចូលមូលហេតុផ្លាស់ប្ដូរ|ඔබාගෙන කතා කළ විට වෙනස් කිරීමේ හේතුවට ලියා ගනී",
 }
 export const P: [RegExp, string][] = [
   [

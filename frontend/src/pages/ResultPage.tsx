@@ -769,6 +769,17 @@ export default function ResultPage() {
                   placeholder="확인한 근거와 판정을 바꾼 이유를 입력하세요."
                 />
               </label>
+              {!readOnly && (
+                <VoiceInput
+                  disabled={busy}
+                  hint="누르고 있는 동안 말하면 판정 변경 사유에 받아 적습니다"
+                  onText={(t) =>
+                    setReason(
+                      ((reason ? reason.trimEnd() + ' ' : '') + t).slice(0, 500),
+                    )
+                  }
+                />
+              )}
             </div>
             <div className="rs-jstamp">
               <span>
