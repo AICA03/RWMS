@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { useSession } from '../auth/session'
-import { usePreview } from './PreviewContext'
+import { usePreview } from './previewState'
 import { ReferenceView } from './ReferenceView'
 import { renderReference } from './renderReference'
 export function Notifications({ close }: { close: () => void }) {
