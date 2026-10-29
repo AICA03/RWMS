@@ -359,6 +359,29 @@ const knowhow = [
     created_at: '2026-09-03T06:40:00Z',
   },
 ]
+// 실제 서버는 외부 번역 API 로 채운다(공지와 같은 방식). 모의는 표시 확인용 더미
+const fakeKnowhowTr = (k) => {
+  const c = k.conditions || {}
+  const src = {
+    title: k.title,
+    content: k.content,
+    situation: c.situation,
+    judgment: c.judgment,
+    caution: c.caution,
+    other: c.other,
+  }
+  return Object.fromEntries(
+    ['en', 'id', 'th', 'km', 'si'].map((l) => [
+      l,
+      Object.fromEntries(
+        Object.entries(src)
+          .filter(([, v]) => v)
+          .map(([f, v]) => [f, '[' + l + '] ' + v]),
+      ),
+    ]),
+  )
+}
+for (const k of knowhow) k.translations = fakeKnowhowTr(k)
 const reports = []
 const shifts = []
 const sessions = new Map()
@@ -619,6 +642,7 @@ http
           defect_codes: defect_codes ?? null,
           created_at: new Date().toISOString(),
         }
+        k.translations = fakeKnowhowTr(k)
         knowhow.push(k)
         return send(201, k)
       }
@@ -776,6 +800,7 @@ http
           conditions: conditions ?? null,
           defect_codes: defect_codes ?? null,
         })
+        k.translations = fakeKnowhowTr(k)
         return send(200, k)
       }
       if (p.startsWith('/api/shifts')) {
