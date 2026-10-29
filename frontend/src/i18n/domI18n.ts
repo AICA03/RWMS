@@ -114,7 +114,10 @@ function langFor(id: string): Language {
   } catch {
     /* 무시 */
   }
-  if (LANGUAGES.includes(saved as Language) && (!w || w.allow.includes(saved as Language)))
+  if (
+    LANGUAGES.includes(saved as Language) &&
+    (!w || w.allow.includes(saved as Language))
+  )
     return saved as Language
   return w ? w.def : 'ko'
 }

@@ -279,7 +279,14 @@ export function ResultDetail(p: Props) {
           </div>
           <div className="top">
             <small>주요 감지 결함</small>
-            <span>{top3.map(([n, v], i) => <Fragment key={n}>{i > 0 && ' · '}{n} {v}%</Fragment>)}</span>
+            <span>
+              {top3.map(([n, v], i) => (
+                <Fragment key={n}>
+                  {i > 0 && ' · '}
+                  {n} {v}%
+                </Fragment>
+              ))}
+            </span>
           </div>
           {heroNote}
         </div>
@@ -351,7 +358,14 @@ export function ResultDetail(p: Props) {
               <em>과거 기록 · 참고용</em>
             </div>
             <div className="rs-dt-rsub">
-              <strong>{top3.map(([n, v], i) => <Fragment key={n}>{i > 0 && ' · '}{n} {v}%</Fragment>)}</strong>
+              <strong>
+                {top3.map(([n, v], i) => (
+                  <Fragment key={n}>
+                    {i > 0 && ' · '}
+                    {n} {v}%
+                  </Fragment>
+                ))}
+              </strong>
               와 비슷했던 과거 건에서 실제로 한 조치 — 가까운 순{' '}
               <strong>{past.length}건</strong>
               <br />
