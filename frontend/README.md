@@ -238,3 +238,15 @@ npm run preview:ui로 빌드 후 http://127.0.0.1:5187 에서 실행합니다. �
 - 일반 모드 `/result`는 `src/pages/ResultPage.tsx`가 담당하며 실제 `/api/inspections`·`/api/tasks`·`/api/calls`·`/api/processes`를 사용합니다. 나머지 경로는 최종 HTML 화면(FinalHtmlScreen + api-bridge)이 맡고, 미리보기 모드는 모든 경로가 최종 HTML 화면입니다. React로 전환이 끝난 경로 목록은 `src/App.tsx`의 `reactPaths`입니다. `/history`도 `src/pages/HistoryPage.tsx`(React)가 담당하며, 필터는 받아 온 목록에 화면에서 적용합니다. 관리자 `/dashboard`는 `src/pages/DashboardPage.tsx`(React)가 `/api/stats`·`/api/inspections`·`/api/calls`로 그립니다. 작업자 통계는 아직 최종 HTML 화면입니다. 상단 TASK 종 패널은 `src/pages/TaskPanel.tsx`가 `/api/tasks`·`/api/calls`로 그리며 작업자 확인(acknowledge)·관리자 호출 확인(seen)을 처리합니다. 근무자 관리 `/workers`는 `src/pages/WorkersPage.tsx`가 `/api/users`·`/api/processes`로 계정 조회·추가·담당 공정 수정을 처리하며, 근무 예정은 API가 없어 현재 탭에만 저장합니다. 현장 지식 `/knowhow`는 `src/pages/KnowhowPage.tsx`가 `/api/knowhow`로 조회·등록합니다(수정·삭제는 요청 중인 API). 보고서 `/reports`는 `src/pages/ReportsPage.tsx`가 서버 계약대로 품질 보고서·인수인계는 `/api/reports`로 생성·수정·확정하고, 나머지 보고서 종류·초안 저장·근무 예정 저장은 `frontend/API_REQUESTS.md`에 요청한 API를 먼저 호출하며 서버에 없으면 안내만 띄웁니다.
 - 백엔드를 띄울 수 없을 때는 `node preview/mock-api.cjs`(8000 포트)를 먼저 실행한 뒤 `npm run dev`로 확인합니다. 모의 서버는 `preview/v82-preview-data.json`을 API 모양으로 돌려주며 저장·호출은 메모리에만 남습니다. 실제 서버·DB 검증을 대신하지 않습니다.
 - PR #10 머지(2026-10-19) 후 응답에 조치 기록(`actions`)이 있어 저장 후 새로고침해도 메모가 유지됩니다. 상세 보기 팝업·현장 지식·호출 완료·TASK 확인은 아직 React 화면에 연결하지 않았습니다.
+
+## 10-29 알아 둘 것 — 연동 전 확인
+
+- **비드 5개 세트(10-28 결정)**: 분석 결과는 `InspectionOut.beads[]`가 있으면 세트 판정 배너·썸네일 5장·선택 비드 판정으로, 없으면 종전처럼 사진 1장으로 그립니다. 백엔드가 아직 `beads`를 주지 않으므로 실서버에서는 1장 화면이 정상입니다 (`API_REQUESTS.md` 11절).
+- **작업자 언어**: 관리자가 근무자 관리에서 정한 허용·기본 언어는 지금 이 브라우저(localStorage `fp-worker-languages`)에만 남습니다. 다른 PC에서는 `src/pages/workerLanguages.ts`의 시드로 돌아갑니다. 서버 `allowed_languages` 반영 후 API 호출로 바꿉니다 (10절).
+- **통계 집계 상한**: 화면이 직접 세는 칸은 `GET /api/inspections`를 200건씩 최대 **1,000건**까지만 읽습니다. 기간을 넓게 잡아 1,000건이 넘으면 화면 숫자와 서버 `/api/stats` 숫자가 달라집니다. 시연에서는 기간을 좁게 잡습니다.
+- **mock → 실서버 전환 순서**
+  1. mock 서버(`node preview/mock-api.cjs`, 8000)를 끕니다. 실제 FastAPI도 8000을 쓰므로 둘을 같이 띄우면 안 됩니다.
+  2. 백엔드를 띄웁니다 (`backend/README.md`). `WELD_DATA_ROOT`·`MODEL_WEIGHTS`·`OPENAI_API_KEY`는 백엔드 환경 파일에서 관리합니다.
+  3. `npm run dev`(5173)로 확인합니다. `/api`는 Vite 프록시가 `http://127.0.0.1:8000`으로 보냅니다. 백엔드 포트가 다르면 `frontend/.env`에 `API_PROXY_TARGET=`를 적습니다(값은 각자 관리).
+  4. 시연 본번은 `npm run build` 뒤 백엔드가 `frontend/dist`를 같은 8000에서 서빙하므로 `http://127.0.0.1:8000/`로 접속합니다.
+  5. 전환 뒤 로그인 세션이 끊기므로 다시 로그인합니다.

@@ -1,6 +1,6 @@
 // 상세 분석 결과 모달 — 10/1 이관본(v82 v4-3) ovDetail 구성 그대로.
 // 폼 상태(판정·메모·사유)와 저장은 ResultPage 것을 그대로 받아 쓴다.
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { VoiceInput } from '../components/VoiceInput'
 import {
   JUDGES,
@@ -103,9 +103,11 @@ export function ResultDetail(p: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('이미지')
   const [probs, setProbs] = useState(false)
   // 판정 전 건은 처음부터 작성 모드, 기록이 있으면 '메모 수정'을 눌러야 열린다
-  const [dEdit, setDEdit] = useState(false)
+  // 기록(memoAt)이 바뀌면 작성 모드가 저절로 닫히도록, 열었을 때의 기록 시각과 함께 기억한다 (effect 없이)
   const memoAt = r.memo?.at
-  useEffect(() => setDEdit(false), [memoAt])
+  const [edit, setEdit] = useState<{ at?: string; on: boolean }>({ on: false })
+  const dEdit = edit.on && edit.at === memoAt
+  const setDEdit = (on: boolean) => setEdit({ at: memoAt, on })
 
   const editing = dEdit && !autoOk
   const pickRo = autoOk || !editing

@@ -262,6 +262,12 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `POST /api/knowhow` · `GET` | 노하우 등록·조회 | 로그인 | 3차 · 코드 있음, 손대지 않음 |
 | `POST /api/reports/quality` · `handover` · `GET` · `PATCH …/confirm` | 보고서·인수인계 초안(LLM)·확정 | 관리자 | 3차 · 코드 있음, 손대지 않음 |
 | `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 녹음 파일 → 텍스트, 저장 안 함. `OPENAI_API_KEY` 없으면 503 | 로그인 | 3차 · 10-21 신성우 공유본 반영 |
+| `GET /api/stats?basis=final` | 통계를 확정 판정(작업자 최종 판정, 없으면 모델) 기준으로 (frontend/API_REQUESTS.md 4절) | 관리자 | 프론트 요청 · 백엔드 `feature/memo-i18n` 구현, integration 미머지 (10-28) |
+| `PATCH /api/users/me` · `POST /api/users/me/password` | 본인 화면 언어 저장 · 본인 비밀번호 변경 (7·9절) | 로그인 | 프론트 요청 · 위와 같음 |
+| `GET /api/notices/current` · `GET`·`POST /api/notices` · `PATCH …/{id}/close` | 전체 공지 게시·내림·조회. 응답 `translations` 는 서버가 외부 번역 API 로 생성 (8절) | 로그인 / 관리자 | 프론트 요청 · 위와 같음 |
+| `UserOut.allowed_languages` · `PATCH /api/users/{id}` | 관리자가 작업자별 허용·기본 언어 지정 (10절, 10-28 복구) | 관리자 | 프론트 요청 · 위와 같음 |
+| `InspectionOut.beads[]` | 제품 1건 = 비드 5개 세트. 비드별 사진·판정·확률. 없으면 화면은 1장으로 동작 (11절, 10-28) | 로그인 · 담당 공정 | 프론트 요청 · 백엔드 미착수 |
+| `PATCH`·`DELETE /api/knowhow/{id}` | 현장 지식 수정·삭제 (1절) | 작성자 / 관리자 | 프론트 요청 |
 
 ---
 

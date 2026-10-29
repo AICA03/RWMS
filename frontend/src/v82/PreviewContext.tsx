@@ -1,33 +1,7 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { apiRequest } from '../api/client'
-import { isPreview, type Row, type Worker, type Snapshot } from './data'
-type PreviewState = {
-  addRecord: (record: Row) => void
-  updateRecord: (id: string, patch: Partial<Row>) => void
-  addUser: (user: Worker) => void
-  data: Snapshot | null
-  error: string
-  ack: string[]
-  acknowledge: (id: string) => void
-  complete: (id: string, by: string) => void
-}
-const Context = createContext<PreviewState>({
-  addRecord: () => {},
-  updateRecord: () => {},
-  addUser: () => {},
-  data: null,
-  error: '',
-  ack: [],
-  acknowledge: () => {},
-  complete: () => {},
-})
-export const usePreview = () => useContext(Context)
+import { isPreview, type Snapshot } from './data'
+import { Context } from './previewState'
 export function PreviewProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Snapshot | null>(null),
     [error, setError] = useState(''),
