@@ -1,6 +1,7 @@
 // 분석 결과 화면이 쓰는 백엔드 계약. 응답 모양은 backend/app/schemas 와
 // feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
 // actions·completed_* 는 PR #10(2026-10-19) 이후 응답에 있으며, 그 전 서버와도 돌도록 선택 필드로 둔다.
+import type { Language } from '../settings/settings'
 import { ApiError, apiRequest } from './client'
 
 export type DefectOut = {
@@ -184,6 +185,19 @@ export type KnowhowOut = {
   conditions: Record<string, string> | null
   defect_codes: string[] | null
   created_at: string
+  /** 요청 중인 필드 — 작성 언어. 없으면 한국어로 본다 */
+  source_lang?: Language
+  /** 요청 중인 필드 — 언어별 번역(공지와 같은 방식). 없는 칸은 원문을 보여 준다 */
+  translations?: Partial<Record<Language, KnowhowText>> | null
+}
+/** 번역되는 글 칸. situation·judgment·caution·other 는 conditions 안의 같은 키 */
+export type KnowhowText = {
+  title?: string
+  content?: string
+  situation?: string
+  judgment?: string
+  caution?: string
+  other?: string
 }
 export type KnowhowCreate = {
   title: string

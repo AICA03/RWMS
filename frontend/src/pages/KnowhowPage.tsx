@@ -18,8 +18,10 @@ import {
   UNSUPPORTED_MESSAGE,
   updateKnowhow,
   type KnowhowOut,
+  type KnowhowText,
 } from '../api/inspections'
 import { useSession } from '../auth/session'
+import '../components/NoticeText.css'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import {
@@ -30,6 +32,7 @@ import {
   type Lookup,
   type Record_,
 } from './result-model'
+import { useSettings } from '../settings/settings'
 import './mvp3.css'
 import './KnowhowPage.css'
 
@@ -126,6 +129,7 @@ const NO_RECORDS: Record_[] = []
 
 export default function KnowhowPage() {
   const { user } = useSession(),
+    { language } = useSettings(),
     navigate = useNavigate(),
     [params] = useSearchParams()
   const manager = user?.role === 'MANAGER'
@@ -195,6 +199,29 @@ export default function KnowhowPage() {
       ? { no: `#${k.author_id}`, name: k.author_name }
       : { no: `#${k.author_id}`, name: `#${k.author_id}` })
   const canEdit = (k: KnowhowOut) => manager || k.author_id === user?.user_id
+  // 공지(NoticeText)와 같은 방식 — 작성 언어와 다른 언어로 볼 때만 번역을 크게, 원문을 작게 보여 준다
+  const trOf = (k: KnowhowOut, f: keyof KnowhowText) =>
+    language !== (k.source_lang ?? 'ko')
+      ? k.translations?.[language]?.[f]?.trim() || ''
+      : ''
+  const textBlock = (k: KnowhowOut, f: keyof KnowhowText, orig?: string) => {
+    if (!orig) return <p>기록 없음</p>
+    const tr = trOf(k, f)
+    if (!tr) return <p translate="no">{orig}</p>
+    return (
+      <div className="nt">
+        <p className="nt-tr" lang={language} translate="no">
+          {tr}
+        </p>
+        <p className="nt-orig">
+          <span className="nt-orig-label">원문</span>{' '}
+          <span lang={k.source_lang ?? 'ko'} translate="no">
+            {orig}
+          </span>
+        </p>
+      </div>
+    )
+  }
   const defectsOf = (k: KnowhowOut) =>
     (k.defect_codes ?? []).map((c) => CODE2KO[c] ?? c)
   const placeOf = (k: KnowhowOut) => recordOf(k)?.where ?? '공정 공통'
@@ -551,7 +578,13 @@ export default function KnowhowPage() {
                     setForm(null)
                   }}
                 >
-                  <strong>{k.title || '(제목 없음)'}</strong>
+                  {k.title ? (
+                    <strong translate="no">
+                      {trOf(k, 'title') || k.title}
+                    </strong>
+                  ) : (
+                    <strong>(제목 없음)</strong>
+                  )}
                   <span>
                     {defectsOf(k).join(', ') || '일반'} · {placeOf(k)}
                     <br />
@@ -877,7 +910,7 @@ export default function KnowhowPage() {
                   c.current && `전류 ${c.current}`,
                   c.voltage && `전압 ${c.voltage}`,
                   c.gas && `가스 ${c.gas}`,
-                  c.other,
+                  c.other && (trOf(k, 'other') || c.other),
                 ]
                   .filter(Boolean)
                   .join(' · ') || '기록된 작업 조건 없음'
@@ -885,7 +918,19 @@ export default function KnowhowPage() {
                 <>
                   <div className="mvp3-k-head">
                     <div>
-                      <h2>{k.title || '(제목 없음)'}</h2>
+                      {k.title ? (
+                        <h2 translate="no">{trOf(k, 'title') || k.title}</h2>
+                      ) : (
+                        <h2>(제목 없음)</h2>
+                      )}
+                      {k.title && trOf(k, 'title') && (
+                        <p className="nt-orig">
+                          <span className="nt-orig-label">원문</span>{' '}
+                          <span lang={k.source_lang ?? 'ko'} translate="no">
+                            {k.title}
+                          </span>
+                        </p>
+                      )}
                       <div className="mvp3-k-meta">
                         K-{k.knowhow_id} · 작성자 {a.name} ({a.no}) ·{' '}
                         {kst(k.created_at).join(' ')}
@@ -947,15 +992,15 @@ export default function KnowhowPage() {
                   </div>
                   <div className="mvp3-k-block">
                     <h3>현장 상황</h3>
-                    <p>{c.situation || '기록 없음'}</p>
+                    {textBlock(k, 'situation', c.situation)}
                   </div>
                   <div className="mvp3-k-block">
                     <h3>판단 / 확인 내용</h3>
-                    <p>{c.judgment || '기록 없음'}</p>
+                    {textBlock(k, 'judgment', c.judgment)}
                   </div>
                   <div className="mvp3-k-block">
                     <h3>실제 조치</h3>
-                    <p>{k.content || '기록 없음'}</p>
+                    {textBlock(k, 'content', k.content)}
                   </div>
                   <div className="mvp3-k-block">
                     <h3>조치 결과</h3>
@@ -970,7 +1015,7 @@ export default function KnowhowPage() {
                   </div>
                   <div className="mvp3-k-block">
                     <h3>다음 작업자 주의사항</h3>
-                    <p>{c.caution || '기록 없음'}</p>
+                    {textBlock(k, 'caution', c.caution)}
                   </div>
                 </>
               )

@@ -805,8 +805,8 @@
   .v82-app .brand {
     font-size: 16px;
   }
-  .v82-app .topbar > div:last-child > span:last-child {
-    display: none;
+  .v82-app #userName {
+    display: none !important;
   }
 }
 @media (max-width: 850px) {
@@ -4172,6 +4172,12 @@
   white-space: nowrap;
   border-radius: 8px;
   text-decoration: none;
+}
+@media (max-width: 1150px) {
+  .v82-app .topnav > a,
+  .v82-app .topnav > span {
+    padding: 10px !important;
+  }
 }
 .v82-app .topnav > span[aria-disabled] {
   color: var(--muted) !important;

@@ -163,7 +163,10 @@ export function SettingsPanel({
         className="sp-gear"
         aria-label="로그아웃"
         title="로그아웃"
-        onClick={() => setAskLogout(true)}
+        onClick={() => {
+          setOpen(false)
+          setAskLogout(true)
+        }}
         disabled={loggingOut}
       >
         <svg
@@ -227,6 +230,18 @@ export function SettingsPanel({
           onKeyDown={trapTab}
         >
           <section className="sp-me" aria-label="내 정보">
+            <button
+              type="button"
+              className="sp-close"
+              aria-label="닫기"
+              title="닫기"
+              onClick={() => {
+                setOpen(false)
+                button.current?.focus()
+              }}
+            >
+              ×
+            </button>
             <strong>{user.name}</strong>
             <dl>
               <dt>사번</dt>
