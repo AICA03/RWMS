@@ -277,7 +277,11 @@
   left: 20px;
   bottom: 16px;
   font-size: 15px;
-  color: var(--secondary);
+  /* 사진 위 글자: 테마와 무관하게 어두운 바탕 + 밝은 글자 (라이트에서 사진과 같은 회색이 되던 문제, 10-29) */
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #e5e7eb;
 }
 .rs-zoom {
   position: absolute;
