@@ -64,6 +64,16 @@ def main():
     ap.add_argument("--rect", type=int, nargs=2, metavar=("W", "H"),
                     help="직사각 입력 (예: --rect 1067 800). imgsz 는 명목값으로만 기록된다")
     ap.add_argument("--out", required=True, help="결과 폴더 (project/name 으로 분해)")
+    # 에폭×학습률 실험용(10/29). 미지정이면 ultralytics 기본(optimizer=auto)과 완전히 같다.
+    # 주의: auto 는 총 반복 수(에폭×배치 수)가 10,000 을 넘으면 AdamW→MuSGD(lr 0.01) 로 바뀐다
+    #       (v2345 는 에폭당 217회라 47에폭부터). 에폭을 늘릴 때는 --optimizer AdamW --lr0 로 고정한다.
+    ap.add_argument("--optimizer", default=None, help="예: AdamW · SGD (미지정=auto)")
+    ap.add_argument("--lr0", type=float, default=None, help="초기 학습률 (auto 일 때는 무시됨)")
+    # auto 의 AdamW 는 betas=(0.9, 0.999)·warmup_bias_lr=0 인데 명시 AdamW 기본은 momentum 0.937·warmup_bias_lr 0.1 이다.
+    # auto 와 같은 조건을 재현하려면 --momentum 0.9 --warmup_bias_lr 0 을 같이 준다.
+    ap.add_argument("--momentum", type=float, default=None, help="SGD momentum / Adam beta1")
+    ap.add_argument("--warmup_bias_lr", type=float, default=None)
+    ap.add_argument("--save_period", type=int, default=None, help="N 에폭마다 가중치 저장 (에폭 곡선용)")
     args = ap.parse_args()
 
     from ultralytics import YOLO  # 느린 import 를 인자 검증 뒤로
@@ -74,9 +84,21 @@ def main():
         trainer = make_rect_trainer()
 
     out = os.path.abspath(args.out)
+    extra = {}
+    if args.optimizer is not None:
+        extra["optimizer"] = args.optimizer
+    if args.lr0 is not None:
+        extra["lr0"] = args.lr0
+    if args.momentum is not None:
+        extra["momentum"] = args.momentum
+    if args.warmup_bias_lr is not None:
+        extra["warmup_bias_lr"] = args.warmup_bias_lr
+    if args.save_period is not None:
+        extra["save_period"] = args.save_period
     model = YOLO(args.model)
     model.train(
         trainer=trainer,
+        **extra,
         data=os.path.abspath(args.data),
         epochs=args.epochs,
         imgsz=args.imgsz,
