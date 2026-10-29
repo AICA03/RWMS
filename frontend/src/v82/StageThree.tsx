@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { Link, NavLink, useSearchParams } from 'react-router'
 import { useSession } from '../auth/session'
-import { usePreview } from './PreviewContext'
+import { usePreview } from './previewState'
 import { count, escapeHtml, isPreview, labels, type Row } from './data'
 import './stage-three.css'
 import {
