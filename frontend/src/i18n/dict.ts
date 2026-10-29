@@ -686,7 +686,6 @@ export const R: Record<string, string> = {
 "예: 용접 품질 확인":"e.g. weld quality check|mis. cek kualitas las|เช่น ตรวจคุณภาพงานเชื่อม|ឧ. ពិនិត្យគុណភាពផ្សារ|උදා: වෑල්ඩ් ගුණාත්මක පරීක්ෂාව",
 "야간":"Night|Malam|กะดึก|យប់|රාත්‍රී",
 "근무 예정은 서버 API(/api/shifts, 요청 중)가 없어 현재 탭에만 저장됩니다.":"Planned shifts are saved only in this tab — no server API yet (/api/shifts, requested).|Jadwal kerja hanya disimpan di tab ini — belum ada API server (/api/shifts, diminta).|กะที่วางแผนบันทึกเฉพาะในแท็บนี้ — ยังไม่มี API เซิร์ฟเวอร์ (/api/shifts กำลังขอ)|វេនគ្រោងទុករក្សាទុកតែក្នុងផ្ទាំងនេះ — មិនទាន់មាន API ម៉ាស៊ីនមេ (/api/shifts កំពុងស្នើ)|සැලසුම් මාරු මෙම ටැබයේ පමණක් සුරැකේ — සේවාදායක API තවම නැත (/api/shifts, ඉල්ලා ඇත).",
-"실제 출퇴근 기록과는 별개입니다.":"Separate from actual attendance records.|Terpisah dari catatan kehadiran sebenarnya.|แยกจากบันทึกเข้า-ออกงานจริง|ដាច់ដោយឡែកពីកំណត់ត្រាវត្តមានពិត|සැබෑ පැමිණීමේ වාර්තාවලින් වෙනම වේ.",
 "시각 / 사용자":"Time / user|Waktu / pengguna|เวลา / ผู้ใช้|ពេលវេលា / អ្នកប្រើ|වේලාව / පරිශීලක",
 "서버에 저장·API 오류 수집 API 가 아직 없습니다 [확인 필요]. 화면의 저장 실패는 각 화면의 안내로만 보이고 여기에 모이지 않습니다.":"The server has no API yet for collecting save/API errors [to confirm]. Save failures only show as notices on each screen and are not gathered here.|Server belum punya API pengumpulan galat simpan/API [perlu dicek]. Gagal simpan hanya tampil di tiap layar dan tidak dikumpulkan di sini.|เซิร์ฟเวอร์ยังไม่มี API เก็บข้อผิดพลาดการบันทึก/API [ต้องยืนยัน] การบันทึกล้มเหลวแสดงเฉพาะในแต่ละหน้าและไม่รวมที่นี่|ម៉ាស៊ីនមេមិនទាន់មាន API ប្រមូលកំហុសរក្សាទុក/API [ត្រូវបញ្ជាក់]។ ការរក្សាទុកបរាជ័យបង្ហាញតែលើអេក្រង់នីមួយៗ មិនប្រមូលនៅទីនេះទេ|සුරැකීම්/API දෝෂ එකතු කිරීමේ API එකක් සේවාදායකයේ තවම නැත [තහවුරු කළ යුතුයි]. සුරැකීම අසාර්ථක වීම් එක් එක් තිරයේ පමණක් පෙන්වන අතර මෙහි එකතු නොවේ.",
 "서버에 사용 기록(감사 로그) API 가 아직 없습니다 [확인 필요]. 로그인·화면 조회 기록은 서버 쪽 수집이 필요합니다.":"The server has no usage (audit log) API yet [to confirm]. Login and screen-view records need server-side collection.|Server belum punya API riwayat penggunaan (log audit) [perlu dicek]. Riwayat login dan tampilan layar perlu dikumpulkan di server.|เซิร์ฟเวอร์ยังไม่มี API บันทึกการใช้งาน (audit log) [ต้องยืนยัน] บันทึกการเข้าสู่ระบบ·การดูหน้าจอต้องเก็บที่ฝั่งเซิร์ฟเวอร์|ម៉ាស៊ីនមេមិនទាន់មាន API កំណត់ត្រាប្រើប្រាស់ (audit log) [ត្រូវបញ្ជាក់]។ កំណត់ត្រាចូល·មើលអេក្រង់ត្រូវប្រមូលនៅម៉ាស៊ីនមេ|භාවිත වාර්තා (විගණන ලොග්) API එකක් සේවාදායකයේ තවම නැත [තහවුරු කළ යුතුයි]. පිවිසුම් සහ තිර බැලීම් වාර්තා සේවාදායකයේ එකතු කළ යුතුයි.",
@@ -750,7 +749,10 @@ export const P: [RegExp, string][] = [
   ],
   [/^([A-Z]-\d+) 선택$/, 'Select $1|Pilih $1|เลือก $1|ជ្រើស $1|$1 තෝරන්න'],
   [/^([A-Z]-\d+) (.+)$/, '$1 $2|$1 $2|$1 $2|$1 $2|$1 $2'],
-  [/^(\d{2}-\d{2}) · ([A-Z])라인$/, '$1 · Line $2|$1 · Lini $2|$1 · ไลน์ $2|$1 · ខ្សែ $2|$1 · රේඛාව $2'],
+  [
+    /^(\d{2}-\d{2}) · ([A-Z])라인$/,
+    '$1 · Line $2|$1 · Lini $2|$1 · ไลน์ $2|$1 · ខ្សែ $2|$1 · රේඛාව $2',
+  ],
   [/^([A-Z])라인$/, 'Line $1|Lini $1|ไลน์ $1|ខ្សែ $1|රේඛාව $1'],
   [
     /^([\d·]+)공정$/,
@@ -878,6 +880,12 @@ export const P: [RegExp, string][] = [
     /^(정상|결함|판단 보류) → (.+)\(으\)로 확정$/,
     '$1 → confirmed as $2|$1 → dikonfirmasi sebagai $2|$1 → ยืนยันเป็น $2|$1 → បញ្ជាក់ជា $2|$1 → $2 ලෙස තහවුරු විය',
   ],
-  [/^· 최대 (\d+)건$/, '· max $1|· maks. $1|· สูงสุด $1|· អតិបរមា $1|· උපරිම $1'],
-  [/^관리자 \((.*)\)$/, 'Managers ($1)|Manajer ($1)|ผู้จัดการ ($1)|អ្នកគ្រប់គ្រង ($1)|කළමනාකරුවන් ($1)'],
+  [
+    /^· 최대 (\d+)건$/,
+    '· max $1|· maks. $1|· สูงสุด $1|· អតិបរមា $1|· උපරිම $1',
+  ],
+  [
+    /^관리자 \((.*)\)$/,
+    'Managers ($1)|Manajer ($1)|ผู้จัดการ ($1)|អ្នកគ្រប់គ្រង ($1)|කළමනාකරුවන් ($1)',
+  ],
 ]
