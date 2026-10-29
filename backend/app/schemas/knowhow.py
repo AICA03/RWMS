@@ -40,3 +40,7 @@ class KnowhowOut(BaseModel):
     conditions: dict | None
     defect_codes: list[str] | None
     created_at: dt.datetime
+    # 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절). source_lang 은 작성자 계정 언어, translations 는
+    # 그 언어를 뺀 지원 언어 → {title, content, situation, judgment, caution, other}. 번역 못 한 칸은 없다
+    source_lang: str
+    translations: dict[str, dict[str, str]]

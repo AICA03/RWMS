@@ -225,6 +225,15 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 `""`. 키가 없으면 전부 `""` 이고 공지는 그대로 올라간다 — 화면은 번역이 있으면 번역문을 크게·원문을
 작게, 없으면 원문만 보인다. 읽음 처리는 서버에 없다(브라우저만).
 
+### 현장 지식 번역 — `/api/knowhow` 응답 `source_lang`·`translations` (10-29 · API_REQUESTS.md 12절)
+
+공지와 같은 방식이다. 등록·수정 때 제목·본문과 `conditions` 의 `situation`·`judgment`·`caution`·
+`other` 를 **작성자 계정 언어**(`source_lang`, 서버가 정한다)에서 나머지 5개 언어로 번역해
+`translations: {<lang>: {title?, content?, situation?, judgment?, caution?, other?}}` 로 돌려준다.
+`source`·`material`·`thickness`·`current`·`voltage`·`gas`·`result`·`photos` 는 번역하지 않는다.
+실패한 칸·키 없음은 **키를 넣지 않는다**(화면이 원문을 보인다). 관리자가 남의 글을 고쳐도 원문 언어는
+작성자 계정 언어 그대로다. 글 1건당 최대 5×6 = 30번 호출(동시 10개)이라 저장이 몇 초 걸릴 수 있다.
+
 관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
 /api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
 
@@ -456,6 +465,10 @@ ALTER TABLE action_record ADD COLUMN IF NOT EXISTS source_language VARCHAR(5);
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';
 UPDATE app_user SET allowed_languages = array_append(allowed_languages, language)
   WHERE NOT (language = ANY(allowed_languages));
+
+-- 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절, 설계서 v1.11) — 원문 언어, 언어별 번역. 옛 글은 'ko'·{} 로 원문만 보인다
+ALTER TABLE knowhow ADD COLUMN IF NOT EXISTS source_language VARCHAR(5) NOT NULL DEFAULT 'ko';
+ALTER TABLE knowhow ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id

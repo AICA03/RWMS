@@ -413,6 +413,15 @@ class Knowhow(Base):
     # 벡터 인덱스는 만들지 않는다. 수백 건이면 정확 탐색이 더 빠르다.
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
     created_at: Mapped[dt.datetime] = _now()
+    # 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절, 공지와 같은 방식). 원문 언어는 작성자 계정 언어.
+    # translations 는 언어 코드 → {title, content, situation, judgment, caution, other} — 저장 때
+    # 외부 번역 API 로 만들고 실패한 칸은 넣지 않는다 (화면이 원문을 보인다). 옛 글은 'ko'·{}
+    source_language: Mapped[str] = mapped_column(
+        String(5), nullable=False, default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE
+    )
+    translations: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default="{}"
+    )
 
 
 class Report(Base):
