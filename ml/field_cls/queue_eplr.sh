@@ -4,9 +4,10 @@
 #   기준선(queue_v2345_base.sh, 마커 DONE_v2345_baseline)과 다른 것은 --epochs 60 과 --save_period 5
 #   (체크포인트 저장 주기, 학습 자체에는 영향 없음) 뿐이다.
 #   (setsid nohup bash /data/field_cls/queue_eplr.sh > /data/field_cls/queue_eplr.log 2>&1 < /dev/null &)
-# 참고(사실 기록): ultralytics optimizer=auto 는 총 반복 수가 10,000 을 넘으면 AdamW 대신 MuSGD(lr 0.01)
-#   를 고른다. v2345(에폭당 217회)·60에폭은 13,020회라 auto 가 MuSGD 를 고르게 된다. 이것은 ultralytics 의
-#   기본 동작이며 그대로 둔다(팀장 결정 10/29).
+# 참고(사실 기록, 10/29 13:40 정정): ultralytics optimizer=auto 는 iterations > 10,000 이면 AdamW 대신 MuSGD 를
+#   고르는데, iterations = ceil(학습 장수 / max(batch, nbs=64)) × epochs 다(engine/trainer.py 304행 실측).
+#   v2345 3,464장·batch 16 → 에폭당 55회 → 60에폭 = 3,300 < 10,000 이라 이 런도 기준선과 같은
+#   AdamW(lr 0.000833) 로 돈다. (앞서 "217회×60 = 13,020 → MuSGD" 로 적은 것은 nbs 를 빼먹은 오산이었다.)
 # 재시작 안전: 완료 런(metrics.json)은 skip. 런 폴더를 지우지 않는다.
 set -u
 cd /data/field_cls

@@ -65,8 +65,10 @@ def main():
                     help="직사각 입력 (예: --rect 1067 800). imgsz 는 명목값으로만 기록된다")
     ap.add_argument("--out", required=True, help="결과 폴더 (project/name 으로 분해)")
     # 에폭×학습률 실험용(10/29). 미지정이면 ultralytics 기본(optimizer=auto)과 완전히 같다.
-    # 주의: auto 는 총 반복 수(에폭×배치 수)가 10,000 을 넘으면 AdamW→MuSGD(lr 0.01) 로 바뀐다
-    #       (v2345 는 에폭당 217회라 47에폭부터). 에폭을 늘릴 때는 --optimizer AdamW --lr0 로 고정한다.
+    # 주의: auto 는 iterations = ceil(학습 장수 / max(batch, nbs=64)) × epochs 가 10,000 을 넘으면
+    #       AdamW→MuSGD(lr 0.01) 로 바뀐다(trainer.py 304행). v2345 3,464장·batch 16 은 에폭당 55회라
+    #       182에폭부터다 — 60에폭은 AdamW 그대로. (10/29 13:40 정정: "217회·47에폭부터"는 nbs 를 빼먹은 오산)
+    #       팀장 지시(10/29): 하이퍼파라미터는 기본값 그대로, 아래 인자는 쓰지 않고 필요 시 제안만 한다.
     ap.add_argument("--optimizer", default=None, help="예: AdamW · SGD (미지정=auto)")
     ap.add_argument("--lr0", type=float, default=None, help="초기 학습률 (auto 일 때는 무시됨)")
     # auto 의 AdamW 는 betas=(0.9, 0.999)·warmup_bias_lr=0 인데 명시 AdamW 기본은 momentum 0.937·warmup_bias_lr 0.1 이다.
