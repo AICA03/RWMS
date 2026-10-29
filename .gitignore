@@ -155,3 +155,8 @@ work/draw_seed_boxes.py
 work/audio_noise_robust.py
 work/*.json
 work/*_log.txt
+
+# 개인 작업 폴더 (저장소에 올리지 않음, 10-29)
+.interface-design/
+.playwright-cli/
+work/
