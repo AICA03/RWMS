@@ -1,0 +1,62 @@
+"""현장 사진 샘플(10-30 "현장 사진 추가") — 경로 해석 · 스트림 풀 · 적재 행 만들기. DB 없이 본다."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+from app import config
+from app.services.stream import pool_for_chain
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import load_field  # noqa: E402
+
+
+def test_media_file_routes_field_prefix_to_field_root(monkeypatch, tmp_path):
+    intel, field = tmp_path / "intel", tmp_path / "field"
+    monkeypatch.setattr(config, "WELD_DATA_ROOT", str(intel))
+    monkeypatch.setattr(config, "FIELD_DATA_ROOT", str(field))
+    root, path = config.media_file("batch/s1/images/0.jpg")
+    assert root == intel.resolve() and path == (intel / "batch/s1/images/0.jpg").resolve()
+    root, path = config.media_file("field/val/images/dh5_0001.jpg")
+    assert root == field.resolve() and path == (field / "val/images/dh5_0001.jpg").resolve()
+    monkeypatch.setattr(config, "FIELD_DATA_ROOT", None)
+    assert config.media_file("field/val/images/dh5_0001.jpg") is None
+    assert config.media_file("batch/s1/images/0.jpg") is not None
+
+
+def test_pool_for_chain_separates_field_and_intel_samples():
+    ids = ["13_good_weld_butt/12-31-22-0018-00", "field/dh5_0001", "7_spatter/x", "field/gx5_0003"]
+    assert pool_for_chain(ids, "field") == ["field/dh5_0001", "field/gx5_0003"]
+    assert pool_for_chain(ids, "intel") == ["13_good_weld_butt/12-31-22-0018-00", "7_spatter/x"]
+
+
+def test_rows_from_manifest_maps_labels_and_paths(tmp_path):
+    m = tmp_path / "val_manifest.csv"
+    m.write_text(
+        "﻿file,split,source,package,id,orig_file,part_no,label,label2,memo,crop_used,crop\n"
+        'dh5_0001.jpg,val,dh5,pkg,1,IMG_1.JPG,iphone5-1,정상,,,1,"[0.3,0.2,0.4,0.4]"\n'
+        'dh5_0002.jpg,val,dh5,pkg,2,IMG_2.JPG,iphone5-1,작업 누락,기공,,1,"[0.3,0.2,0.4,0.4]"\n'
+        'gx5_0003.jpg,val,gx5,pkg,3,IMG_3.JPG,,편용접,,,1,"[0.3,0.2,0.4,0.4]"\n',
+        encoding="utf-8",
+    )
+    rows = load_field.rows_from_manifest(m, "val")
+    assert [r["sample_id"] for r in rows] == ["field/dh5_0001", "field/dh5_0002", "field/gx5_0003"]
+    assert [r["category"] for r in rows] == ["Good", "Missing_Weld", "Off_Weld"]
+    assert rows[0]["image_paths"] == ["field/val/images/dh5_0001.jpg"]
+    assert rows[0]["batch_id"] == rows[1]["batch_id"] == "iphone5-1", "부품이 분할 단위 (BR-02)"
+    assert rows[2]["batch_id"] == "field/gx5_0003", "부품 번호가 없으면 낱장이 한 단위"
+    assert all(r["split"] == "VAL" for r in rows)
+
+
+def test_rows_from_manifest_refuses_test_split_and_unknown_label(tmp_path):
+    m = tmp_path / "test_manifest.csv"
+    m.write_text("file,part_no,label\na.jpg,p1,정상\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        load_field.rows_from_manifest(m, "test")
+    m2 = tmp_path / "val_manifest.csv"
+    m2.write_text("file,part_no,label\na.jpg,p1,스패터\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        load_field.rows_from_manifest(m2, "val")

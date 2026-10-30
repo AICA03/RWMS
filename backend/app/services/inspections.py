@@ -12,7 +12,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.config import WELD_DATA_ROOT
+from app.config import media_file
 from app.db.models import Inspection, InspectionDefect, Task, WeldSample
 from app.services.ml_bridge import classify_image
 
@@ -34,9 +34,11 @@ def judge_sample(
         image_no = 0 if paths else None
     elif not 0 <= image_no < len(paths):
         raise ValueError(f"사진 순번 {image_no} 은 범위 밖입니다 (0~{len(paths) - 1})")
-    # weld_sample.image_paths 는 WELD_DATA_ROOT 기준 상대경로다 (scripts/load_intel.py)
-    root = Path(WELD_DATA_ROOT) if WELD_DATA_ROOT else Path(".")
-    image_path = root / paths[image_no] if image_no is not None else None
+    # weld_sample.image_paths 는 WELD_DATA_ROOT(Intel) 또는 FIELD_DATA_ROOT(`field/…`) 기준 상대경로다
+    image_path: Path | None = None
+    if image_no is not None:
+        found = media_file(paths[image_no])
+        image_path = found[1] if found else Path(paths[image_no])
     result = classify_image(image_path, category_hint=sample.category)
 
     inspection = Inspection(

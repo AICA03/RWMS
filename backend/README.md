@@ -59,7 +59,9 @@ python -m pytest tests -q            # API 테스트
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `MODEL_WEIGHTS` | 없음 = 더미 | `.pt` 경로. 저장소에 넣지 않는다 |
-| `MODEL_IMGSZ` | `224x480` | 높이x너비. 학습과 같아야 한다 |
+| `MODEL_CHAIN` | `intel` | 모델 계열 = 입력 체인. `intel`(Intel 11클래스) 또는 `field`(현장 8클래스, 아래 절). 스트림이 흘리는 샘플 풀도 이 값으로 고른다 |
+| `MODEL_IMGSZ` | `224x480` | `intel` 입력 높이x너비. 학습과 같아야 한다 |
+| `BBOX_WEIGHTS` | 없음 | `field` 전용. 비드 바운딩 박스 검출 가중치. 없으면 사진을 이미 4:3 크롭본으로 본다 |
 | `MODEL_DEVICE` | `cpu` | `cuda` 가능 |
 | `DISPLAY_THRESHOLD` | `0.80` | 표시 임계값. 팀 미확정 (30차 스윕 참고) |
 
@@ -88,6 +90,55 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
   기준선과 동률 · 미검·과검은 v26l 보다 나쁘다. 32차(시드 3개, 09-29 21시경 종료) 결과로 채택·기각이
   정해지며, 발표 자료에 "0.9502 로 목표 달성" 이라고 쓰지 않는다. 되돌리려면 `MODEL_WEIGHTS` 를
   `adopted_v26l_0928/img_cls_v26l_0928_f4.pt` 로.
+
+### 현장 분류 모델 + 현장 사진 (2026-10-30 팀 결정)
+
+10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
+yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립트·README·해시는 `ml/field_cls/release/demo_1030/`)로
+확정했고, 같은 날 팀이 세 가지를 정했다.
+
+| # | 물음 | 결정 | 백엔드 |
+|---|---|---|---|
+| 1 | 시연 판정 대상 사진 | **현장 사진 추가** (Intel 샘플은 그대로 둔다) | `weld_sample` 에 `field/…` 샘플을 더 넣는다 — `scripts/load_field.py` · `FIELD_DATA_ROOT` |
+| 2 | 현장 모델에만 있는 `missing`·`offweld` | **코드 2개 추가** | `C10` Missing_Weld 작업 누락 · `C11` Off_Weld 편용접 (설계서 v1.12 4장). 아래 SQL 로 CHECK 갱신 |
+| 3 | argmax vs 임계값 | **일단 보류** | 기존 규칙 유지 — 라벨별 임계값 `DISPLAY_THRESHOLD`(0.80) 이상이면 DEFECT. 결함 점수는 1−P(good) |
+
+**입력 체인이 `.pt` 에 남지 않는다** — 대호 README 대로 "EXIF 회전 → (바운딩 박스 ×1.047 폭 · 4:3 크롭) →
+800×800 BILINEAR 왜곡 리사이즈 → `predict(imgsz=800)`" 을 `ml_bridge.FieldClassifier` 가 그대로 한다
+(`derive_crop_n`·`crop_image`·`stretch_square`·`select_bead_box` 는 `infer_field_demo.py` 와 같은 코드·상수).
+정사각이 아닌 이미지를 바로 `predict` 에 넣으면 CenterCrop 이 걸려 다른 모델이 된다. 같은 사진·같은 가중치로
+`infer_field_demo.classify` 와 `FieldClassifier.predict` 의 확률이 일치함을 확인했다 (10-30, 아래 검증).
+
+클래스 → 코드 (`judgement.CLASS_ALIASES`): `porosity`→C01 · `overlap`→C04 · `overconvex`→C05 · `burnthrough`→C08 ·
+`crack`→C09 · `missing`→**C10** · `offweld`→**C11** · `good`→정상. Intel 모델은 C10·C11 자리에 0 을 둔다.
+**옛 코드표(09-28 이전)의 C10=크레이터 균열과 다른 코드다.**
+
+연결 순서 (서버 PC):
+
+```bash
+# 1) 가중치 — 노션 10/30 field_cls_demo_1030.zip 을 저장소 루트 model/field_cls_demo_1030/ 에 풀고 SHA256SUMS 를 맞춘다
+#    (선택) 바운딩 박스 모델 bbox_v4_s480_e30_seed2026_1030.zip 도 같은 식으로. 둘 다 깃·공개 URL 금지 (BR-01)
+# 2) 현장 사진 — dataset_v5(라벨러 크롭 4:3) 묶음을 FIELD_DATA_ROOT 에 둔다. <root>/val/images/*.jpg + <root>/val_manifest.csv
+# 3) .env
+#    MODEL_WEIGHTS=C:/절대경로/Final_project/model/field_cls_demo_1030/field_cls_v2345_11n_800str_s2026_1030.pt
+#    MODEL_CHAIN=field
+#    FIELD_DATA_ROOT=C:/절대경로/dataset_v5
+#    BBOX_WEIGHTS=            # 크롭본을 쓰면 비운다. 원본 사진을 흘리면 바운딩 박스 가중치 경로
+# 4) DB — 아래 "기존 DB 따라잡기" 의 10-30 SQL (CHECK 11종)
+# 5) 적재 (Intel 을 먼저 넣은 뒤) — val 분할만. test 는 봉인이라 스크립트가 거부한다
+python scripts/load_field.py --root "$FIELD_DATA_ROOT"
+# 6) 서버를 다시 띄운다 (.env 는 시작할 때만 읽는다)
+```
+
+- `MODEL_CHAIN=field` 면 스트림(「시연 ▾」시작)은 **현장 샘플만**, `intel` 이면 Intel 샘플만 흘린다 — 현장 모델에 Intel 사진을
+  넣지 않기 위해서다. `POST /api/inspections` 는 받은 `sample_id` 를 그대로 판정한다.
+- 바운딩 박스를 못 찾은 사진은 HOLD 로 흘리고 `stub_note` 에 "바운딩 박스 무검출" 을 적는다 (사람이 박스를 그려야 하는 사진).
+- 현장 샘플의 `category` 는 매니페스트 한글 라벨을 표기명으로 옮긴 값이라 `MODEL_STUB=category` 더미와 스트림 "3건에 1건 정상" 끼우기가 그대로 된다.
+- 검증(10-30, 로컬): `pytest tests` 전부 통과 · `ruff` 통과 · 같은 사진 6장을 `infer_field_demo.classify` 와
+  `FieldClassifier.predict` 로 돌려 확률 차이 0 (가중치는 로컬 분류 모델로 대조 — 시연 가중치 zip 은 서버 PC 에서 받는다).
+- **프론트에 필요한 것**: 결함 코드 → 한글 표가 `C01~C09` 까지라 `C10` 작업 누락 · `C11` 편용접 을 추가해야 한다
+  (`api-bridge.ts`·`result-model.ts`·`DashboardPage.tsx`·`WorkerDashboardPage.tsx`·`runtime.js` DCODE). 「정상 1건 · 결함 1건 도착」의
+  샘플 목록(`DEMO_OK`·`DEMO_NG`)은 Intel 샘플 ID 라 현장 모델로 찍으려면 `field/…` ID 로 바꿔야 한다.
 
 ## 시연용 UI — 프로토타입을 백엔드에 붙여서 (2026-09-29)
 
@@ -426,10 +477,12 @@ ALTER TABLE action_record ADD CONSTRAINT ck_action_result_status
 
 -- 09-28 · 변형(Warping) 제거, 결함 코드 C01~C09 (설계서 v1.4)
 --   옛 C09=Warping 행은 지우고, 옛 C10=Crater_Cracks 는 C09 로 당긴다.
---   C10 이 남아 있을 때만 실행된다 — 이미 당긴 DB 에서 다시 돌려도 크레이터 균열이 지워지지 않는다
+--   C10 이 남아 있을 때만 실행된다 — 이미 당긴 DB 에서 다시 돌려도 크레이터 균열이 지워지지 않는다.
+--   10-30 부터 C10 은 작업 누락(아래 10-30 SQL)이라, 새 코드(C11)가 한 행이라도 있으면 이 블록은 건너뛴다
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C10') THEN
+  IF EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C10')
+     AND NOT EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C11') THEN
     DELETE FROM inspection_defect WHERE defect_code = 'C09';
     UPDATE inspection_defect SET defect_code = 'C09' WHERE defect_code = 'C10';
     UPDATE knowhow SET defect_codes = array_replace(array_remove(defect_codes, 'C09'), 'C10', 'C09');
@@ -475,6 +528,11 @@ UPDATE app_user SET login_id = CASE login_id
   WHEN 'W0001' THEN '20240001' WHEN 'W0002' THEN '20240002' WHEN 'W0003' THEN '20240003'
   WHEN 'W0004' THEN '20240004' WHEN 'M0001' THEN '20150031' ELSE login_id END
   WHERE login_id IN ('W0001','W0002','W0003','W0004','M0001');
+
+-- 10-30 · 결함 코드 C10 작업 누락 · C11 편용접 (설계서 v1.12, 현장 모델 클래스). 옛 C10(크레이터 균열)과 다른 코드다
+ALTER TABLE inspection_defect DROP CONSTRAINT IF EXISTS ck_inspection_defect_code;
+ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
+  CHECK (defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11'));
 ```
 
 ```bash

@@ -76,7 +76,8 @@ def test_list_filters_status_defect_period_and_total_header(people):
     r = m.get(f"/api/inspections?date_from={TODAY}&date_to={TODAY}&limit=200")
     assert all(i["inspected_at"][:10] >= "2026" for i in r.json())
     assert m.get("/api/inspections?status=BOGUS").status_code == 422
-    assert m.get("/api/inspections?defect_code=C10").status_code == 422
+    assert m.get("/api/inspections?defect_code=C11").status_code == 200
+    assert m.get("/api/inspections?defect_code=C12").status_code == 422
 
 
 def test_list_process_filter_respects_scope(people):

@@ -130,7 +130,7 @@ def list_inspections(
     date_from: dt.date | None = None,
     date_to: dt.date | None = None,
     status_: Annotated[str | None, Query(alias="status", pattern="^(NORMAL|DEFECT|HOLD)$")] = None,
-    defect_code: Annotated[str | None, Query(pattern="^C0[1-9]$")] = None,
+    defect_code: Annotated[str | None, Query(pattern="^C(0[1-9]|1[01])$")] = None,
     process_id: int | None = None,
 ) -> list[InspectionOut]:
     """목록 (FR-14). 기간·상태·결함 유형·공정으로 거르고 페이지로 자른다.

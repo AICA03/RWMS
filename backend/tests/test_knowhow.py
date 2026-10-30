@@ -47,7 +47,7 @@ def test_author_edits_own_knowhow(people):
     assert r.json()["author_id"] == people["ids"]["worker"]
     assert (
         w.patch(
-            f"/api/knowhow/{k['knowhow_id']}", json={**BODY, "defect_codes": ["C10"]}
+            f"/api/knowhow/{k['knowhow_id']}", json={**BODY, "defect_codes": ["C12"]}
         ).status_code
         == 422
     )

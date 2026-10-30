@@ -23,7 +23,7 @@ class KnowhowCreate(BaseModel):
         # 배열이라 DB CHECK 가 없다. 코드표(설계서 4장) 밖의 값은 여기서 막는다
         bad = [c for c in codes or [] if c not in DEFECT_NAMES]
         if bad:
-            raise ValueError(f"결함 코드는 C01~C09 만 가능합니다: {bad}")
+            raise ValueError(f"결함 코드는 C01~C11 만 가능합니다: {bad}")
         return codes
 
 

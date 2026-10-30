@@ -117,22 +117,23 @@ def test_call_complete_requires_manager_and_seen_first(people):
 
 def test_knowhow_rejects_unknown_defect_code(people):
     w = _client(people, "worker")
-    assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C10"]}).status_code == 422
-    assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C09"]}).status_code == 201
+    # C10·C11 은 10-30 부터 코드표에 있다 — 표 밖은 C12
+    assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C12"]}).status_code == 422
+    assert w.post("/api/knowhow", json={"content": "x", "defect_codes": ["C11"]}).status_code == 201
 
 
 def test_sample_image_is_served_as_jpeg(people, monkeypatch):
     """FR-04 근거 사진 — 로그인한 사람에게 파일 그대로. 없는 순번은 404, 쿠키 없으면 401."""
     from pathlib import Path
 
-    from app.api import samples as samples_api
+    from app import config
 
     root = (
         Path(__file__).resolve().parents[2] / "intel_weld_full/raid/intel_robotic_welding_dataset"
     )
     if not root.is_dir():
         pytest.skip("Intel 원본 폴더가 없다")
-    monkeypatch.setattr(samples_api, "WELD_DATA_ROOT", str(root))
+    monkeypatch.setattr(config, "WELD_DATA_ROOT", str(root))
 
     w = _client(people, "worker")
     insp = _make_inspection(people, w)

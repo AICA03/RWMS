@@ -1,6 +1,6 @@
 """판정 규칙 — 모델·DB 없이 숫자만으로 확인한다.
 
-softmax 11클래스 → 라벨 9개 · 복합 펼치기 · 5장 평균 · 임계값 · 결측 HOLD.
+softmax 11클래스 → 라벨 11개 · 복합 펼치기 · 임계값 · 결측 HOLD · 현장 모델 8클래스 이름 매핑(C10·C11).
 """
 
 from __future__ import annotations
@@ -41,10 +41,40 @@ def _probs(**by_name: float) -> list[float]:
     return row
 
 
-def test_labels_cover_all_nine_codes_in_order():
+def test_labels_cover_all_eleven_codes_in_order():
     s = scores_from_softmax(NAMES, _probs(Good=1.0))
     assert list(s.labels) == list(DEFECT_CODES)
-    assert list(DEFECT_CODES.values()) == [f"C{i:02d}" for i in range(1, 10)]
+    assert list(DEFECT_CODES.values()) == [f"C{i:02d}" for i in range(1, 12)]
+    assert DEFECT_CODES["Missing_Weld"] == "C10" and DEFECT_CODES["Off_Weld"] == "C11"
+
+
+# 현장 분류 모델(10-30 시연 모델)의 내장 클래스 순서 — ml/field_cls/release/demo_1030/README.md
+FIELD_NAMES = {
+    0: "burnthrough",
+    1: "crack",
+    2: "good",
+    3: "missing",
+    4: "offweld",
+    5: "overconvex",
+    6: "overlap",
+    7: "porosity",
+}
+
+
+def test_field_model_names_map_to_codes_including_c10_c11():
+    probs = [0.0] * 8
+    probs[3], probs[4], probs[1], probs[2] = 0.5, 0.3, 0.1, 0.1
+    s = scores_from_softmax(FIELD_NAMES, probs)
+    assert s.labels["Missing_Weld"] == pytest.approx(0.5)
+    assert s.labels["Off_Weld"] == pytest.approx(0.3)
+    assert s.labels["Crater_Cracks"] == pytest.approx(0.1)
+    assert s.anomaly == pytest.approx(0.9), "결함 점수 = 1 − P(good)"
+    # Intel 에만 있는 라벨은 0 — 모델에 없는 자리
+    assert s.labels["Spatter"] == 0.0 and s.labels["Undercut"] == 0.0
+    j = decide(scores_from_softmax(FIELD_NAMES, [0, 0, 0.1, 0.9, 0, 0, 0, 0]), threshold=0.80)
+    assert j.status == "DEFECT"
+    assert [d.defect_code for d in j.defects if d.is_over_threshold] == ["C10"]
+    assert len(j.defects) == 11
 
 
 def test_composite_probability_is_added_to_both_labels():
@@ -70,7 +100,7 @@ def test_defect_when_any_label_reaches_threshold():
     assert j.status == "DEFECT"
     over = [d for d in j.defects if d.is_over_threshold]
     assert [d.defect_code for d in over] == ["C03"]
-    assert len(j.defects) == 9, "임계값 미만도 전부 저장한다 (설계서 3.3)"
+    assert len(j.defects) == 11, "임계값 미만도 전부 저장한다 (설계서 3.3)"
 
 
 def test_normal_when_all_labels_below_threshold():

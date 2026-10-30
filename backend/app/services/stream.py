@@ -9,6 +9,8 @@
   그대로 흘리면 결함만 이어져 시연이 단조롭다. 이 비율은 시연용이지 현장 비율이 아니다.
 - 공정은 시드 고정 무작위다. 라운드로빈(6)과 정상 간격(3)이 맞물리면 정상이 A3·B3에만
   떨어져 다른 공정 담당자는 정상을 한 번도 못 본다 (2026-09-29에 실제로 겪음).
+- 샘플 풀은 모델 계열을 따른다 (10-30 "현장 사진 추가"): `MODEL_CHAIN=field` 면 현장 샘플(`field/…`)만,
+  아니면 Intel 샘플만 흘린다. 현장 모델에 Intel 사진을, Intel 모델에 현장 사진을 넣지 않기 위해서다.
 - 입력 소스 어댑터(FR-12)는 MVP 이후다 (노션 9/17 Q5). 실카메라로 바꿀 때 이 파일을 어댑터로 교체한다.
 """
 
@@ -22,8 +24,10 @@ from typing import TypeVar
 
 from sqlalchemy import select
 
+from app.config import is_field_sample
 from app.db.models import Process, WeldSample
 from app.db.session import SessionLocal
+from app.services import ml_bridge
 from app.services.inspections import judge_sample
 
 K = TypeVar("K")
@@ -43,6 +47,12 @@ class StreamStatus:
     error: str | None = None
     process_ids: list[int] = field(default_factory=list)  # 비면 전 공정
     created_ids: list[int] = field(default_factory=list, repr=False)
+
+
+def pool_for_chain(sample_ids: list[str], chain: str) -> list[str]:
+    """모델 계열에 맞는 샘플만. `field` 면 현장 샘플, 그 밖(intel)이면 Intel 샘플."""
+    want_field = chain == "field"
+    return [sid for sid in sample_ids if is_field_sample(sid) == want_field]
 
 
 def demo_order(rows: list[tuple[K, str | None]]) -> list[K]:
@@ -114,8 +124,13 @@ class StreamRunner:
                 procs = list(db.scalars(select(Process.process_id).order_by(Process.process_id)))
             if self.status.process_ids:
                 procs = [p for p in procs if p in self.status.process_ids]
+            keep = set(pool_for_chain([sid for sid, _, _ in rows], ml_bridge.MODEL_CHAIN))
+            rows = [r for r in rows if r[0] in keep]
             if not rows or not procs:
-                raise RuntimeError("샘플이나 공정이 없다. seed.py · load_intel.py 를 먼저 돌린다")
+                raise RuntimeError(
+                    "샘플이나 공정이 없다. seed.py 와 load_intel.py(또는 MODEL_CHAIN=field 면 "
+                    "load_field.py) 를 먼저 돌린다"
+                )
             # 샘플 하나의 사진 5장이 각각 한 건이다. 사진이 없는 샘플은 흘리지 않는다
             units = demo_order(
                 [((sid, n), cat) for sid, cat, paths in rows for n in range(len(paths or []))]
