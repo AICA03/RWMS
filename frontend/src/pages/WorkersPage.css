@@ -52,3 +52,118 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* 10-26 스크롤 인터랙션 2: 근무자 표 머리글 sticky (넓은 화면에서는 가로 스크롤 래퍼를 풀어 페이지 기준으로 붙게) */
+.v82-app #ovWorkers .wm-table-wrap {
+  overflow: visible;
+}
+@media (max-width: 1200px) {
+  .v82-app #ovWorkers .wm-table-wrap {
+    overflow: auto;
+  }
+}
+.v82-app #ovWorkers .wm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* 계정 표 열 배치: 화면 언어 열이 남는 폭을 다 먹어 상세 버튼이 멀리 떨어지지 않게 폭을 나누고, 버튼 열은 가운데 정렬 */
+.v82-app #ovWorkers .wm-table th:nth-child(1) {
+  width: 13.5%;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(2) {
+  width: 14.5%;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(3) {
+  width: 11.5%;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(4) {
+  width: 14%;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(5) {
+  width: 16%;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(6) {
+  width: 19%;
+}
+/* 미처리 TASK 는 가운데 정렬은 두고 오른쪽 여백만 늘려 왼쪽(담당 열 쪽)으로 살짝 붙임 */
+.v82-app #ovWorkers .wm-table th:nth-child(5),
+.v82-app #ovWorkers .wm-table td:nth-child(5) {
+  padding-right: 82px;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(5),
+.v82-app #ovWorkers .wm-table td:nth-child(5),
+.v82-app #ovWorkers .wm-table th:nth-child(7),
+.v82-app #ovWorkers .wm-table td:nth-child(7) {
+  text-align: center;
+}
+
+/* 화면 언어: 예전 설정 화면 작업자 언어 탭의 칩 모양(현지어 + 작은 영어 이름)을 상세 패널로 옮김 */
+.v82-app #ovWorkers .wm-lang-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v82-app #ovWorkers .wm-lang-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.v82-app #ovWorkers .wm-lang-chip small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.v82-app #ovWorkers .wm-lang-now {
+  margin: 10px 0 12px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+/* 좁은 상세 패널에서 라벨이 세로로 꺾이지 않게 라벨을 선택 상자 위 한 줄로 */
+.v82-app #ovWorkers .wm-lang-def {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.v82-app #ovWorkers .wm-lang .wm-actions {
+  margin-top: 12px;
+}
+
+/* 10-28 계정 표 크기: 제목 20px, 머리글 15px·띠 조금 높게, 행은 한 줄로 61px 안팎 */
+.v82-app #ovWorkers.wm-page h3 {
+  font-size: 20px;
+}
+.v82-app #ovWorkers .wm-table th {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  font-size: 15px;
+}
+.v82-app #ovWorkers .wm-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+/* 이름·역할은 안 꺾이게 — 좁은 창·긴 언어(si/km)에서 글자 단위로 세로로 쪼개짐. 넘치면 표 래퍼가 가로 스크롤 */
+.v82-app #ovWorkers .wm-table td:nth-child(2),
+.v82-app #ovWorkers .wm-table td:nth-child(3) {
+  white-space: nowrap;
+}
+/* 사번·이름·역할 머리글은 아래 값 글자 가운데 위에 오게 살짝 안쪽으로 */
+.v82-app #ovWorkers .wm-table th:nth-child(1) {
+  padding-left: 34px;
+}
+.v82-app #ovWorkers .wm-table th:nth-child(2) {
+  padding-left: 24px;
+}
+/* 역할 머리글은 가운데가 아래 '작업자' 글자 가운데에 오게 */
+.v82-app #ovWorkers .wm-table th:nth-child(3) {
+  padding-left: 21px;
+}

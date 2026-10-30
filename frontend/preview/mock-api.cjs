@@ -133,9 +133,14 @@ for (const r of fixture.records) {
       probability: v / 100,
       is_over_threshold: v >= fixture.cut,
     })),
-    image_urls: [`/api/mock-images/${id}.svg`],
+    image_urls: [`/api/mock-images/${id}-1.svg`],
     stub_note: null,
   })
+  inspections[inspections.length - 1].beads = makeBeads(
+    id,
+    inspections[inspections.length - 1].status,
+    inspections[inspections.length - 1].defects,
+  )
   if (r.model !== 'ok') {
     const acked = !!(r.memo || r.confirmed)
     tasks.push({
@@ -178,6 +183,103 @@ for (const r of fixture.records) {
     })
 }
 inspections.sort((a, b) => (a.inspected_at < b.inspected_at ? 1 : -1))
+// 시연 조작: 단건 도착·스트림 (FR-05 더미). 샘플 이름으로 정상/결함을 정한다
+const stream = {
+  running: false,
+  interval_sec: 5,
+  limit: null,
+  judged: 0,
+  last_inspection_id: null,
+  started_at: null,
+  stopped_at: null,
+  error: null,
+  timer: null,
+  pids: null,
+}
+const DEMO_DEFECT = [
+  ['spatter', 'C02'],
+  ['porosity', 'C01'],
+  ['undercut', 'C03'],
+  ['overlap', 'C04'],
+  ['burn_through', 'C08'],
+  ['crater', 'C09'],
+  ['lack_of_fusion', 'C07'],
+]
+let nextInspection = 0
+function demoInspection(sample_id, process_id, image_no) {
+  if (!nextInspection)
+    nextInspection = Math.max(0, ...inspections.map((x) => x.inspection_id)) + 1
+  const id = nextInspection++
+  const good = /good/.test(sample_id)
+  const code = good
+    ? null
+    : (DEMO_DEFECT.find(([k]) => sample_id.includes(k)) || [null, 'C02'])[1]
+  const now = new Date().toISOString()
+  const defects = Object.keys(ENAME).map((c) => {
+    const pr = c === code ? 0.9 : good ? 0.05 : 0.12
+    return {
+      defect_code: c,
+      name: ENAME[c],
+      probability: pr,
+      is_over_threshold: pr >= fixture.cut / 100,
+    }
+  })
+  const x = {
+    inspection_id: id,
+    sample_id,
+    process_id,
+    status: good ? 'NORMAL' : 'DEFECT',
+    threshold: fixture.cut / 100,
+    is_conflict: false,
+    inspected_at: now,
+    image_no: image_no ?? 0,
+    image_score: good ? 0.1 : 0.9,
+    image_missing: false,
+    audio_score: null,
+    audio_missing: true,
+    sensor_score: null,
+    sensor_missing: true,
+    severity_grade: null,
+    severity_note: null,
+    defects,
+    image_urls: [`/api/mock-images/${id}-1.svg`],
+    stub_note: null,
+  }
+  x.beads = makeBeads(id, x.status, defects)
+  inspections.unshift(x)
+  if (!good)
+    tasks.push({
+      task_id: nextTask++,
+      inspection_id: id,
+      process_id,
+      status: 'NEW',
+      acknowledged_by: null,
+      acknowledged_at: null,
+      ack_source: null,
+      completed_by: null,
+      completed_at: null,
+      created_at: now,
+    })
+  return x
+}
+const streamOut = () => ({
+  running: stream.running,
+  interval_sec: stream.interval_sec,
+  limit: stream.limit,
+  judged: stream.judged,
+  last_inspection_id: stream.last_inspection_id,
+  started_at: stream.started_at,
+  stopped_at: stream.stopped_at,
+  error: stream.error,
+})
+function stopStream() {
+  if (stream.timer) clearInterval(stream.timer)
+  stream.timer = null
+  if (stream.running) {
+    stream.running = false
+    stream.stopped_at = new Date().toISOString()
+  }
+}
 
 // 현장 지식 예시 (reference-v43.html knowledgeSeed 를 KnowhowOut 모양으로)
 const knowhow = [
@@ -257,6 +359,29 @@ const knowhow = [
     created_at: '2026-09-03T06:40:00Z',
   },
 ]
+// 실제 서버는 외부 번역 API 로 채운다(공지와 같은 방식). 모의는 표시 확인용 더미
+const fakeKnowhowTr = (k) => {
+  const c = k.conditions || {}
+  const src = {
+    title: k.title,
+    content: k.content,
+    situation: c.situation,
+    judgment: c.judgment,
+    caution: c.caution,
+    other: c.other,
+  }
+  return Object.fromEntries(
+    ['en', 'id', 'th', 'km', 'si'].map((l) => [
+      l,
+      Object.fromEntries(
+        Object.entries(src)
+          .filter(([, v]) => v)
+          .map(([f, v]) => [f, '[' + l + '] ' + v]),
+      ),
+    ]),
+  )
+}
+for (const k of knowhow) k.translations = fakeKnowhowTr(k)
 const reports = []
 const shifts = []
 const sessions = new Map()
@@ -269,9 +394,38 @@ const withActions = (x) => ({
     .filter((a) => a.inspection_id === x.inspection_id)
     .sort((a, b) => (a.performed_at < b.performed_at ? -1 : 1)),
 })
-function imageSvg(id) {
-  const seed = id % 7
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440"><rect width="800" height="440" fill="#4a4e55"/><rect y="150" width="800" height="140" fill="#6c7079"/><path d="M0 220 ${Array.from({ length: 40 }, (_, i) => `Q${i * 20 + 10} ${190 + ((i + seed) % 3) * 20} ${i * 20 + 20} 220`).join(' ')}" stroke="#9aa0a8" stroke-width="26" fill="none" stroke-linecap="round"/><text x="24" y="40" fill="#d7d9dd" font-size="22" font-family="sans-serif">모의 용접부 이미지 W-${id}</text></svg>`
+function imageSvg(id, bead) {
+  const seed = (id + (bead || 0)) % 7
+  const title = `W-${id}` // 모의 사진 안 글자는 ID 만 (사용자 결정 10-28)
+  // 현장 사진 비율 4:3(4000×3000)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#4a4e55"/><rect y="230" width="800" height="140" fill="#6c7079"/><path d="M0 300 ${Array.from({ length: 40 }, (_, i) => `Q${i * 20 + 10} ${270 + ((i + seed) % 3) * 20} ${i * 20 + 20} 300`).join(' ')}" stroke="#9aa0a8" stroke-width="26" fill="none" stroke-linecap="round"/><text x="24" y="40" fill="#d7d9dd" font-size="22" font-family="sans-serif">${title}</text></svg>`
+}
+// 제품 1건 = 비드 5개 세트 (API_REQUESTS.md 11절). 세트 판정이 DEFECT 면 1~2개 비드가 결함, HOLD 면 1개가 보류, 나머지는 정상
+function makeBeads(id, status, defects) {
+  const n = 5
+  const bad = new Set()
+  if (status === 'DEFECT') {
+    bad.add(id % n)
+    if (id % 2) bad.add((id + 2) % n)
+  } else if (status === 'HOLD') bad.add(id % n)
+  return Array.from({ length: n }, (_, i) => {
+    const isBad = bad.has(i)
+    return {
+      bead_no: i + 1,
+      image_url: `/api/mock-images/${id}-${i + 1}.svg`,
+      status: isBad ? status : 'NORMAL',
+      image_score: isBad ? 0.9 : 0.1,
+      defects: defects.map((d) =>
+        isBad
+          ? d
+          : {
+              ...d,
+              probability: Math.round(d.probability * 30) / 100,
+              is_over_threshold: false,
+            },
+      ),
+    }
+  })
 }
 
 http
@@ -288,7 +442,7 @@ http
       let body = ''
       for await (const chunk of req) {
         body += chunk
-        if (body.length > 8192) throw new Error('too large')
+        if (body.length > 8 * 1024 * 1024) throw new Error('too large') // 현장 지식 사진(data URL 최대 5장)이 들어온다
       }
       return body ? JSON.parse(body) : {}
     }
@@ -471,20 +625,24 @@ http
         )
       }
       if (p === '/api/knowhow' && m === 'POST') {
-        const { title, content, conditions, defect_codes } = await readBody()
+        const { title, content, conditions, defect_codes, author_id } =
+          await readBody()
         if (typeof content !== 'string' || !content.trim())
           return send(422, { detail: 'content' })
+        if (author_id != null && !users.some((u) => u.user_id === author_id))
+          return send(422, { detail: '없는 작성자입니다' })
         if ((defect_codes || []).some((c) => !ENAME[c]))
           return send(422, { detail: '결함 코드는 C01~C09 만 가능합니다' })
         const k = {
           knowhow_id: knowhow.length + 1,
-          author_id: me.user_id,
+          author_id: author_id ?? me.user_id,
           title: title ?? null,
           content,
           conditions: conditions ?? null,
           defect_codes: defect_codes ?? null,
           created_at: new Date().toISOString(),
         }
+        k.translations = fakeKnowhowTr(k)
         knowhow.push(k)
         return send(201, k)
       }
@@ -616,6 +774,7 @@ http
             user_id: u.user_id,
             login_id: u.login_id,
             name: u.name,
+            role: u.role,
           })),
         )
       if (p.startsWith('/api/knowhow/') && (m === 'PATCH' || m === 'DELETE')) {
@@ -628,15 +787,20 @@ http
           res.writeHead(204)
           return res.end()
         }
-        const { title, content, conditions, defect_codes } = await readBody()
+        const { title, content, conditions, defect_codes, author_id } =
+          await readBody()
         if (typeof content !== 'string' || !content.trim())
           return send(422, { detail: 'content' })
+        if (author_id != null && !users.some((u) => u.user_id === author_id))
+          return send(422, { detail: '없는 작성자입니다' })
+        if (author_id != null) k.author_id = author_id
         Object.assign(k, {
           title: title ?? null,
           content,
           conditions: conditions ?? null,
           defect_codes: defect_codes ?? null,
         })
+        k.translations = fakeKnowhowTr(k)
         return send(200, k)
       }
       if (p.startsWith('/api/shifts')) {
@@ -890,6 +1054,66 @@ http
         if (!c.seen_at) c.seen_at = new Date().toISOString()
         return send(200, c)
       }
+      if (p === '/api/inspections' && m === 'POST') {
+        // 시연 단건 도착: 샘플 이름으로 정상/결함을 정해 판정을 하나 만든다 (모델 호출 없음)
+        const { sample_id, process_id, image_no } = await readBody()
+        if (!sample_id || !processes.some((pr) => pr.process_id === process_id))
+          return send(422, { detail: 'sample_id·process_id 를 확인해 주세요' })
+        if (!scope(me, process_id))
+          return send(403, { detail: '담당 공정이 아닙니다' })
+        return send(
+          201,
+          withActions(demoInspection(String(sample_id), process_id, image_no)),
+        )
+      }
+      if (p === '/api/stream/status' && m === 'GET')
+        return send(200, streamOut())
+      if (p === '/api/stream/start' && m === 'POST') {
+        if (stream.running)
+          return send(409, { detail: '이미 스트림이 돌고 있습니다' })
+        const { interval_sec, limit, process_ids } = await readBody()
+        const sec = Number(interval_sec) || 5
+        const ids =
+          Array.isArray(process_ids) && process_ids.length
+            ? process_ids
+            : processes.map((pr) => pr.process_id)
+        if (me.role !== 'MANAGER' && ids.some((id) => !scope(me, id)))
+          return send(403, { detail: '담당 공정이 아닙니다' })
+        Object.assign(stream, {
+          running: true,
+          interval_sec: sec,
+          limit: limit ?? null,
+          judged: 0,
+          started_at: new Date().toISOString(),
+          stopped_at: null,
+          error: null,
+          pids: ids,
+        })
+        let n = 0
+        const samples = [
+          '13_good_weld_butt/12-31-22-0018-00',
+          '7_spatter/12-31-22-0001-09',
+          'porosity_weld_10_10-30-22_plane_plate/10-30-22-0161-03',
+          '13_good_weld_butt/12-31-22-0019-00',
+          '13_undercut_1_03-20-23_BSK46/04-03-23-0001-05',
+        ]
+        stream.timer = setInterval(() => {
+          const x = demoInspection(
+            samples[n % samples.length],
+            ids[n % ids.length],
+            n % 5,
+          )
+          n++
+          stream.judged++
+          stream.last_inspection_id = x.inspection_id
+          if (stream.limit && stream.judged >= stream.limit) stopStream()
+        }, sec * 1000)
+        return send(200, streamOut())
+      }
+      if (p === '/api/stream/stop' && m === 'POST') {
+        stopStream()
+        return send(200, streamOut())
+      }
       if (p === '/api/inspections' && m === 'GET') {
         let list = inspections.filter((x) => scope(me, x.process_id))
         const since = url.searchParams.get('since_id')
@@ -939,13 +1163,13 @@ http
           })
         return send(201, a)
       }
-      const img = /^\/api\/mock-images\/(\d+)\.svg$/.exec(p)
+      const img = /^\/api\/mock-images\/(\d+)(?:-(\d))?\.svg$/.exec(p)
       if (img) {
         res.writeHead(200, {
           'Content-Type': 'image/svg+xml',
           'Cache-Control': 'no-store',
         })
-        return res.end(imageSvg(Number(img[1])))
+        return res.end(imageSvg(Number(img[1]), img[2] ? Number(img[2]) : 0))
       }
       return send(404, { detail: 'Mock only' })
     } catch (e) {

@@ -1,6 +1,7 @@
 // 분석 결과 화면이 쓰는 백엔드 계약. 응답 모양은 backend/app/schemas 와
 // feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
 // actions·completed_* 는 PR #10(2026-10-19) 이후 응답에 있으며, 그 전 서버와도 돌도록 선택 필드로 둔다.
+import type { Language } from '../settings/settings'
 import { ApiError, apiRequest } from './client'
 
 export type DefectOut = {
@@ -17,9 +18,18 @@ export type ActionOut = {
   performed_by: number
   performed_at: string
 }
+/** 비드 1개의 판정 (API_REQUESTS.md 11절, 2026-10-28). 제품 1건 = 비드 5개 세트 */
+export type BeadOut = {
+  bead_no: number
+  image_url: string | null
+  status: 'NORMAL' | 'DEFECT' | 'HOLD'
+  image_score: number | null
+  defects: DefectOut[]
+}
 export type InspectionOut = {
   inspection_id: number
   process_id: number
+  /** 세트 판정 — 비드 하나라도 DEFECT 면 DEFECT, 아니면 하나라도 HOLD 면 HOLD */
   status: 'NORMAL' | 'DEFECT' | 'HOLD'
   threshold: number | null
   inspected_at: string
@@ -28,6 +38,8 @@ export type InspectionOut = {
   stub_note: string | null
   defects: DefectOut[]
   actions?: ActionOut[]
+  /** 비드별 판정. 서버가 아직 안 주면(구 API) 화면은 세트 판정 1건을 비드 1개로 보여 준다 */
+  beads?: BeadOut[]
 }
 export type TaskOut = {
   task_id: number
@@ -173,12 +185,27 @@ export type KnowhowOut = {
   conditions: Record<string, string> | null
   defect_codes: string[] | null
   created_at: string
+  /** 요청 중인 필드 — 작성 언어. 없으면 한국어로 본다 */
+  source_lang?: Language
+  /** 요청 중인 필드 — 언어별 번역(공지와 같은 방식). 없는 칸은 원문을 보여 준다 */
+  translations?: Partial<Record<Language, KnowhowText>> | null
+}
+/** 번역되는 글 칸. situation·judgment·caution·other 는 conditions 안의 같은 키 */
+export type KnowhowText = {
+  title?: string
+  content?: string
+  situation?: string
+  judgment?: string
+  caution?: string
+  other?: string
 }
 export type KnowhowCreate = {
   title: string
   content: string
   conditions: Record<string, string>
   defect_codes: string[]
+  /** 요청 중인 필드 — 대신 등록할 때 작성자. 없으면 서버가 로그인한 사람으로 둔다 */
+  author_id?: number
 }
 export const listKnowhow = (signal: AbortSignal) =>
   apiRequest<KnowhowOut[]>('/api/knowhow', { signal })
@@ -242,10 +269,14 @@ export const deleteKnowhow = (id: number) =>
   apiRequest<void>(`/api/knowhow/${id}`, { method: 'DELETE' })
 /** 모든 사용자가 읽는 이름 목록(요청 중). 없으면 관리자만 /api/users 를 쓴다 */
 export const listUserNames = (signal: AbortSignal) =>
-  apiRequest<{ user_id: number; login_id: string; name: string }[]>(
-    '/api/users/names',
-    { signal },
-  )
+  apiRequest<
+    {
+      user_id: number
+      login_id: string
+      name: string
+      role?: UserOut['role']
+    }[]
+  >('/api/users/names', { signal })
 
 /** 내 계정 설정 저장(요청 중 · frontend/API_REQUESTS.md 7절). 지금은 언어만. 서버에 없으면 404/405 */
 // ── 전체 공지 (요청 중 · frontend/API_REQUESTS.md 8절). 관리자가 쓰고 작업자 이전 근무 요약 팝업 맨 위에 보인다.
@@ -299,6 +330,41 @@ export const changePassword = (input: {
   apiRequest<void>('/api/users/me/password', {
     method: 'POST',
     body: JSON.stringify(input),
+  })
+
+// ── 시연 조작(상단 바 「시연 · 새 결과 도착」). 단건 도착은 POST /api/inspections, 연속은 /api/stream/* (FR-05)
+export type StreamStatusOut = {
+  running: boolean
+  interval_sec: number
+  limit: number | null
+  judged: number
+  last_inspection_id: number | null
+  started_at: string | null
+  stopped_at: string | null
+  error: string | null
+}
+export const getStreamStatus = (signal?: AbortSignal) =>
+  apiRequest<StreamStatusOut>('/api/stream/status', { signal })
+export const startStream = (body: {
+  interval_sec: number
+  limit: number
+  process_ids?: number[]
+}) =>
+  apiRequest<StreamStatusOut>('/api/stream/start', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+export const stopStream = () =>
+  apiRequest<StreamStatusOut>('/api/stream/stop', { method: 'POST' })
+/** 단건 판정 생성(시연). 서버가 모델을 돌려 판정을 만들고, 결함·보류면 TASK 도 만든다 */
+export const createInspection = (body: {
+  sample_id: string
+  process_id: number
+  image_no?: number
+}) =>
+  apiRequest<InspectionOut>('/api/inspections', {
+    method: 'POST',
+    body: JSON.stringify(body),
   })
 
 export type ReportKind =

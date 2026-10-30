@@ -266,6 +266,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/shifts` · `POST` · `DELETE /{id}` | 근무 예정 (근무자 관리 캘린더). 겹침 409 | 관리자 / 본인 | 10-21 · 완료 |
 | `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 계정 언어로 듣고, 텍스트만 돌려줌(저장 안 함). `OPENAI_API_KEY` 없으면 503 | 로그인 | 10-26 · 완료 |
 | `POST /api/inspections/{id}/actions` · 조회의 `actions[]` | 조치 메모 다국어 (10-26). 영어로 저장(`source_language`), 보는 사람 계정 언어로 번역해 표시(`content_language`). 저장 때 번역 실패 502 · 키 없음 503 | 담당 공정 | 10-26 · 완료 |
+| `InspectionOut.beads[]` | 제품 1건 = 비드 5개 세트. 비드별 사진·판정·확률. 없으면 화면은 1장으로 동작 (11절, 10-28) | 로그인 · 담당 공정 | 프론트 요청 · 백엔드 미착수 |
 
 ---
 

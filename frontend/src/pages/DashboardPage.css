@@ -1,0 +1,22 @@
+/* 관리자 통계 — 좌측 요약 레일 sticky (10-26 스크롤 인터랙션 3).
+   상단 바는 고정이 아니라 top 은 24px. 레일이 뷰포트보다 길면 DashboardPage 가 .is-tall 을 붙여 sticky 를 푼다. */
+.v82-app .summary-rail {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+.v82-app .summary-rail.is-tall {
+  position: static;
+}
+/* v82.css 는 950px 이하에서 레일을 본문 위 가로 카드 줄로 바꾸는데, 그러면 sticky 레일이 본문을 가린다.
+   통계 화면(관리자·작업자)은 폭과 상관없이 카드를 세로 한 줄(좌측 레일)로 둔다. 선택자는 v82.css 를 이기려고 한 단계 더 구체적으로. */
+@media (max-width: 950px) {
+  .v82-app div.dash-body {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .v82-app .dash-body .summary-rail {
+    display: flex;
+    flex-direction: column;
+  }
+}

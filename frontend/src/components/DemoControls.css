@@ -1,0 +1,87 @@
+/* 상단 바 시연 조작 — 버튼 + 펼침 메뉴. 색은 index.css 토큰만. */
+.dc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.dc-btn {
+  border: 1px solid var(--secondary);
+  background: transparent;
+  color: var(--secondary);
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dc-btn:hover:not(:disabled),
+.dc-btn[aria-expanded='true'] {
+  color: var(--ink);
+  border-color: var(--focus);
+}
+.dc-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dc-status {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dc-status.on {
+  color: var(--ok-text);
+}
+.dc-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1000;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dc-menu-title {
+  padding: 6px 10px 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.dc-menu button {
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dc-menu button:hover,
+.dc-menu button:focus-visible {
+  background: var(--surface);
+}
+.dc-note {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 999;
+  padding: 6px 10px;
+  border: 1px solid var(--hold-border);
+  border-radius: 6px;
+  background: var(--hold-bg);
+  color: var(--hold-text);
+  font-size: 13px;
+  white-space: nowrap;
+}

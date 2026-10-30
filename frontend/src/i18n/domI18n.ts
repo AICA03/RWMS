@@ -2,8 +2,8 @@
 // 언어는 사번별로 기억한다(fp-lang.<사번>). 로그인 전(로그인 화면)은 항상 한국어
 import { getSettings, LANGUAGES, updateSettings } from '../settings/settings'
 import type { Language } from '../settings/settings'
-import { getWorkerLanguages } from '../settings/workerLanguages'
 import { P, R } from './dict'
+import { getWorkerLanguage } from '../pages/workerLanguages'
 import './i18n.css'
 
 const D: Record<string, string[]> = {}
@@ -12,6 +12,7 @@ const ATTRS = ['placeholder', 'title', 'aria-label']
 const HAN = /[가-힣]/
 let cur: Language = 'ko'
 let user = ''
+let manager = false
 // 노드마다 한국어 원문과 마지막으로 넣은 번역을 기억한다. 화면이 글자를 바꾸면 그걸 새 원문으로 본다
 const texts = new WeakMap<Text, { orig: string; out: string }>()
 const attrs = new WeakMap<
@@ -19,7 +20,7 @@ const attrs = new WeakMap<
   Record<string, { orig: string; out: string }>
 >()
 
-function tr(s: string): string {
+export function tr(s: string): string {
   if (cur === 'ko') return s
   const t = s.trim()
   if (!t) return s
@@ -104,29 +105,37 @@ function walk(root: Node) {
     else attr(n as Element)
 }
 
-function allowed(id: string): Language[] {
-  return getWorkerLanguages().find((w) => w.login_id === id)?.allow ?? LANGUAGES
-}
-
-// 그 사번이 쓸 언어: 저장해 둔 언어 → 관리자가 정한 기본 언어 → 허용 언어 첫째
+// 그 사번이 쓸 언어: 저장값(새로고침해도 유지), 없으면 작업자는 관리자가 정한 기본 언어·관리자는 한국어
 function langFor(id: string): Language {
-  const a = allowed(id)
+  const w = manager ? null : getWorkerLanguage(id)
   let saved: string | null = null
   try {
     saved = localStorage.getItem(`fp-lang.${id}`)
   } catch {
     /* 무시 */
   }
-  if (a.includes(saved as Language)) return saved as Language
-  const def = getWorkerLanguages().find((w) => w.login_id === id)?.def
-  return def && a.includes(def) ? def : a[0]
+  if (
+    LANGUAGES.includes(saved as Language) &&
+    (!w || w.allow.includes(saved as Language))
+  )
+    return saved as Language
+  return w ? w.def : 'ko'
+}
+
+/** 작업자 로그인 때 session.ts 가 부른다 — 다른 언어로 바꾼 채 로그아웃해도 다음 로그인은 기본 언어 (10-28) */
+export function forgetWorkerLang(loginId: string) {
+  try {
+    localStorage.removeItem(`fp-lang.${loginId}`)
+  } catch {
+    /* 무시 */
+  }
 }
 
 function apply() {
   let l: Language = 'ko'
   if (user) {
     l = getSettings().language
-    if (!allowed(user).includes(l)) {
+    if (!LANGUAGES.includes(l)) {
       l = langFor(user)
       updateSettings({ language: l })
     }
@@ -143,9 +152,10 @@ function apply() {
 }
 
 /** 로그인·로그아웃 때 session.ts 가 부른다 — 그 사번의 언어로 바꾼다 */
-export function setLangUser(loginId: string | null) {
-  if ((loginId ?? '') === user) return
+export function setLangUser(loginId: string | null, isManager = false) {
+  if ((loginId ?? '') === user && isManager === manager) return
   user = loginId ?? ''
+  manager = isManager
   if (user) updateSettings({ language: langFor(user) })
   apply()
 }

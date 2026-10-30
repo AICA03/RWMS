@@ -37,6 +37,8 @@ import {
   type Judge,
   type Lookup,
 } from './result-model'
+import { tr } from '../i18n/domI18n'
+import { ResultDetail } from './ResultDetail'
 import './ResultPage.css'
 
 const POLL_MS = 2000
@@ -222,7 +224,10 @@ export default function ResultPage() {
       reason !== (record.memo?.reason ?? ''))
 
   function go(id: number) {
-    if (dirty && !confirm('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+    if (
+      dirty &&
+      !confirm(tr('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+    )
       return
     setNeedOpen(false)
     navigate('/result?inspection_id=' + id)
@@ -298,7 +303,10 @@ export default function ResultPage() {
     }
   }
   function cancel() {
-    if (dirty && !confirm('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+    if (
+      dirty &&
+      !confirm(tr('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
+    )
       return
     setFormState(blankForm())
   }
@@ -330,6 +338,34 @@ export default function ResultPage() {
     }
   }
 
+  // 1) 원래 판정 배너가 화면 밖으로 나가면 상단에 한 줄 띠로 따라온다 (IntersectionObserver 로 가시성만 감시)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+  const [detailOpen, setDetailOpen] = useState(false)
+  // 비드 5개 세트 중 지금 보고 있는 비드 (1-based). 다른 판정으로 넘어가면 처음 결함·보류 비드부터
+  const [beadPick, setBeadPick] = useState<{ id: number; no: number } | null>(
+    null,
+  )
+  const beadNo =
+    record && beadPick?.id === record.id
+      ? beadPick.no
+      : (record?.beads.find((b) => b.model !== 'ok')?.no ?? 1)
+  const setBeadNo = (no: number) => record && setBeadPick({ id: record.id, no })
+  useEffect(() => {
+    const el = bannerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [record?.id])
+  // 4) TASK 패널·판정 이력·호출에서 ?inspection_id= 로 들어오면 판정 폼으로 맞춘다
+  useEffect(() => {
+    if (!wanted) return
+    document
+      .querySelector<HTMLElement>('.rs-final')
+      ?.scrollIntoView({ block: 'start' })
+  }, [wanted, record?.id])
+
   if (loadError)
     return (
       <section className="rs rs-state" role="alert">
@@ -353,16 +389,38 @@ export default function ResultPage() {
     )
 
   const r = record
-  const top3 = r.probs.slice(0, 3)
-  const rest = r.probs.slice(3)
+  const multi = r.beads.length > 1
+  const bead = r.beads.find((b) => b.no === beadNo) ?? r.beads[0]
+  const top3 = bead.probs.slice(0, 3)
+  const rest = bead.probs.slice(3)
   const headModel = r.memo ? r.st : r.model
   const headText = r.memo ? `최종 판정 · ${r.memo.judge}` : MODEL_LABEL[r.model]
   const bodyHead =
-    r.model === 'ok'
+    bead.model === 'ok'
       ? '기준을 넘은 결함 0건 — 상위 3건'
-      : r.model === 'ng'
-        ? `기준 초과 ${r.over}건 — 상위 3건`
-        : `기준 초과 ${r.over}건 — 상위 3건 모두 높음`
+      : bead.model === 'ng'
+        ? `기준 초과 ${bead.over}건 — 상위 3건`
+        : `기준 초과 ${bead.over}건 — 상위 3건 모두 높음`
+  // 세트 배너 부제: 어느 비드 때문에 결함·보류인지
+  const ngBeads = r.beads.filter((b) => b.model === 'ng').map((b) => b.no)
+  const holdBeads = r.beads.filter((b) => b.model === 'hold').map((b) => b.no)
+  // 번역(domI18n)이 글자 마디 단위라 마디마다 span 으로 나눈다
+  const setSub =
+    r.model === 'ok' ? (
+      <span>{`비드 ${r.beads.length}개 모두 정상`}</span>
+    ) : (
+      <>
+        <span>{`비드 ${r.beads.length}개 중`}</span>{' '}
+        {ngBeads.length > 0 && (
+          <span>{`결함 ${ngBeads.length}개(${ngBeads.join('·')}번)`}</span>
+        )}
+        {ngBeads.length > 0 && holdBeads.length > 0 && <span> · </span>}
+        {holdBeads.length > 0 && (
+          <span>{`보류 ${holdBeads.length}개(${holdBeads.join('·')}번)`}</span>
+        )}{' '}
+        {r.model === 'ng' && <span>— 하나라도 결함이면 세트 결함</span>}
+      </>
+    )
   const autoOk = r.model === 'ok' && !r.memo
   const readOnly = !!r.memo && !edit
   const idx = queue.findIndex((q) => q.id === r.id)
@@ -418,6 +476,17 @@ export default function ResultPage() {
 
   return (
     <section className={'rs rs-' + r.model} aria-busy={busy}>
+      <div
+        className={'rs-sticky ' + headModel + (stuck ? ' on' : '')}
+        aria-hidden={!stuck}
+      >
+        <span className="rs-sticky-id mono">{r.code}</span>
+        <span className="rs-sticky-where">{r.where}</span>
+        <span className="rs-sticky-judge">
+          <span className="rs-sticky-dot" />
+          {headText}
+        </span>
+      </div>
       <div className="rs-heading">
         <div>
           <span className="rs-title">분석 결과</span>
@@ -446,6 +515,18 @@ export default function ResultPage() {
           </button>
         </div>
       </div>
+
+      {multi && (
+        <div className={'rs-set ' + headModel} ref={bannerRef}>
+          <div>
+            <span className="rs-card-dot" />
+            <div>
+              <span className="rs-card-title">{headText}</span>
+              <span className="rs-set-sub">{setSub}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {queue.length > 0 && (
         <div
@@ -564,8 +645,11 @@ export default function ResultPage() {
       <div className="rs-layout">
         <div className="rs-image">
           <div className="rs-stage">
-            {r.image ? (
-              <img src={r.image} alt={`${r.code} 용접부 이미지`} />
+            {bead.image ? (
+              <img
+                src={bead.image}
+                alt={`${r.code} 비드 ${bead.no} 용접부 이미지`}
+              />
             ) : (
               <>
                 <span className="nope">이미지를 불러올 수 없습니다</span>
@@ -574,12 +658,14 @@ export default function ResultPage() {
                 </span>
               </>
             )}
-            <span className="label">용접부 이미지</span>
+            <span className="label">
+              {multi ? `비드 ${bead.no} / ${r.beads.length}` : '용접부 이미지'}
+            </span>
             <button
               type="button"
               className="rs-zoom"
               aria-label="이미지 확대"
-              disabled={!r.image}
+              disabled={!bead.image}
               onClick={() => setZoomOpen(true)}
             >
               <svg
@@ -595,19 +681,50 @@ export default function ResultPage() {
               </svg>
             </button>
           </div>
+          {multi && (
+            <div className="rs-thumbs" role="tablist" aria-label="비드 선택">
+              {r.beads.map((b) => (
+                <button
+                  key={b.no}
+                  type="button"
+                  role="tab"
+                  aria-selected={b.no === bead.no}
+                  className={
+                    'rs-thumb ' + b.model + (b.no === bead.no ? ' sel' : '')
+                  }
+                  onClick={() => setBeadNo(b.no)}
+                >
+                  {b.image && <img src={b.image} alt="" />}
+                  <span className="no mono">{b.no}</span>
+                  <span className="st">
+                    {b.model === 'hold' ? '보류' : MODEL_LABEL[b.model]}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="rs-card">
-          <div className={'rs-card-head ' + headModel}>
+          <div
+            className={'rs-card-head ' + (multi ? bead.model : headModel)}
+            ref={multi ? undefined : bannerRef}
+          >
             <div>
               <span className="rs-card-dot" />
-              <span className="rs-card-title">{headText}</span>
+              <div>
+                <span className="rs-card-title">
+                  {multi ? MODEL_LABEL[bead.model] : headText}
+                </span>
+                {multi && (
+                  <span className="rs-set-sub">{`비드 ${bead.no} · 모델 판정`}</span>
+                )}
+              </div>
             </div>
             <button
               type="button"
               className="rs-btn2"
-              disabled
-              title="상세 보기는 연결 전입니다"
+              onClick={() => setDetailOpen(true)}
             >
               <svg
                 width="14"
@@ -644,17 +761,17 @@ export default function ResultPage() {
             )}
           </div>
           <div className="rs-card-note">
-            {r.model === 'ok' ? (
+            {bead.model === 'ok' ? (
               '알림 없이 이력 저장 · 사람이 할 일 없음'
-            ) : r.model === 'ng' ? (
+            ) : bead.model === 'ng' ? (
               <>
-                <strong>기준 초과 {r.over}건</strong> — AI가 결함으로
+                <strong>기준 초과 {bead.over}건</strong> — AI가 결함으로
                 분석했습니다
               </>
             ) : (
               <>
-                <strong>{r.over}건이 동시에 기준을 넘어</strong> 모델이 하나로
-                좁히지 못했습니다
+                <strong>{bead.over}건이 동시에 기준을 넘어</strong> 모델이
+                하나로 좁히지 못했습니다
               </>
             )}
           </div>
@@ -739,6 +856,20 @@ export default function ResultPage() {
                   placeholder="확인한 근거와 판정을 바꾼 이유를 입력하세요."
                 />
               </label>
+              {!readOnly && (
+                <VoiceInput
+                  disabled={busy}
+                  hint="누르고 있는 동안 말하면 판정 변경 사유에 받아 적습니다"
+                  onText={(t) =>
+                    setReason(
+                      ((reason ? reason.trimEnd() + ' ' : '') + t).slice(
+                        0,
+                        500,
+                      ),
+                    )
+                  }
+                />
+              )}
             </div>
             <div className="rs-jstamp">
               <span>
@@ -913,7 +1044,7 @@ export default function ResultPage() {
         </div>
       </section>
 
-      {zoomOpen && r.image && (
+      {zoomOpen && bead.image && (
         <div
           className="rs-ov"
           role="dialog"
@@ -935,10 +1066,42 @@ export default function ResultPage() {
             >
               ×
             </button>
-            <img src={r.image} alt={`${r.code} 용접부 이미지 확대`} />
+            <img src={bead.image} alt={`${r.code} 용접부 이미지 확대`} />
             <span className="rs-ov-hint">ESC 또는 바깥을 눌러 닫습니다</span>
           </div>
         </div>
+      )}
+      {detailOpen && (
+        <ResultDetail
+          r={r}
+          bead={bead}
+          top3={top3}
+          rest={rest}
+          bar={bar}
+          autoOk={autoOk}
+          judge={judge}
+          setJudge={setJudge}
+          memo={memo}
+          setMemo={setMemo}
+          reason={reason}
+          setReason={setReason}
+          formMsg={formMsg}
+          who={who}
+          busy={busy}
+          setEdit={setEdit}
+          onSave={save}
+          onZoom={() => setZoomOpen(true)}
+          onClose={() => setDetailOpen(false)}
+          similarCount={(k) =>
+            records.filter(
+              (x) =>
+                (x.probs.find(([n]) => n === k)?.[1] ?? 0) >= x.cut &&
+                actOf(x) === '조치 완료',
+            ).length
+          }
+          onKnow={() => navigate('/knowhow')}
+          onSimilar={() => navigate('/history')}
+        />
       )}
       <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </section>

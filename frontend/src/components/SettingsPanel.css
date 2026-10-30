@@ -41,8 +41,27 @@
   font-size: 15px;
 }
 .sp-me {
+  position: relative;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--divider);
+}
+.sp-close {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sp-close:hover {
+  background: var(--surface);
+  color: var(--ink);
 }
 .sp-me strong {
   display: block;
@@ -70,9 +89,10 @@
 }
 .sp-row-head {
   display: flex;
+  flex-wrap: wrap; /* 번역 제목이 길면(th 등) 버튼이 팝업 밖으로 밀리지 않게 다음 줄로 — 언어 QA 10-28 */
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 .sp-row h3 {
   margin: 0;
@@ -218,4 +238,62 @@
 .sp-confirm-foot button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* 비밀번호 변경 — 팝업 맨 아래 접힘 영역 */
+.sp-pw {
+  padding: 12px 0 4px;
+}
+.sp-pw summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+.sp-pw summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sp-pw form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sp-pw label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-pw input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.sp-pw-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-pw-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+.sp-pw-save {
+  justify-self: end;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sp-pw-save:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

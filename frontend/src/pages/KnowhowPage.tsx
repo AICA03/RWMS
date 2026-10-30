@@ -2,6 +2,7 @@
 // 서버 계약(KnowhowCreate: title·content·conditions·defect_codes)에 맞춰 화면 항목을 이렇게 담는다.
 //   content = 실제 조치, defect_codes = 관련 결함(C01~C09),
 //   conditions = { source(연결 작업 W-…), material, thickness, current, voltage, gas, other, situation, judgment, result, caution }
+//   + photos(직접 올린 현장 사진 1~5장, 줄인 JPEG data URL 배열을 JSON 문자열로 — 사진 업로드 API 가 생기면 그쪽으로 옮긴다)
 // 수정·삭제·작성자 이름은 백엔드에 요청한 API(frontend/API_REQUESTS.md)를 쓰며, 서버가 없으면 안내만 띄운다.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -17,8 +18,10 @@ import {
   UNSUPPORTED_MESSAGE,
   updateKnowhow,
   type KnowhowOut,
+  type KnowhowText,
 } from '../api/inspections'
 import { useSession } from '../auth/session'
+import '../components/NoticeText.css'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import {
@@ -29,6 +32,7 @@ import {
   type Lookup,
   type Record_,
 } from './result-model'
+import { useSettings } from '../settings/settings'
 import './mvp3.css'
 import './KnowhowPage.css'
 
@@ -82,19 +86,57 @@ const blankForm = () => ({
   action: '',
   result: '',
   caution: '',
+  photos: [] as string[],
 })
-type Form = ReturnType<typeof blankForm> & { editId?: number }
+type Form = ReturnType<typeof blankForm> & {
+  editId?: number
+  authorId?: number
+}
+// 올린 사진은 긴 변 1024px JPEG 로 줄여 conditions 에 담는다 (원본을 그대로 넣으면 글 한 건이 수 MB 가 된다)
+const PHOTO_MAX = 1024
+const PHOTO_LIMIT = 5
+// 예전 글은 photo 한 장으로 저장돼 있어 둘 다 읽는다
+function photosOf(c: Record<string, string>): string[] {
+  if (c.photos)
+    try {
+      return JSON.parse(c.photos) as string[]
+    } catch {
+      return []
+    }
+  return c.photo ? [c.photo] : []
+}
+function shrinkPhoto(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const k = Math.min(1, PHOTO_MAX / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * k)
+      c.height = Math.round(img.height * k)
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+      URL.revokeObjectURL(url)
+      resolve(c.toDataURL('image/jpeg', 0.85))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('이미지를 읽지 못했습니다.'))
+    }
+    img.src = url
+  })
+}
 const NO_RECORDS: Record_[] = []
 
 export default function KnowhowPage() {
   const { user } = useSession(),
+    { language } = useSettings(),
     navigate = useNavigate(),
     [params] = useSearchParams()
   const manager = user?.role === 'MANAGER'
   const [data, setData] = useState<{
     items: KnowhowOut[]
     records: Record_[]
-    users: Record<number, { no: string; name: string }>
+    users: Record<number, { no: string; name: string; role?: string }>
   } | null>(null)
   const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useNotice()
@@ -108,18 +150,25 @@ export default function KnowhowPage() {
           listInspections(c.signal),
           listProcesses(c.signal),
         ])
-        const users: Record<number, { no: string; name: string }> = {
-          [user.user_id]: { no: user.login_id, name: user.name },
+        const users: Record<
+          number,
+          { no: string; name: string; role?: string }
+        > = {
+          [user.user_id]: {
+            no: user.login_id,
+            name: user.name,
+            role: user.role,
+          },
         }
         // 이름 목록(요청 중) → 없으면 관리자만 /api/users
         try {
           for (const u of await listUserNames(c.signal))
-            users[u.user_id] = { no: u.login_id, name: u.name }
+            users[u.user_id] = { no: u.login_id, name: u.name, role: u.role }
         } catch (e) {
           if (!isUnsupported(e)) throw e
           if (manager)
             for (const u of await listUsers(c.signal))
-              users[u.user_id] = { no: u.login_id, name: u.name }
+              users[u.user_id] = { no: u.login_id, name: u.name, role: u.role }
         }
         const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
         for (const p of processes) look.processes[p.process_id] = p
@@ -150,6 +199,29 @@ export default function KnowhowPage() {
       ? { no: `#${k.author_id}`, name: k.author_name }
       : { no: `#${k.author_id}`, name: `#${k.author_id}` })
   const canEdit = (k: KnowhowOut) => manager || k.author_id === user?.user_id
+  // 공지(NoticeText)와 같은 방식 — 작성 언어와 다른 언어로 볼 때만 번역을 크게, 원문을 작게 보여 준다
+  const trOf = (k: KnowhowOut, f: keyof KnowhowText) =>
+    language !== (k.source_lang ?? 'ko')
+      ? k.translations?.[language]?.[f]?.trim() || ''
+      : ''
+  const textBlock = (k: KnowhowOut, f: keyof KnowhowText, orig?: string) => {
+    if (!orig) return <p>기록 없음</p>
+    const tr = trOf(k, f)
+    if (!tr) return <p translate="no">{orig}</p>
+    return (
+      <div className="nt">
+        <p className="nt-tr" lang={language} translate="no">
+          {tr}
+        </p>
+        <p className="nt-orig">
+          <span className="nt-orig-label">원문</span>{' '}
+          <span lang={k.source_lang ?? 'ko'} translate="no">
+            {orig}
+          </span>
+        </p>
+      </div>
+    )
+  }
   const defectsOf = (k: KnowhowOut) =>
     (k.defect_codes ?? []).map((c) => CODE2KO[c] ?? c)
   const placeOf = (k: KnowhowOut) => recordOf(k)?.where ?? '공정 공통'
@@ -160,6 +232,9 @@ export default function KnowhowPage() {
     [place, setPlace] = useState('전체'),
     [author, setAuthor] = useState('전체')
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  // 상세보기에서 크게 보는 사진 번호 — 다른 글을 열면 첫 장으로 돌아간다
+  const [shown, setShown] = useState({ id: null as number | null, i: 0 })
+  const shownIdx = shown.id === selectedId ? shown.i : 0
   // 분석 결과의 「현장 지식 추가하기」로 들어오면 그 작업이 연결된 등록 폼을 바로 연다
   const prelinked = params.get('source') ?? ''
   const [form, setForm] = useState<Form | null>(() =>
@@ -170,6 +245,7 @@ export default function KnowhowPage() {
     const c = k.conditions ?? {}
     return {
       editId: k.knowhow_id,
+      authorId: k.author_id,
       linked: !!c.source,
       source: c.source ?? '',
       title: k.title ?? '',
@@ -185,6 +261,7 @@ export default function KnowhowPage() {
       action: k.content,
       result: c.result ?? '',
       caution: c.caution ?? '',
+      photos: photosOf(c),
     }
   }
   async function remove(k: KnowhowOut) {
@@ -274,6 +351,7 @@ export default function KnowhowPage() {
     put('judgment', form.judgment)
     put('result', form.result)
     put('caution', form.caution)
+    if (form.photos.length) conditions.photos = JSON.stringify(form.photos)
     setBusy(true)
     try {
       const input = {
@@ -281,6 +359,7 @@ export default function KnowhowPage() {
         content: form.action.trim(),
         conditions,
         defect_codes: form.defects.map((d) => KO2CODE[d]).filter(Boolean),
+        author_id: form.authorId ?? user?.user_id,
       }
       const created = form.editId
         ? await updateKnowhow(form.editId, input)
@@ -334,15 +413,60 @@ export default function KnowhowPage() {
       </p>
     )
 
-  const recordCard = (r: Record_, id: string) => (
-    <div className="mvp3-record-card">
+  // 상세보기 사진 칸: 카드 아래 썸네일(photoThumbs)을 누르면 큰 사진이 바뀐다
+  const photoBox = (photos: string[], alt: string) => {
+    const i = Math.min(shownIdx, photos.length - 1)
+    return (
       <div className="mvp3-image-placeholder">
-        {r.image ? (
-          <img src={r.image} alt={`${r.code} 용접부 이미지`} />
-        ) : (
-          <span>이미지 없음</span>
-        )}
+        <img src={photos[i]} alt={`${alt} ${i + 1}`} />
       </div>
+    )
+  }
+  const photoThumbs = (photos: string[]) => {
+    if (photos.length < 2) return null
+    const i = Math.min(shownIdx, photos.length - 1)
+    return (
+      <div className="kh-photo-thumbs">
+        {photos.map((src, j) => (
+          <button
+            type="button"
+            key={j}
+            className={j === i ? 'on' : undefined}
+            aria-label={`사진 ${j + 1} 크게 보기`}
+            onClick={() => setShown({ id: selectedId, i: j })}
+          >
+            <img src={src} alt="" />
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  // photos: 직접 올린 현장 사진이 있으면 작업 이미지 대신 보여 준다.
+  // gallery: 상세보기에서는 고른 사진, 작성 폼 미리보기에서는 첫 장만
+  const recordCard = (
+    r: Record_,
+    id: string,
+    photos: string[] = [],
+    gallery = false,
+  ) => (
+    <div className="mvp3-record-card">
+      {gallery && photos.length ? (
+        photoBox(photos, `${r.code} 현장 사진`)
+      ) : (
+        <div className="mvp3-image-placeholder">
+          {photos.length > 1 && (
+            <span className="kh-photo-count">사진 {photos.length}장</span>
+          )}
+          {photos.length ? (
+            <img src={photos[0]} alt={`${r.code} 현장 사진`} />
+          ) : r.image ? (
+            <img src={r.image} alt={`${r.code} 용접부 이미지`} />
+          ) : (
+            <span>이미지 없음</span>
+          )}
+        </div>
+      )}
       <div>
         <dl>
           <dt>작업 ID</dt>
@@ -454,7 +578,13 @@ export default function KnowhowPage() {
                     setForm(null)
                   }}
                 >
-                  <strong>{k.title || '(제목 없음)'}</strong>
+                  {k.title ? (
+                    <strong translate="no">
+                      {trOf(k, 'title') || k.title}
+                    </strong>
+                  ) : (
+                    <strong>(제목 없음)</strong>
+                  )}
                   <span>
                     {defectsOf(k).join(', ') || '일반'} · {placeOf(k)}
                     <br />
@@ -476,11 +606,36 @@ export default function KnowhowPage() {
                 <div>
                   <h2>{form.editId ? '현장 지식 수정' : '현장 지식 등록'}</h2>
                   <div className="mvp3-k-meta">
-                    작성자 {user?.name ?? '-'} · 확인 가능한 조건만 입력하세요.
+                    확인 가능한 조건만 입력하세요.
                   </div>
                 </div>
               </div>
               <form style={{ marginTop: 18 }} onSubmit={submit}>
+                <label className="kh-author">
+                  등록 작성자
+                  <select
+                    value={form.authorId ?? user?.user_id ?? ''}
+                    onChange={(e) =>
+                      setForm({ ...form, authorId: Number(e.target.value) })
+                    }
+                  >
+                    {/* 작성자는 로그인한 본인과 관리자 중에서만 고른다. 역할을 모르는 계정은 빼므로 서버가 role 을 안 주면 본인만 남는다 */}
+                    {Object.entries(data.users)
+                      .filter(
+                        ([id, u]) =>
+                          Number(id) === user?.user_id || u.role === 'MANAGER',
+                      )
+                      .sort(([, a], [, b]) =>
+                        a.name.localeCompare(b.name, 'ko'),
+                      )
+                      .map(([id, u]) => (
+                        <option key={id} value={id}>
+                          {u.name} · {u.no}
+                          {Number(id) === user?.user_id ? ' (나)' : ''}
+                        </option>
+                      ))}
+                  </select>
+                </label>
                 <div className="mvp3-radio-row">
                   <label>
                     <input
@@ -526,7 +681,7 @@ export default function KnowhowPage() {
                     </label>
                     <div style={{ marginBottom: 16 }}>
                       {formRecord ? (
-                        recordCard(formRecord, 'kh-form-record')
+                        recordCard(formRecord, 'kh-form-record', form.photos)
                       ) : (
                         <p className="mvp3-muted">
                           작업을 선택하면 이미지와 판정 정보를 확인할 수
@@ -536,6 +691,81 @@ export default function KnowhowPage() {
                     </div>
                   </div>
                 )}
+                <div className="kh-photo">
+                  <span>
+                    현장 사진 ({form.photos.length}/{PHOTO_LIMIT})
+                  </span>
+                  {form.photos.length > 0 && (
+                    <div className="kh-photo-list">
+                      {form.photos.map((p, i) => (
+                        <div className="kh-photo-item" key={i}>
+                          <img src={p} alt={`올린 현장 사진 ${i + 1}`} />
+                          <button
+                            type="button"
+                            className="kh-photo-remove"
+                            aria-label={`사진 ${i + 1} 빼기`}
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                photos: form.photos.filter((_, j) => j !== i),
+                              })
+                            }
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {form.photos.length < PHOTO_LIMIT && (
+                    <label className="kh-photo-drop">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={async (e) => {
+                          const files = Array.from(e.target.files ?? [])
+                          e.target.value = ''
+                          if (!files.length) return
+                          const room = PHOTO_LIMIT - form.photos.length
+                          try {
+                            const added = await Promise.all(
+                              files.slice(0, room).map(shrinkPhoto),
+                            )
+                            setForm((cur) =>
+                              cur
+                                ? {
+                                    ...cur,
+                                    photos: [...cur.photos, ...added].slice(
+                                      0,
+                                      PHOTO_LIMIT,
+                                    ),
+                                  }
+                                : cur,
+                            )
+                            if (files.length > room)
+                              setNotice(
+                                `사진은 ${PHOTO_LIMIT}장까지라 ${files.length - room}장은 빠졌습니다.`,
+                                'warning',
+                              )
+                          } catch (err) {
+                            setNotice(
+                              err instanceof Error
+                                ? err.message
+                                : '이미지를 읽지 못했습니다.',
+                              'error',
+                            )
+                          }
+                        }}
+                      />
+                      + 사진 올리기
+                      <small>
+                        직접 찍은 현장·용접부 사진을 {PHOTO_LIMIT}장까지 올릴 수
+                        있습니다. 조치 전·후를 같이 올리면 비교하기 좋습니다.
+                      </small>
+                    </label>
+                  )}
+                </div>
                 <div className="mvp3-k-form-grid">
                   <label className="full">
                     제목 *
@@ -671,7 +901,8 @@ export default function KnowhowPage() {
               const k = selected,
                 r = recordOf(k),
                 a = authorOf(k),
-                c = k.conditions ?? {}
+                c = k.conditions ?? {},
+                photos = photosOf(c)
               const conditions =
                 [
                   c.material && `소재 ${c.material}`,
@@ -679,7 +910,7 @@ export default function KnowhowPage() {
                   c.current && `전류 ${c.current}`,
                   c.voltage && `전압 ${c.voltage}`,
                   c.gas && `가스 ${c.gas}`,
-                  c.other,
+                  c.other && (trOf(k, 'other') || c.other),
                 ]
                   .filter(Boolean)
                   .join(' · ') || '기록된 작업 조건 없음'
@@ -687,7 +918,19 @@ export default function KnowhowPage() {
                 <>
                   <div className="mvp3-k-head">
                     <div>
-                      <h2>{k.title || '(제목 없음)'}</h2>
+                      {k.title ? (
+                        <h2 translate="no">{trOf(k, 'title') || k.title}</h2>
+                      ) : (
+                        <h2>(제목 없음)</h2>
+                      )}
+                      {k.title && trOf(k, 'title') && (
+                        <p className="nt-orig">
+                          <span className="nt-orig-label">원문</span>{' '}
+                          <span lang={k.source_lang ?? 'ko'} translate="no">
+                            {k.title}
+                          </span>
+                        </p>
+                      )}
                       <div className="mvp3-k-meta">
                         K-{k.knowhow_id} · 작성자 {a.name} ({a.no}) ·{' '}
                         {kst(k.created_at).join(' ')}
@@ -713,12 +956,32 @@ export default function KnowhowPage() {
                     )}
                   </div>
                   {r ? (
-                    recordCard(r, 'kh-record')
+                    recordCard(r, 'kh-record', photos, true)
+                  ) : photos.length ? (
+                    <div className="mvp3-record-card">
+                      {photoBox(photos, `${k.title || '현장 지식'} 현장 사진`)}
+                      <div className="kh-record-info">
+                        <dl>
+                          <dt>구분</dt>
+                          <dd>현장 환경 지식</dd>
+                          <dt>일시</dt>
+                          <dd>{kst(k.created_at).join(' ')}</dd>
+                          <dt>라인·공정</dt>
+                          <dd>{placeOf(k)}</dd>
+                          <dt>결함</dt>
+                          <dd>{defectsOf(k).join(', ') || '미지정'}</dd>
+                        </dl>
+                        <p className="mvp3-muted">
+                          연결된 작업이 없어 작업 상세로 이동할 수 없습니다.
+                        </p>
+                      </div>
+                    </div>
                   ) : (
                     <p className="mvp3-muted" style={{ margin: '18px 0' }}>
                       특정 용접건과 연결되지 않은 현장 환경 지식입니다.
                     </p>
                   )}
+                  {photoThumbs(photos)}
                   <div className="mvp3-k-block">
                     <h3>관련 결함</h3>
                     <p>{defectsOf(k).join(', ') || '미지정'}</p>
@@ -729,15 +992,15 @@ export default function KnowhowPage() {
                   </div>
                   <div className="mvp3-k-block">
                     <h3>현장 상황</h3>
-                    <p>{c.situation || '기록 없음'}</p>
+                    {textBlock(k, 'situation', c.situation)}
                   </div>
                   <div className="mvp3-k-block">
                     <h3>판단 / 확인 내용</h3>
-                    <p>{c.judgment || '기록 없음'}</p>
+                    {textBlock(k, 'judgment', c.judgment)}
                   </div>
                   <div className="mvp3-k-block">
                     <h3>실제 조치</h3>
-                    <p>{k.content || '기록 없음'}</p>
+                    {textBlock(k, 'content', k.content)}
                   </div>
                   <div className="mvp3-k-block">
                     <h3>조치 결과</h3>
@@ -752,7 +1015,7 @@ export default function KnowhowPage() {
                   </div>
                   <div className="mvp3-k-block">
                     <h3>다음 작업자 주의사항</h3>
-                    <p>{c.caution || '기록 없음'}</p>
+                    {textBlock(k, 'caution', c.caution)}
                   </div>
                 </>
               )

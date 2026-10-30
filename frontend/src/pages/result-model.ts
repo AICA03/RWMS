@@ -1,7 +1,9 @@
 // 분석 결과 화면의 표시용 변환. API 응답을 화면 단위 레코드로 바꾸고 판정·조치 문구를 만든다.
 import type {
   ActionOut,
+  BeadOut,
   CallOut,
+  DefectOut,
   InspectionOut,
   ProcessOut,
   TaskOut,
@@ -56,6 +58,15 @@ export type Memo = {
   by: string
   at: string
 }
+/** 비드 1개의 표시용 레코드 */
+export type Bead = {
+  no: number
+  image: string | null
+  model: Model
+  score: number
+  probs: [string, number][]
+  over: number
+}
 export type Record_ = {
   id: number
   code: string
@@ -68,9 +79,12 @@ export type Record_ = {
   model: Model
   st: Model
   cut: number
+  score: number
   probs: [string, number][]
   over: number
   image: string | null
+  /** 비드 5개 세트. 구 API 면 세트 판정 하나를 비드 1개로 */
+  beads: Bead[]
   memo: Memo | null
   actions: ActionOut[]
   task: TaskOut | null
@@ -109,22 +123,48 @@ export type Lookup = {
   tasks: Record<number, TaskOut>
   calls: Record<number, CallOut>
 }
+/** 결함 확률 목록 → 9종 전부를 높은 순으로 */
+function probsOf(defects: DefectOut[] | undefined): [string, number][] {
+  const p: Record<string, number> = {}
+  for (const d of DEFECT_ORDER) p[d] = 0
+  for (const d of defects || []) {
+    const ko = CODE2KO[d.defect_code] || d.name
+    p[ko] = Math.round(d.probability * 100)
+  }
+  return Object.entries(p).sort((a, b) => b[1] - a[1]) as [string, number][]
+}
+function toBead(b: BeadOut, cut: number): Bead {
+  const probs = probsOf(b.defects)
+  return {
+    no: b.bead_no,
+    image: b.image_url,
+    model: STATUS_MODEL[b.status] || 'hold',
+    score: b.image_score ?? 0,
+    probs,
+    over: probs.filter(([, v]) => v >= cut).length,
+  }
+}
 export function toRecord(x: InspectionOut, look: Lookup): Record_ {
   const pr = look.processes[x.process_id]
   const line = pr ? pr.line_code : '?'
   const proc = pr ? String(pr.process_no) : '?'
   const [date, time] = kst(x.inspected_at)
-  const p: Record<string, number> = {}
-  for (const d of DEFECT_ORDER) p[d] = 0
-  for (const d of x.defects || []) {
-    const ko = CODE2KO[d.defect_code] || d.name
-    p[ko] = Math.round(d.probability * 100)
-  }
-  const probs = Object.entries(p).sort((a, b) => b[1] - a[1]) as [
-    string,
-    number,
-  ][]
+  const probs = probsOf(x.defects)
   const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
+  const beads: Bead[] = x.beads?.length
+    ? x.beads.map((b) => toBead(b, cut))
+    : [
+        toBead(
+          {
+            bead_no: 1,
+            image_url: x.image_urls?.[0] || null,
+            status: x.status,
+            image_score: x.image_score,
+            defects: x.defects,
+          },
+          cut,
+        ),
+      ]
   const actions = x.actions || []
   const last = actions.length ? actions[actions.length - 1] : null
   let memo: Memo | null = null
@@ -151,9 +191,11 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
     model,
     st: memo ? judgeModel(memo.judge) : model,
     cut,
+    score: x.image_score ?? 0,
     probs,
     over: probs.filter(([, v]) => v >= cut).length,
-    image: x.image_urls?.[0] || null,
+    image: x.image_urls?.[0] || beads[0].image,
+    beads,
     memo,
     actions,
     task: look.tasks[x.inspection_id] || null,

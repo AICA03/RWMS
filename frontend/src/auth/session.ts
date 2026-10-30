@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { ApiError, apiRequest, onSessionExpired } from '../api/client'
-import { setLangUser } from '../i18n/domI18n'
+import { forgetWorkerLang, setLangUser } from '../i18n/domI18n'
 import { setFontUser } from '../settings/settings'
 
 export type SessionUser = {
@@ -22,7 +22,7 @@ const listeners = new Set<() => void>()
 function publish(next: Session) {
   session = next
   setFontUser(next.user?.login_id ?? null) // 글자 크기는 사번별
-  setLangUser(next.user?.login_id ?? null) // 화면 언어도 사번별
+  setLangUser(next.user?.login_id ?? null, next.user?.role === 'MANAGER') // 화면 언어도 사번별
   listeners.forEach((listener) => listener())
 }
 function subscribe(listener: () => void) {
@@ -92,6 +92,7 @@ export async function login(loginId: string, password: string) {
     }),
   )
   generation++
+  if (user.role === 'WORKER') forgetWorkerLang(user.login_id) // 로그인할 때마다 관리자가 정한 기본 언어로
   try {
     sessionStorage.setItem('fp-just-logged-in', '1') // 이전 근무 요약 팝업이 한 번 읽고 지운다
   } catch {

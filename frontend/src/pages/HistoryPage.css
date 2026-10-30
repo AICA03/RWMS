@@ -204,8 +204,20 @@
 }
 
 /* 목록 */
+/* 10-26 스크롤 인터랙션 2: 표 머리글 sticky. overflow 래퍼는 좁은 화면에서만(sticky 는 스크롤 컨테이너 기준) */
 .hs-table-wrap {
-  overflow: auto;
+  overflow: visible;
+}
+@media (max-width: 1200px) {
+  .hs-table-wrap {
+    overflow: auto;
+  }
+}
+/* 번역 글자가 길면(si·km) 1280 화면에서도 표가 밖으로 밀림 → 한국어 외엔 1400까지 가로 스크롤 — 언어 QA 10-28 */
+@media (max-width: 1400px) {
+  html:not([lang='ko']) .hs-table-wrap {
+    overflow: auto;
+  }
 }
 .hs table {
   width: 100%;
@@ -213,6 +225,11 @@
   border-collapse: collapse;
 }
 .hs th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-soft);
+  box-shadow: 0 1px 0 var(--border);
   padding: 15px 12px;
   font-size: 15px;
   font-weight: 600;
@@ -220,6 +237,10 @@
   text-align: left;
   white-space: nowrap;
   background: var(--surface-soft);
+}
+/* 번역 머리글이 길면(si 등) 표가 화면 밖으로 밀리지 않게 줄바꿈 — 언어 QA 10-28 */
+html:not([lang='ko']) .hs th {
+  white-space: normal;
 }
 .hs th span {
   font-weight: 400;
