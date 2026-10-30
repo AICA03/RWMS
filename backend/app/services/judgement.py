@@ -10,6 +10,8 @@
    5장은 각각 별개의 판정으로 흘린다. 설계서 v1.6 3.2). 평균하지 않는다.
 3. 라벨 점수가 하나라도 임계값 이상이면 DEFECT, 전부 미만이면 NORMAL.
    이미지가 없으면 HOLD. 채널 불일치는 2차(오디오·센서)에서 붙는다.
+   단 `NOT_JUDGED`(오버랩 C04)는 판정에서 뺀다 — 라벨이 오버랩이어도 정상(10-30 팀 결정).
+   확률은 그대로 돌려주되 `is_over_threshold` 는 항상 False 다.
 
 이상 점수(`inspection.image_score`)는 1 − P(Good) 이다 (28차 보고서의
 이상탐지 AUC 정의). Good 헤드가 없는 모델이면 라벨 점수의 최댓값을 쓴다.
@@ -39,6 +41,8 @@ DEFECT_CODES: dict[str, str] = {
 DEFECT_NAMES: dict[str, str] = {code: name for name, code in DEFECT_CODES.items()}
 
 GOOD = "Good"
+# 판정에서 빼는 라벨 (10-30 팀 결정: 오버랩은 라벨이 그렇더라도 정상). 확률은 응답·DB 에 남긴다.
+NOT_JUDGED: frozenset[str] = frozenset({"Overlap"})
 # 원본 CATEGORY 의 복합 클래스. 학습 폴더에 그대로 있고 두 라벨로 펼친다 (A-1-1).
 COMPOSITE: dict[str, tuple[str, ...]] = {
     "Porosity_w_Excessive_Penetration": ("Porosity", "Excessive_Penetration"),
@@ -117,7 +121,7 @@ def decide(scores: ImageScores | None, threshold: float) -> Judgement:
             defect_code=DEFECT_CODES[name],
             name=name,
             probability=round(scores.labels[name], 4),
-            is_over_threshold=scores.labels[name] >= threshold,
+            is_over_threshold=name not in NOT_JUDGED and scores.labels[name] >= threshold,
         )
         for name in DEFECT_CODES
     ]
