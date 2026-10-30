@@ -221,8 +221,12 @@ const stream = {
   pids: null,
 }
 // 현장 세트 ID(field/<part_no>, 광수 10-30 저녁): iphone5-11 기공+오버랩. 오버랩만인 iphone5-3a·16 은 정상(C04 판정 제외)
+// 현장 세트 ID(field/<part_no>, 10-30 밤 실측): 기공 iphone5-11·galaxy5-58·galaxy5-48, 크레이터 균열 iphone5-70. 오버랩만인 iphone5-3a 는 정상(C04 판정 제외)
 const DEMO_DEFECT = [
   ['iphone5-11', 'C01'],
+  ['galaxy5-58', 'C01'],
+  ['galaxy5-48', 'C01'],
+  ['iphone5-70', 'C09'],
   ['spatter', 'C02'],
   ['porosity', 'C01'],
   ['undercut', 'C03'],
@@ -237,7 +241,9 @@ function demoInspection(sample_id, process_id, image_no) {
     nextInspection = Math.max(0, ...inspections.map((x) => x.inspection_id)) + 1
   const id = nextInspection++
   const good =
-    /good|iphone5-41a|iphone5-46|iphone5-3a|iphone5-16|galaxy5-/.test(sample_id) // 현장 정상 세트(DEMO_OK, 10-30)·오버랩만인 세트 또는 Intel good
+    /good|iphone5-41a|iphone5-46|iphone5-3a|iphone5-16|galaxy5-47/.test(
+      sample_id,
+    ) // 현장 정상 세트(DEMO_OK, 10-30)·오버랩만인 세트 또는 Intel good
   const code = good
     ? null
     : (DEMO_DEFECT.find(([k]) => sample_id.includes(k)) || [null, 'C02'])[1]
