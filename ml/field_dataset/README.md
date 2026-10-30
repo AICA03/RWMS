@@ -54,8 +54,24 @@
 
 `file, split, source, package, id, orig_file, part_no, label, label2, memo, crop_used, crop, orig_w, orig_h, out_w, out_h, labeler`
 
-- `label` = 주 결함(한글), `label2` = 추가 결함(있을 때만). `part_no`는 시험셋만 채워져 있다.
+- `label` = 주 결함(한글), `label2` = 추가 결함(있을 때만). `part_no` = 부품 그룹 번호(아래 「부품 그룹표」 참조) — v2 학습셋만 빈칸이고 v3 이후는 전 행에 있다.
 - `crop` = 회전 적용 원본 기준 `[x, y, w, h]` 0~1 비율 (이미 적용된 값, 참고용).
+
+## 부품 그룹표 — 분할을 공유할 때 반드시 함께 공유한다 (10/30 팀장 지시)
+
+`part_no`의 정본은 각 판의 `part_groups.csv`다(EXIF 시각 그룹핑 + 검수 판정·사유·실사용 id·촬영 간격).
+매니페스트의 `part_no` 열은 이 표에서 옮겨 적은 값이다. **분할(`manifests_vN/`)을 올릴 때 그룹표를
+같은 폴더에 넣고, 노션 데이터셋 공지에도 경로를 적는다.** 매니페스트만 올리면 공유가 아니다.
+
+| 판 | 그룹표 | 생성 스크립트 | 비고 |
+|---|---|---|---|
+| v2 | `part_groups.csv` (이 폴더) | `part_grouping.py` | 71그룹 중 69그룹 사용(시험 55 + 검증 14 부품 · 19+20·37은 데이터셋 미포함). 학습셋(DSLR·소민)은 그룹 구조가 없어 `part_no` 빈칸 |
+| v3 | `manifests_v3/part_groups.csv` | `part_grouping_1020.py` | 387그룹(분할 풀 176) · 매니페스트는 331그룹 사용 |
+| v4 | `manifests_v4/part_groups.csv` | `part_grouping_1022.py` | 339그룹 · 매니페스트는 317그룹 사용 |
+| v5 | `manifests_v5/part_groups.csv` | `part_grouping_1027.py` | 340그룹 · 매니페스트는 307그룹 사용 · 같은 폴더에 입력 라벨 `merged_labels.csv` |
+
+v3·v4 표는 10/30에 추가했다(그 전엔 김대호 PC에만 있었음). 세 판 모두 매니페스트의 모든 `part_no`가 표에
+있고 그룹별 실사용 id가 매니페스트와 같은 것을 확인했다(10/30). 표에만 있는 그룹은 데이터셋 미편입분이다.
 
 ## 라벨 ↔ Intel 클래스 매핑 (제로샷 평가 시 필수)
 
