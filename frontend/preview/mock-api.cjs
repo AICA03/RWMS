@@ -220,10 +220,10 @@ const stream = {
   timer: null,
   pids: null,
 }
+// 현장 세트 ID(field/<part_no>, 광수 10-30 저녁): iphone5-3a·16 오버랩, iphone5-11 기공+오버랩
 const DEMO_DEFECT = [
-  ['dh5_0068', 'C01'],
-  ['dh5_0089', 'C01'],
-  ['dh5_00', 'C05'],
+  ['iphone5-11', 'C01'],
+  ['iphone5-', 'C04'],
   ['spatter', 'C02'],
   ['porosity', 'C01'],
   ['undercut', 'C03'],
@@ -237,7 +237,7 @@ function demoInspection(sample_id, process_id, image_no) {
   if (!nextInspection)
     nextInspection = Math.max(0, ...inspections.map((x) => x.inspection_id)) + 1
   const id = nextInspection++
-  const good = /good|gx5_/.test(sample_id) // Intel 'good' 폴더 또는 현장 정상 샘플(gx5_, 10-30 목록)
+  const good = /good|iphone5-41a|iphone5-46|galaxy5-/.test(sample_id) // 현장 정상 세트(DEMO_OK, 10-30) 또는 Intel good
   const code = good
     ? null
     : (DEMO_DEFECT.find(([k]) => sample_id.includes(k)) || [null, 'C02'])[1]
@@ -1193,8 +1193,8 @@ http
       if (p === '/api/samples' && req.method === 'GET')
         return send(200, [
           {
-            sample_id: '13_good_weld_butt/12-31-22-0018-00',
-            batch_id: 'mock',
+            sample_id: 'field/iphone5-41a',
+            batch_id: 'iphone5-41a',
             category: 'good',
             image_paths: null,
             image_urls: [],
