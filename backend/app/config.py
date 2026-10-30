@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from app.env import env
 
 # 세션 만료 시간. 설계서 9장 "미정"이라 환경 변수로 열어 둔다. 기본 8시간(교대 1회).
@@ -14,3 +16,24 @@ COOKIE_SECURE = env("COOKIE_SECURE", "0") == "1"
 # Intel 원본 폴더. weld_sample 의 미디어 경로가 이 아래 상대 경로다 (scripts/load_intel.py).
 # 없으면 사진 응답이 404 다 — 판정 자체는 된다.
 WELD_DATA_ROOT = env("WELD_DATA_ROOT")
+# 현장 사진 폴더 (10-30 팀 결정 "현장 사진 추가", scripts/load_field.py). 현장 샘플의 sample_id 와
+# image_paths 는 `field/` 로 시작하고 그 뒤가 이 폴더 기준 상대 경로다. BR-01 — 서버 PC 로컬에만 둔다.
+FIELD_DATA_ROOT = env("FIELD_DATA_ROOT")
+FIELD_PREFIX = "field/"
+
+
+def is_field_sample(sample_id: str) -> bool:
+    return sample_id.startswith(FIELD_PREFIX)
+
+
+def media_file(rel_path: str) -> tuple[Path, Path] | None:
+    """weld_sample 의 미디어 상대 경로 → (원본 루트, 절대 경로). `field/…` 는 FIELD_DATA_ROOT,
+    나머지는 WELD_DATA_ROOT 아래다. 해당 루트가 설정돼 있지 않으면 None."""
+    if rel_path.startswith(FIELD_PREFIX):
+        root, rel = FIELD_DATA_ROOT, rel_path[len(FIELD_PREFIX) :]
+    else:
+        root, rel = WELD_DATA_ROOT, rel_path
+    if not root:
+        return None
+    base = Path(root).resolve()
+    return base, (base / rel).resolve()

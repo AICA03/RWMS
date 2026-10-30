@@ -59,7 +59,9 @@ python -m pytest tests -q            # API 테스트
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `MODEL_WEIGHTS` | 없음 = 더미 | `.pt` 경로. 저장소에 넣지 않는다 |
-| `MODEL_IMGSZ` | `224x480` | 높이x너비. 학습과 같아야 한다 |
+| `MODEL_CHAIN` | `intel` | 모델 계열 = 입력 체인. `intel`(Intel 11클래스) 또는 `field`(현장 8클래스, 아래 절). 스트림이 흘리는 샘플 풀도 이 값으로 고른다 |
+| `MODEL_IMGSZ` | `224x480` | `intel` 입력 높이x너비. 학습과 같아야 한다 |
+| `BBOX_WEIGHTS` | 없음 | `field` 전용. 비드 바운딩 박스 검출 가중치. 없으면 사진을 이미 4:3 크롭본으로 본다 |
 | `MODEL_DEVICE` | `cpu` | `cuda` 가능 |
 | `DISPLAY_THRESHOLD` | `0.80` | 표시 임계값. 팀 미확정 (30차 스윕 참고) |
 
@@ -88,6 +90,67 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
   기준선과 동률 · 미검·과검은 v26l 보다 나쁘다. 32차(시드 3개, 09-29 21시경 종료) 결과로 채택·기각이
   정해지며, 발표 자료에 "0.9502 로 목표 달성" 이라고 쓰지 않는다. 되돌리려면 `MODEL_WEIGHTS` 를
   `adopted_v26l_0928/img_cls_v26l_0928_f4.pt` 로.
+
+### 현장 분류 모델 + 현장 사진 (2026-10-30 팀 결정)
+
+10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
+yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립트·README·해시는 `ml/field_cls/release/demo_1030/`)로
+확정했고, 같은 날 팀이 세 가지를 정했다.
+
+| # | 물음 | 결정 | 백엔드 |
+|---|---|---|---|
+| 1 | 시연 판정 대상 사진 | **현장 사진 추가** (Intel 샘플은 그대로 둔다) | `weld_sample` 에 `field/…` 샘플을 더 넣는다 — `scripts/load_field.py` · `FIELD_DATA_ROOT` |
+| 2 | 현장 모델에만 있는 `missing`·`offweld` | **코드 2개 추가** | `C10` Missing_Weld 작업 누락 · `C11` Off_Weld 편용접 (설계서 v1.12 4장). 아래 SQL 로 CHECK 갱신 |
+| 3 | argmax vs 임계값 | **일단 보류** | 기존 규칙 유지 — 라벨별 임계값 `DISPLAY_THRESHOLD`(0.80) 이상이면 DEFECT. 결함 점수는 1−P(good) |
+
+**입력 체인이 `.pt` 에 남지 않는다** — 대호 README 대로 "EXIF 회전 → (바운딩 박스 ×1.047 폭 · 4:3 크롭) →
+800×800 BILINEAR 왜곡 리사이즈 → `predict(imgsz=800)`" 을 `ml_bridge.FieldClassifier` 가 그대로 한다
+(`derive_crop_n`·`crop_image`·`stretch_square`·`select_bead_box` 는 `infer_field_demo.py` 와 같은 코드·상수).
+정사각이 아닌 이미지를 바로 `predict` 에 넣으면 CenterCrop 이 걸려 다른 모델이 된다. 같은 사진·같은 가중치로
+`infer_field_demo.classify` 와 `FieldClassifier.predict` 의 확률이 일치함을 확인했다 (10-30, 아래 검증).
+
+클래스 → 코드 (`judgement.CLASS_ALIASES`): `porosity`→C01 · `overlap`→C04 · `overconvex`→C05 · `burnthrough`→C08 ·
+`crack`→C09 · `missing`→**C10** · `offweld`→**C11** · `good`→정상. Intel 모델은 C10·C11 자리에 0 을 둔다.
+**옛 코드표(09-28 이전)의 C10=크레이터 균열과 다른 코드다.**
+
+연결 순서 (서버 PC):
+
+```bash
+# 1) 가중치 — 노션 10/30 field_cls_demo_1030.zip 을 저장소 루트 model/field_cls_demo_1030/ 에 풀고 SHA256SUMS 를 맞춘다
+#    (선택) 바운딩 박스 모델 bbox_v4_s480_e30_seed2026_1030.zip 도 같은 식으로. 둘 다 깃·공개 URL 금지 (BR-01)
+# 2) 현장 사진 — dataset_v5(라벨러 크롭 4:3) 묶음을 FIELD_DATA_ROOT 에 둔다. <root>/val/images/*.jpg + <root>/val_manifest.csv
+# 3) .env
+#    MODEL_WEIGHTS=C:/절대경로/Final_project/model/field_cls_demo_1030/field_cls_v2345_11n_800str_s2026_1030.pt
+#    MODEL_CHAIN=field
+#    FIELD_DATA_ROOT=C:/절대경로/dataset_v5
+#    BBOX_WEIGHTS=            # 크롭본을 쓰면 비운다. 원본 사진을 흘리면 바운딩 박스 가중치 경로
+# 4) DB — 아래 "기존 DB 따라잡기" 의 10-30 SQL (CHECK 11종)
+# 5) 적재 (Intel 을 먼저 넣은 뒤) — val 분할만. test 는 봉인이라 스크립트가 거부한다.
+#    제품(part_no) 1개 = 비드 사진 5장이 샘플 1개다 (sample_id `field/<part_no>`, 10-30). val 200장 → 40개
+python scripts/load_field.py --root "$FIELD_DATA_ROOT"
+# 6) 서버를 다시 띄운다 (.env 는 시작할 때만 읽는다)
+```
+
+- `MODEL_CHAIN=field` 면 스트림(「시연 ▾」시작)은 **현장 샘플만**, `intel` 이면 Intel 샘플만 흘린다 — 현장 모델에 Intel 사진을
+  넣지 않기 위해서다. `GET /api/samples` 도 현재 체인의 샘플만 돌려준다(프론트가 첫 항목의 `field/` 접두사로 시연 목록을 고른다).
+- **세트 판정 (10-30, 10-28 팀 결정 반영)**: 판정 1건 = 샘플 사진 전부. `POST /api/inspections` 는 사진 5장을 각각 모델에
+  돌려 `inspection.beads`(비드별 status·점수·확률)에 두고, 세트 `status` 는 하나라도 DEFECT → DEFECT, 아니면 하나라도 HOLD → HOLD,
+  아니면 NORMAL. `image_score` 는 비드 최대, `inspection_defect` 는 코드별 비드 최대 확률. 응답 `beads[]`·`image_urls`(비드 순).
+  요청의 `image_no` 는 받되 쓰지 않는다. 스트림도 현장 체인은 샘플(세트) 단위, Intel 체인은 종전대로 사진 1장 단위.
+  이력·통계는 `inspection` 행 = 세트라 자동으로 세트 단위다.
+- 바운딩 박스를 못 찾은 사진은 HOLD 로 흘리고 `stub_note` 에 "바운딩 박스 무검출" 을 적는다 (사람이 박스를 그려야 하는 사진).
+- 현장 샘플의 `category` 는 매니페스트 한글 라벨을 표기명으로 옮긴 값이라 `MODEL_STUB=category` 더미와 스트림 "3건에 1건 정상" 끼우기가 그대로 된다.
+- 검증(10-30, 로컬): `pytest tests` 전부 통과 · `ruff` 통과 · 같은 사진을 `infer_field_demo.classify` 와
+  `FieldClassifier.predict` 로 돌려 확률 차이 0 (시연 가중치 포함). 시연 가중치 zip 은 SHA256 일치 확인 뒤 `model/field_cls_demo_1030/`
+  에 풀었다(묶음 README 는 zip 이후 origin 에서 한 번 더 고쳐져 그 파일만 해시가 다르다).
+- **임계값 주의 (10-30 실측, v5 val 200장 = 정상 134 · 결함 66, 라벨러 크롭 긴 변 800 축소본)**: argmax 는 미검 17 · 과검 4 인데,
+  현행 "결함 라벨 하나라도 ≥ 0.80" 규칙은 **미검 44 · 과검 2** 다 — 현장 모델은 결함 확률이 여러 라벨에 나뉘어 한 라벨이 0.80 을
+  잘 못 넘는다(예: 크랙 사진의 결함 점수 0.84, 최대 라벨 0.6대). `DISPLAY_THRESHOLD` 만 낮추면 0.6 → 24/3 · 0.5 → 18/4 · 0.4 → 15/4.
+  결함 점수(1−P(good)) 기준이면 k 0.7 → 24/3 · 0.5 → 16/4. **규칙·값은 팀 결정(10-30 "보류")** — 시연 전에 정한다. 대호 원본 해상도
+  크롭 수치(정확도 0.845 · 미검 9 · 과검 6)와 다른 것은 이 PC 의 사진이 800px 축소본이기 때문이다.
+- **프론트에 필요한 것**: 결함 코드 → 한글 표가 `C01~C09` 까지라 `C10` 작업 누락 · `C11` 편용접 을 추가해야 한다
+  (`api-bridge.ts`·`result-model.ts`·`DashboardPage.tsx`·`WorkerDashboardPage.tsx`·`runtime.js` DCODE). 「정상 1건 · 결함 1건 도착」의
+  샘플 목록(`DEMO_OK`·`DEMO_NG`)은 Intel 샘플 ID 라 현장 모델로 찍으려면 `field/…` ID 로 바꿔야 한다.
 
 ## 시연용 UI — 프로토타입을 백엔드에 붙여서 (2026-09-29)
 
@@ -185,6 +248,12 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 일별 추세 · 확인 필요 TASK(NEW). **여기만 라인 범위다** — 작업자는 담당 공정이 속한
 라인 전체, 관리자는 전 라인 (설계서 5장). 날짜는 `Asia/Seoul` 기준 하루다.
 
+`?basis=final` (10-28, API_REQUESTS.md 4절)은 **확정 판정** 기준으로 센다 — 마지막 조치의
+`[판정:정상]`→정상 · `[판정:결함]`→결함 · 그 밖(`추가 검사 필요`)→보류, 표시가 없으면
+`result_status`(NORMAL 이면 정상, 아니면 결함), 조치가 없으면 모델 판정. 화면(`result-model.ts`)과
+같은 규칙이라 서버·화면 숫자가 맞는다. 기본 `basis=model` 은 그대로 모델 판정(`status`).
+결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다.
+
 `GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
 로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더. 결함 코드
 필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
@@ -199,6 +268,35 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 계정을 발급한다 (10-13, 근무자 관리 화면의 계정 추가). 관리자 계정은 만들지 않고, 사번이
 겹치면 409. 비밀번호 초기화·사용 중지는 범위 밖 (A-5 후순위).
 
+**본인 설정 (10-28, API_REQUESTS.md 7·9·10절)** — `PATCH /api/users/me` `{language}` 로 본인 화면
+언어를 바꾼다. `POST /api/users/me/password` `{current_password, new_password(4~128자)}` 는 204,
+현재 비밀번호가 틀리면 400. 다른 기기 세션은 끊지 않는다. 관리자는 `PATCH /api/users/{id}`
+`{allowed_languages?, language?, process_ids?}` 로 작업자마다 **허용 언어**와 기본 언어를 정한다
+(안 준 항목은 그대로). 언어 코드는 `ko·en·id·th·km·si` 6종, `language` 는 `allowed_languages`
+안에 있어야 하며 아니면 422 — 본인이 `/me` 로 바꿀 때도 같다. `GET /api/auth/me`·`/api/users`
+응답에 `allowed_languages` 가 실린다 (기본 `["ko"]`).
+
+### 전체 공지 — `/api/notices` (10-28 · API_REQUESTS.md 8절)
+
+관리자가 `POST /api/notices` `{content(1~500자), ends_at|null}` 로 올리면 게시 중이던 공지는 그
+시각으로 내려간다 (게시 중은 하나). `GET /api/notices/current` 는 게시 중인 공지(없으면 204),
+`GET /api/notices` 는 지난 것 포함 최신순, `PATCH /api/notices/{id}/close` 는 지금 내린다(이미
+내려갔으면 409). 게시 중 = `closed_at` 없음 그리고 (`ends_at` 없음 또는 아직 안 지남).
+
+응답 `translations` 는 쓴 사람 계정 언어를 뺀 나머지 지원 언어의 번역이다 — 저장 때 메모 다국어와
+같은 모듈(`services/translate.py`, 같은 `OPENAI_API_KEY`·`TRANSLATE_MODEL`)로 만들고, 실패한 언어는
+`""`. 키가 없으면 전부 `""` 이고 공지는 그대로 올라간다 — 화면은 번역이 있으면 번역문을 크게·원문을
+작게, 없으면 원문만 보인다. 읽음 처리는 서버에 없다(브라우저만).
+
+### 현장 지식 번역 — `/api/knowhow` 응답 `source_lang`·`translations` (10-29 · API_REQUESTS.md 12절)
+
+공지와 같은 방식이다. 등록·수정 때 제목·본문과 `conditions` 의 `situation`·`judgment`·`caution`·
+`other` 를 **작성자 계정 언어**(`source_lang`, 서버가 정한다)에서 나머지 5개 언어로 번역해
+`translations: {<lang>: {title?, content?, situation?, judgment?, caution?, other?}}` 로 돌려준다.
+`source`·`material`·`thickness`·`current`·`voltage`·`gas`·`result`·`photos` 는 번역하지 않는다.
+실패한 칸·키 없음은 **키를 넣지 않는다**(화면이 원문을 보인다). 관리자가 남의 글을 고쳐도 원문 언어는
+작성자 계정 언어 그대로다. 글 1건당 최대 5×6 = 30번 호출(동시 10개)이라 저장이 몇 초 걸릴 수 있다.
+
 관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
 /api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
 
@@ -209,16 +307,57 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 | 메서드 · 경로 | 하는 일 | 응답 |
 |---|---|---|
-| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-4o-mini-transcribe` 로 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
+| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-transcribe` 로 **계정 언어로** 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model, language}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `OPENAI_API_KEY` | 없음 = 503 | 없으면 화면이 브라우저 내장 음성 인식으로 대신한다. 저장소에 넣지 않는다 |
-| `STT_MODEL` | `gpt-4o-mini-transcribe` | 전사 모델 |
+| `STT_MODEL` | `gpt-transcribe` | 전사 모델 (10-30 변경) |
 
-- 말소리가 없으면 모델이 용어 힌트(`DOMAIN_TERMS`)를 그대로 받아 적는다(10-16 실측) → 빈 문자열로 바꿔 돌려준다.
+- **계정 언어로 듣는다** (10-26) — `app_user.language` 를 OpenAI 에 넘긴다. 응답에 `language` 가 추가됐다.
+- **모델을 `gpt-transcribe` 로 바꿨다** (10-30) — 이전 `gpt-4o-mini-transcribe` 는 언어를 지정해도 무시해 태국어 계정 녹음이 태국어로 안 나왔다(10-29 무선 마이크 실험 0/12 → gpt-transcribe 12/12). gpt-4o 계열·whisper-1 은 2027-02-26 종료 예정. gpt-transcribe 는 언어를 `languages[]`, 힌트를 `keywords[]` 로 받아 `services/stt.py` 가 모델에 맞춰 이름을 바꿔 보낸다. 소음 제거는 쓰지 않는다(10-29 실험의 가장 나은 조합 기준).
+- 용어 힌트는 언어별(`services/stt.py` `TERM_HINTS`) — **인도네시아어 12개·태국어 13개 초안**(10-29), 작업자 확인 전이라 확정 아님. 한국어 등 나머지 언어는 힌트 없음. 다른 언어 힌트를 붙이면 그 언어로 번역해 적는 일이 생겨(10-22 실측) 계정 언어 것만 쓴다.
+- 힌트를 넣으면, 말소리가 없을 때 모델이 힌트를 그대로 받아 적는 것(10-16 실측)을 빈 문자열로 바꿔 돌려준다.
 - 의존성: `httpx`(이미 있음) + `python-multipart`(업로드 파싱, 10-21 추가). `pip install -r requirements.txt` 다시 한 번.
-- `tests/test_stt.py` 11항목 — OpenAI 는 부르지 않고 `httpx.post` 를 가짜로 바꿔 검사한다.
+- `tests/test_stt.py` — OpenAI 는 부르지 않고 `httpx.post` 를 가짜로 바꿔 검사한다.
+
+**화면 연결 메모** (10-30, 프론트 작업용 — 백엔드는 이대로 준비됨):
+
+- 녹음 버튼을 **조치 메모**와 **판정 변경 사유** 두 칸에 각각 둔다. 두 칸 모두 같은 `POST /api/stt/transcribe` 를 부르고, 응답 `text` 를 그 칸에 넣는다.
+- **다시 녹음하면 칸을 비우고 새 결과로 바꿔 쓴다** (뒤에 덧붙이지 않음). 결과가 틀리면 작업자가 다시 녹음하거나 손으로 고친다.
+- 녹음기는 한 번에 한 칸만 쓴다 — 한 칸을 녹음하는 동안 다른 칸 버튼은 막는다.
+- 언어는 화면이 보내지 않는다. 서버가 로그인 계정 언어를 쓴다. 브라우저 녹음(webm)·아이폰(mp4)·삼성 녹음 앱(m4a) 모두 그대로 보내면 된다.
+- 503(키 없음)이면 지금처럼 브라우저 내장 인식이나 손 입력으로 넘어간다.
+
+### 메모 다국어 — 영어로 저장, 보는 사람 언어로 표시 (10-26)
+
+작업자가 모국어로 남긴 조치 메모를 관리자·다음 교대 작업자가 **각자 계정 언어로** 본다. **프론트는 바꿀 것이 없다** —
+지금처럼 `POST /api/inspections/{id}/actions` 로 `[판정:결함] 메모` 를 보내고, 판정 조회의 `actions[].content` 를 그대로 읽으면 된다.
+
+```
+녹음 → POST /api/stt/transcribe          → {text, language}    계정 언어로 받아쓰기 (작업자가 확인·수정)
+저장 → POST /api/inspections/{id}/actions {content}            서버가 영어로 번역해 저장 (+ 다른 언어 번역 미리 생성)
+보기 → GET /api/inspections[/{id}]        → actions[].content   보는 사람 계정 언어로 번역된 메모
+```
+
+| 무엇 | 내용 |
+|---|---|
+| 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`·`km`·`si`, 기본 `ko`; `km`·`si` 는 10-28 추가). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
+| 저장 | `action_record.content` 는 **영어**, `source_language` 에 작업자 언어. **번역이 안 되면 저장하지 않는다** — 502(OpenAI 실패) · 503(키 없음). 화면의 입력 글은 남아 있으니 다시 저장하면 된다 |
+| 표시 | `actions[].content` = 보는 사람 언어, `content_language` = 그 언어(번역 실패 시 `en`, 다국어 도입 전 기록은 `null` — 원문 그대로), `source_language` = 작업자 언어 |
+| 표시 문자열 | `[판정:…]`·`[변경 사유]`·`(메모 없음)` 은 **번역하지 않는다** — 화면의 `parseContent` 가 그대로 동작한다 |
+| 번역 저장 | `action_record_translation(action_id, language, content)` — 한 번 번역한 것을 다시 쓴다. 번역 모델을 바꾸면 이 테이블만 비운다 |
+| 작업자 본인 | 원문은 저장하지 않으므로 **영어를 다시 번역한 문장**이 보인다 (10-22 결정) |
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `TRANSLATE_MODEL` | `gpt-4o-mini` | 번역 모델. **임시** — 마이크 실험 뒤 확정 (10-22). 키는 STT 와 같은 `OPENAI_API_KEY` |
+
+- 코드: `services/languages.py`(언어 목록) · `services/translate.py`(OpenAI 채팅 API, httpx) · `services/memo_translation.py`(표시 문자열 보존·저장·표시·번역 저장)
+- 번역 지시문: 용접 작업자 메모를 번역하되 **더하거나 빼거나 누그러뜨리지 말고 부정어·숫자·공정 번호를 지킬 것** — 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다
+- 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `source_language` 가 비어 있어 번역 없이 그대로 보인다
+- 보고서 5종(`report_sections.py`)·인수인계 초안(`report_agent.py`)의 "최근 조치"는 **만드는 관리자 계정 언어**로 번역해 넣는다 (10-26, `memo_translation.localize`). 번역 실패 시 영어 그대로, 옛 기록은 원문 그대로
+- 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `en:원문` 을 돌려준다 — 조치를 저장하는 다른 테스트도 키 없이 돈다
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
@@ -359,10 +498,12 @@ ALTER TABLE action_record ADD CONSTRAINT ck_action_result_status
 
 -- 09-28 · 변형(Warping) 제거, 결함 코드 C01~C09 (설계서 v1.4)
 --   옛 C09=Warping 행은 지우고, 옛 C10=Crater_Cracks 는 C09 로 당긴다.
---   C10 이 남아 있을 때만 실행된다 — 이미 당긴 DB 에서 다시 돌려도 크레이터 균열이 지워지지 않는다
+--   C10 이 남아 있을 때만 실행된다 — 이미 당긴 DB 에서 다시 돌려도 크레이터 균열이 지워지지 않는다.
+--   10-30 부터 C10 은 작업 누락(아래 10-30 SQL)이라, 새 코드(C11)가 한 행이라도 있으면 이 블록은 건너뛴다
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C10') THEN
+  IF EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C10')
+     AND NOT EXISTS (SELECT 1 FROM inspection_defect WHERE defect_code = 'C11') THEN
     DELETE FROM inspection_defect WHERE defect_code = 'C09';
     UPDATE inspection_defect SET defect_code = 'C09' WHERE defect_code = 'C10';
     UPDATE knowhow SET defect_codes = array_replace(array_remove(defect_codes, 'C09'), 'C10', 'C09');
@@ -390,11 +531,39 @@ ALTER TABLE report DROP CONSTRAINT IF EXISTS ck_report_type;
 ALTER TABLE report ADD CONSTRAINT ck_report_type
   CHECK (report_type IN ('QUALITY','HANDOVER','PERFORMANCE','CHANGE','NONCONFORMANCE','NOTICE'));
 
+-- 10-26 · 메모 다국어 (설계서 v1.9) — 계정 언어, 조치 작성 언어. 조치 번역(action_record_translation)은 새 테이블이라 create_all() 이 만든다
+ALTER TABLE app_user ADD COLUMN IF NOT EXISTS language VARCHAR(5) NOT NULL DEFAULT 'ko';
+ALTER TABLE action_record ADD COLUMN IF NOT EXISTS source_language VARCHAR(5);
+
+-- 10-28 · 작업자 허용 언어 (API_REQUESTS.md 10절). 전체 공지(notice)는 새 테이블이라 create_all() 이 만든다
+ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';
+UPDATE app_user SET allowed_languages = array_append(allowed_languages, language)
+  WHERE NOT (language = ANY(allowed_languages));
+
+-- 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절, 설계서 v1.11) — 원문 언어, 언어별 번역. 옛 글은 'ko'·{} 로 원문만 보인다
+ALTER TABLE knowhow ADD COLUMN IF NOT EXISTS source_language VARCHAR(5) NOT NULL DEFAULT 'ko';
+ALTER TABLE knowhow ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb;
+
 -- 09-29 · 시드 사번을 UI 프로토타입과 맞춘다 (W0001~M0001 → 8자리). 이미 바뀐 DB 에선 0행
 UPDATE app_user SET login_id = CASE login_id
   WHEN 'W0001' THEN '20240001' WHEN 'W0002' THEN '20240002' WHEN 'W0003' THEN '20240003'
   WHEN 'W0004' THEN '20240004' WHEN 'M0001' THEN '20150031' ELSE login_id END
   WHERE login_id IN ('W0001','W0002','W0003','W0004','M0001');
+
+-- 10-30 · 결함 코드 C10 작업 누락 · C11 편용접 (설계서 v1.12, 현장 모델 클래스). 옛 C10(크레이터 균열)과 다른 코드다
+ALTER TABLE inspection_defect DROP CONSTRAINT IF EXISTS ck_inspection_defect_code;
+ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
+  CHECK (defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11'));
+
+-- 10-30 · 시드 계정 언어·관리자 이름을 프론트 시드(workerLanguages.ts · 로그인 안내)와 맞춘다. 새 DB 는 seed.py 가 넣는다
+UPDATE app_user SET language = 'ko', allowed_languages = '{ko,en}'    WHERE login_id = '20240001';
+UPDATE app_user SET language = 'id', allowed_languages = '{id,ko,en}' WHERE login_id = '20240002';
+UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240003';
+UPDATE app_user SET language = 'si', allowed_languages = '{si,ko,en}' WHERE login_id = '20240004';
+UPDATE app_user SET name = '김관리' WHERE login_id = '20150031' AND name = '관리자';
+
+-- 10-30 · 세트 판정(제품 1개 = 비드 사진 5장, API_REQUESTS.md 11절). 비드별 결과를 JSON 으로 둔다
+ALTER TABLE inspection ADD COLUMN IF NOT EXISTS beads JSONB;
 ```
 
 ```bash

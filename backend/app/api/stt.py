@@ -40,7 +40,7 @@ def _is_audio(content_type: str | None) -> bool:
 @router.post("/transcribe", response_model=TranscriptOut)
 def transcribe_memo(
     audio: Annotated[UploadFile, File()],
-    _who: Annotated[CurrentUser, Depends(current_user)],
+    who: Annotated[CurrentUser, Depends(current_user)],
 ) -> TranscriptOut:
     # async가 아닌 일반 def — OpenAI 호출(최대 30초)을 FastAPI가 별도 스레드에서 돌려
     # 그동안 다른 요청이 막히지 않는다.
@@ -59,7 +59,9 @@ def transcribe_memo(
         raise HTTPException(413, "녹음 파일이 너무 큽니다")
 
     try:
-        text = stt.transcribe(data, audio.filename or "memo.webm", audio.content_type)
+        text = stt.transcribe(
+            data, audio.filename or "memo.webm", audio.content_type, language=who.user.language
+        )
     except stt.SttError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
 
@@ -68,4 +70,4 @@ def transcribe_memo(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "음성 인식이 설정되지 않았습니다(OPENAI_API_KEY 없음) — 직접 입력해 주세요",
         )
-    return TranscriptOut(text=text, model=stt.STT_MODEL)
+    return TranscriptOut(text=text, model=stt.STT_MODEL, language=who.user.language)

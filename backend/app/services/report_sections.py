@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.access import Principal, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Knowhow, Process
+from app.services import memo_translation
 from app.services.ml_bridge import DEFECT_NAMES
 
 TZ = "Asia/Seoul"
@@ -32,6 +33,8 @@ DEFECT_KO = {
     "C07": "융합 불량",
     "C08": "용락",
     "C09": "크레이터 균열",
+    "C10": "작업 누락",
+    "C11": "편용접",
 }
 STATUS_KO = {"NORMAL": "정상", "DEFECT": "결함", "HOLD": "판단 보류"}
 
@@ -64,8 +67,11 @@ def _place(p: Process) -> str:
     return f"{p.line_code}라인 {p.process_no}공정"
 
 
-def load_rows(db: Session, stmt: Select) -> list[Row]:
-    """Inspection 을 고르는 select 를 받아 결함·조치를 붙인 Row 목록으로. 순서는 stmt 대로."""
+def load_rows(db: Session, stmt: Select, language: str) -> list[Row]:
+    """Inspection 을 고르는 select 를 받아 결함·조치를 붙인 Row 목록으로. 순서는 stmt 대로.
+
+    조치 content 는 영어로 저장된다 (10-26 메모 다국어) — language(보고서를 만드는 사람 계정 언어)로 바꿔 붙인다.
+    """
     pairs = db.execute(
         stmt.add_columns(Process).join(Process, Process.process_id == Inspection.process_id)
     ).all()
@@ -90,13 +96,16 @@ def load_rows(db: Session, stmt: Select) -> list[Row]:
         .order_by(InspectionDefect.probability.desc())
     ):
         by_id[iid].defects.append(code)
-    for iid, content in db.execute(
-        select(ActionRecord.inspection_id, ActionRecord.content)
+    latest: dict[int, ActionRecord] = {}
+    for a in db.scalars(
+        select(ActionRecord)
         .where(ActionRecord.inspection_id.in_(ids))
         .order_by(ActionRecord.performed_at.desc())
     ):
-        if by_id[iid].action is None:
-            by_id[iid].action = content
+        latest.setdefault(a.inspection_id, a)
+    shown = memo_translation.localize(db, list(latest.values()), language)
+    for iid, a in latest.items():
+        by_id[iid].action = shown[a.action_id][0]
     return rows
 
 
@@ -127,7 +136,11 @@ def ids_stmt(principal: Principal, inspection_ids: list[int]) -> Select:
 
 
 def change_rows(
-    db: Session, principal: Principal, change_at: dt.datetime, process_id: int | None
+    db: Session,
+    principal: Principal,
+    change_at: dt.datetime,
+    process_id: int | None,
+    language: str,
 ) -> tuple[list[Row], list[Row]]:
     """변경 시점 앞 10건 · 뒤 10건 (HTML 의 changeSplit)."""
     base = scope_inspections(select(Inspection), principal)
@@ -141,7 +154,7 @@ def change_rows(
     after = (
         base.where(Inspection.inspected_at >= change_at).order_by(Inspection.inspected_at).limit(10)
     )
-    return list(reversed(load_rows(db, before))), load_rows(db, after)
+    return list(reversed(load_rows(db, before, language))), load_rows(db, after, language)
 
 
 # ── HTML buildSections 의 보조 함수들 ─────────────────────────────

@@ -61,7 +61,7 @@ def test_one_image_is_thresholded_without_averaging(monkeypatch):
     assert spatter.probability == pytest.approx(0.85)
     assert spatter.is_over_threshold
     assert r.image_score == pytest.approx(0.9)  # 1 − P(Good), 평균 없음
-    assert len(r.defects) == 9
+    assert len(r.defects) == 11
 
 
 def test_threshold_setting_changes_verdict(monkeypatch):
@@ -76,6 +76,153 @@ def test_composite_flags_two_codes(monkeypatch):
     monkeypatch.setattr(ml_bridge, "_classifier", FakeModel([[0.05, 0.0, 0.95]]))
     r = ml_bridge.classify_image(Path("a.jpg"))
     assert sorted(d.defect_code for d in r.defects if d.is_over_threshold) == ["C01", "C06"]
+
+
+def test_field_crop_rule_matches_release_script():
+    """derive_crop_n — 박스 폭 ×1.047 · 4:3 · 세로 오프셋 −0.02bh (infer_field_demo.py 와 같은 값)."""
+    crop = ml_bridge.derive_crop_n([0.3, 0.3, 0.5, 0.5], 4032, 3024)
+    # bw=bh=0.2 → cw=0.2094, ch=0.2094×4032×0.75/3024=0.2094, 중심 (0.4, 0.396)
+    assert crop == [0.2953, 0.2913, 0.2094, 0.2094]
+    # 가장자리는 0~1 안으로 민다
+    assert ml_bridge.derive_crop_n([0.0, 0.0, 0.2, 0.2], 4032, 3024)[:2] == [0.0, 0.0]
+    assert ml_bridge.derive_crop_n([0.0, 0.0, 1.0, 1.0], 4032, 3024) == [0.0, 0.0, 1.0, 1.0]
+
+
+def test_field_crop_and_stretch_geometry():
+    from PIL import Image
+
+    im = Image.new("RGB", (4032, 3024))
+    crop = ml_bridge.crop_image(im, [0.2953, 0.2913, 0.2094, 0.2094])
+    assert crop.size == (
+        round(0.5047 * 4032) - round(0.2953 * 4032),
+        round(0.5007 * 3024) - round(0.2913 * 3024),
+    )
+    sq = ml_bridge.stretch_square(crop)
+    assert sq.size == (800, 800), "정사각 800 — ultralytics CenterCrop 이 무효가 되는 조건"
+
+
+class _Tensor(list):
+    def tolist(self):
+        return list(self)
+
+
+class _Probs:
+    def __init__(self, row):
+        self.data = _Tensor(row)
+
+
+class _ClsResult:
+    def __init__(self, row):
+        self.probs = _Probs(row)
+
+
+class FakeYoloCls:
+    """ultralytics 분류 모델 흉내 — predict 에 들어온 이미지 크기를 기록한다."""
+
+    def __init__(self, row):
+        self.row, self.calls = row, []
+
+    def predict(self, im, **kw):
+        self.calls.append((im.size, kw))
+        return [_ClsResult(self.row)]
+
+
+class _Boxes:
+    def __init__(self, xyxyn):
+        self.xyxyn = _Tensor(xyxyn)
+
+
+class _BBResult:
+    def __init__(self, xyxyn):
+        self.boxes = _Boxes(xyxyn)
+
+
+class FakeYoloBB:
+    def __init__(self, xyxyn):
+        self.xyxyn, self.calls = xyxyn, []
+
+    def predict(self, im, **kw):
+        self.calls.append((im.size, kw))
+        return [_BBResult(self.xyxyn)]
+
+
+FIELD_NAMES = {
+    0: "burnthrough",
+    1: "crack",
+    2: "good",
+    3: "missing",
+    4: "offweld",
+    5: "overconvex",
+    6: "overlap",
+    7: "porosity",
+}
+
+
+def _field(cls, bb=None):
+    """가중치 없이 FieldClassifier 를 만든다 — __init__ 이 ultralytics 를 올리므로 건너뛴다."""
+    f = object.__new__(ml_bridge.FieldClassifier)
+    f._device, f._cls, f._bb, f.names = "cpu", cls, bb, FIELD_NAMES
+    return f
+
+
+def test_field_classifier_without_bbox_stretches_whole_photo(tmp_path):
+    from PIL import Image
+
+    p = tmp_path / "crop.jpg"
+    Image.new("RGB", (1600, 1200), "gray").save(p)
+    cls = FakeYoloCls([0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.8])
+    row = _field(cls).predict([p])[0]
+    assert row == pytest.approx([0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.8])
+    ((size, kw),) = cls.calls
+    assert size == (800, 800) and kw["imgsz"] == 800 and kw["verbose"] is False
+
+
+def test_field_classifier_with_bbox_crops_center_box_then_stretches(tmp_path):
+    from PIL import Image
+
+    p = tmp_path / "orig.jpg"
+    Image.new("RGB", (4032, 3024), "gray").save(p)
+    # 중앙에 가까운 두 번째 박스가 뽑혀야 한다 (conf 와 무관, 중앙 우선)
+    bb = FakeYoloBB([[0.0, 0.0, 0.1, 0.1], [0.3, 0.3, 0.5, 0.5]])
+    cls = FakeYoloCls([0, 0, 1, 0, 0, 0, 0, 0])
+    assert _field(cls, bb).predict([p])[0][2] == 1.0
+    assert bb.calls[0][1]["imgsz"] == 480 and bb.calls[0][1]["conf"] == 0.01
+    assert cls.calls[0][0] == (800, 800)
+
+
+def test_field_classifier_no_box_is_hold(monkeypatch, tmp_path):
+    from PIL import Image
+
+    p = tmp_path / "orig.jpg"
+    Image.new("RGB", (400, 300)).save(p)
+    f = _field(FakeYoloCls([0] * 8), FakeYoloBB([]))
+    assert f.predict([p]) == [None]
+    monkeypatch.setattr(ml_bridge, "_classifier", f)
+    r = ml_bridge.classify_image(p)
+    assert r.status == "HOLD" and not r.is_stub and r.defects == []
+    assert "바운딩 박스" in (r.note or "")
+
+
+def test_field_probabilities_flow_into_c10_c11(monkeypatch, tmp_path):
+    from PIL import Image
+
+    p = tmp_path / "crop.jpg"
+    Image.new("RGB", (800, 600)).save(p)
+    monkeypatch.setattr(
+        ml_bridge, "_classifier", _field(FakeYoloCls([0, 0, 0.05, 0.9, 0.05, 0, 0, 0]))
+    )
+    r = ml_bridge.classify_image(p)
+    assert r.status == "DEFECT"
+    assert [d.defect_code for d in r.defects if d.is_over_threshold] == ["C10"]
+    assert next(d for d in r.defects if d.defect_code == "C11").probability == pytest.approx(0.05)
+    assert r.image_score == pytest.approx(0.95)
+
+
+def test_unknown_model_chain_is_rejected(monkeypatch):
+    monkeypatch.setattr(ml_bridge, "MODEL_WEIGHTS", "x.pt")
+    monkeypatch.setattr(ml_bridge, "MODEL_CHAIN", "nope")
+    with pytest.raises(ValueError):
+        ml_bridge._get_classifier()
 
 
 def test_category_stub_fakes_probabilities_from_label(monkeypatch):

@@ -2,8 +2,10 @@
 
 1차 MVP는 이미지 채널 단독이다. 규칙은 셋뿐이다.
 
-1. 소프트맥스 11클래스(Good + 결함 9 + 복합) → 결함 라벨 9개 점수.
-   복합 폴더(기공+과용입)의 확률은 두 라벨에 **더한다** (ml/src/evaluate_cls.py 와 같다).
+1. 소프트맥스 한 줄 → 결함 라벨 11개 점수 (C01~C11).
+   Intel 모델은 11클래스(Good + 결함 9 + 복합)이고 복합 폴더(기공+과용입)의 확률은 두 라벨에
+   **더한다** (ml/src/evaluate_cls.py 와 같다). 현장 모델(10-30 시연 모델)은 8클래스 소문자
+   이름(`good`·`crack`·`missing`…)이라 `CLASS_ALIASES` 로 표기명에 맞춘다. 모델에 없는 라벨은 0.
 2. **판정 단위는 사진 1장**이다 (2026-09-29 결정 — 현장은 샘플당 카메라 1대라 Intel 의
    5장은 각각 별개의 판정으로 흘린다. 설계서 v1.6 3.2). 평균하지 않는다.
 3. 라벨 점수가 하나라도 임계값 이상이면 DEFECT, 전부 미만이면 NORMAL.
@@ -18,7 +20,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Mapping, Sequence
 
-# 코드 정의서(설계서 4장). 표기명 → 코드. 순서가 곧 C01~C09 다.
+# 코드 정의서(설계서 4장). 표기명 → 코드. 순서가 곧 C01~C11 다.
+# C10·C11 은 현장 모델의 작업 누락·편용접 — 10-30 팀 결정으로 추가. 옛 코드표(09-28 이전)의
+# C10=Crater_Cracks 와는 다른 코드다.
 DEFECT_CODES: dict[str, str] = {
     "Porosity": "C01",
     "Spatter": "C02",
@@ -29,6 +33,8 @@ DEFECT_CODES: dict[str, str] = {
     "Lack_of_Fusion": "C07",
     "Burnthrough": "C08",
     "Crater_Cracks": "C09",
+    "Missing_Weld": "C10",
+    "Off_Weld": "C11",
 }
 DEFECT_NAMES: dict[str, str] = {code: name for name, code in DEFECT_CODES.items()}
 
@@ -36,6 +42,18 @@ GOOD = "Good"
 # 원본 CATEGORY 의 복합 클래스. 학습 폴더에 그대로 있고 두 라벨로 펼친다 (A-1-1).
 COMPOSITE: dict[str, tuple[str, ...]] = {
     "Porosity_w_Excessive_Penetration": ("Porosity", "Excessive_Penetration"),
+}
+# 현장 분류 모델(ml/field_cls/release/demo_1030)의 클래스 이름 → 표기명. 모델 내장 순서는
+# burnthrough · crack · good · missing · offweld · overconvex · overlap · porosity 다.
+CLASS_ALIASES: dict[str, str] = {
+    "good": GOOD,
+    "porosity": "Porosity",
+    "crack": "Crater_Cracks",
+    "burnthrough": "Burnthrough",
+    "overconvex": "Excessive_Convexity",
+    "overlap": "Overlap",
+    "missing": "Missing_Weld",
+    "offweld": "Off_Weld",
 }
 
 
@@ -68,12 +86,13 @@ class Judgement:
 
 
 def scores_from_softmax(names: Mapping[int, str], probs: Sequence[float]) -> ImageScores:
-    """소프트맥스 출력 한 줄을 결함 라벨 9개 점수로 바꾼다.
+    """소프트맥스 출력 한 줄을 결함 라벨 11개 점수로 바꾼다.
 
-    `names` 는 모델이 들고 있는 {인덱스: 폴더명}. 학습 폴더 이름은 원본 CATEGORY
-    와 같다. 모델에 없는 라벨은 0 이다 (Warping 을 뺀 모델이면 그 자리는 애초에 없다).
+    `names` 는 모델이 들고 있는 {인덱스: 폴더명}. Intel 모델의 폴더 이름은 원본 CATEGORY
+    와 같고, 현장 모델의 소문자 이름은 `CLASS_ALIASES` 로 맞춘다. 모델에 없는 라벨은 0 이다
+    (Warping 을 뺀 모델이면 그 자리는 애초에 없다).
     """
-    col = {name: i for i, name in names.items()}
+    col = {CLASS_ALIASES.get(name, name): i for i, name in names.items()}
     labels = {name: 0.0 for name in DEFECT_CODES}
     for name in DEFECT_CODES:
         if name in col:

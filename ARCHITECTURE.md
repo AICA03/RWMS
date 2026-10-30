@@ -257,17 +257,16 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
 | `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈. 시연 조작이라 역할을 안 가른다 | 로그인 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
-| `GET /api/stats?date_from&date_to` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 확인 필요 TASK. 기본 오늘 | **라인** 범위 / 관리자 | 1차 · 완료 |
-| `GET /api/users` · `PATCH /api/users/{id}` · `GET /api/processes` | 근무자 관리 (S-11·FR-26). 등록 근무자와 담당 공정 조회, 담당 편집. 살아 있는 세션엔 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
-| `POST /api/knowhow` · `GET` | 노하우 등록·조회 | 로그인 | 3차 · 코드 있음, 손대지 않음 |
-| `POST /api/reports/quality` · `handover` · `GET` · `PATCH …/confirm` | 보고서·인수인계 초안(LLM)·확정 | 관리자 | 3차 · 코드 있음, 손대지 않음 |
-| `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 녹음 파일 → 텍스트, 저장 안 함. `OPENAI_API_KEY` 없으면 503 | 로그인 | 3차 · 10-21 신성우 공유본 반영 |
-| `GET /api/stats?basis=final` | 통계를 확정 판정(작업자 최종 판정, 없으면 모델) 기준으로 (frontend/API_REQUESTS.md 4절) | 관리자 | 프론트 요청 · 백엔드 `feature/memo-i18n` 구현, integration 미머지 (10-28) |
-| `PATCH /api/users/me` · `POST /api/users/me/password` | 본인 화면 언어 저장 · 본인 비밀번호 변경 (7·9절) | 로그인 | 프론트 요청 · 위와 같음 |
-| `GET /api/notices/current` · `GET`·`POST /api/notices` · `PATCH …/{id}/close` | 전체 공지 게시·내림·조회. 응답 `translations` 는 서버가 외부 번역 API 로 생성 (8절) | 로그인 / 관리자 | 프론트 요청 · 위와 같음 |
-| `UserOut.allowed_languages` · `PATCH /api/users/{id}` | 관리자가 작업자별 허용·기본 언어 지정 (10절, 10-28 복구) | 관리자 | 프론트 요청 · 위와 같음 |
-| `InspectionOut.beads[]` | 제품 1건 = 비드 5개 세트. 비드별 사진·판정·확률. 없으면 화면은 1장으로 동작 (11절, 10-28) | 로그인 · 담당 공정 | 프론트 요청 · 백엔드 미착수 |
-| `PATCH`·`DELETE /api/knowhow/{id}` | 현장 지식 수정·삭제 (1절) | 작성자 / 관리자 | 프론트 요청 |
+| `GET /api/stats?date_from&date_to&line_code&process_id&user_id&basis` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 공정별 집계 · 확인 필요 TASK. 기본 오늘. `basis=final`(10-28)은 확정 판정(마지막 조치의 `[판정:…]`, 없으면 모델) 기준 | **라인** 범위 / 관리자 | 1차 · 완료 |
+| `GET /api/users` · `POST` · `PATCH /api/users/{id}` · `GET /api/processes` · `GET /api/users/names` | 근무자 관리 (S-11·FR-26). 계정 발급, 담당 공정·계정 언어·허용 언어(`allowed_languages`, 10-28) 편집. 살아 있는 세션엔 담당 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
+| `PATCH /api/users/me` · `POST /api/users/me/password` | 본인 화면 언어(허용 언어 안에서만, 아니면 422) · 비밀번호 변경(204, 현재 비밀번호 틀리면 400) | 로그인 | 10-28 · 완료 |
+| `GET /api/notices/current` · `GET /api/notices` · `POST` · `PATCH …/{id}/close` | 전체 공지 (10-28). 게시 중은 하나(새로 올리면 이전 것은 내려감), 게시 종료 일시·내림. `translations` 는 저장 때 외부 번역 API 로 만든 언어별 번역(실패·키 없음이면 빈 값) | 로그인 / 관리자 | 10-28 · 완료 |
+| `POST /api/knowhow` · `GET` · `PATCH /{id}` · `DELETE /{id}` | 현장 지식(FR-07). 수정·삭제는 본인 글 또는 관리자. 응답 `source_lang`(작성자 계정 언어)·`translations`(10-29): 저장 때 제목·본문·조건 글 4칸을 나머지 5개 언어로 외부 번역 API 로 번역, 실패한 칸은 없음 | 로그인 | 10-21 · 완료 (번역 10-29) |
+| `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26) | 관리자 | 10-21 · 완료 |
+| `GET /api/shifts` · `POST` · `DELETE /{id}` | 근무 예정 (근무자 관리 캘린더). 겹침 409 | 관리자 / 본인 | 10-21 · 완료 |
+| `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 계정 언어로 듣고, 텍스트만 돌려줌(저장 안 함). `OPENAI_API_KEY` 없으면 503 | 로그인 | 10-26 · 완료 |
+| `POST /api/inspections/{id}/actions` · 조회의 `actions[]` | 조치 메모 다국어 (10-26). 영어로 저장(`source_language`), 보는 사람 계정 언어로 번역해 표시(`content_language`). 저장 때 번역 실패 502 · 키 없음 503 | 담당 공정 | 10-26 · 완료 |
+| `InspectionOut.beads[]` | 제품 1건 = 비드 5개 세트. 비드별 사진·판정·확률. 없으면 화면은 1장으로 동작 (11절, 10-28) | 로그인 · 담당 공정 | 완료 (10-30 PR #55, 세트 판정·`field/<part_no>` 적재) |
 
 ---
 

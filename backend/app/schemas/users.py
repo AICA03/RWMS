@@ -6,6 +6,11 @@ import datetime as dt
 
 from pydantic import BaseModel, Field
 
+from app.services.languages import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
+
+# 계정 언어로 받는 값 (10-26). ko·en·id·th·km·si
+LANGUAGE_PATTERN = "^(" + "|".join(SUPPORTED_LANGUAGES) + ")$"
+
 
 class ProcessOut(BaseModel):
     process_id: int
@@ -24,6 +29,8 @@ class UserOut(BaseModel):
     role: str
     # app_user 의 현재 담당. 로그인한 세션에 실린 값과 다를 수 있다 (재로그인해야 반영)
     process_ids: list[int]
+    language: str  # 음성 메모·메모 표시 언어 (10-26)
+    allowed_languages: list[str]  # 관리자가 정한 허용 언어 (10-28). language 는 이 안에 있다
     created_at: dt.datetime
 
 
@@ -37,9 +44,29 @@ class UserNameOut(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    """관리자가 고칠 수 있는 것 — 담당 공정 (설계서 3.10 "관리자가 편집 가능")."""
+    """관리자가 고칠 수 있는 것 — 담당 공정 (설계서 3.10 "관리자가 편집 가능") · 언어.
 
-    process_ids: list[int] = Field(max_length=6)
+    안 준 항목은 그대로 둔다 — 작업자 언어 설정 화면은 언어만 보낸다 (API_REQUESTS.md 10절).
+    """
+
+    process_ids: list[int] | None = Field(default=None, max_length=6)
+    # 계정 언어 (10-26). allowed_languages 안에 있어야 한다 (아니면 422)
+    language: str | None = Field(default=None, pattern=LANGUAGE_PATTERN)
+    # 허용 언어 (10-28). 비울 수 없다
+    allowed_languages: list[str] | None = Field(default=None, min_length=1, max_length=6)
+
+
+class MeUpdate(BaseModel):
+    """본인이 고치는 것 — 상단 바 설정 패널의 화면 언어 (API_REQUESTS.md 7절)."""
+
+    language: str = Field(pattern=LANGUAGE_PATTERN)
+
+
+class PasswordChange(BaseModel):
+    """본인 비밀번호 변경 (API_REQUESTS.md 9절). 새 비밀번호 길이는 UserCreate.password 와 같다."""
+
+    current_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=4, max_length=128)
 
 
 class UserCreate(BaseModel):
@@ -52,3 +79,7 @@ class UserCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
     password: str = Field(min_length=4, max_length=128)
     process_ids: list[int] = Field(min_length=1, max_length=6)
+    # 계정 언어 (10-26). 음성 메모를 이 언어로 듣고, 메모를 이 언어로 보여 준다
+    language: str = Field(default=DEFAULT_LANGUAGE, pattern=LANGUAGE_PATTERN)
+    # 허용 언어 (10-28). 생략하면 [language]
+    allowed_languages: list[str] | None = Field(default=None, min_length=1, max_length=6)

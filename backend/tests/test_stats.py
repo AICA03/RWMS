@@ -76,7 +76,8 @@ def test_list_filters_status_defect_period_and_total_header(people):
     r = m.get(f"/api/inspections?date_from={TODAY}&date_to={TODAY}&limit=200")
     assert all(i["inspected_at"][:10] >= "2026" for i in r.json())
     assert m.get("/api/inspections?status=BOGUS").status_code == 422
-    assert m.get("/api/inspections?defect_code=C10").status_code == 422
+    assert m.get("/api/inspections?defect_code=C11").status_code == 200
+    assert m.get("/api/inspections?defect_code=C12").status_code == 422
 
 
 def test_list_process_filter_respects_scope(people):
@@ -117,3 +118,42 @@ def test_stats_filters_and_by_process(people):
 
     # 필터로 담당 범위를 넓힐 수는 없다 — A라인 작업자가 B라인을 찍어도 0
     assert _client(people, "worker").get("/api/stats?line_code=B").json()["total"] == 0
+
+
+def test_stats_basis_final_counts_last_action_judgement(people):
+    """basis=final (10-28 · API_REQUESTS.md 4절): 마지막 조치의 [판정:…] 이 있으면 그걸로 센다."""
+    w = _client(people, "worker")
+    assert w.get("/api/stats?basis=bogus").status_code == 422
+    model0 = w.get("/api/stats").json()
+    final0 = w.get("/api/stats?basis=final").json()
+    insp = _make(people, w)  # 더미 모델은 HOLD
+    iid = insp["inspection_id"]
+
+    r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:정상] 재검사 정상"})
+    assert r.status_code == 201, r.text
+    model1 = w.get("/api/stats").json()
+    final1 = w.get("/api/stats?basis=final").json()
+    assert model1["hold"] == model0["hold"] + 1 and model1["normal"] == model0["normal"]
+    assert final1["normal"] == final0["normal"] + 1 and final1["hold"] == final0["hold"]
+    assert final1["total"] == final0["total"] + 1
+    today = next(d for d in final1["daily"] if d["date"] == TODAY)
+    assert today["normal"] >= 1
+    proc = next(p for p in final1["by_process"] if p["process_id"] == people["p_mine"])
+    assert proc["normal"] >= 1
+
+    # 마지막 조치가 기준 — 결함으로 바꾸면 결함으로 센다
+    assert (
+        w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 기공"}).status_code
+        == 201
+    )
+    final2 = w.get("/api/stats?basis=final").json()
+    assert final2["defect"] == final1["defect"] + 1 and final2["normal"] == final1["normal"] - 1
+
+    # 표시 없는 조치(result_status) · 추가 검사 필요 → 보류
+    assert (
+        w.post(
+            f"/api/inspections/{iid}/actions", json={"content": "[판정:추가 검사 필요] 다시"}
+        ).status_code
+        == 201
+    )
+    assert w.get("/api/stats?basis=final").json()["hold"] == final1["hold"] + 1

@@ -47,7 +47,7 @@ def test_author_edits_own_knowhow(people):
     assert r.json()["author_id"] == people["ids"]["worker"]
     assert (
         w.patch(
-            f"/api/knowhow/{k['knowhow_id']}", json={**BODY, "defect_codes": ["C10"]}
+            f"/api/knowhow/{k['knowhow_id']}", json={**BODY, "defect_codes": ["C12"]}
         ).status_code
         == 422
     )
@@ -81,3 +81,71 @@ def test_everyone_can_read_user_names_without_secrets(people):
     rows = {u["user_id"]: u for u in r.json()}
     assert rows[people["ids"]["manager"]]["name"] == "관리자"
     assert set(rows[people["ids"]["worker"]].keys()) == {"user_id", "login_id", "name"}
+
+
+# ── 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절) ──
+# conftest 의 가짜 번역은 "대상언어:원문" 을 돌려준다
+
+
+def test_knowhow_translated_on_save(people):
+    """저장 때 작성 언어(ko)를 뺀 5개 언어로 제목·본문·조건 글을 번역한다. 코드값·빈 칸은 안 한다."""
+    body = {
+        **BODY,
+        "conditions": {**BODY["conditions"], "caution": "이동 속도도 확인.", "situation": "  "},
+    }
+    w = _client(people, "worker")
+    r = w.post("/api/knowhow", json=body)
+    assert r.status_code == 201, r.text
+    k = r.json()
+    assert k["source_lang"] == "ko"
+    assert set(k["translations"]) == {"en", "id", "th", "km", "si"}
+    assert k["translations"]["th"] == {
+        "title": "th:" + BODY["title"],
+        "content": "th:" + BODY["content"],
+        "caution": "th:이동 속도도 확인.",
+    }
+    assert k["conditions"]["gas"] == "18 → 20 L/min"  # 원문 conditions 는 그대로
+
+    # 수정하면 다시 번역한다 (조건 글을 지우면 번역에서도 빠진다)
+    r = w.patch(f"/api/knowhow/{k['knowhow_id']}", json={**BODY, "title": "고친 제목"})
+    assert r.status_code == 200, r.text
+    assert r.json()["translations"]["en"] == {
+        "title": "en:고친 제목",
+        "content": "en:" + BODY["content"],
+    }
+    listed = next(
+        x
+        for x in _client(people, "other").get("/api/knowhow").json()
+        if x["knowhow_id"] == k["knowhow_id"]
+    )
+    assert listed["source_lang"] == "ko"
+    assert listed["translations"]["si"]["title"] == "si:고친 제목"
+
+
+def test_knowhow_source_lang_follows_author_language(people):
+    """작성자 계정 언어가 id 면 source_lang 도 id, 번역은 id 를 뺀 5개. 관리자가 고쳐도 그대로."""
+    m = _client(people, "manager")
+    r = m.patch(
+        f"/api/users/{people['ids']['worker']}",
+        json={"allowed_languages": ["ko", "id"], "language": "id"},
+    )
+    assert r.status_code == 200, r.text
+    k = _create(people)
+    assert k["source_lang"] == "id"
+    assert set(k["translations"]) == {"ko", "en", "th", "km", "si"}
+    assert k["translations"]["ko"]["title"] == "ko:" + BODY["title"]
+
+    edited = m.patch(
+        f"/api/knowhow/{k['knowhow_id']}", json={**BODY, "title": "관리자 수정"}
+    ).json()
+    assert edited["source_lang"] == "id"
+    assert edited["translations"]["ko"]["title"] == "ko:관리자 수정"
+
+
+def test_knowhow_without_translation_key_still_saves(people, monkeypatch):
+    """OPENAI_API_KEY 가 없으면 translate() 가 None → 칸이 비고, 글은 저장된다."""
+    from app.services import translate
+
+    monkeypatch.setattr(translate, "translate", lambda text, source, target: None)
+    k = _create(people)
+    assert k["translations"] == {"en": {}, "id": {}, "th": {}, "km": {}, "si": {}}
