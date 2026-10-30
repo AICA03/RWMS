@@ -8,9 +8,6 @@ export const DEMO_OK = [
   'field/galaxy5-47',
   'field/galaxy5-81',
 ]
-// 오버랩 · 기공+오버랩 · 오버랩. 용락·크레이터 균열·작업 누락은 val 안에 0.80 을 넘는 세트가 없다
-export const DEMO_NG = [
-  'field/iphone5-3a',
-  'field/iphone5-11',
-  'field/iphone5-16',
-]
+// 오버랩은 판정에서 빼기로 해(10-30 팀 결정) 광수가 고른 오버랩 세트(iphone5-3a·16)는 정상이 된다.
+// 남는 결함 세트는 기공이 섞인 iphone5-11 뿐. 용락·크레이터 균열·작업 누락은 val 안에 0.80 을 넘는 세트가 없다 [확인 필요]
+export const DEMO_NG = ['field/iphone5-11']

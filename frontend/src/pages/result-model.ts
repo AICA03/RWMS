@@ -123,22 +123,20 @@ export type Lookup = {
   calls: Record<number, CallOut>
 }
 /** 결함 확률 목록 → 표시 5종(+응답에만 있는 코드)을 높은 순으로 */
-function probsOf(
-  defects: DefectOut[] | undefined,
-  cut: number,
-): [string, number][] {
+function probsOf(defects: DefectOut[] | undefined): [string, number][] {
   const p: Record<string, number> = {}
   for (const d of DEFECT_ORDER) p[d] = 0
   for (const d of defects || []) {
     const ko = CODE2KO[d.defect_code] || d.name
     const v = Math.round(d.probability * 100)
-    // 표시 5종 밖의 코드(오버랩·편용접 등)는 기준을 넘었을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게
-    if (ko in p || v >= cut) p[ko] = v
+    // 표시 5종 밖의 코드(편용접 등)는 서버가 기준 초과로 표시했을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게.
+    // 오버랩(C04)은 서버가 판정에서 빼서(10-30 팀 결정, is_over_threshold 항상 false) 확률이 높아도 안 붙는다
+    if (ko in p || d.is_over_threshold) p[ko] = v
   }
   return Object.entries(p).sort((a, b) => b[1] - a[1]) as [string, number][]
 }
 function toBead(b: BeadOut, cut: number): Bead {
-  const probs = probsOf(b.defects, cut)
+  const probs = probsOf(b.defects)
   return {
     no: b.bead_no,
     image: b.image_url,
@@ -154,7 +152,7 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
   const proc = pr ? String(pr.process_no) : '?'
   const [date, time] = kst(x.inspected_at)
   const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
-  const probs = probsOf(x.defects, cut)
+  const probs = probsOf(x.defects)
   const beads: Bead[] = x.beads?.length
     ? x.beads.map((b) => toBead(b, cut))
     : [
