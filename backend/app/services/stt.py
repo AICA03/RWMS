@@ -1,9 +1,13 @@
 """음성 메모 → 텍스트(STT). 작업자가 조치·메모를 말로 입력할 때 쓴다.
 
-OpenAI 전사 API(`gpt-4o-mini-transcribe`)를 httpx로 직접 호출한다 — SDK를 따로
+OpenAI 전사 API(`gpt-transcribe`)를 httpx로 직접 호출한다 — SDK를 따로
 넣지 않은 건 배포 파드가 Python 3.8이라 SDK 버전 제약을 피하려는 것.
 선택 근거는 신성우 공유본 `stt_mvp_share/docs/research/stt-comparison-2026-10-15.md` (10-15).
 10-21 신성우 공유본(app/stt.py)을 services/ 로 옮겼다. 요청은 frontend/API_REQUESTS.md 6절.
+
+10-30 기본 모델을 `gpt-4o-mini-transcribe` → `gpt-transcribe`로 바꿨다(10-29 무선 마이크 실험).
+gpt-4o 계열은 `language`를 줘도 무시해 태국어 계정 녹음이 태국어로 안 나왔다(0/12). gpt-transcribe는
+지정 언어를 지킨다(12/12). gpt-4o 계열·whisper-1은 2027-02-26 종료 예정이고 후속 권장 모델이 gpt-transcribe.
 
 `OPENAI_API_KEY`가 없으면 `transcribe()`가 None을 돌려준다 — `report_agent.py`의
 키-없음 스텁과 같은 패턴. 라우터는 이때 503을 돌려 화면이 수동 입력으로 넘어가게 한다.
@@ -19,13 +23,23 @@ import os
 import httpx
 
 OPENAI_TRANSCRIBE_URL = "https://api.openai.com/v1/audio/transcriptions"
-STT_MODEL = os.getenv("STT_MODEL", "gpt-4o-mini-transcribe")
+STT_MODEL = os.getenv("STT_MODEL", "gpt-transcribe")
 STT_TIMEOUT_SECONDS = 30.0
 
 # 언어별 현장 용어 힌트 — 비슷한 발음의 일반 단어로 바꿔 적는 걸 줄인다(예: cacat 결함 → catat 기록).
-# 어떤 단어를 넣을지는 마이크 실험 뒤 정한다(10-22) — 지금은 비어 있어 힌트 없이 보낸다.
 # 다른 언어 힌트를 붙이면 그 언어로 번역·받아 적는 일이 생겨(10-22 실측) 계정 언어 것만 쓴다.
-TERM_HINTS: dict[str, str] = {}
+# 목록에 없는 언어는 힌트 없이 보낸다. 아래 두 언어는 10-29 마이크 실험 초안 — 작업자 확인 전이라 확정 아님.
+TERM_HINTS: dict[str, str] = {
+    # dibuang(버림)·digerinda(그라인더로 갈아냄)는 10-29 녹음에서 틀려 추가.
+    "id": "cacat, normal, lubang, porositas, retak, percikan, las, manik las, langkah, nomor, "
+    "dibuang, digerinda",
+    # 인도네시아어 힌트와 같은 뜻 12개 + ซ่อม(고침, 10-29 녹음에서 ส้ม 오렌지로 바뀜).
+    "th": "ข้อบกพร่อง, ปกติ, รู, รูพรุน, รอยร้าว, สะเก็ด, เชื่อม, แนวเชื่อม, ขั้นตอน, เบอร์, ทิ้ง, เจียร, ซ่อม",
+}
+
+# gpt-transcribe는 언어를 languages[]로, 용어 힌트를 keywords[](단어마다 한 칸)로 받는다 — 이전 모델의
+# language·prompt와 이름이 다르다. STT_MODEL을 이전 모델로 되돌려도 동작하게 둘 다 남겨 둔다.
+KEYWORD_MODELS = ("gpt-transcribe",)
 
 
 ECHO_MIN_CHARS = 12
@@ -79,11 +93,17 @@ def transcribe(
         return None
 
     data = {"model": STT_MODEL, "response_format": "json"}
-    if language:
-        data["language"] = language
     prompt = _prompt_for(language)
-    if prompt:
-        data["prompt"] = prompt
+    if STT_MODEL in KEYWORD_MODELS:
+        if language:
+            data["languages[]"] = [language]
+        if prompt:
+            data["keywords[]"] = [word.strip() for word in prompt.split(",") if word.strip()]
+    else:
+        if language:
+            data["language"] = language
+        if prompt:
+            data["prompt"] = prompt
 
     try:
         response = httpx.post(

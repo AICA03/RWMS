@@ -235,18 +235,27 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 | 메서드 · 경로 | 하는 일 | 응답 |
 |---|---|---|
-| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-4o-mini-transcribe` 로 **계정 언어로** 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model, language}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
+| `POST /api/stt/transcribe` | multipart `audio`(webm·mp4·wav·ogg·m4a, 5MB 이하)를 OpenAI `gpt-transcribe` 로 **계정 언어로** 전사. **저장하지 않는다** — 화면이 조치 메모 칸에 받아 적고 저장은 기존 조치 API | 200 `{text, model, language}` / 400 빈 파일 / 413 초과 / 415 형식 / 502 OpenAI 실패 / 503 키 없음 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `OPENAI_API_KEY` | 없음 = 503 | 없으면 화면이 브라우저 내장 음성 인식으로 대신한다. 저장소에 넣지 않는다 |
-| `STT_MODEL` | `gpt-4o-mini-transcribe` | 전사 모델 |
+| `STT_MODEL` | `gpt-transcribe` | 전사 모델 (10-30 변경) |
 
-- **계정 언어로 듣는다** (10-26) — `app_user.language` 를 OpenAI `language` 로 넘긴다. 응답에 `language` 가 추가됐다.
-- 용어 힌트는 언어별(`services/stt.py` `TERM_HINTS`)이고 **지금은 비어 있다** — 넣을 단어는 마이크 실험 뒤 정한다. 다른 언어 힌트를 붙이면 그 언어로 번역해 적는 일이 생겨(10-22 실측) 계정 언어 것만 쓴다.
+- **계정 언어로 듣는다** (10-26) — `app_user.language` 를 OpenAI 에 넘긴다. 응답에 `language` 가 추가됐다.
+- **모델을 `gpt-transcribe` 로 바꿨다** (10-30) — 이전 `gpt-4o-mini-transcribe` 는 언어를 지정해도 무시해 태국어 계정 녹음이 태국어로 안 나왔다(10-29 무선 마이크 실험 0/12 → gpt-transcribe 12/12). gpt-4o 계열·whisper-1 은 2027-02-26 종료 예정. gpt-transcribe 는 언어를 `languages[]`, 힌트를 `keywords[]` 로 받아 `services/stt.py` 가 모델에 맞춰 이름을 바꿔 보낸다. 소음 제거는 쓰지 않는다(10-29 실험의 가장 나은 조합 기준).
+- 용어 힌트는 언어별(`services/stt.py` `TERM_HINTS`) — **인도네시아어 12개·태국어 13개 초안**(10-29), 작업자 확인 전이라 확정 아님. 한국어 등 나머지 언어는 힌트 없음. 다른 언어 힌트를 붙이면 그 언어로 번역해 적는 일이 생겨(10-22 실측) 계정 언어 것만 쓴다.
 - 힌트를 넣으면, 말소리가 없을 때 모델이 힌트를 그대로 받아 적는 것(10-16 실측)을 빈 문자열로 바꿔 돌려준다.
 - 의존성: `httpx`(이미 있음) + `python-multipart`(업로드 파싱, 10-21 추가). `pip install -r requirements.txt` 다시 한 번.
 - `tests/test_stt.py` — OpenAI 는 부르지 않고 `httpx.post` 를 가짜로 바꿔 검사한다.
+
+**화면 연결 메모** (10-30, 프론트 작업용 — 백엔드는 이대로 준비됨):
+
+- 녹음 버튼을 **조치 메모**와 **판정 변경 사유** 두 칸에 각각 둔다. 두 칸 모두 같은 `POST /api/stt/transcribe` 를 부르고, 응답 `text` 를 그 칸에 넣는다.
+- **다시 녹음하면 칸을 비우고 새 결과로 바꿔 쓴다** (뒤에 덧붙이지 않음). 결과가 틀리면 작업자가 다시 녹음하거나 손으로 고친다.
+- 녹음기는 한 번에 한 칸만 쓴다 — 한 칸을 녹음하는 동안 다른 칸 버튼은 막는다.
+- 언어는 화면이 보내지 않는다. 서버가 로그인 계정 언어를 쓴다. 브라우저 녹음(webm)·아이폰(mp4)·삼성 녹음 앱(m4a) 모두 그대로 보내면 된다.
+- 503(키 없음)이면 지금처럼 브라우저 내장 인식이나 손 입력으로 넘어간다.
 
 ### 메모 다국어 — 영어로 저장, 보는 사람 언어로 표시 (10-26)
 

@@ -63,8 +63,8 @@ def test_transcribe_returns_text(people, fake_openai):
     sent = fake_openai[0]
     assert sent["url"] == stt.OPENAI_TRANSCRIBE_URL
     assert sent["data"]["model"] == stt.STT_MODEL
-    assert sent["data"]["language"] == "ko"  # 계정 언어로 듣는다 (10-26)
-    assert "prompt" not in sent["data"]  # 용어 힌트는 마이크 실험 뒤 정한다 — 지금은 없음
+    assert sent["data"]["languages[]"] == ["ko"]  # 계정 언어 (gpt-transcribe 형식, 10-30)
+    assert "keywords[]" not in sent["data"]  # 한국어 용어 힌트는 없음
     assert sent["headers"]["Authorization"] == "Bearer sk-test"
 
 
@@ -78,7 +78,7 @@ def test_transcribe_uses_account_language(people, fake_openai):
     res = login_as(people, "worker").post(PATH, files=[AUDIO])
 
     assert res.json()["language"] == "th"
-    assert fake_openai[0]["data"]["language"] == "th"
+    assert fake_openai[0]["data"]["languages[]"] == ["th"]
 
 
 def test_term_hint_is_sent_only_for_its_language(people, fake_openai, monkeypatch):
@@ -86,8 +86,39 @@ def test_term_hint_is_sent_only_for_its_language(people, fake_openai, monkeypatc
 
     login_as(people, "worker").post(PATH, files=[AUDIO])  # 한국어 계정
 
-    assert "prompt" not in fake_openai[0]["data"]  # 다른 언어 힌트를 붙이지 않는다
+    assert "keywords[]" not in fake_openai[0]["data"]  # 다른 언어 힌트를 붙이지 않는다
     assert stt._prompt_for("th") == "ข้อบกพร่อง, ปกติ"
+
+
+@pytest.mark.parametrize("language", ["id", "th"])
+def test_term_hint_is_sent_as_keywords(people, fake_openai, language):
+    """gpt-transcribe는 힌트를 keywords[](단어마다 한 칸)로 받는다 (10-30)."""
+    with SessionLocal() as s:
+        s.execute(
+            update(AppUser)
+            .where(AppUser.user_id == people["ids"]["worker"])
+            .values(language=language)
+        )
+        s.commit()
+
+    login_as(people, "worker").post(PATH, files=[AUDIO])
+
+    sent = fake_openai[0]["data"]
+    assert sent["languages[]"] == [language]
+    assert sent["keywords[]"] == stt.TERM_HINTS[language].split(", ")
+    assert "prompt" not in sent and "language" not in sent
+
+
+def test_older_model_gets_language_and_prompt(monkeypatch, fake_openai):
+    """STT_MODEL을 이전 모델로 되돌려도 language·prompt 이름으로 보낸다."""
+    monkeypatch.setattr(stt, "STT_MODEL", "gpt-4o-mini-transcribe")
+
+    stt.transcribe(b"x", "memo.webm", "audio/webm", language="id")
+
+    sent = fake_openai[0]["data"]
+    assert sent["language"] == "id"
+    assert sent["prompt"] == stt.TERM_HINTS["id"]
+    assert "languages[]" not in sent and "keywords[]" not in sent
 
 
 def test_accepts_iphone_mp4(people, fake_openai):
