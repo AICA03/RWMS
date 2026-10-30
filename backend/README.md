@@ -54,7 +54,7 @@ python -m pytest tests -q            # API 테스트
 | 파일 | 역할 |
 |---|---|
 | `app/services/ml_bridge.py` | 이미지 읽기 → 학습과 같은 변환(`Resize((224,480))` + `ToTensor`) → 모델 → softmax. 추론 서버를 따로 두게 되면 여기만 바꾼다 |
-| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · **판정 단위는 사진 1장**(평균 없음, 09-29) · 라벨 하나라도 임계값 이상이면 DEFECT · 사진 없으면 HOLD. 모델·DB·HTTP 를 모른다 |
+| `app/services/judgement.py` | **판정 규칙.** 복합 폴더 확률을 두 라벨에 더함 · **판정 단위는 사진 1장**(평균 없음, 09-29) · 라벨 하나라도 임계값 이상이면 DEFECT · 사진 없으면 HOLD · **오버랩(C04)은 판정 제외**(`NOT_JUDGED`, 10-30 팀 결정 — 확률은 남기고 `is_over_threshold` 만 False). 모델·DB·HTTP 를 모른다 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|

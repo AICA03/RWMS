@@ -109,6 +109,19 @@ def test_normal_when_all_labels_below_threshold():
     assert not any(d.is_over_threshold for d in j.defects)
 
 
+def test_overlap_is_not_judged_as_defect():
+    """오버랩(C04)은 라벨이 그렇더라도 정상 (10-30 팀 결정). 확률은 남기고 기준 초과만 끈다."""
+    j = decide(scores_from_softmax(NAMES, _probs(Overlap=0.95)), threshold=0.80)
+    assert j.status == "NORMAL"
+    c04 = next(d for d in j.defects if d.defect_code == "C04")
+    assert c04.probability == pytest.approx(0.95)
+    assert not c04.is_over_threshold
+    # 다른 결함이 같이 넘으면 그 결함으로 DEFECT
+    j2 = decide(scores_from_softmax(NAMES, _probs(Overlap=0.5, Porosity=0.45)), threshold=0.40)
+    assert j2.status == "DEFECT"
+    assert [d.defect_code for d in j2.defects if d.is_over_threshold] == ["C01"]
+
+
 def test_composite_can_flag_two_defects_at_once():
     j = decide(
         scores_from_softmax(NAMES, _probs(Porosity_w_Excessive_Penetration=0.9)), threshold=0.80
