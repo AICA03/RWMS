@@ -24,17 +24,16 @@ const CODE2KO: Record<string, string> = {
   C07: '융합 불량',
   C08: '용락',
   C09: '크레이터 균열',
+  C10: '작업 누락',
+  C11: '편용접',
 }
+/** 화면에 항상 보여 주는 결함 5종 (사용자 결정 10-30). 응답에 다른 코드가 오면 뒤에 덧붙여 숨기지 않는다 */
 export const DEFECT_ORDER = [
-  '스패터',
   '기공',
-  '과용입',
-  '언더컷',
   '과볼록',
-  '오버랩',
-  '융합 불량',
   '용락',
   '크레이터 균열',
+  '작업 누락',
 ]
 export const CUT = 80 // 표시 기준 %. 응답 threshold 가 있으면 그 값을 쓴다
 const STATUS_MODEL: Record<InspectionOut['status'], Model> = {
@@ -123,18 +122,23 @@ export type Lookup = {
   tasks: Record<number, TaskOut>
   calls: Record<number, CallOut>
 }
-/** 결함 확률 목록 → 9종 전부를 높은 순으로 */
-function probsOf(defects: DefectOut[] | undefined): [string, number][] {
+/** 결함 확률 목록 → 표시 5종(+응답에만 있는 코드)을 높은 순으로 */
+function probsOf(
+  defects: DefectOut[] | undefined,
+  cut: number,
+): [string, number][] {
   const p: Record<string, number> = {}
   for (const d of DEFECT_ORDER) p[d] = 0
   for (const d of defects || []) {
     const ko = CODE2KO[d.defect_code] || d.name
-    p[ko] = Math.round(d.probability * 100)
+    const v = Math.round(d.probability * 100)
+    // 표시 5종 밖의 코드(오버랩·편용접 등)는 기준을 넘었을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게
+    if (ko in p || v >= cut) p[ko] = v
   }
   return Object.entries(p).sort((a, b) => b[1] - a[1]) as [string, number][]
 }
 function toBead(b: BeadOut, cut: number): Bead {
-  const probs = probsOf(b.defects)
+  const probs = probsOf(b.defects, cut)
   return {
     no: b.bead_no,
     image: b.image_url,
@@ -149,8 +153,8 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
   const line = pr ? pr.line_code : '?'
   const proc = pr ? String(pr.process_no) : '?'
   const [date, time] = kst(x.inspected_at)
-  const probs = probsOf(x.defects)
   const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
+  const probs = probsOf(x.defects, cut)
   const beads: Bead[] = x.beads?.length
     ? x.beads.map((b) => toBead(b, cut))
     : [

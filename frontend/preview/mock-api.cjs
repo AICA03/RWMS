@@ -59,6 +59,8 @@ const DCODE = {
   '융합 불량': 'C07',
   용락: 'C08',
   '크레이터 균열': 'C09',
+  '작업 누락': 'C10',
+  편용접: 'C11',
 }
 const ENAME = {
   C01: 'Porosity',
@@ -70,6 +72,28 @@ const ENAME = {
   C07: 'Lack_of_Fusion',
   C08: 'Burnthrough',
   C09: 'Crater_Cracks',
+  C10: 'Missing_Weld',
+  C11: 'One_Side_Weld',
+}
+// 화면 표시 결함 5종(10-30). 고정 데이터의 9종 확률은 가장 가까운 5종으로 합친다(최댓값) — 시연 표시 확인용
+const MAP5 = {
+  기공: '기공',
+  '융합 불량': '기공',
+  스패터: '작업 누락',
+  언더컷: '크레이터 균열',
+  '크레이터 균열': '크레이터 균열',
+  오버랩: '과볼록',
+  과볼록: '과볼록',
+  과용입: '용락',
+  용락: '용락',
+}
+function to5(p) {
+  const out = {}
+  for (const [k, v] of Object.entries(p)) {
+    const t = MAP5[k] || k
+    out[t] = Math.max(out[t] || 0, v)
+  }
+  return out
 }
 const STATUS = { ok: 'NORMAL', ng: 'DEFECT', hold: 'HOLD' }
 const processes = ['A', 'B'].flatMap((line, li) =>
@@ -127,7 +151,7 @@ for (const r of fixture.records) {
     sensor_missing: true,
     severity_grade: null,
     severity_note: null,
-    defects: Object.entries(r.p).map(([name, v]) => ({
+    defects: Object.entries(to5(r.p)).map(([name, v]) => ({
       defect_code: DCODE[name],
       name: ENAME[DCODE[name]],
       probability: v / 100,
@@ -197,6 +221,9 @@ const stream = {
   pids: null,
 }
 const DEMO_DEFECT = [
+  ['dh5_0068', 'C01'],
+  ['dh5_0089', 'C01'],
+  ['dh5_00', 'C05'],
   ['spatter', 'C02'],
   ['porosity', 'C01'],
   ['undercut', 'C03'],
@@ -210,7 +237,7 @@ function demoInspection(sample_id, process_id, image_no) {
   if (!nextInspection)
     nextInspection = Math.max(0, ...inspections.map((x) => x.inspection_id)) + 1
   const id = nextInspection++
-  const good = /good/.test(sample_id)
+  const good = /good|gx5_/.test(sample_id) // Intel 'good' 폴더 또는 현장 정상 샘플(gx5_, 10-30 목록)
   const code = good
     ? null
     : (DEMO_DEFECT.find(([k]) => sample_id.includes(k)) || [null, 'C02'])[1]
@@ -1163,6 +1190,16 @@ http
           })
         return send(201, a)
       }
+      if (p === '/api/samples' && req.method === 'GET')
+        return send(200, [
+          {
+            sample_id: '13_good_weld_butt/12-31-22-0018-00',
+            batch_id: 'mock',
+            category: 'good',
+            image_paths: null,
+            image_urls: [],
+          },
+        ])
       const img = /^\/api\/mock-images\/(\d+)(?:-(\d))?\.svg$/.exec(p)
       if (img) {
         res.writeHead(200, {
