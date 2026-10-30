@@ -30,6 +30,8 @@ def _user_out(user: AppUser, session: UserSession) -> UserOut:
         org=user.org,
         role=user.role,
         process_ids=list(session.process_ids or []),
+        language=user.language,
+        allowed_languages=list(user.allowed_languages or []),
     )
 
 

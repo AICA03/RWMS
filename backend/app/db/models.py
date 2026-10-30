@@ -28,6 +28,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.services.languages import DEFAULT_LANGUAGE
+
 # 노하우 임베딩 차원. intfloat/multilingual-e5-base (설계서 3.7)
 EMBEDDING_DIM = 768
 
@@ -111,6 +113,17 @@ class AppUser(Base):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     org: Mapped[str | None] = mapped_column(String(100))
     role: Mapped[str] = mapped_column(String(20), nullable=False)
+    # 음성 메모를 듣고 메모를 보여 줄 언어 (10-26, services/languages.py). 기본 한국어 — 프론트 기본값과 같다
+    language: Mapped[str] = mapped_column(
+        String(5), nullable=False, default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE
+    )
+    # 관리자가 정한 이 계정의 허용 언어 (10-28, API_REQUESTS.md 10절). language 는 이 안에 있어야 한다
+    allowed_languages: Mapped[list[str]] = mapped_column(
+        ARRAY(String(5)),
+        nullable=False,
+        default=lambda: [DEFAULT_LANGUAGE],
+        server_default="{" + DEFAULT_LANGUAGE + "}",
+    )
     # 담당 공정 목록. 배열이라 FK가 없어 원소 검증은 애플리케이션이 한다.
     process_ids: Mapped[list[int] | None] = mapped_column(ARRAY(BigInteger))
     created_at: Mapped[dt.datetime] = _now()
@@ -173,6 +186,9 @@ class Inspection(Base):
     image_no: Mapped[int | None] = mapped_column(SmallInteger)
     image_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
     image_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # 세트 판정(10-28 결정: 제품 1개 = 비드 사진 5장)이면 비드별 결과. 단일 사진 판정(image_no 있음)이면 NULL.
+    # [{bead_no, image_no, status, image_score, defects:[{defect_code, probability, is_over_threshold}]}]
+    beads: Mapped[list | None] = mapped_column(JSONB)
     audio_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
     audio_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sensor_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
@@ -192,9 +208,10 @@ class Inspection(Base):
 
 
 class InspectionDefect(Base):
-    """결함 9종의 확률. 다중 라벨이라 행으로 쌓는다 (설계서 3.3).
+    """결함 11종의 확률. 다중 라벨이라 행으로 쌓는다 (설계서 3.3).
 
-    변형(Warping)은 2026-09-23 제거됐다. 코드는 C01~C09 (설계서 4장). CHECK 로 막는다.
+    변형(Warping)은 2026-09-23 제거됐다. 코드는 C01~C11 (설계서 4장) — C10 작업 누락 · C11 편용접은
+    현장 모델 클래스로 10-30 추가. CHECK 로 막는다.
 
     임계값 미만도 저장한다. 임계값을 바꿔 재판정할 때 모델을 다시 돌리지
     않기 위해서다.
@@ -203,7 +220,7 @@ class InspectionDefect(Base):
     __tablename__ = "inspection_defect"
     __table_args__ = (
         CheckConstraint(
-            "defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09')",
+            "defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11')",
             name="ck_inspection_defect_code",
         ),
     )
@@ -241,7 +258,10 @@ class ActionRecord(Base):
     inspection_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("inspection.inspection_id"), nullable=False, index=True
     )
+    # 영어로 저장한다 (10-26). 작업자가 쓴 언어 → 영어 번역은 API 가 저장 직전에 한다
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    # 작업자가 쓴(말한) 언어. NULL 이면 다국어 도입 전 기록 — content 가 영어가 아닐 수 있어 번역 없이 보여 준다
+    source_language: Mapped[str | None] = mapped_column(String(5))
     # 바꾼 항목만 담기 위해 JSON으로 둔다.
     param_before: Mapped[dict | None] = mapped_column(JSONB)
     param_after: Mapped[dict | None] = mapped_column(JSONB)
@@ -250,6 +270,47 @@ class ActionRecord(Base):
         BigInteger, ForeignKey("app_user.user_id"), nullable=False
     )
     performed_at: Mapped[dt.datetime] = _now()
+
+
+class ActionRecordTranslation(Base):
+    """조치 기록 content 의 언어별 번역 (10-26). 볼 때마다 번역하지 않도록 한 번 만든 것을 다시 쓴다.
+
+    조치 기록을 지우면 같이 지워진다. 번역 모델을 바꾸면 이 테이블만 비우면 된다.
+    """
+
+    __tablename__ = "action_record_translation"
+
+    action_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("action_record.action_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    language: Mapped[str] = mapped_column(String(5), primary_key=True)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[dt.datetime] = _now()
+
+
+class Notice(Base):
+    """전체 공지 (10-28, API_REQUESTS.md 8절). 관리자가 쓰고 작업자 요약 팝업·화면 위 띠에 보인다.
+
+    게시 중 = closed_at 이 없고 (ends_at 이 없거나 아직 안 지남). 게시 중인 공지는 하나만 —
+    새로 올리면 게시 중이던 것은 그 시각으로 닫힌다. 지난 공지도 목록에 남는다.
+    """
+
+    __tablename__ = "notice"
+
+    notice_id: Mapped[int] = _pk()
+    content: Mapped[str] = mapped_column(String(500), nullable=False)
+    # 쓴 사람 계정 언어 (translations 의 원문 언어)
+    source_language: Mapped[str] = mapped_column(String(5), nullable=False)
+    # 언어 코드 → 번역문. 저장 시점에 외부 번역 API 로 만들고, 실패한 언어는 빈 문자열
+    translations: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    created_by: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("app_user.user_id"), nullable=False
+    )
+    created_at: Mapped[dt.datetime] = _now()
+    ends_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Task(Base):
@@ -356,6 +417,15 @@ class Knowhow(Base):
     # 벡터 인덱스는 만들지 않는다. 수백 건이면 정확 탐색이 더 빠르다.
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
     created_at: Mapped[dt.datetime] = _now()
+    # 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절, 공지와 같은 방식). 원문 언어는 작성자 계정 언어.
+    # translations 는 언어 코드 → {title, content, situation, judgment, caution, other} — 저장 때
+    # 외부 번역 API 로 만들고 실패한 칸은 넣지 않는다 (화면이 원문을 보인다). 옛 글은 'ko'·{}
+    source_language: Mapped[str] = mapped_column(
+        String(5), nullable=False, default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE
+    )
+    translations: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default="{}"
+    )
 
 
 class Report(Base):

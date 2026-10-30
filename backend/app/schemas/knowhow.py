@@ -23,7 +23,7 @@ class KnowhowCreate(BaseModel):
         # 배열이라 DB CHECK 가 없다. 코드표(설계서 4장) 밖의 값은 여기서 막는다
         bad = [c for c in codes or [] if c not in DEFECT_NAMES]
         if bad:
-            raise ValueError(f"결함 코드는 C01~C09 만 가능합니다: {bad}")
+            raise ValueError(f"결함 코드는 C01~C11 만 가능합니다: {bad}")
         return codes
 
 
@@ -40,3 +40,7 @@ class KnowhowOut(BaseModel):
     conditions: dict | None
     defect_codes: list[str] | None
     created_at: dt.datetime
+    # 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절). source_lang 은 작성자 계정 언어, translations 는
+    # 그 언어를 뺀 지원 언어 → {title, content, situation, judgment, caution, other}. 번역 못 한 칸은 없다
+    source_lang: str
+    translations: dict[str, dict[str, str]]

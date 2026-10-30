@@ -21,11 +21,13 @@ from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, Weld
 from app.schemas.inspections import (
     ActionCreate,
     ActionOut,
+    BeadOut,
     DefectProbabilityOut,
     InspectionCreate,
     InspectionOut,
     SeverityUpdate,
 )
+from app.services import memo_translation, translate
 from app.services.inspections import judge_sample
 from app.services.ml_bridge import DEFECT_NAMES
 
@@ -33,11 +35,37 @@ router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
 
 def _photo_of(inspection: Inspection, sample: WeldSample | None) -> list[str]:
-    """판정에 쓴 사진 1장의 주소. 순번이 없거나 범위 밖이면 빈 목록."""
-    if sample is None or inspection.image_no is None:
+    """근거 사진 주소. 세트 판정이면 비드 순서대로 전부, 단일 사진 판정이면 그 1장. 없으면 빈 목록."""
+    if sample is None:
         return []
     urls = image_urls(sample)
+    if inspection.beads:
+        return [urls[b["image_no"]] for b in inspection.beads if 0 <= b["image_no"] < len(urls)]
+    if inspection.image_no is None:
+        return []
     return [urls[inspection.image_no]] if 0 <= inspection.image_no < len(urls) else []
+
+
+def _beads_of(inspection: Inspection, sample: WeldSample | None) -> list[BeadOut]:
+    urls = image_urls(sample) if sample is not None else []
+    return [
+        BeadOut(
+            bead_no=b["bead_no"],
+            image_url=urls[b["image_no"]] if 0 <= b["image_no"] < len(urls) else None,
+            status=b["status"],
+            image_score=b["image_score"],
+            defects=[
+                DefectProbabilityOut(
+                    defect_code=d["defect_code"],
+                    name=DEFECT_NAMES.get(d["defect_code"], d["defect_code"]),
+                    probability=d["probability"],
+                    is_over_threshold=d["is_over_threshold"],
+                )
+                for d in b["defects"]
+            ],
+        )
+        for b in (inspection.beads or [])
+    ]
 
 
 def _to_out(
@@ -45,7 +73,7 @@ def _to_out(
     defects: list[InspectionDefect],
     sample: WeldSample | None,
     stub_note: str | None = None,
-    actions: list[ActionRecord] | None = None,
+    actions: list[ActionOut] | None = None,
 ) -> InspectionOut:
     return InspectionOut(
         inspection_id=inspection.inspection_id,
@@ -76,9 +104,28 @@ def _to_out(
             for d in defects
         ],
         image_urls=_photo_of(inspection, sample),
+        beads=_beads_of(inspection, sample),
         stub_note=stub_note,
-        actions=[ActionOut.model_validate(a) for a in (actions or [])],
+        actions=actions or [],
     )
+
+
+def _actions_out(db: DbDep, actions: list[ActionRecord], language: str) -> list[ActionOut]:
+    """조치 기록을 보는 사람 언어로 (10-26). 순서는 받은 그대로."""
+    shown = memo_translation.localize(db, actions, language)
+    return [
+        ActionOut(
+            action_id=a.action_id,
+            inspection_id=a.inspection_id,
+            content=shown[a.action_id][0],
+            content_language=shown[a.action_id][1],
+            source_language=a.source_language,
+            result_status=a.result_status,
+            performed_by=a.performed_by,
+            performed_at=a.performed_at,
+        )
+        for a in actions
+    ]
 
 
 @router.post("", response_model=InspectionOut, status_code=status.HTTP_201_CREATED)
@@ -94,7 +141,7 @@ def create_inspection(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
 
     try:
-        judged = judge_sample(db, sample, payload.process_id, payload.image_no)
+        judged = judge_sample(db, sample, payload.process_id)  # 세트 판정 (image_no 무시, 10-30)
     except ValueError as e:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
     return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)
@@ -111,7 +158,7 @@ def list_inspections(
     date_from: dt.date | None = None,
     date_to: dt.date | None = None,
     status_: Annotated[str | None, Query(alias="status", pattern="^(NORMAL|DEFECT|HOLD)$")] = None,
-    defect_code: Annotated[str | None, Query(pattern="^C0[1-9]$")] = None,
+    defect_code: Annotated[str | None, Query(pattern="^C(0[1-9]|1[01])$")] = None,
     process_id: int | None = None,
 ) -> list[InspectionOut]:
     """목록 (FR-14). 기간·상태·결함 유형·공정으로 거르고 페이지로 자른다.
@@ -160,12 +207,16 @@ def list_inspections(
             select(WeldSample).where(WeldSample.sample_id.in_({i.sample_id for i in inspections}))
         )
     }
-    actions_by: dict[int, list[ActionRecord]] = {}
-    for a in db.scalars(
-        select(ActionRecord)
-        .where(ActionRecord.inspection_id.in_(ids))
-        .order_by(ActionRecord.performed_at)
-    ):
+    all_actions = list(
+        db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id.in_(ids))
+            .order_by(ActionRecord.performed_at)
+        )
+    )
+    # 번역은 목록 전체를 한 번에 — 저장된 번역은 한 번의 질의로, 없는 것만 묶어서 번역한다
+    actions_by: dict[int, list[ActionOut]] = {}
+    for a in _actions_out(db, all_actions, who.user.language):
         actions_by.setdefault(a.inspection_id, []).append(a)
 
     return [
@@ -202,7 +253,12 @@ def get_inspection(
             .order_by(ActionRecord.performed_at)
         )
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
+    return _to_out(
+        inspection,
+        defects,
+        db.get(WeldSample, inspection.sample_id),
+        actions=_actions_out(db, actions, who.user.language),
+    )
 
 
 @router.patch("/{inspection_id}/severity", response_model=InspectionOut)
@@ -234,7 +290,12 @@ def update_severity(
             .order_by(ActionRecord.performed_at)
         )
     )
-    return _to_out(inspection, defects, db.get(WeldSample, inspection.sample_id), actions=actions)
+    return _to_out(
+        inspection,
+        defects,
+        db.get(WeldSample, inspection.sample_id),
+        actions=_actions_out(db, actions, who.user.language),
+    )
 
 
 @router.post(
@@ -251,9 +312,24 @@ def create_action(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "판정을 찾을 수 없습니다")
     require_process(who.principal, inspection.process_id)
 
+    # 메모는 영어로 저장한다 (10-26). 번역이 안 되면 저장하지 않는다 — 화면에 쓴 글이 남아 있어 다시 누르면 된다
+    language = who.user.language
+    try:
+        content = memo_translation.to_storage(payload.content, language)
+    except translate.TranslateError as exc:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"메모를 영어로 바꾸지 못해 저장하지 않았습니다 — {exc}"
+        ) from exc
+    except memo_translation.TranslationUnavailable as exc:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "번역이 설정되지 않아 저장하지 않았습니다(OPENAI_API_KEY 없음)",
+        ) from exc
+
     action = ActionRecord(
         inspection_id=inspection_id,
-        content=payload.content,
+        content=content,
+        source_language=language,
         param_before=payload.param_before,
         param_after=payload.param_after,
         result_status=payload.result_status,
@@ -272,4 +348,6 @@ def create_action(
 
     db.commit()
     db.refresh(action)
-    return ActionOut.model_validate(action)
+    # 다른 언어 번역을 미리 만들어 둔다 — 관리자·다음 교대가 볼 때 기다리지 않게
+    memo_translation.warm_cache(db, action)
+    return _actions_out(db, [action], language)[0]

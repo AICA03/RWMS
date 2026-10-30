@@ -9,9 +9,16 @@
 판단 보류(HOLD)를 돌려주고 그 이유를 `note` 에 적는다.
 
 판정 규칙(복합 펼치기 · 임계값)은 `judgement.py` 에 있다. 여기는 이미지 읽기와
-모델 호출만 한다. **판정 단위는 사진 1장**이다 (2026-09-29). 입력 변환은 학습과 같다 —
-`Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음). ml/src/transforms.py 의
-`native` 모드다.
+모델 호출만 한다. **판정 단위는 사진 1장**이다 (2026-09-29). 입력 변환은 학습과 같아야
+하며 모델 계열(`MODEL_CHAIN`)마다 다르다.
+
+- `intel` — Intel 11클래스 모델. `Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음).
+  ml/src/transforms.py 의 `native` 모드다.
+- `field` — 현장 비드 분류 모델 (10-30 팀장 확정 시연 모델, 8클래스). EXIF 회전 → (바운딩 박스
+  모델이 있으면) 박스 ×1.047 폭 · 4:3 크롭 → 800×800 왜곡 리사이즈(BILINEAR) → predict(imgsz=800).
+  `ml/field_cls/release/demo_1030/infer_field_demo.py` 와 같은 체인이며 상수도 같아야 한다
+  (`.pt` 에 전처리가 남지 않아 어기면 다른 모델이 된다). 바운딩 박스 가중치가 없으면 사진이
+  이미 4:3 크롭본(dataset_vN 규격)이라고 보고 그대로 왜곡 리사이즈한다.
 """
 
 from __future__ import annotations
@@ -31,11 +38,17 @@ from app.services.judgement import (
 
 __all__ = ["DEFECT_NAMES", "ChannelResult", "DefectProbability", "classify_image"]
 
-# 가중치 경로. 김대호 채택 조건 yolo26l-cls × 480×224 × last.pt (29차).
+# 가중치 경로. 저장소에 넣지 않는다.
 MODEL_WEIGHTS: str | None = env("MODEL_WEIGHTS")
-# 입력 크기 "높이x너비". 학습과 같아야 한다.
+# 모델 계열 = 입력 체인. "intel"(기본, Intel 11클래스 224×480) 또는 "field"(현장 8클래스 800²).
+# 스트림 시연이 흘리는 샘플 풀도 이 값으로 고른다 (services/stream.py).
+MODEL_CHAIN = env("MODEL_CHAIN", "intel")
+# intel 입력 크기 "높이x너비". 학습과 같아야 한다.
 MODEL_IMGSZ = env("MODEL_IMGSZ", "224x480")
 MODEL_DEVICE = env("MODEL_DEVICE", "cpu")
+# field 전용. 비드 바운딩 박스 검출 가중치(10/25 채택본 v4_s480_e30_seed2026_last.pt). 없으면
+# 사진을 이미 4:3 크롭본으로 본다.
+BBOX_WEIGHTS: str | None = env("BBOX_WEIGHTS")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
@@ -57,12 +70,12 @@ class ChannelResult:
 
 
 class Classifier(Protocol):
-    """모델 어댑터. 테스트는 가짜를, 운영은 `YoloClassifier` 를 끼운다."""
+    """모델 어댑터. 테스트는 가짜를, 운영은 `YoloClassifier`·`FieldClassifier` 를 끼운다."""
 
     names: dict[int, str]
 
-    def predict(self, paths: Sequence[Path]) -> list[list[float]]:
-        """이미지마다 softmax 한 줄 (모델 클래스 순서)."""
+    def predict(self, paths: Sequence[Path]) -> list[list[float] | None]:
+        """이미지마다 softmax 한 줄 (모델 클래스 순서). 입력을 만들 수 없는 장은 None."""
 
 
 class YoloClassifier:
@@ -98,6 +111,88 @@ class YoloClassifier:
         return out.cpu().tolist()
 
 
+# ── 현장 모델 입력 체인 ─────────────────────────────────────────────
+# 아래 상수·함수는 ml/field_cls/release/demo_1030/infer_field_demo.py 와 같다 (10-30 김대호).
+# 크롭 규칙 원본은 ml/field_dataset/prefill_boxes.py, 왜곡 사본 원본은 ml/field_cls/make_stretch_copies.py.
+FIELD_IMGSZ = 800  # 학습 해상도 — 고정
+BBOX_IMGSZ = 480  # 바운딩 박스 채택본 규칙 — 고정
+CROP_ALPHA, CROP_BETA = 1.047, -0.02  # 크롭 폭 배수 · 세로 오프셋(박스 높이 배수)
+
+
+def derive_crop_n(box_xyxyn: Sequence[float], width: int, height: int) -> list[float]:
+    """예측 박스(정규화 xyxy) → 라벨러식 4:3 크롭 [x, y, w, h] (0~1). prefill_boxes.derive_crop_n 그대로."""
+    bx, by = box_xyxyn[0], box_xyxyn[1]
+    bw, bh = box_xyxyn[2] - box_xyxyn[0], box_xyxyn[3] - box_xyxyn[1]
+    cw = min(CROP_ALPHA * bw, 1.0)
+    ch = min((cw * width) * 3 / 4 / height, 1.0)
+    ccx = bx + bw / 2
+    ccy = by + bh / 2 + CROP_BETA * bh
+    x0 = min(max(ccx - cw / 2, 0.0), 1.0 - cw)
+    y0 = min(max(ccy - ch / 2, 0.0), 1.0 - ch)
+    return [round(x0, 4), round(y0, 4), round(cw, 4), round(ch, 4)]
+
+
+def crop_image(im, crop_n: Sequence[float]):
+    """dataset_vN 생성기와 같은 픽셀 경계: round(비율 × 원본 크기)."""
+    width, height = im.size
+    x, y, w, h = crop_n
+    return im.crop(
+        (round(x * width), round(y * height), round((x + w) * width), round((y + h) * height))
+    )
+
+
+def stretch_square(im, side: int = FIELD_IMGSZ):
+    """4:3 크롭 → 정사각 왜곡 리사이즈. 정사각이라야 ultralytics 기본 CenterCrop 이 무효가 된다."""
+    from PIL import Image
+
+    return im.resize((side, side), Image.BILINEAR)
+
+
+def select_bead_box(bb_model, im, device: str):
+    """바운딩 박스 채택본 규칙: conf 0.01 전체 풀에서 이미지 중심에 가장 가까운 박스 1개 (정규화 xyxy).
+    없으면 None."""
+    r = bb_model.predict(im, imgsz=BBOX_IMGSZ, conf=0.01, device=device, verbose=False)[0]
+    pool = [list(b) for b in r.boxes.xyxyn.tolist()]
+    if not pool:
+        return None
+    return min(
+        pool,
+        key=lambda b: ((b[0] + b[2]) / 2 - 0.5) ** 2 + ((b[1] + b[3]) / 2 - 0.5) ** 2,
+    )
+
+
+class FieldClassifier:
+    """현장 비드 분류 모델(yolo11n-cls · 800² 왜곡). 분류는 ultralytics `predict` 로 — 입력이 정사각이라
+    기본 전처리(CenterCrop)가 아무것도 자르지 않아 infer_field_demo.py 와 같은 결과다."""
+
+    def __init__(self, weights: str, device: str, bbox_weights: str | None = None) -> None:
+        from ultralytics import YOLO
+
+        self._device = device
+        self._cls = YOLO(weights)
+        self.names = {int(k): str(v) for k, v in self._cls.names.items()}
+        self._bb = YOLO(bbox_weights) if bbox_weights else None
+
+    def predict(self, paths: Sequence[Path]) -> list[list[float] | None]:
+        from PIL import Image, ImageOps
+
+        rows: list[list[float] | None] = []
+        for p in paths:
+            with Image.open(p) as f:
+                im = ImageOps.exif_transpose(f).convert("RGB")
+            if self._bb is not None:
+                box = select_bead_box(self._bb, im, self._device)
+                if box is None:
+                    rows.append(None)  # 사람이 박스를 그려야 하는 사진 — 여기서는 판단 보류
+                    continue
+                im = crop_image(im, derive_crop_n(box, *im.size))
+            res = self._cls.predict(
+                stretch_square(im), imgsz=FIELD_IMGSZ, device=self._device, verbose=False
+            )[0]
+            rows.append([float(v) for v in res.probs.data.tolist()])
+        return rows
+
+
 _classifier: Classifier | None = None
 
 
@@ -105,7 +200,12 @@ def _get_classifier() -> Classifier | None:
     """가중치가 설정돼 있으면 한 번만 올려 둔다. 없으면 None (더미)."""
     global _classifier
     if _classifier is None and MODEL_WEIGHTS:
-        _classifier = YoloClassifier(MODEL_WEIGHTS, MODEL_IMGSZ, MODEL_DEVICE)
+        if MODEL_CHAIN == "field":
+            _classifier = FieldClassifier(MODEL_WEIGHTS, MODEL_DEVICE, BBOX_WEIGHTS)
+        elif MODEL_CHAIN == "intel":
+            _classifier = YoloClassifier(MODEL_WEIGHTS, MODEL_IMGSZ, MODEL_DEVICE)
+        else:
+            raise ValueError(f"MODEL_CHAIN 은 intel 또는 field 다: {MODEL_CHAIN!r}")
     return _classifier
 
 
@@ -161,6 +261,15 @@ def classify_image(image_path: Path | None, category_hint: str | None = None) ->
             note="이미지 없음 — image_missing 처리 대상",
         )
     row = model.predict([image_path])[0]
+    if row is None:
+        j = decide(None, DISPLAY_THRESHOLD)
+        return ChannelResult(
+            status=j.status,
+            image_score=None,
+            threshold=j.threshold,
+            is_stub=False,
+            note="바운딩 박스 무검출 — 비드 박스를 못 찾아 판단 보류. 사람이 박스를 그려야 한다",
+        )
     j = decide(scores_from_softmax(model.names, row), DISPLAY_THRESHOLD)
     return ChannelResult(
         status=j.status,

@@ -72,9 +72,16 @@ def test_stream_judges_limit_then_stops_and_polling_returns_new_ones(people, fre
     ids = [i["inspection_id"] for i in new]
     assert ids == sorted(ids), "폴링은 오래된 순"
     assert set(fresh_runner.status.created_ids) <= set(ids)
-    # 판정 단위는 사진 1장 — 응답의 근거 사진도 그 1장뿐이고 순번이 함께 온다
-    assert all(len(i["image_urls"]) == 1 for i in new if i["sample_id"])
-    assert all(i["image_urls"][0].endswith(f"/images/{i['image_no']}") for i in new)
+    # Intel 체인: 판정 단위 사진 1장 — 근거 사진도 그 1장, 순번이 함께 온다.
+    # 현장 체인(MODEL_CHAIN=field): 제품 1개 = 비드 세트 — 사진 전부와 beads 가 온다 (10-28)
+    from app.services import ml_bridge
+
+    if ml_bridge.MODEL_CHAIN == "field":
+        assert all(i["image_no"] is None and len(i["beads"]) == len(i["image_urls"]) for i in new)
+        assert all(i["beads"][0]["image_url"] == i["image_urls"][0] for i in new)
+    else:
+        assert all(len(i["image_urls"]) == 1 for i in new if i["sample_id"])
+        assert all(i["image_urls"][0].endswith(f"/images/{i['image_no']}") for i in new)
     # 다음 폴링은 마지막 id 뒤만
     assert m.get(f"/api/inspections?since_id={st['last_inspection_id']}").json() == []
 

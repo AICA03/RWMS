@@ -21,7 +21,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.access import Principal, scope_inspections
-from app.db.models import ActionRecord, Inspection, InspectionDefect, Knowhow, Task
+from app.db.models import ActionRecord, AppUser, Inspection, InspectionDefect, Knowhow, Task
+from app.services import memo_translation
 from app.services.ml_bridge import DEFECT_NAMES
 
 REPORT_AGENT_MODEL = os.getenv("REPORT_AGENT_MODEL", "claude-sonnet-5")
@@ -139,16 +140,23 @@ def draft_handover_report(db: Session, principal: Principal) -> tuple[str, list[
         {"source_type": "INSPECTION", "source_id": str(insp.inspection_id)} for _, insp in rows
     ]
 
+    last_actions = {}
+    for _, insp in rows:
+        last_actions[insp.inspection_id] = db.scalars(
+            select(ActionRecord)
+            .where(ActionRecord.inspection_id == insp.inspection_id)
+            .order_by(ActionRecord.performed_at.desc())
+        ).first()
+    # 조치 content 는 영어로 저장된다 (10-26 메모 다국어) — 초안을 만드는 관리자 계정 언어로 바꿔 넣는다
+    language = db.get(AppUser, principal.user_id).language
+    shown = memo_translation.localize(
+        db, [a for a in last_actions.values() if a is not None], language
+    )
+
     lines = []
     for task, insp in rows:
-        actions = list(
-            db.scalars(
-                select(ActionRecord)
-                .where(ActionRecord.inspection_id == insp.inspection_id)
-                .order_by(ActionRecord.performed_at.desc())
-            )
-        )
-        last_action = actions[0].content if actions else "(조치 기록 없음)"
+        action = last_actions[insp.inspection_id]
+        last_action = shown[action.action_id][0] if action else "(조치 기록 없음)"
         lines.append(
             f"- TASK #{task.task_id} (공정 {insp.process_id}, 판정 #{insp.inspection_id}, "
             f"상태 {task.status}, 판정결과 {insp.status}): 최근 조치 — {last_action}"
