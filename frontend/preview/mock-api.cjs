@@ -220,10 +220,9 @@ const stream = {
   timer: null,
   pids: null,
 }
-// 현장 세트 ID(field/<part_no>, 광수 10-30 저녁): iphone5-3a·16 오버랩, iphone5-11 기공+오버랩
+// 현장 세트 ID(field/<part_no>, 광수 10-30 저녁): iphone5-11 기공+오버랩. 오버랩만인 iphone5-3a·16 은 정상(C04 판정 제외)
 const DEMO_DEFECT = [
   ['iphone5-11', 'C01'],
-  ['iphone5-', 'C04'],
   ['spatter', 'C02'],
   ['porosity', 'C01'],
   ['undercut', 'C03'],
@@ -237,18 +236,25 @@ function demoInspection(sample_id, process_id, image_no) {
   if (!nextInspection)
     nextInspection = Math.max(0, ...inspections.map((x) => x.inspection_id)) + 1
   const id = nextInspection++
-  const good = /good|iphone5-41a|iphone5-46|galaxy5-/.test(sample_id) // 현장 정상 세트(DEMO_OK, 10-30) 또는 Intel good
+  const good =
+    /good|iphone5-41a|iphone5-46|iphone5-3a|iphone5-16|galaxy5-/.test(sample_id) // 현장 정상 세트(DEMO_OK, 10-30)·오버랩만인 세트 또는 Intel good
   const code = good
     ? null
     : (DEMO_DEFECT.find(([k]) => sample_id.includes(k)) || [null, 'C02'])[1]
   const now = new Date().toISOString()
   const defects = Object.keys(ENAME).map((c) => {
-    const pr = c === code ? 0.9 : good ? 0.05 : 0.12
+    // 오버랩(C04)은 판정 제외(10-30): 오버랩만인 세트는 확률 0.9 를 그대로 주되 기준 초과는 끈다
+    const pr =
+      c === code || (c === 'C04' && /iphone5-3a|iphone5-16/.test(sample_id))
+        ? 0.9
+        : good
+          ? 0.05
+          : 0.12
     return {
       defect_code: c,
       name: ENAME[c],
       probability: pr,
-      is_over_threshold: pr >= fixture.cut / 100,
+      is_over_threshold: c !== 'C04' && pr >= fixture.cut / 100,
     }
   })
   const x = {
