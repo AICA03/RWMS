@@ -186,6 +186,9 @@ class Inspection(Base):
     image_no: Mapped[int | None] = mapped_column(SmallInteger)
     image_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
     image_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # 세트 판정(10-28 결정: 제품 1개 = 비드 사진 5장)이면 비드별 결과. 단일 사진 판정(image_no 있음)이면 NULL.
+    # [{bead_no, image_no, status, image_score, defects:[{defect_code, probability, is_over_threshold}]}]
+    beads: Mapped[list | None] = mapped_column(JSONB)
     audio_score: Mapped[float | None] = mapped_column(Numeric(5, 4))
     audio_missing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sensor_score: Mapped[float | None] = mapped_column(Numeric(5, 4))

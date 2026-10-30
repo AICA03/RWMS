@@ -21,6 +21,7 @@ from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, Weld
 from app.schemas.inspections import (
     ActionCreate,
     ActionOut,
+    BeadOut,
     DefectProbabilityOut,
     InspectionCreate,
     InspectionOut,
@@ -34,11 +35,37 @@ router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
 
 def _photo_of(inspection: Inspection, sample: WeldSample | None) -> list[str]:
-    """판정에 쓴 사진 1장의 주소. 순번이 없거나 범위 밖이면 빈 목록."""
-    if sample is None or inspection.image_no is None:
+    """근거 사진 주소. 세트 판정이면 비드 순서대로 전부, 단일 사진 판정이면 그 1장. 없으면 빈 목록."""
+    if sample is None:
         return []
     urls = image_urls(sample)
+    if inspection.beads:
+        return [urls[b["image_no"]] for b in inspection.beads if 0 <= b["image_no"] < len(urls)]
+    if inspection.image_no is None:
+        return []
     return [urls[inspection.image_no]] if 0 <= inspection.image_no < len(urls) else []
+
+
+def _beads_of(inspection: Inspection, sample: WeldSample | None) -> list[BeadOut]:
+    urls = image_urls(sample) if sample is not None else []
+    return [
+        BeadOut(
+            bead_no=b["bead_no"],
+            image_url=urls[b["image_no"]] if 0 <= b["image_no"] < len(urls) else None,
+            status=b["status"],
+            image_score=b["image_score"],
+            defects=[
+                DefectProbabilityOut(
+                    defect_code=d["defect_code"],
+                    name=DEFECT_NAMES.get(d["defect_code"], d["defect_code"]),
+                    probability=d["probability"],
+                    is_over_threshold=d["is_over_threshold"],
+                )
+                for d in b["defects"]
+            ],
+        )
+        for b in (inspection.beads or [])
+    ]
 
 
 def _to_out(
@@ -77,6 +104,7 @@ def _to_out(
             for d in defects
         ],
         image_urls=_photo_of(inspection, sample),
+        beads=_beads_of(inspection, sample),
         stub_note=stub_note,
         actions=actions or [],
     )
@@ -113,7 +141,7 @@ def create_inspection(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
 
     try:
-        judged = judge_sample(db, sample, payload.process_id, payload.image_no)
+        judged = judge_sample(db, sample, payload.process_id)  # 세트 판정 (image_no 무시, 10-30)
     except ValueError as e:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
     return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)

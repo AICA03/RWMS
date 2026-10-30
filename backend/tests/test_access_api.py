@@ -146,6 +146,41 @@ def test_sample_image_is_served_as_jpeg(people, monkeypatch):
     assert TestClient(create_app()).get(insp["image_urls"][0]).status_code == 401
 
 
+def test_post_inspection_judges_whole_set(people):
+    """POST /api/inspections 는 샘플 사진 전부를 세트로 판정한다 (10-28 결정, API_REQUESTS.md 11절)."""
+    w = _client(people, "worker")
+    body = _make_inspection(people, w)
+    n = len(body["image_urls"])
+    assert n >= 1 and body["image_no"] is None
+    assert [b["bead_no"] for b in body["beads"]] == list(range(1, n + 1))
+    assert [b["image_url"] for b in body["beads"]] == body["image_urls"]
+    statuses = [b["status"] for b in body["beads"]]
+    expect = "DEFECT" if "DEFECT" in statuses else ("HOLD" if "HOLD" in statuses else "NORMAL")
+    assert body["status"] == expect, (
+        "세트 판정 = 하나라도 DEFECT → DEFECT, 아니면 HOLD, 아니면 NORMAL"
+    )
+    scores = [b["image_score"] for b in body["beads"] if b["image_score"] is not None]
+    if scores:
+        assert body["image_score"] == pytest.approx(max(scores), abs=1e-4)
+    # 세트의 결함 확률 = 코드별 비드 최대
+    for d in body["defects"]:
+        per_bead = [
+            x["probability"]
+            for b in body["beads"]
+            for x in b["defects"]
+            if x["defect_code"] == d["defect_code"]
+        ]
+        assert d["probability"] == pytest.approx(max(per_bead), abs=1e-4)
+    # image_no 를 보내도 세트 판정 (옛 「시연 ▾」 호환)
+    r = w.post(
+        "/api/inspections",
+        json={"sample_id": people["sample_id"], "process_id": people["p_mine"], "image_no": 3},
+    )
+    assert r.status_code == 201, r.text
+    people["inspections"].append(r.json()["inspection_id"])
+    assert r.json()["image_no"] is None and len(r.json()["beads"]) == n
+
+
 def test_sample_list_follows_model_chain(people, monkeypatch):
     """GET /api/samples 는 현재 모델 계열(MODEL_CHAIN)의 샘플만 — 프론트가 첫 항목 접두사로 시연 목록을 고른다 (10-30)."""
     from app.services import ml_bridge

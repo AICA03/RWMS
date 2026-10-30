@@ -131,10 +131,14 @@ class StreamRunner:
                     "샘플이나 공정이 없다. seed.py 와 load_intel.py(또는 MODEL_CHAIN=field 면 "
                     "load_field.py) 를 먼저 돌린다"
                 )
-            # 샘플 하나의 사진 5장이 각각 한 건이다. 사진이 없는 샘플은 흘리지 않는다
-            units = demo_order(
-                [((sid, n), cat) for sid, cat, paths in rows for n in range(len(paths or []))]
-            )
+            # Intel 은 샘플 하나의 사진 5장이 각각 한 건(09-29). 현장은 제품 1개 = 비드 5장이 한 세트라
+            # 샘플이 한 건이고 image_no 없이 judge_sample 이 세트 판정한다(10-28). 사진 없는 샘플은 흘리지 않는다
+            if ml_bridge.MODEL_CHAIN == "field":
+                units = demo_order([((sid, None), cat) for sid, cat, paths in rows if paths])
+            else:
+                units = demo_order(
+                    [((sid, n), cat) for sid, cat, paths in rows for n in range(len(paths or []))]
+                )
             if not units:
                 raise RuntimeError("사진이 있는 샘플이 없다")
             proc_rng = random.Random(SHUFFLE_SEED + 1)

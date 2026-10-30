@@ -14,10 +14,21 @@ class DefectProbabilityOut(BaseModel):
     is_over_threshold: bool
 
 
+class BeadOut(BaseModel):
+    """세트 판정의 비드 1개 (API_REQUESTS.md 11절, 10-28). `image_url` 은 그 비드 사진."""
+
+    bead_no: int
+    image_url: str | None
+    status: str
+    image_score: float | None
+    defects: list[DefectProbabilityOut] = []
+
+
 class InspectionCreate(BaseModel):
     sample_id: str
     process_id: int
-    # 판정할 사진 순번 (weld_sample.image_paths 인덱스, 0~4). 안 주면 첫 장. 판정 단위는 사진 1장
+    # 10-30 부터 판정 1건 = 샘플의 사진 전부(세트, API_REQUESTS.md 11절). 이 값은 받기만 하고 쓰지 않는다 —
+    # 「시연 ▾」 가 n % 5 를 보내던 옛 빌드와의 호환용. 단일 사진 판정은 스트림(Intel)만 서비스 함수로 한다
     image_no: int | None = Field(default=None, ge=0, le=4)
 
 
@@ -43,7 +54,7 @@ class InspectionOut(BaseModel):
     threshold: float | None
     is_conflict: bool
     inspected_at: dt.datetime
-    image_no: int | None  # 판정에 쓴 사진 순번. NULL 이면 사진 없이 판정(HOLD)
+    image_no: int | None  # 단일 사진 판정이면 그 순번. 세트 판정(beads 있음)이나 사진 없음이면 NULL
     image_score: float | None
     image_missing: bool
     audio_score: float | None
@@ -53,8 +64,10 @@ class InspectionOut(BaseModel):
     severity_grade: str | None
     severity_note: str | None
     defects: list[DefectProbabilityOut] = []
-    # 근거 사진 주소 (FR-04). 판정에 쓴 그 1장 (없으면 빈 목록). 샘플의 5장 전부는 /api/samples 에
+    # 근거 사진 주소 (FR-04). 세트 판정이면 비드 순서대로 전부, 단일 사진 판정이면 그 1장 (없으면 빈 목록)
     image_urls: list[str] = []
+    # 세트 판정(10-28: 제품 1개 = 비드 5장)의 비드별 결과. 단일 사진 판정이면 빈 목록 — 화면은 1장으로 보여 준다
+    beads: list[BeadOut] = []
     # ml_bridge가 더미(HOLD)로 응답했을 때만 채워짐 — DB 컬럼이 아니라 그 이유를
     # 화면에 바로 보여주기 위한 응답 전용 필드.
     stub_note: str | None = None

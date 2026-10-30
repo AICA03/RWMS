@@ -43,12 +43,27 @@ def test_rows_from_manifest_maps_labels_and_paths(tmp_path):
         encoding="utf-8",
     )
     rows = load_field.rows_from_manifest(m, "val")
-    assert [r["sample_id"] for r in rows] == ["field/dh5_0001", "field/dh5_0002", "field/gx5_0003"]
-    assert [r["category"] for r in rows] == ["Good", "Missing_Weld", "Off_Weld"]
-    assert rows[0]["image_paths"] == ["field/val/images/dh5_0001.jpg"]
-    assert rows[0]["batch_id"] == rows[1]["batch_id"] == "iphone5-1", "부품이 분할 단위 (BR-02)"
-    assert rows[2]["batch_id"] == "field/gx5_0003", "부품 번호가 없으면 낱장이 한 단위"
+    # 제품(part_no) 1개 = 비드 사진 묶음 (10-28 결정). 같은 부품의 행이 파일 순서대로 비드가 된다
+    assert [r["sample_id"] for r in rows] == ["field/iphone5-1", "field/gx5_0003"]
+    assert rows[0]["image_paths"] == [
+        "field/val/images/dh5_0001.jpg",
+        "field/val/images/dh5_0002.jpg",
+    ]
+    assert rows[0]["category"] == "Missing_Weld", "비드 하나라도 결함이면 세트 라벨은 그 결함"
+    assert rows[0]["batch_id"] == "iphone5-1", "부품이 분할 단위 (BR-02)"
+    assert rows[1]["batch_id"] == "gx5_0003" and rows[1]["category"] == "Off_Weld", (
+        "부품 번호가 없으면 낱장이 한 세트"
+    )
     assert all(r["split"] == "VAL" for r in rows)
+
+
+def test_set_status_rule():
+    from app.services.inspections import set_status
+
+    assert set_status(["NORMAL"] * 5) == "NORMAL"
+    assert set_status(["NORMAL", "HOLD", "NORMAL"]) == "HOLD"
+    assert set_status(["HOLD", "DEFECT", "NORMAL"]) == "DEFECT", "하나라도 DEFECT 면 DEFECT"
+    assert set_status([]) == "HOLD", "사진이 없으면 보류"
 
 
 def test_rows_from_manifest_refuses_test_split_and_unknown_label(tmp_path):

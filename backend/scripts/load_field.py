@@ -64,7 +64,9 @@ def rows_from_manifest(manifest: Path, split: str) -> list[dict]:
     """매니페스트 → WeldSample 생성 인자. 라벨이 표에 없으면 중단한다 (조용히 None 으로 두지 않는다)."""
     if split not in SPLITS:
         sys.exit(f"분할은 {'/'.join(SPLITS)} 만 받는다 (test 는 봉인): {split}")
-    out = []
+    # 제품 1개 = 비드 사진 5장이 한 세트(10-28 결정, API_REQUESTS.md 11절). 매니페스트의 part_no 가 제품이고
+    # 같은 part_no 의 행이 파일 순서(촬영 순)대로 비드 1~5 다. part_no 가 없는 행은 낱장이 한 세트.
+    groups: dict[str, dict] = {}
     with manifest.open(encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
             label = r["label"].strip()
@@ -73,16 +75,22 @@ def rows_from_manifest(manifest: Path, split: str) -> list[dict]:
                     f"모르는 라벨 {label!r} ({r['file']}). LABEL_TO_CATEGORY 에 추가한 뒤 다시 돌린다"
                 )
             file = r["file"].strip()
-            out.append(
+            part = r.get("part_no", "").strip() or Path(file).stem
+            g = groups.setdefault(
+                part,
                 dict(
-                    sample_id=f"{FIELD_PREFIX}{Path(file).stem}",
-                    batch_id=r.get("part_no", "").strip() or f"{FIELD_PREFIX}{Path(file).stem}",
-                    category=LABEL_TO_CATEGORY[label],
+                    sample_id=f"{FIELD_PREFIX}{part}",
+                    batch_id=part,
+                    category="Good",
                     split=split.upper(),
-                    image_paths=[f"{FIELD_PREFIX}{split}/images/{file}"],
-                )
+                    image_paths=[],
+                ),
             )
-    return out
+            g["image_paths"].append(f"{FIELD_PREFIX}{split}/images/{file}")
+            # 세트 라벨: 비드 하나라도 결함이면 그 결함(첫 결함). 더미 모델 힌트·시연 순서 섞기에만 쓴다
+            if g["category"] == "Good" and label != "정상":
+                g["category"] = LABEL_TO_CATEGORY[label]
+    return list(groups.values())
 
 
 def clear() -> None:

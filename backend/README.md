@@ -125,13 +125,19 @@ yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립�
 #    FIELD_DATA_ROOT=C:/절대경로/dataset_v5
 #    BBOX_WEIGHTS=            # 크롭본을 쓰면 비운다. 원본 사진을 흘리면 바운딩 박스 가중치 경로
 # 4) DB — 아래 "기존 DB 따라잡기" 의 10-30 SQL (CHECK 11종)
-# 5) 적재 (Intel 을 먼저 넣은 뒤) — val 분할만. test 는 봉인이라 스크립트가 거부한다
+# 5) 적재 (Intel 을 먼저 넣은 뒤) — val 분할만. test 는 봉인이라 스크립트가 거부한다.
+#    제품(part_no) 1개 = 비드 사진 5장이 샘플 1개다 (sample_id `field/<part_no>`, 10-30). val 200장 → 40개
 python scripts/load_field.py --root "$FIELD_DATA_ROOT"
 # 6) 서버를 다시 띄운다 (.env 는 시작할 때만 읽는다)
 ```
 
 - `MODEL_CHAIN=field` 면 스트림(「시연 ▾」시작)은 **현장 샘플만**, `intel` 이면 Intel 샘플만 흘린다 — 현장 모델에 Intel 사진을
-  넣지 않기 위해서다. `POST /api/inspections` 는 받은 `sample_id` 를 그대로 판정한다.
+  넣지 않기 위해서다. `GET /api/samples` 도 현재 체인의 샘플만 돌려준다(프론트가 첫 항목의 `field/` 접두사로 시연 목록을 고른다).
+- **세트 판정 (10-30, 10-28 팀 결정 반영)**: 판정 1건 = 샘플 사진 전부. `POST /api/inspections` 는 사진 5장을 각각 모델에
+  돌려 `inspection.beads`(비드별 status·점수·확률)에 두고, 세트 `status` 는 하나라도 DEFECT → DEFECT, 아니면 하나라도 HOLD → HOLD,
+  아니면 NORMAL. `image_score` 는 비드 최대, `inspection_defect` 는 코드별 비드 최대 확률. 응답 `beads[]`·`image_urls`(비드 순).
+  요청의 `image_no` 는 받되 쓰지 않는다. 스트림도 현장 체인은 샘플(세트) 단위, Intel 체인은 종전대로 사진 1장 단위.
+  이력·통계는 `inspection` 행 = 세트라 자동으로 세트 단위다.
 - 바운딩 박스를 못 찾은 사진은 HOLD 로 흘리고 `stub_note` 에 "바운딩 박스 무검출" 을 적는다 (사람이 박스를 그려야 하는 사진).
 - 현장 샘플의 `category` 는 매니페스트 한글 라벨을 표기명으로 옮긴 값이라 `MODEL_STUB=category` 더미와 스트림 "3건에 1건 정상" 끼우기가 그대로 된다.
 - 검증(10-30, 로컬): `pytest tests` 전부 통과 · `ruff` 통과 · 같은 사진을 `infer_field_demo.classify` 와
@@ -555,6 +561,9 @@ UPDATE app_user SET language = 'id', allowed_languages = '{id,ko,en}' WHERE logi
 UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240003';
 UPDATE app_user SET language = 'si', allowed_languages = '{si,ko,en}' WHERE login_id = '20240004';
 UPDATE app_user SET name = '김관리' WHERE login_id = '20150031' AND name = '관리자';
+
+-- 10-30 · 세트 판정(제품 1개 = 비드 사진 5장, API_REQUESTS.md 11절). 비드별 결과를 JSON 으로 둔다
+ALTER TABLE inspection ADD COLUMN IF NOT EXISTS beads JSONB;
 ```
 
 ```bash
