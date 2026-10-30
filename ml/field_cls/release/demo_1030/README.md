@@ -9,6 +9,23 @@ ultralytics 8.4.138 기본 하이퍼파라미터(optimizer auto → AdamW). 근�
 `ml/reports/field-cls/v2345_baseline_e60_1030.md`(노션 10/30) — 시드 3 중 argmax 정확도·과검·크랙 F1 최고.
 에폭 60 가중치는 전 작동점 열세라 제외.
 
+## LLM·백엔드 연동 메모 (이 폴더를 에이전트에게 넘길 때 먼저 읽힐 것)
+
+1. **이 묶음은 분류 모델이다**(yolo11n-cls · 8클래스). 모델이 받는 입력은 "정사각 800×800 으로 왜곡된 4:3 비드 크롭" 하나뿐이다.
+   원본 사진이나 임의 크기 이미지를 `YOLO(pt).predict()` 에 직접 넣으면 ultralytics 기본 CenterCrop 이 걸려 **다른 모델이 된다**
+   — 백엔드 `ml_bridge.py` 류에서 `MODEL_WEIGHTS` 만 올려 바로 predict 하지 말 것.
+2. **진입점은 `infer_field_demo.py` 의 함수들이다.** `import infer_field_demo as D` 뒤
+   `D.load_photo(path)` → `D.select_bead_box(bb_model, im, device)` → `D.derive_crop_n(box, *im.size)` → `D.crop_image(im, crop_n)`
+   → `D.classify(cls_model, crop_im, device, k=None)`. 모델 객체(`YOLO(...)`)는 프로세스당 한 번만 만들어 재사용한다(장당 CPU 약 0.46 s, 로드 포함 단발 실행은 6 s).
+3. **`classify()` 반환값**: `judgement`(정상/결함) · `class`(영문) · `label`(한글) · `defect_score`(= 1−P(good), 0~1) · `argmax_class` · `probs`(8클래스, 합 1) · `rule`.
+   `k=None` 이면 argmax 판정, `k` 를 주면 결함 점수 ≥ k 를 결함으로 본다. 5장 세트 평균·보류(HOLD)·임계값 같은 운용 규칙은 이 묶음 밖(백엔드 judgement)에서 정한다.
+4. **클래스 8종(모델 내장 순서)**: burnthrough 용락 · crack 크레이터 크랙 · good 정상 · missing 작업 누락 · offweld 편용접 · overconvex 과볼록 · overlap 오버랩 · porosity 기공.
+   오버랩은 5차 수집부터 생긴 신규 결함 — 화면·DB 의 결함 종류 목록에 없으면 추가가 필요하다.
+5. **바운딩 박스(BB) 모델은 별도 zip**(`v4_s480_e30_seed2026_last.pt`, 10/25 채택본). 스크립트와 같은 폴더에 두면 `--bb` 없이 잡히고, 규칙(imgsz 480 · conf 0.01 · 중앙 우선 1개)은 스크립트에 그대로 들어 있다.
+   박스를 다른 데서 받으면 `--crop x y w h`(0~1 비율), 이미 크롭된 이미지면 `--cropped`.
+6. **고정값(바꾸지 말 것)**: 입력 800 · BILINEAR 리사이즈 · α 1.047 · β −0.02 · EXIF 회전 반영 · last.pt. 무결성은 `SHA256SUMS` 로 확인한다.
+7. 성능 수치는 아래 표가 전부이며 **대외 주장 금지**(시연 시나리오 "말하지 않는 것"). 질문·수정 요청은 김대호에게.
+
 ## 묶음 구성
 
 | 파일 | 용도 |
