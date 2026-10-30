@@ -151,7 +151,7 @@ export function Defects({
             key={j}
             viewBox={`0 0 ${W} 295`}
             role="img"
-            aria-label="선택 기간 결함 유형 9종별 기준 초과 건수"
+            aria-label="선택 기간 결함 유형별 기준 초과 건수"
           >
             {[0, 0.5, 1].map((n) => (
               <g key={n}>

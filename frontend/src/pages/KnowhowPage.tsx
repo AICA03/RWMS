@@ -46,6 +46,8 @@ const KO2CODE: Record<string, string> = {
   '융합 불량': 'C07',
   용락: 'C08',
   '크레이터 균열': 'C09',
+  '작업 누락': 'C10',
+  편용접: 'C11',
 }
 const CODE2KO = Object.fromEntries(
   Object.entries(KO2CODE).map(([k, v]) => [v, k]),

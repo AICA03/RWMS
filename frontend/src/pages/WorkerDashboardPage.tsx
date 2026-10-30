@@ -37,6 +37,8 @@ const CODE2KO: Record<string, string> = {
   C07: '융합 불량',
   C08: '용락',
   C09: '크레이터 균열',
+  C10: '작업 누락',
+  C11: '편용접',
 }
 const COLORS = {
   ok: 'var(--ok)',
