@@ -33,14 +33,15 @@ PROCESSES = [
     ("B", 3, "B라인 3공정"),
 ]
 
-# (사번, 이름, 역할, 담당 [(라인, 공정번호)...])
+# (사번, 이름, 역할, 담당 [(라인, 공정번호)...], 허용 언어 — 첫 값이 계정 언어)
 USERS = [
     # 사번은 UI 프로토타입(v80 로그인 안내)과 맞춘다 — 입사연도+순번 8자리 (2026-09-29)
-    ("20240001", "김길동", "WORKER", [("A", 1), ("A", 2)]),
-    ("20240002", "크리스티나", "WORKER", [("A", 3)]),
-    ("20240003", "박수진", "WORKER", [("B", 1)]),
-    ("20240004", "독고수진", "WORKER", [("B", 2), ("B", 3)]),
-    ("20150031", "관리자", "MANAGER", []),
+    # 언어·관리자 이름은 프론트 시드(frontend/src/pages/workerLanguages.ts SEED · LoginPage 안내)와 같다 (10-30)
+    ("20240001", "김길동", "WORKER", [("A", 1), ("A", 2)], ["ko", "en"]),
+    ("20240002", "크리스티나", "WORKER", [("A", 3)], ["id", "ko", "en"]),
+    ("20240003", "박수진", "WORKER", [("B", 1)], ["th", "ko", "en"]),
+    ("20240004", "독고수진", "WORKER", [("B", 2), ("B", 3)], ["si", "ko", "en"]),
+    ("20150031", "김관리", "MANAGER", [], ["ko"]),
 ]
 
 
@@ -68,7 +69,7 @@ def seed(reset: bool, set_password: bool = False) -> None:
             by_key[(line, no)] = row.process_id
 
         # 사용자
-        for login_id, name, role, assigned in USERS:
+        for login_id, name, role, assigned, langs in USERS:
             row = s.scalar(select(AppUser).where(AppUser.login_id == login_id))
             pids = [by_key[k] for k in assigned]
             if row is None:
@@ -79,10 +80,12 @@ def seed(reset: bool, set_password: bool = False) -> None:
                         name=name,
                         role=role,
                         process_ids=pids,
+                        language=langs[0],
+                        allowed_languages=langs,
                     )
                 )
             else:
-                # 담당은 관리자가 바꿀 수 있으므로(FR-26) 시드로 덮지 않는다.
+                # 담당·언어는 관리자가 바꿀 수 있으므로(FR-26) 시드로 덮지 않는다 — 기존 DB 는 README 10-30 SQL.
                 # 비밀번호만 --set-password 일 때 새 값으로 맞춘다 (팀 공통 시연 값 통일용).
                 if set_password:
                     row.password_hash = pw_hash

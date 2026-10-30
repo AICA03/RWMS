@@ -548,6 +548,13 @@ UPDATE app_user SET login_id = CASE login_id
 ALTER TABLE inspection_defect DROP CONSTRAINT IF EXISTS ck_inspection_defect_code;
 ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
   CHECK (defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11'));
+
+-- 10-30 · 시드 계정 언어·관리자 이름을 프론트 시드(workerLanguages.ts · 로그인 안내)와 맞춘다. 새 DB 는 seed.py 가 넣는다
+UPDATE app_user SET language = 'ko', allowed_languages = '{ko,en}'    WHERE login_id = '20240001';
+UPDATE app_user SET language = 'id', allowed_languages = '{id,ko,en}' WHERE login_id = '20240002';
+UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240003';
+UPDATE app_user SET language = 'si', allowed_languages = '{si,ko,en}' WHERE login_id = '20240004';
+UPDATE app_user SET name = '김관리' WHERE login_id = '20150031' AND name = '관리자';
 ```
 
 ```bash
