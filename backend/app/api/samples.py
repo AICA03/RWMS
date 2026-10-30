@@ -17,9 +17,10 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
-from app.config import media_file
+from app.config import FIELD_PREFIX, media_file
 from app.db.models import WeldSample
 from app.schemas.samples import SampleOut
+from app.services import ml_bridge
 
 router = APIRouter(prefix="/api/samples", tags=["samples"])
 
@@ -50,7 +51,16 @@ def list_samples(
     limit: int = 50,
     offset: int = 0,
 ) -> list[SampleOut]:
-    stmt = select(WeldSample).order_by(WeldSample.sample_id).offset(offset).limit(min(limit, 200))
+    # 현재 모델 계열의 샘플만 (10-30). 스트림 풀과 같은 기준이고, 프론트는 첫 항목의 `field/` 접두사로
+    # 어느 시연 목록을 쓸지 고른다 — Intel ID 가 정렬상 앞서므로 거르지 않으면 현장 체인에서도 Intel 로 보인다.
+    is_field = WeldSample.sample_id.like(FIELD_PREFIX + "%")
+    stmt = (
+        select(WeldSample)
+        .where(is_field if ml_bridge.MODEL_CHAIN == "field" else ~is_field)
+        .order_by(WeldSample.sample_id)
+        .offset(offset)
+        .limit(min(limit, 200))
+    )
     return [_to_out(s) for s in db.scalars(stmt)]
 
 

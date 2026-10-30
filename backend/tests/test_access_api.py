@@ -144,3 +144,16 @@ def test_sample_image_is_served_as_jpeg(people, monkeypatch):
     assert r.content[:2] == b"\xff\xd8", "JPEG 매직 바이트"
     assert w.get(f"/api/samples/{people['sample_id']}/images/99").status_code == 404
     assert TestClient(create_app()).get(insp["image_urls"][0]).status_code == 401
+
+
+def test_sample_list_follows_model_chain(people, monkeypatch):
+    """GET /api/samples 는 현재 모델 계열(MODEL_CHAIN)의 샘플만 — 프론트가 첫 항목 접두사로 시연 목록을 고른다 (10-30)."""
+    from app.services import ml_bridge
+
+    w = _client(people, "worker")
+    monkeypatch.setattr(ml_bridge, "MODEL_CHAIN", "intel")
+    ids = [s["sample_id"] for s in w.get("/api/samples?limit=200").json()]
+    assert ids and not any(i.startswith("field/") for i in ids)
+    monkeypatch.setattr(ml_bridge, "MODEL_CHAIN", "field")
+    ids = [s["sample_id"] for s in w.get("/api/samples?limit=200").json()]
+    assert all(i.startswith("field/") for i in ids)
