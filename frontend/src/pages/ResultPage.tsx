@@ -58,7 +58,6 @@ type Form = {
   memo: string
   reason: string
   msg: string
-  probs: boolean
   zoom: boolean
 }
 type Loaded = {
@@ -187,7 +186,6 @@ export default function ResultPage() {
         : '',
     reason: record?.memo?.reason ?? '',
     msg: '',
-    probs: false,
     zoom: false,
   })
   const form =
@@ -197,21 +195,12 @@ export default function ResultPage() {
       ...(f && f.key === recordKey ? f : blankForm()),
       ...p,
     }))
-  const {
-    edit,
-    judge,
-    memo,
-    reason,
-    msg: formMsg,
-    probs: probsOpen,
-    zoom: zoomOpen,
-  } = form
+  const { edit, judge, memo, reason, msg: formMsg, zoom: zoomOpen } = form
   const setEdit = (edit: boolean) => patch({ edit })
   const setJudge = (judge: Judge | null) => patch({ judge })
   const setMemo = (memo: string) => patch({ memo })
   const setReason = (reason: string) => patch({ reason })
   const setFormMsg = (msg: string) => patch({ msg })
-  const setProbsOpen = (probs: boolean) => patch({ probs })
   const setZoomOpen = (zoom: boolean) => patch({ zoom })
 
   const dirty =
@@ -392,15 +381,14 @@ export default function ResultPage() {
   const multi = r.beads.length > 1
   const bead = r.beads.find((b) => b.no === beadNo) ?? r.beads[0]
   const top3 = bead.probs.slice(0, 3)
-  const rest = bead.probs.slice(3)
   const headModel = r.memo ? r.st : r.model
   const headText = r.memo ? `최종 판정 · ${r.memo.judge}` : MODEL_LABEL[r.model]
   const bodyHead =
     bead.model === 'ok'
-      ? '기준을 넘은 결함 0건 — 상위 3건'
+      ? '기준을 넘은 결함 0건'
       : bead.model === 'ng'
-        ? `기준 초과 ${bead.over}건 — 상위 3건`
-        : `기준 초과 ${bead.over}건 — 상위 3건 모두 높음`
+        ? `기준 초과 ${bead.over}건`
+        : `기준 초과 ${bead.over}건 — 여러 결함이 동시에 높음`
   // 세트 배너 부제: 어느 비드 때문에 결함·보류인지
   const ngBeads = r.beads.filter((b) => b.model === 'ng').map((b) => b.no)
   const holdBeads = r.beads.filter((b) => b.model === 'hold').map((b) => b.no)
@@ -742,23 +730,8 @@ export default function ResultPage() {
           </div>
           <div className="rs-card-body">
             <div className="head">{bodyHead}</div>
-            {top3.map(bar)}
+            {bead.probs.map(bar)}
             <div className="rs-cut-note">막대 위 눈금 = 표시 기준 {r.cut}%</div>
-            <button
-              type="button"
-              className="rs-probs"
-              aria-expanded={probsOpen}
-              onClick={() => setProbsOpen(!probsOpen)}
-            >
-              <span>전체 결함 9종 확률 보기</span>
-              <span>{probsOpen ? '▴' : '▾'}</span>
-            </button>
-            {probsOpen && (
-              <div className="rs-all">
-                <p>결함별 독립 확률 · 표시 기준 {r.cut}%</p>
-                {rest.map(bar)}
-              </div>
-            )}
           </div>
           <div className="rs-card-note">
             {bead.model === 'ok' ? (
@@ -1076,7 +1049,6 @@ export default function ResultPage() {
           r={r}
           bead={bead}
           top3={top3}
-          rest={rest}
           bar={bar}
           autoOk={autoOk}
           judge={judge}

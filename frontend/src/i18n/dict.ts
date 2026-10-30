@@ -241,6 +241,7 @@ export const R: Record<string, string> = {
 "과볼록":"Excess convexity|Cembung berlebih|นูนเกิน|ប៉ោងលើស|අධික උත්තලතාව",
 "크레이터 균열":"Crater crack|Retak krater|รอยร้าวหลุมปลายแนว|ប្រេះចុងផ្សារ|ක්‍රේටර් ඉරිතැලීම",
 "융합 불량":"Lack of fusion|Fusi tidak sempurna|หลอมไม่สมบูรณ์|រលាយមិនពេញ|විලයන දෝෂය",
+"작업 누락":"Missed weld|Las terlewat|เชื่อมตกหล่น|ខកខានការផ្សារ|මඟහැරුණු වෑල්ඩ්",
 "작업자 사번별로 고를 수 있는 언어를 정해요. 작업자 ⚙ 팝업엔 여기서 고른 언어만 보여요":"Set which languages each worker ID can choose. The worker ⚙ popup shows only the languages chosen here|Tentukan bahasa yang bisa dipilih tiap ID pekerja. Popup ⚙ pekerja hanya menampilkan bahasa yang dipilih di sini|กำหนดภาษาที่พนักงานแต่ละรหัสเลือกได้ ป๊อปอัป ⚙ ของพนักงานจะแสดงเฉพาะภาษาที่เลือกที่นี่|កំណត់ភាសាដែលលេខសម្គាល់កម្មករនីមួយៗអាចជ្រើសបាន។ ផ្ទាំង ⚙ របស់កម្មករបង្ហាញតែភាសាដែលបានជ្រើសនៅទីនេះ|එක් එක් සේවක අංකයට තෝරාගත හැකි භාෂා සකසන්න. සේවක ⚙ උත්පතනයේ මෙහි තෝරාගත් භාෂා පමණක් පෙන්වයි",
 "허용 언어":"Allowed languages|Bahasa yang diizinkan|ภาษาที่อนุญาต|ភាសាដែលអនុញ្ញាត|අවසර ලත් භාෂා",
 "끄면 아래 소리가 모두 울리지 않아요":"When off, none of the sounds below will play|Jika dimatikan, semua suara di bawah tidak berbunyi|เมื่อปิด เสียงด้านล่างทั้งหมดจะไม่ดัง|ពេលបិទ សំឡេងខាងក្រោមទាំងអស់នឹងមិនរោទ៍ទេ|අක්‍රිය කළ විට පහත කිසිදු ශබ්දයක් නාද නොවේ",
@@ -305,7 +306,7 @@ export const R: Record<string, string> = {
 "정상 일별 탐지 건수":"Daily normal detections|Deteksi normal harian|จำนวนปกติที่ตรวจพบรายวัน|ចំនួនធម្មតារកឃើញប្រចាំថ្ងៃ|දෛනික සාමාන්‍ය හඳුනාගැනීම්",
 "불량률 = 결함 작업 건수 ÷ 전체 작업 건수 × 100 · 판단 보류는 분모에 포함하며 불량 건수에는 포함하지 않습니다.":"Defect rate = defective jobs ÷ total jobs × 100 · On-hold is in the denominator but not in the defect count.|Tingkat cacat = pekerjaan cacat ÷ total pekerjaan × 100 · Ditunda masuk penyebut tetapi tidak dihitung cacat.|อัตราของเสีย = งานที่บกพร่อง ÷ งานทั้งหมด × 100 · รอพิจารณานับในตัวหารแต่ไม่นับเป็นของเสีย|អត្រាខូច = ការងារខូច ÷ ការងារសរុប × 100 · រង់ចាំរាប់ក្នុងភាគបែង តែមិនរាប់ជាខូចទេ។|දෝෂ අනුපාතය = දෝෂ සහිත කාර්ය ÷ මුළු කාර්ය × 100 · රඳවා ඇති ඒවා හරයට ඇතුළත් වන නමුත් දෝෂ ගණනට නොවේ.",
 "선택 기간의 기준 초과 빈도 · 복수 결함 중복 집계":"Over-threshold frequency in period · multiple defects counted separately|Frekuensi melewati batas dalam periode · cacat ganda dihitung terpisah|ความถี่เกินเกณฑ์ในช่วงที่เลือก · นับข้อบกพร่องหลายแบบซ้ำ|ភាពញឹកញាប់លើសកម្រិតក្នុងរយៈពេល · រាប់ពិការភាពច្រើនដាច់ដោយឡែក|තෝරාගත් කාලයේ සීමාව ඉක්මවූ වාර · බහු දෝෂ වෙන වෙනම ගණන් කෙරේ",
-"선택 기간 결함 유형 9종별 기준 초과 건수":"Over-threshold count by 9 defect types in period|Jumlah melewati batas per 9 jenis cacat dalam periode|จำนวนเกินเกณฑ์ตามประเภทข้อบกพร่อง 9 ชนิด|ចំនួនលើសកម្រិតតាមប្រភេទពិការភាព 9|දෝෂ වර්ග 9 අනුව සීමාව ඉක්මවූ ගණන",
+"선택 기간 결함 유형별 기준 초과 건수":"Over-threshold count by defect type in period|Jumlah melewati batas per jenis cacat dalam periode|จำนวนเกินเกณฑ์ตามประเภทข้อบกพร่อง|ចំនួនលើសកម្រិតតាមប្រភេទពិការភាព|දෝෂ වර්ග අනුව සීමාව ඉක්මවූ ගණන",
 "크레이터":"Crater|Krater|หลุมปลายแนว|ចុងផ្សារ|ක්‍රේටර්",
 "균열":"crack|Retak|รอยร้าว|ប្រេះ|ඉරිතැලීම",
 "융합":"Fusion|Fusi|หลอม|រលាយ|විලයන",
@@ -708,6 +709,14 @@ export const R: Record<string, string> = {
 "대응 담당은 시연용 가정입니다 — 팀 확정 필요.":"Owners are demo assumptions — team to confirm.|Penanggung jawab adalah asumsi demo — perlu dikonfirmasi tim.|ผู้รับผิดชอบเป็นสมมติฐานสำหรับสาธิต — ทีมต้องยืนยัน|អ្នកទទួលខុសត្រូវជាការសន្មតសម្រាប់សាកល្បង — ក្រុមត្រូវបញ្ជាក់|වගකිවයුත්තන් ආදර්ශන උපකල්පන — කණ්ඩායම තහවුරු කළ යුතුයි.",
 }
 export const P: [RegExp, string][] = [
+  [
+    /^기준 초과 (\d+)건$/,
+    '$1 over threshold|$1 lewat batas|เกินเกณฑ์ $1|លើសកម្រិត $1|සීමාව ඉක්මවූ $1',
+  ],
+  [
+    /^기준 초과 (\d+)건 — 여러 결함이 동시에 높음$/,
+    '$1 over threshold — several defects high at once|$1 lewat batas — beberapa cacat tinggi sekaligus|เกินเกณฑ์ $1 — หลายข้อบกพร่องสูงพร้อมกัน|លើសកម្រិត $1 — ពិការភាពច្រើនខ្ពស់ព្រមគ្នា|සීමාව ඉක්මවූ $1 — දෝෂ කිහිපයක් එකවර ඉහළයි',
+  ],
   [
     /^비드 (\d+) \/ (\d+)$/,
     'Bead $1 / $2|Bead $1 / $2|บีด $1 / $2|ខ្សែផ្សារ $1 / $2|බීඩ් $1 / $2',

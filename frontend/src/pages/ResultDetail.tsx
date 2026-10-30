@@ -17,7 +17,6 @@ type Props = {
   /** 오른쪽 패널에서 고른 비드 — 판정·사진·결함 수는 이 비드 기준 */
   bead: Bead
   top3: [string, number][]
-  rest: [string, number][]
   bar: (p: [string, number]) => ReactNode
   autoOk: boolean
   judge: Judge | null
@@ -99,9 +98,8 @@ const PAST: Record<string, { sim: number; text: string; tags: string[] }[]> = {
 const TABS = ['이미지', '오디오', '센서'] as const
 
 export function ResultDetail(p: Props) {
-  const { r, bead, top3, rest, autoOk } = p
+  const { r, bead, top3, autoOk } = p
   const [tab, setTab] = useState<(typeof TABS)[number]>('이미지')
-  const [probs, setProbs] = useState(false)
   // 판정 전 건은 처음부터 작성 모드, 기록이 있으면 '메모 수정'을 눌러야 열린다
   // 기록(memoAt)이 바뀌면 작성 모드가 저절로 닫히도록, 열었을 때의 기록 시각과 함께 기억한다 (effect 없이)
   const memoAt = r.memo?.at
@@ -443,21 +441,7 @@ export function ResultDetail(p: Props) {
             </div>
             <div className="rs-dt-bars">
               <span className="cutnote">판단 기준 {r.cut}%</span>
-              <div className="list">{top3.map(p.bar)}</div>
-              <button
-                type="button"
-                className="rs-dt-more"
-                aria-expanded={probs}
-                onClick={() => setProbs(!probs)}
-              >
-                전체 결함 {bead.probs.length}종 보기 {probs ? '▴' : '▾'}
-              </button>
-              {probs && (
-                <div className="rs-dt-rest">
-                  <small>결함별 독립 확률 · 표시 기준 {r.cut}%</small>
-                  {rest.map(p.bar)}
-                </div>
-              )}
+              <div className="list">{bead.probs.map(p.bar)}</div>
             </div>
           </div>
 

@@ -136,6 +136,7 @@
 | `GET /api/inspections`, `GET /api/inspections/{id}` | `InspectionOut` 에 `beads: BeadOut[]` 추가. `BeadOut = {bead_no: 1~5, image_url: string \| null, status: NORMAL \| DEFECT \| HOLD, image_score: number \| null, defects: DefectProbabilityOut[]}`. 기존 `status`·`defects`·`image_score` 는 **세트 판정**으로 유지(하나라도 DEFECT 면 DEFECT, 아니면 하나라도 HOLD 면 HOLD, 아니면 NORMAL). `image_urls` 는 비드 순서대로 5장 |
 | `POST /api/inspections` (시연 도착)                 | 세트 1건 생성 시 비드 5개를 함께 만든다. 입력 모양은 백엔드 판단                                                                                                                                                                                                                                                                                                              |
 
+- **상태(10-30 광수 답변)**: 미착수이고 시연 전에는 하지 않는다. 판정 단위가 사진 1장이라 시연은 1장 화면으로 간다.
 - `beads` 가 없으면(구 API) 화면은 세트 판정 1건을 비드 1개로 보여 준다 — 썸네일 줄·세트 배너가 안 뜨고 지금과 같다.
 - 작업자 최종 판정(조치 메모)은 **세트 단위 1회** 그대로. 비드별 최종 판정은 두지 않는다 [확인 필요].
 - 판정 이력·통계는 **세트 단위**로 센다 (10-28 사용자 확정).
