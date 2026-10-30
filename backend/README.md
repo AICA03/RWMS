@@ -134,8 +134,14 @@ python scripts/load_field.py --root "$FIELD_DATA_ROOT"
   넣지 않기 위해서다. `POST /api/inspections` 는 받은 `sample_id` 를 그대로 판정한다.
 - 바운딩 박스를 못 찾은 사진은 HOLD 로 흘리고 `stub_note` 에 "바운딩 박스 무검출" 을 적는다 (사람이 박스를 그려야 하는 사진).
 - 현장 샘플의 `category` 는 매니페스트 한글 라벨을 표기명으로 옮긴 값이라 `MODEL_STUB=category` 더미와 스트림 "3건에 1건 정상" 끼우기가 그대로 된다.
-- 검증(10-30, 로컬): `pytest tests` 전부 통과 · `ruff` 통과 · 같은 사진 6장을 `infer_field_demo.classify` 와
-  `FieldClassifier.predict` 로 돌려 확률 차이 0 (가중치는 로컬 분류 모델로 대조 — 시연 가중치 zip 은 서버 PC 에서 받는다).
+- 검증(10-30, 로컬): `pytest tests` 전부 통과 · `ruff` 통과 · 같은 사진을 `infer_field_demo.classify` 와
+  `FieldClassifier.predict` 로 돌려 확률 차이 0 (시연 가중치 포함). 시연 가중치 zip 은 SHA256 일치 확인 뒤 `model/field_cls_demo_1030/`
+  에 풀었다(묶음 README 는 zip 이후 origin 에서 한 번 더 고쳐져 그 파일만 해시가 다르다).
+- **임계값 주의 (10-30 실측, v5 val 200장 = 정상 134 · 결함 66, 라벨러 크롭 긴 변 800 축소본)**: argmax 는 미검 17 · 과검 4 인데,
+  현행 "결함 라벨 하나라도 ≥ 0.80" 규칙은 **미검 44 · 과검 2** 다 — 현장 모델은 결함 확률이 여러 라벨에 나뉘어 한 라벨이 0.80 을
+  잘 못 넘는다(예: 크랙 사진의 결함 점수 0.84, 최대 라벨 0.6대). `DISPLAY_THRESHOLD` 만 낮추면 0.6 → 24/3 · 0.5 → 18/4 · 0.4 → 15/4.
+  결함 점수(1−P(good)) 기준이면 k 0.7 → 24/3 · 0.5 → 16/4. **규칙·값은 팀 결정(10-30 "보류")** — 시연 전에 정한다. 대호 원본 해상도
+  크롭 수치(정확도 0.845 · 미검 9 · 과검 6)와 다른 것은 이 PC 의 사진이 800px 축소본이기 때문이다.
 - **프론트에 필요한 것**: 결함 코드 → 한글 표가 `C01~C09` 까지라 `C10` 작업 누락 · `C11` 편용접 을 추가해야 한다
   (`api-bridge.ts`·`result-model.ts`·`DashboardPage.tsx`·`WorkerDashboardPage.tsx`·`runtime.js` DCODE). 「정상 1건 · 결함 1건 도착」의
   샘플 목록(`DEMO_OK`·`DEMO_NG`)은 Intel 샘플 ID 라 현장 모델로 찍으려면 `field/…` ID 로 바꿔야 한다.
