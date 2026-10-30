@@ -423,6 +423,10 @@ export type TranscriptOut = {
   model?: string
   confidence?: number
 }
+/** 적재된 샘플 목록(앞 1건이면 충분). 「시연 ▾」가 현장/Intel 체인을 고르는 데 쓴다 */
+export const listSamples = (limit = 1) =>
+  apiRequest<{ sample_id: string }[]>(`/api/samples?limit=${limit}`)
+
 export const STT_PATH = '/api/stt/transcribe'
 export async function transcribeAudio(blob: Blob) {
   const form = new FormData()
