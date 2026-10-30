@@ -241,6 +241,7 @@ export const R: Record<string, string> = {
 "과볼록":"Excess convexity|Cembung berlebih|นูนเกิน|ប៉ោងលើស|අධික උත්තලතාව",
 "크레이터 균열":"Crater crack|Retak krater|รอยร้าวหลุมปลายแนว|ប្រេះចុងផ្សារ|ක්‍රේටර් ඉරිතැලීම",
 "융합 불량":"Lack of fusion|Fusi tidak sempurna|หลอมไม่สมบูรณ์|រលាយមិនពេញ|විලයන දෝෂය",
+"작업 누락":"Missed weld|Las terlewat|เชื่อมตกหล่น|ខកខានការផ្សារ|මඟහැරුණු වෑල්ඩ්",
 "작업자 사번별로 고를 수 있는 언어를 정해요. 작업자 ⚙ 팝업엔 여기서 고른 언어만 보여요":"Set which languages each worker ID can choose. The worker ⚙ popup shows only the languages chosen here|Tentukan bahasa yang bisa dipilih tiap ID pekerja. Popup ⚙ pekerja hanya menampilkan bahasa yang dipilih di sini|กำหนดภาษาที่พนักงานแต่ละรหัสเลือกได้ ป๊อปอัป ⚙ ของพนักงานจะแสดงเฉพาะภาษาที่เลือกที่นี่|កំណត់ភាសាដែលលេខសម្គាល់កម្មករនីមួយៗអាចជ្រើសបាន។ ផ្ទាំង ⚙ របស់កម្មករបង្ហាញតែភាសាដែលបានជ្រើសនៅទីនេះ|එක් එක් සේවක අංකයට තෝරාගත හැකි භාෂා සකසන්න. සේවක ⚙ උත්පතනයේ මෙහි තෝරාගත් භාෂා පමණක් පෙන්වයි",
 "허용 언어":"Allowed languages|Bahasa yang diizinkan|ภาษาที่อนุญาต|ភាសាដែលអនុញ្ញាត|අවසර ලත් භාෂා",
 "끄면 아래 소리가 모두 울리지 않아요":"When off, none of the sounds below will play|Jika dimatikan, semua suara di bawah tidak berbunyi|เมื่อปิด เสียงด้านล่างทั้งหมดจะไม่ดัง|ពេលបិទ សំឡេងខាងក្រោមទាំងអស់នឹងមិនរោទ៍ទេ|අක්‍රිය කළ විට පහත කිසිදු ශබ්දයක් නාද නොවේ",
