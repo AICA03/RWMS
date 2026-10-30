@@ -306,7 +306,7 @@ export const R: Record<string, string> = {
 "정상 일별 탐지 건수":"Daily normal detections|Deteksi normal harian|จำนวนปกติที่ตรวจพบรายวัน|ចំនួនធម្មតារកឃើញប្រចាំថ្ងៃ|දෛනික සාමාන්‍ය හඳුනාගැනීම්",
 "불량률 = 결함 작업 건수 ÷ 전체 작업 건수 × 100 · 판단 보류는 분모에 포함하며 불량 건수에는 포함하지 않습니다.":"Defect rate = defective jobs ÷ total jobs × 100 · On-hold is in the denominator but not in the defect count.|Tingkat cacat = pekerjaan cacat ÷ total pekerjaan × 100 · Ditunda masuk penyebut tetapi tidak dihitung cacat.|อัตราของเสีย = งานที่บกพร่อง ÷ งานทั้งหมด × 100 · รอพิจารณานับในตัวหารแต่ไม่นับเป็นของเสีย|អត្រាខូច = ការងារខូច ÷ ការងារសរុប × 100 · រង់ចាំរាប់ក្នុងភាគបែង តែមិនរាប់ជាខូចទេ។|දෝෂ අනුපාතය = දෝෂ සහිත කාර්ය ÷ මුළු කාර්ය × 100 · රඳවා ඇති ඒවා හරයට ඇතුළත් වන නමුත් දෝෂ ගණනට නොවේ.",
 "선택 기간의 기준 초과 빈도 · 복수 결함 중복 집계":"Over-threshold frequency in period · multiple defects counted separately|Frekuensi melewati batas dalam periode · cacat ganda dihitung terpisah|ความถี่เกินเกณฑ์ในช่วงที่เลือก · นับข้อบกพร่องหลายแบบซ้ำ|ភាពញឹកញាប់លើសកម្រិតក្នុងរយៈពេល · រាប់ពិការភាពច្រើនដាច់ដោយឡែក|තෝරාගත් කාලයේ සීමාව ඉක්මවූ වාර · බහු දෝෂ වෙන වෙනම ගණන් කෙරේ",
-"선택 기간 결함 유형별 기준 초과 건수":"Over-threshold count by 9 defect types in period|Jumlah melewati batas per 9 jenis cacat dalam periode|จำนวนเกินเกณฑ์ตามประเภทข้อบกพร่อง 9 ชนิด|ចំនួនលើសកម្រិតតាមប្រភេទពិការភាព 9|දෝෂ වර්ග 9 අනුව සීමාව ඉක්මවූ ගණන",
+"선택 기간 결함 유형별 기준 초과 건수":"Over-threshold count by defect type in period|Jumlah melewati batas per jenis cacat dalam periode|จำนวนเกินเกณฑ์ตามประเภทข้อบกพร่อง|ចំនួនលើសកម្រិតតាមប្រភេទពិការភាព|දෝෂ වර්ග අනුව සීමාව ඉක්මවූ ගණන",
 "크레이터":"Crater|Krater|หลุมปลายแนว|ចុងផ្សារ|ක්‍රේටර්",
 "균열":"crack|Retak|รอยร้าว|ប្រេះ|ඉරිතැලීම",
 "융합":"Fusion|Fusi|หลอม|រលាយ|විලයන",
