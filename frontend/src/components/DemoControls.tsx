@@ -5,13 +5,12 @@
 // 상단 바 폭(관리자 메뉴 7개 + 사용자 칩)에 맞추려고 버튼 + 펼침 메뉴로 만들고, 안내는 버튼 아래 말풍선으로 띄운다.
 import { useEffect, useId, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
-import { demoLists } from '../api/demoSamples'
+import { DEMO_NG, DEMO_OK } from '../api/demoSamples'
 import {
   createInspection,
   getStreamStatus,
   isUnsupported,
   listProcesses,
-  listSamples,
   startStream,
   stopStream,
   type StreamStatusOut,
@@ -131,17 +130,12 @@ export function DemoControls({ user }: { user: SessionUser }) {
     setBusy(true)
     try {
       if (value === 'arrive_ok' || value === 'arrive_ng') {
-        // 서버에 어느 데이터(현장/Intel)가 실려 있는지 첫 샘플 ID 로 판단 (10-30). 조회 실패면 현장 체인
-        const first = await listSamples(1)
-          .then((s) => s[0]?.sample_id ?? null)
-          .catch(() => null)
-        const lists = demoLists(first)
-        const list = value === 'arrive_ok' ? lists.ok : lists.ng
+        const list = value === 'arrive_ok' ? DEMO_OK : DEMO_NG
         const n = nextIndex('wd_demo_' + value)
         const ids = pids.current.length ? pids.current : user.process_ids
+        // 판정은 세트 단위(비드 5장). image_no 는 보내지 않는다 (서버 10-30)
         await createInspection({
           sample_id: list[n % list.length],
-          image_no: n % 5,
           process_id: ids[n % ids.length],
         })
         note(

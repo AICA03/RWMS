@@ -466,7 +466,6 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
           const pids = myPids()
           await post('/api/inspections', {
             sample_id: list[n % list.length],
-            image_no: n % 5,
             process_id: pids[n % pids.length],
           })
         } else if (
