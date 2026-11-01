@@ -34,6 +34,17 @@ button{cursor:pointer}
 .k b{display:inline-block;min-width:15px;text-align:center;background:#37474f;color:#fff;
   border-radius:3px;padding:1px 4px;font-size:11px}
 .k.t{background:#fff4e5;border-color:#f0d6ae} .k.t b{background:#b26a00}
+/* 단축키 설정 패널 */
+#keyPanel{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+#keyPanel[hidden]{display:none}
+.kp{background:#fff;border-radius:8px;padding:14px 16px;width:min(720px,95vw);max-height:90vh;overflow:auto;font-size:13px}
+.kp h3{margin:0 0 6px;font-size:15px} .kp .note{color:#666;font-size:12px;margin-bottom:8px;line-height:1.5}
+.kp table{border-collapse:collapse;width:100%} .kp td{padding:3px 4px;border-bottom:1px solid #eee}
+.kp .kcap{width:160px;text-align:center;font-weight:bold;cursor:pointer;background:#f7f7f7;border:1px solid #bbb;border-radius:4px;padding:4px}
+.kp .kcap:focus{outline:2px solid #1e88e5;background:#e3f2fd}
+.kp tr.dup .kcap{border-color:#c62828;color:#c62828;background:#ffebee}
+.kp .kact{min-width:220px}
+.kp .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px} .kp .spacer{flex:1}
 .mode{border:1px solid #999;background:#eee;border-radius:4px;padding:4px 10px}
 .mode.on.box{background:#c62828;border-color:#c62828;color:#fff}
 .mode.on.crop{background:#1e88e5;border-color:#1e88e5;color:#fff}
@@ -48,6 +59,7 @@ button{cursor:pointer}
   <button id="save">CSV 내려받기</button>
   <button id="load">CSV 불러오기</button>
   <input type="file" id="loadFile" accept=".csv" multiple hidden>
+  <button id="keyCfg">⌨ 단축키 설정</button>
   <span class="help">사진을 클릭하면 큰 화면에서 <b style="color:#c62828">바운딩 박스</b>(비드마다 하나)와
     <b style="color:#1e88e5">자르기</b>(사진당 하나)를 그릴 수 있습니다. 라벨을 고르면 카드가 초록색이 됩니다.
     <b>박스를 그리면 4:3 자르기가 자동 제안</b>되니 확인 후 필요하면 고치기만 하면 됩니다 (자르기를 직접 수정하면 그때부터 자동 제안이 덮어쓰지 않음).</span>
@@ -61,13 +73,14 @@ button{cursor:pointer}
     <span class="id" id="einfo"></span>
     <button id="mBox" class="mode box on">바운딩 박스</button>
     <button id="mCrop" class="mode crop">자르기</button>
-    <button id="delBox" disabled>선택 박스 삭제</button>
+    <button id="delAll">박스 전부 삭제</button>
     <button id="clrCrop">자르기 해제</button>
     <span class="hint">드래그 = 그리기 · 클릭 = 선택 · 선택 후 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 자르기 = 4:3 고정 · 휠 = 확대/축소, 더블클릭 = 100%</span>
     <span class="spacer"></span>
     <button id="prev">◀ 이전</button>
     <button id="next">다음 ▶</button>
     <button id="close">닫기 ✕</button>
+    <button id="keyCfg2" title="단축키 설정">⌨</button>
     <div class="keys" id="keysEd"></div>
   </div>
   <div class="ewrap"><canvas id="cv"></canvas></div>
@@ -79,31 +92,92 @@ button{cursor:pointer}
   </div>
 </div>
 
+<div id="keyPanel" hidden>
+  <div class="kp">
+    <h3>⌨ 단축키 설정</h3>
+    <div class="note">키 칸을 클릭한 뒤 쓰고 싶은 키를 그대로 누르세요. Ctrl+Q 같은 조합, 스페이스, 컨트롤 단독도 됩니다(한/영 상태 무관).
+      설정은 이 PC의 브라우저에 저장되어 다음 차수 패키지에도 그대로 쓰입니다. 다른 PC로 옮기려면 JSON 내보내기·불러오기.
+      고정 키: Esc 닫기 · ← / → 이전·다음 · Delete 선택 박스 삭제. Ctrl+W·Ctrl+T·F5 같은 브라우저 예약 키는 지정할 수 없습니다.</div>
+    <table><tbody id="kpRows"></tbody></table>
+    <div class="btns">
+      <button id="kpAdd">+ 행 추가</button><button id="kpReset">기본값으로</button>
+      <button id="kpExport">JSON 내보내기</button><button id="kpImport">JSON 불러오기</button>
+      <input type="file" id="kpFile" accept=".json" hidden>
+      <span class="spacer"></span><button id="kpClose">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script src="items.js"></script>
 <script>
 // ───────── 라벨 목록: 항목 추가는 이 배열에만 하면 된다 (순서 = 화면 순서) ─────────
-const LABELS = ['정상', '기공', '크레이터 크랙', '용락', '과볼록', '오버랩', '편용접', '기타', '작업 누락', '수정 작업', '라벨', '비드가 아닌 것', '삭제 요망'];
+// 라벨명은 병합 스크립트·클래스 매핑이 문자열로 대조한다. 오버랩은 10/30 재검토로 클래스가 사라져 11/1 제거(팀장 지시).
+const LABELS = ['정상', '기공', '크레이터 크랙', '용락', '과볼록', '편용접', '기타', '작업 누락', '수정 작업', '라벨', '비드가 아닌 것', '삭제 요망'];
 
-// ───────── 라벨 단축키 (ev.code 기준 — 한/영 상태 무관) ─────────
-// 여기만 고치면 화면 위 안내도 같이 바뀐다. 라벨명은 LABELS 의 문자열과 정확히 같아야 한다
-// (병합 스크립트·Intel 클래스 매핑이 이 문자열로 대조한다). 키 없는 라벨은 드롭다운에서 고른다.
-const LABEL_KEYS = [
-  ['Digit1', '정상'], ['Digit2', '기공'], ['Digit3', '크레이터 크랙'],
-  ['Digit4', '용락'], ['Digit5', '과볼록'],
-  ['KeyZ', '라벨'], ['KeyX', '오버랩'], ['KeyC', '편용접'], ['KeyV', '작업 누락'],
-  ['KeyF', '삭제 요망'], ['KeyG', '비드가 아닌 것'], ['KeyB', '수정 작업'],
+// ───────── 단축키: 사용자가 바꾼다 (⌨ 단축키 설정 → 이 PC 브라우저에 저장 · JSON 내보내기/불러오기) ─────────
+// 키 = ev.code 기준(한/영 무관) + Ctrl/Shift/Alt/Meta 조합 문자열. 예: 'KeyQ' · 'Ctrl+KeyQ' · 'Space' · 'ControlLeft'(컨트롤 단독)
+// 동작 = 라벨명(LABELS) 또는 TOOL_ACTIONS 의 id. 동작이 빈 행은 자리만 차지한다(예: X — 11/1 팀장 지시로 비움).
+const TOOL_ACTIONS = [
+  ['mode:box', '박스 그리기·수정 모드'], ['mode:crop', '자르기 그리기·수정 모드'],
+  ['delAll', '박스 전부 삭제 (자르기 포함)'], ['clrCrop', '자르기만 삭제'], ['delSel', '선택 박스 삭제'],
+  ['prev', '이전 사진'], ['next', '다음 사진'], ['close', '편집기 닫기'],
 ];
-const TOOL_KEYS = [['Q', '박스 그리기·수정'], ['W', '선택 박스 삭제'],
-                   ['E', '자르기 그리기·수정'], ['R', '자르기 삭제'],
-                   ['A / D', '이전·다음 사진'], ['Esc', '닫기']];
-const keyName = c => c.replace('Digit', '').replace('Key', '');
-function keyLegend() {
-  return TOOL_KEYS.map(([k, l]) => `<span class="k t"><b>${k}</b>${l}</span>`).join('')
-       + LABEL_KEYS.map(([c, l]) => `<span class="k"><b>${keyName(c)}</b>${l}</span>`).join('');
+const DEFAULT_KEYMAP = [
+  ['Digit1', '정상'], ['Digit2', '기공'], ['Digit3', '크레이터 크랙'], ['Digit4', '용락'], ['Digit5', '과볼록'],
+  ['KeyZ', '라벨'], ['KeyX', ''], ['KeyC', '편용접'], ['KeyV', '작업 누락'],
+  ['KeyF', '삭제 요망'], ['KeyG', '비드가 아닌 것'], ['KeyB', '수정 작업'],
+  ['KeyQ', 'mode:box'], ['KeyW', 'delAll'], ['KeyE', 'mode:crop'], ['KeyR', 'clrCrop'],
+  ['KeyA', 'prev'], ['KeyD', 'next'],
+];
+const FIXED_KEYS = [['Esc', '닫기'], ['← / →', '이전·다음 사진'], ['Delete', '선택 박스 삭제']];  // 고정(설정 불가)
+const KEYMAP_KEY = 'field-labels:keymap';   // 패키지(차수)와 무관 — 이 PC·브라우저에 유지
+let keymap = DEFAULT_KEYMAP.map(r => r.slice());
+try {
+  const k = JSON.parse(localStorage.getItem(KEYMAP_KEY) || 'null');
+  if (Array.isArray(k)) keymap = k.filter(r => Array.isArray(r) && r.length === 2).map(r => [String(r[0]), String(r[1])]);
+} catch (e) {}
+function persistKeymap() { try { localStorage.setItem(KEYMAP_KEY, JSON.stringify(keymap)); } catch (e) {} }
+
+const MOD_CODES = /^(Control|Shift|Alt|Meta)(Left|Right)$/;
+// 이벤트 → 조합 문자열. 수정키 단독이면 그 코드 자체(ControlLeft), 아니면 'Ctrl+Shift+KeyQ' 꼴
+function comboOf(ev) {
+  if (MOD_CODES.test(ev.code)) return ev.code;
+  const m = [];
+  if (ev.ctrlKey) m.push('Ctrl'); if (ev.shiftKey) m.push('Shift'); if (ev.altKey) m.push('Alt'); if (ev.metaKey) m.push('Meta');
+  return m.concat(ev.code || ev.key).join('+');
 }
-// LABEL_KEYS 의 라벨이 LABELS 에 없으면 즉시 드러나게 한다 (오타 방지)
-for (const [, l] of LABEL_KEYS)
-  if (!LABELS.includes(l)) console.error('단축키 라벨이 LABELS 에 없다:', l);
+const CODE_NAMES = {Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'BkSp', Delete: 'Del', Escape: 'Esc', CapsLock: 'Caps',
+  ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Backquote: '`', Minus: '-', Equal: '=',
+  BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
+  Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn', Insert: 'Ins', NumpadAdd: 'Num+', NumpadSubtract: 'Num-',
+  NumpadEnter: 'NumEnter', NumpadDecimal: 'Num.', ContextMenu: 'Menu',
+  ControlLeft: 'Ctrl(L)', ControlRight: 'Ctrl(R)', ShiftLeft: 'Shift(L)', ShiftRight: 'Shift(R)',
+  AltLeft: 'Alt(L)', AltRight: 'Alt(R)', MetaLeft: 'Win(L)', MetaRight: 'Win(R)'};
+function keyLabel(combo) {
+  return combo.split('+').map(p => CODE_NAMES[p] || p.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num')).join('+');
+}
+function actionLabel(a) { const t = TOOL_ACTIONS.find(x => x[0] === a); return t ? t[1] : a; }
+// 브라우저가 가로채서 페이지에 오지 않거나 탭을 닫아 버리는 조합 — 지정을 거부한다
+const RESERVED = ['Ctrl+KeyW', 'Ctrl+KeyT', 'Ctrl+KeyN', 'Ctrl+Shift+KeyW', 'Ctrl+Shift+KeyT', 'Ctrl+Shift+KeyN',
+                  'Ctrl+Tab', 'Ctrl+Shift+Tab', 'F5', 'Ctrl+F5', 'Ctrl+KeyR', 'F11', 'F12', 'Alt+F4', 'Escape'];
+function keyLookup() {   // 같은 키가 여러 행이면 첫 행만 산다
+  const m = new Map();
+  for (const [k, a] of keymap) if (k && !m.has(k)) m.set(k, a);
+  return m;
+}
+function keyLegend() {
+  const seen = new Set();
+  let s = FIXED_KEYS.map(([k, l]) => `<span class="k t"><b>${k}</b>${l}</span>`).join('');
+  for (const [k, a] of keymap) {
+    if (!k || !a || seen.has(k)) continue;
+    seen.add(k);
+    const tool = TOOL_ACTIONS.some(x => x[0] === a);
+    if (!tool && !LABELS.includes(a)) continue;   // 목록에서 빠진 라벨은 안내에서도 뺀다
+    s += `<span class="k${tool ? ' t' : ''}"><b>${keyLabel(k)}</b>${actionLabel(a)}</span>`;
+  }
+  return s;
+}
+function renderKeys() { $('keysTop').innerHTML = keyLegend(); $('keysEd').innerHTML = keyLegend(); }
 
 const KEY = 'field-labels:' + SHEET;
 document.title = '현장 사진 라벨링 — ' + SHEET;
@@ -281,7 +355,6 @@ function loadCurrent() {
 function updateEditorBar() {
   const e = entry(ed.it.id);
   $('estat').innerHTML = statText(e);
-  $('delBox').disabled = ed.sel < 0;
 }
 const HANDLES = [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5]];
 const CURSORS = {'0,0': 'nwse-resize', '1,1': 'nwse-resize', '1,0': 'nesw-resize', '0,1': 'nesw-resize',
@@ -488,8 +561,14 @@ function delSelected() {
   const e = entry(ed.it.id); e.boxes.splice(ed.sel, 1); ed.sel = -1;
   setEntry(ed.it.id, e); updateEditorBar(); redraw();
 }
-$('delBox').onclick = delSelected;
-function clearCrop() {
+// 박스 전부 삭제 — 화면의 바운딩 박스 전부와 자르기 박스까지 지운다 (11/1 팀장 지시: W·버튼의 동작)
+function deleteAll() {
+  if (!ed) return;
+  const e = entry(ed.it.id); e.boxes = []; e.crop = null; e.cropAuto = false; ed.sel = -1;
+  setEntry(ed.it.id, e); updateEditorBar(); redraw();
+}
+$('delAll').onclick = deleteAll;
+function clearCrop() {   // 자르기 박스만 삭제 (바운딩 박스는 유지)
   if (!ed) return;
   const e = entry(ed.it.id); e.crop = null; e.cropAuto = false;
   setEntry(ed.it.id, e); updateEditorBar(); redraw();
@@ -513,29 +592,118 @@ const edSave = () => {
 };
 $('el1').onchange = edSave; $('el2').onchange = edSave; $('ememo').oninput = edSave;
 
-document.addEventListener('keydown', ev => {
-  if (!ed) return;
-  const t = ev.target.tagName;
-  if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
-  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (ev.key === 'Escape') closeEditor();
-  else if (ev.key === 'ArrowLeft' || ev.code === 'KeyA') nav(-1);
-  else if (ev.key === 'ArrowRight' || ev.code === 'KeyD') nav(1);
-  else if (ev.key === 'Delete' || ev.key === 'Backspace') delSelected();
-  // Q·W·E·R — ev.code 기준이라 한/영 상태와 무관하다.
-  // 같은 모드에서 Q·E 를 다시 누를 때 setMode 를 타지 않게 막는다 (setMode 가 선택을 해제해서
-  // 박스를 고른 뒤 Q→W 로 지우려 하면 W 가 먹지 않는다)
-  else if (ev.code === 'KeyQ') { if (ed.mode !== 'box') setMode('box'); }
-  else if (ev.code === 'KeyW') delSelected();       // 선택한 바운딩 박스 삭제
-  else if (ev.code === 'KeyE') { if (ed.mode !== 'crop') setMode('crop'); }
-  else if (ev.code === 'KeyR') clearCrop();         // 자르기 박스 삭제
-  else {
-    const hit = LABEL_KEYS.find(([code]) => code === ev.code);
-    if (hit) { $('el1').value = hit[1]; edSave(); }
+// ───────── 단축키 설정 패널 ─────────
+let capturing = null;   // 키 입력 중인 행 번호 (키 칸을 클릭한 상태)
+function actionOptions(sel) {
+  let s = `<option value=""${sel ? '' : ' selected'}>— 비움 —</option><optgroup label="라벨">`;
+  s += LABELS.map(l => `<option value="${l}"${l === sel ? ' selected' : ''}>${l}</option>`).join('');
+  s += `</optgroup><optgroup label="도구">`;
+  s += TOOL_ACTIONS.map(([id, l]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${l}</option>`).join('') + '</optgroup>';
+  if (sel && !LABELS.includes(sel) && !TOOL_ACTIONS.some(x => x[0] === sel)) s += `<option value="${sel}" selected>${sel} (목록에 없음)</option>`;
+  return s;
+}
+function renderKeyPanel() {
+  const seen = new Set(), tb = $('kpRows'); tb.innerHTML = '';
+  keymap.forEach(([k, a], i) => {
+    const dup = k && seen.has(k); if (k) seen.add(k);
+    const tr = document.createElement('tr'); if (dup) tr.className = 'dup';
+    tr.innerHTML = `<td><input class="kcap" readonly value="${k ? keyLabel(k) : ''}" placeholder="클릭 후 키 입력" title="${k}"></td>
+      <td>:</td><td><select class="kact">${actionOptions(a)}</select></td>
+      <td>${dup ? '<span style="color:#c62828">중복 — 위 행이 우선</span>' : ''}</td>
+      <td><button class="kdel" title="행 삭제">✕</button></td>`;
+    const cap = tr.querySelector('.kcap');
+    cap.onfocus = () => { capturing = i; cap.value = '키를 누르세요…'; };
+    cap.onblur = () => { if (capturing === i) { capturing = null; cap.value = keymap[i][0] ? keyLabel(keymap[i][0]) : ''; } };
+    tr.querySelector('.kact').onchange = ev => { keymap[i][1] = ev.target.value; persistKeymap(); renderKeys(); renderKeyPanel(); };
+    tr.querySelector('.kdel').onclick = () => { keymap.splice(i, 1); persistKeymap(); renderKeys(); renderKeyPanel(); };
+    tb.appendChild(tr);
+  });
+}
+function setCaptured(combo) {
+  const i = capturing; if (i == null) return;
+  const cap = $('kpRows').rows[i].querySelector('.kcap');
+  if (RESERVED.includes(combo)) { cap.value = (combo === 'Escape' ? 'Esc는 고정(닫기)' : '브라우저 예약 키') + ' — 다른 키를'; return; }
+  keymap[i][0] = combo; capturing = null; persistKeymap(); renderKeys(); renderKeyPanel();
+}
+let modHold = null;  // 수정키(Ctrl 등)를 단독 단축키로 쓸 때: 누른 뒤 다른 키·마우스 없이 뗐을 때만 발동
+document.addEventListener('pointerdown', () => { if (modHold) modHold.used = true; }, true);
+document.addEventListener('wheel', () => { if (modHold) modHold.used = true; }, {capture: true, passive: true});
+$('keyCfg').onclick = $('keyCfg2').onclick = () => { renderKeyPanel(); $('keyPanel').hidden = false; };
+$('kpClose').onclick = () => { $('keyPanel').hidden = true; capturing = null; };
+$('kpAdd').onclick = () => {
+  keymap.push(['', '']); renderKeyPanel();
+  const rows = $('kpRows').rows; rows[rows.length - 1].querySelector('.kcap').focus();
+};
+$('kpReset').onclick = () => {
+  if (!confirm('단축키를 기본값으로 되돌릴까요?')) return;
+  keymap = DEFAULT_KEYMAP.map(r => r.slice()); persistKeymap(); renderKeys(); renderKeyPanel();
+};
+$('kpExport').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(keymap, null, 1)], {type: 'application/json'}));
+  a.download = `keymap_${state.who || 'me'}.json`; a.click();
+};
+$('kpImport').onclick = () => $('kpFile').click();
+$('kpFile').addEventListener('change', async ev => {
+  for (const f of ev.target.files) {
+    try {
+      const k = JSON.parse(await f.text());
+      if (!Array.isArray(k)) throw new Error('not array');
+      keymap = k.filter(r => Array.isArray(r) && r.length === 2).map(r => [String(r[0]), String(r[1])]);
+      persistKeymap(); renderKeys(); renderKeyPanel();
+    } catch (e) { alert(f.name + ': 단축키 JSON 형식이 아닙니다.'); }
   }
+  ev.target.value = '';
 });
 
-$('keysTop').innerHTML = keyLegend();
-$('keysEd').innerHTML = keyLegend();
+// ───────── 키 입력 처리 ─────────
+function runAction(a) {
+  if (!a) return false;
+  if (LABELS.includes(a)) { if (ed) { $('el1').value = a; edSave(); } return true; }
+  switch (a) {
+    // 같은 모드에서 다시 누를 때 setMode 를 타지 않게 막는다 (setMode 가 선택을 해제한다)
+    case 'mode:box':  if (ed && ed.mode !== 'box') setMode('box'); return true;
+    case 'mode:crop': if (ed && ed.mode !== 'crop') setMode('crop'); return true;
+    case 'delAll':  deleteAll(); return true;
+    case 'clrCrop': clearCrop(); return true;
+    case 'delSel':  delSelected(); return true;
+    case 'prev':    if (ed) nav(-1); return true;
+    case 'next':    if (ed) nav(1); return true;
+    case 'close':   if (ed) closeEditor(); return true;
+  }
+  return false;
+}
+document.addEventListener('keydown', ev => {
+  if (capturing != null) {                       // 설정 패널에서 키를 기록하는 중 — 브라우저 동작을 막고 그대로 받는다
+    ev.preventDefault(); ev.stopPropagation();
+    if (MOD_CODES.test(ev.code)) { if (!ev.repeat) modHold = {code: ev.code, used: false, cap: true}; return; }  // 단독은 뗄 때 확정
+    if (modHold) modHold.used = true;
+    setCaptured(comboOf(ev)); return;
+  }
+  if (!ed) return;
+  const t = ev.target.tagName;
+  if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') { if (ev.key === 'Escape') ev.target.blur(); return; }
+  if (!$('keyPanel').hidden) return;
+  if (MOD_CODES.test(ev.code)) { if (!ev.repeat) modHold = {code: ev.code, used: false}; return; }  // 단독 수정키는 keyup 에서 처리
+  if (modHold) modHold.used = true;
+  const a = keyLookup().get(comboOf(ev));
+  if (a && runAction(a)) { ev.preventDefault(); return; }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;   // 지정 안 된 조합은 브라우저에 맡긴다
+  if (ev.key === 'Escape') closeEditor();
+  else if (ev.key === 'ArrowLeft') nav(-1);
+  else if (ev.key === 'ArrowRight') nav(1);
+  else if (ev.key === 'Delete' || ev.key === 'Backspace') delSelected();
+});
+document.addEventListener('keyup', ev => {
+  if (!modHold || ev.code !== modHold.code) return;
+  const h = modHold; modHold = null;
+  if (h.used) return;
+  if (h.cap) { if (capturing != null) setCaptured(h.code); return; }
+  if (!ed || !$('keyPanel').hidden) return;
+  const a = keyLookup().get(h.code);
+  if (a && runAction(a)) ev.preventDefault();
+});
+
+renderKeys();
 render();
 </script></body></html>
