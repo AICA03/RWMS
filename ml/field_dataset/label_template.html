@@ -97,6 +97,7 @@ button{cursor:pointer}
     <h3>⌨ 단축키 설정</h3>
     <div class="note">키 칸을 클릭한 뒤 쓰고 싶은 키를 그대로 누르세요. Ctrl+Q 같은 조합, 스페이스, 컨트롤 단독도 됩니다(한/영 상태 무관).
       설정은 이 PC의 브라우저에 저장되어 다음 차수 패키지에도 그대로 쓰입니다. 다른 PC로 옮기려면 JSON 내보내기·불러오기.
+      <b>Shift는 보조 라벨 전용</b>입니다 — 편집기에서 Shift + 라벨키를 누르면 그 라벨이 "추가" 칸에 들어가므로 단축키로는 지정할 수 없습니다.
       고정 키: Esc 닫기 · ← / → 이전·다음 · Delete 선택 박스 삭제. Ctrl+W·Ctrl+T·F5 같은 브라우저 예약 키는 지정할 수 없습니다.</div>
     <table><tbody id="kpRows"></tbody></table>
     <div class="btns">
@@ -129,21 +130,28 @@ const DEFAULT_KEYMAP = [
   ['KeyQ', 'mode:box'], ['KeyW', 'delAll'], ['KeyE', 'mode:crop'], ['KeyR', 'clrCrop'],
   ['KeyA', 'prev'], ['KeyD', 'next'],
 ];
-const FIXED_KEYS = [['Esc', '닫기'], ['← / →', '이전·다음 사진'], ['Delete', '선택 박스 삭제']];  // 고정(설정 불가)
+// 고정(설정 불가). Shift 는 보조 라벨 전용 — Shift + 라벨키 = 그 라벨을 '추가(보조)' 칸에 넣는다 (11/1 팀장 지시)
+const FIXED_KEYS = [['Esc', '닫기'], ['← / →', '이전·다음 사진'], ['Delete', '선택 박스 삭제'], ['Shift+라벨키', '보조(추가) 라벨']];
 const KEYMAP_KEY = 'field-labels:keymap';   // 패키지(차수)와 무관 — 이 PC·브라우저에 유지
+const HAS_SHIFT = /(^|\+)Shift/;             // 'Shift+KeyQ' · 'ShiftLeft' 둘 다 걸린다
+// 저장본·JSON 에서 읽은 키맵 정리: 형식이 맞는 행만, Shift 가 들어간 키는 뺀다(보조 라벨 전용)
+function sanitizeKeymap(k) {
+  return k.filter(r => Array.isArray(r) && r.length === 2).map(r => [String(r[0]), String(r[1])]).filter(r => !HAS_SHIFT.test(r[0]));
+}
 let keymap = DEFAULT_KEYMAP.map(r => r.slice());
 try {
   const k = JSON.parse(localStorage.getItem(KEYMAP_KEY) || 'null');
-  if (Array.isArray(k)) keymap = k.filter(r => Array.isArray(r) && r.length === 2).map(r => [String(r[0]), String(r[1])]);
+  if (Array.isArray(k)) keymap = sanitizeKeymap(k);
 } catch (e) {}
 function persistKeymap() { try { localStorage.setItem(KEYMAP_KEY, JSON.stringify(keymap)); } catch (e) {} }
 
 const MOD_CODES = /^(Control|Shift|Alt|Meta)(Left|Right)$/;
-// 이벤트 → 조합 문자열. 수정키 단독이면 그 코드 자체(ControlLeft), 아니면 'Ctrl+Shift+KeyQ' 꼴
-function comboOf(ev) {
+// 이벤트 → 조합 문자열. 수정키 단독이면 그 코드 자체(ControlLeft), 아니면 'Ctrl+Alt+KeyQ' 꼴.
+// noShift=true 면 Shift 를 조합에서 뺀다 — 편집기에서 Shift 는 '보조 라벨' 신호로 따로 본다
+function comboOf(ev, noShift) {
   if (MOD_CODES.test(ev.code)) return ev.code;
   const m = [];
-  if (ev.ctrlKey) m.push('Ctrl'); if (ev.shiftKey) m.push('Shift'); if (ev.altKey) m.push('Alt'); if (ev.metaKey) m.push('Meta');
+  if (ev.ctrlKey) m.push('Ctrl'); if (ev.shiftKey && !noShift) m.push('Shift'); if (ev.altKey) m.push('Alt'); if (ev.metaKey) m.push('Meta');
   return m.concat(ev.code || ev.key).join('+');
 }
 const CODE_NAMES = {Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'BkSp', Delete: 'Del', Escape: 'Esc', CapsLock: 'Caps',
@@ -622,6 +630,7 @@ function renderKeyPanel() {
 function setCaptured(combo) {
   const i = capturing; if (i == null) return;
   const cap = $('kpRows').rows[i].querySelector('.kcap');
+  if (HAS_SHIFT.test(combo)) { cap.value = 'Shift는 보조 라벨 전용 — 다른 키를'; return; }
   if (RESERVED.includes(combo)) { cap.value = (combo === 'Escape' ? 'Esc는 고정(닫기)' : '브라우저 예약 키') + ' — 다른 키를'; return; }
   keymap[i][0] = combo; capturing = null; persistKeymap(); renderKeys(); renderKeyPanel();
 }
@@ -649,7 +658,7 @@ $('kpFile').addEventListener('change', async ev => {
     try {
       const k = JSON.parse(await f.text());
       if (!Array.isArray(k)) throw new Error('not array');
-      keymap = k.filter(r => Array.isArray(r) && r.length === 2).map(r => [String(r[0]), String(r[1])]);
+      keymap = sanitizeKeymap(k);
       persistKeymap(); renderKeys(); renderKeyPanel();
     } catch (e) { alert(f.name + ': 단축키 JSON 형식이 아닙니다.'); }
   }
@@ -676,6 +685,7 @@ function runAction(a) {
 document.addEventListener('keydown', ev => {
   if (capturing != null) {                       // 설정 패널에서 키를 기록하는 중 — 브라우저 동작을 막고 그대로 받는다
     ev.preventDefault(); ev.stopPropagation();
+    if (/^Shift/.test(ev.code)) { if (!ev.repeat) setCaptured(ev.code); return; }   // Shift 단독·조합은 즉시 거부 메시지
     if (MOD_CODES.test(ev.code)) { if (!ev.repeat) modHold = {code: ev.code, used: false, cap: true}; return; }  // 단독은 뗄 때 확정
     if (modHold) modHold.used = true;
     setCaptured(comboOf(ev)); return;
@@ -686,8 +696,14 @@ document.addEventListener('keydown', ev => {
   if (!$('keyPanel').hidden) return;
   if (MOD_CODES.test(ev.code)) { if (!ev.repeat) modHold = {code: ev.code, used: false}; return; }  // 단독 수정키는 keyup 에서 처리
   if (modHold) modHold.used = true;
-  const a = keyLookup().get(comboOf(ev));
-  if (a && runAction(a)) { ev.preventDefault(); return; }
+  const a = keyLookup().get(comboOf(ev, true));   // Shift 는 빼고 찾는다
+  if (a) {
+    if (ev.shiftKey) {                            // Shift + 라벨키 = 보조(추가) 라벨. 도구 키에 Shift 는 무시
+      if (LABELS.includes(a)) { $('el2').value = a; edSave(); ev.preventDefault(); }
+      return;
+    }
+    if (runAction(a)) { ev.preventDefault(); return; }
+  }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;   // 지정 안 된 조합은 브라우저에 맡긴다
   if (ev.key === 'Escape') closeEditor();
   else if (ev.key === 'ArrowLeft') nav(-1);
