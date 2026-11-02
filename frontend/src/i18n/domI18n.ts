@@ -105,9 +105,9 @@ function walk(root: Node) {
     else attr(n as Element)
 }
 
-// 그 사번이 쓸 언어: 저장값(새로고침해도 유지), 없으면 작업자는 관리자가 정한 기본 언어·관리자는 한국어
+// 그 사번이 쓸 언어: 저장값(새로고침해도 유지), 없으면 계정의 기본 언어(작업자는 관리자가 정한 값, 관리자는 자기 계정 값·6개 전부 허용)
 function langFor(id: string): Language {
-  const w = manager ? null : getWorkerLanguage(id)
+  const w = getWorkerLanguage(id)
   let saved: string | null = null
   try {
     saved = localStorage.getItem(`fp-lang.${id}`)

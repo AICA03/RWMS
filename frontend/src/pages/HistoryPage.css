@@ -384,9 +384,11 @@ html:not([lang='ko']) .hs th {
   color: var(--ink);
 }
 .hs-pager button[aria-current='page'] {
-  background: var(--focus);
-  color: var(--on-primary);
-  border-color: var(--focus);
+  /* 11-02: 파란 채움 대신 화면과 같은 톤 — 테두리·글자만 진하게 */
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
 }
 .hs-pager button:disabled {
   opacity: 0.4;
