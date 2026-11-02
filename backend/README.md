@@ -127,6 +127,8 @@ yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립�
 # 4) DB — 아래 "기존 DB 따라잡기" 의 10-30 SQL (CHECK 11종)
 # 5) 적재 (Intel 을 먼저 넣은 뒤) — val 분할만. test 는 봉인이라 스크립트가 거부한다.
 #    제품(part_no) 1개 = 비드 사진 5장이 샘플 1개다 (sample_id `field/<part_no>`, 10-30). val 200장 → 40개
+#    사진은 원본 해상도 크롭(dataset_v5 규격, 매니페스트 out_w·out_h)이어야 한다. 긴 변 800 으로 줄인 학습용
+#    사본(ds_v5/crop)은 크기 검사에서 거부된다 — 판정 확률이 달라진다 (11-02)
 python scripts/load_field.py --root "$FIELD_DATA_ROOT"
 # 6) 서버를 다시 띄운다 (.env 는 시작할 때만 읽는다)
 ```
