@@ -244,7 +244,7 @@ npm run preview:ui로 빌드 후 http://127.0.0.1:5187 에서 실행합니다. �
 - **비드 5개 세트(10-28 결정)**: 분석 결과는 `InspectionOut.beads[]`가 있으면 세트 판정 배너·썸네일 5장·선택 비드 판정으로, 없으면 종전처럼 사진 1장으로 그립니다. 10-30 저녁 백엔드(PR #55)가 세트 판정과 `beads`를 완료해 실서버에서도 세트 화면이 뜹니다. 기존 DB는 `backend/README.md` 10-30 SQL과 `load_field.py` 재적재가 필요합니다 (`API_REQUESTS.md` 11절).
 - **오버랩(C04)은 판정 제외**(10-30 팀 결정): 서버가 `is_over_threshold`를 항상 false로 주고, 화면은 5종 밖 결함을 그 플래그로만 덧붙이므로 오버랩 막대는 뜨지 않습니다.
 - **시연 샘플은 현장 데이터만**(10-30 결정, Intel 안 씀): `src/api/demoSamples.ts`의 세트 ID 8개(정상 4·결함 4). 10-30 밤 소민 PC 에서 시연 가중치로 40세트를 실측해 고른 것이라 임계값이 바뀌면 다시 고릅니다. 판정 규칙이 바뀌면 광수에게 목록을 다시 받습니다.
-- **작업자 언어**: 관리자가 근무자 관리에서 정한 허용·기본 언어는 지금 이 브라우저(localStorage `fp-worker-languages`)에만 남습니다. 다른 PC에서는 `src/pages/workerLanguages.ts`의 시드로 돌아갑니다. 서버 `allowed_languages` 반영 후 API 호출로 바꿉니다 (10절).
+- **작업자 언어**(11-02 서버 저장으로 전환): 관리자가 근무자 관리에서 정한 허용·기본 언어는 `PATCH /api/users/{id}`로 계정에 저장되고, 작업자 설정 팝업·화면 언어는 로그인 응답의 `language`·`allowed_languages`를 씁니다. 구 서버·모의 서버처럼 두 필드가 없을 때만 `src/pages/workerLanguages.ts`의 시드를 씁니다. 브라우저 localStorage 저장은 없앴습니다.
 - **통계 집계 상한**: 화면이 직접 세는 칸은 `GET /api/inspections`를 200건씩 최대 **1,000건**까지만 읽습니다. 기간을 넓게 잡아 1,000건이 넘으면 화면 숫자와 서버 `/api/stats` 숫자가 달라집니다. 시연에서는 기간을 좁게 잡습니다.
 - **mock → 실서버 전환 순서**
   1. mock 서버(`node preview/mock-api.cjs`, 8000)를 끕니다. 실제 FastAPI도 8000을 쓰므로 둘을 같이 띄우면 안 됩니다.

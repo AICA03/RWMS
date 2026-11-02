@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { ApiError, apiRequest, onSessionExpired } from '../api/client'
 import { forgetWorkerLang, setLangUser } from '../i18n/domI18n'
+import {
+  languageOfUser,
+  rememberWorkerLanguage,
+} from '../pages/workerLanguages'
 import { setFontUser } from '../settings/settings'
 
 export type SessionUser = {
@@ -10,6 +14,9 @@ export type SessionUser = {
   org: string | null
   role: 'MANAGER' | 'WORKER'
   process_ids: number[]
+  /** 계정 언어·허용 언어 (PR #55). 없으면 workerLanguages 시드 */
+  language?: string
+  allowed_languages?: string[]
 }
 type Session = {
   phase: 'checking' | 'ready' | 'error'
@@ -22,6 +29,8 @@ const listeners = new Set<() => void>()
 function publish(next: Session) {
   session = next
   setFontUser(next.user?.login_id ?? null) // 글자 크기는 사번별
+  if (next.user)
+    rememberWorkerLanguage(next.user.login_id, languageOfUser(next.user)) // 서버가 정한 허용·기본 언어
   setLangUser(next.user?.login_id ?? null, next.user?.role === 'MANAGER') // 화면 언어도 사번별
   listeners.forEach((listener) => listener())
 }
