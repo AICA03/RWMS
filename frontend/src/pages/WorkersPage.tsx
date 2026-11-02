@@ -715,9 +715,7 @@ export default function WorkersPage() {
                           )}
                         </td>
                         <td>
-                          {u.role === 'MANAGER'
-                            ? '—'
-                            : `${LANGUAGE_LABEL[langOf(u).def]} · ${langOf(u).allow.length}개`}
+                          {`${LANGUAGE_LABEL[langOf(u).def]} · ${langOf(u).allow.length}개`}
                         </td>
                         <td>
                           <button
@@ -809,13 +807,14 @@ export default function WorkersPage() {
                   )}
                 </div>
               )}
-              {selected.role === 'WORKER' && (
-                <div className="wm-lang">
-                  <div className="wm-section-head wm-detail-sub">
-                    <h4>화면 언어</h4>
-                  </div>
-                  {editLang ? (
-                    <>
+              {/* 관리자도 같은 블록 (11-02): 6개 전부 허용이라 수정 때는 기본 언어만 고른다 */}
+              <div className="wm-lang">
+                <div className="wm-section-head wm-detail-sub">
+                  <h4>화면 언어</h4>
+                </div>
+                {editLang ? (
+                  <>
+                    {selected.role === 'WORKER' && (
                       <div className="wm-scope-grid">
                         {LANGUAGES.map((k) => (
                           <label key={k}>
@@ -828,56 +827,56 @@ export default function WorkersPage() {
                           </label>
                         ))}
                       </div>
-                      <label className="wm-lang-def">
-                        기본 언어
-                        <select
-                          value={editLang.def}
-                          onChange={(e) =>
-                            setEditLang({
-                              ...editLang,
-                              def: e.target.value as Language,
-                            })
-                          }
-                        >
-                          {editLang.allow.map((k) => (
-                            <option key={k} value={k}>
-                              {languageName(k)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <div className="wm-actions">
-                        <button type="button" onClick={() => setEditLang(null)}>
-                          취소
-                        </button>
-                        <button
-                          type="button"
-                          className="wm-primary"
-                          onClick={() => void saveLang()}
-                          disabled={busy}
-                        >
-                          언어 저장
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="wm-lang-chips">
-                        {langOf(selected).allow.map(langChip)}
-                      </div>
-                      <p className="wm-lang-now">
-                        기본: {languageName(langOf(selected).def)}
-                      </p>
+                    )}
+                    <label className="wm-lang-def">
+                      기본 언어
+                      <select
+                        value={editLang.def}
+                        onChange={(e) =>
+                          setEditLang({
+                            ...editLang,
+                            def: e.target.value as Language,
+                          })
+                        }
+                      >
+                        {editLang.allow.map((k) => (
+                          <option key={k} value={k}>
+                            {languageName(k)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <div className="wm-actions">
+                      <button type="button" onClick={() => setEditLang(null)}>
+                        취소
+                      </button>
                       <button
                         type="button"
-                        onClick={() => setEditLang(langOf(selected))}
+                        className="wm-primary"
+                        onClick={() => void saveLang()}
+                        disabled={busy}
                       >
-                        언어 수정
+                        언어 저장
                       </button>
-                    </>
-                  )}
-                </div>
-              )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="wm-lang-chips">
+                      {langOf(selected).allow.map(langChip)}
+                    </div>
+                    <p className="wm-lang-now">
+                      기본: {languageName(langOf(selected).def)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setEditLang(langOf(selected))}
+                    >
+                      언어 수정
+                    </button>
+                  </>
+                )}
+              </div>
               <div className="wm-section-head wm-detail-sub">
                 <h4>선택일 근무 예정</h4>
                 {selected.role === 'WORKER' && (

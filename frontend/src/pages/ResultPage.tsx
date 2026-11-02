@@ -136,8 +136,15 @@ export default function ResultPage() {
           d ? { ...d, inspections: [...list.reverse(), ...d.inspections] } : d,
         )
         if (list.some((x) => x.status !== 'NORMAL')) await refreshTasks()
+        // 내용을 누르면 가장 최근 도착 건으로 이동, X 는 닫기만 (11-02)
+        const latest = list[0].inspection_id
         setNotice(
           `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
+          'info',
+          {
+            onClick: () => navigate('/result?inspection_id=' + latest),
+            hint: list.length > 1 ? `눌러서 W-${latest} 보기` : '눌러서 보기',
+          },
         )
       } catch {
         /* 폴링 실패는 다음 주기에 다시 시도 */
@@ -149,7 +156,7 @@ export default function ResultPage() {
       window.clearInterval(timer)
       c.abort()
     }
-  }, [data !== null, refreshTasks, setNotice]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data !== null, refreshTasks, setNotice, navigate]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const records = useMemo(() => {
     if (!data) return []
