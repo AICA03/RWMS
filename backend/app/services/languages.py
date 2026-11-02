@@ -8,9 +8,6 @@ from __future__ import annotations
 
 DEFAULT_LANGUAGE = "ko"
 
-# 메모(조치 기록 content)는 영어로 저장하고, 볼 때 보는 사람 언어로 번역한다.
-STORAGE_LANGUAGE = "en"
-
 # 번역 지시문에 들어가는 영어 이름.
 LANGUAGE_NAMES = {
     "ko": "Korean",

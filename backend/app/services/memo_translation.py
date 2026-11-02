@@ -1,11 +1,12 @@
-"""조치 기록(메모)의 다국어 처리 (10-26) — 저장은 영어로, 보여 줄 때는 보는 사람 계정 언어로.
+"""조치 기록(메모)의 다국어 처리 — 원어 그대로 저장, 다른 언어 화면에서 볼 때만 번역 (10-26 도입 · 11-02 개편).
 
 흐름
-  저장: 작업자가 쓴 content(계정 언어) → 영어로 번역해 action_record.content 에 저장.
-        번역이 실패하면 저장하지 않는다(DB 에는 영어만 — 10-26 결정). 다른 지원 언어 번역은
-        이때 미리 만들어 둔다(실패해도 저장은 그대로, 볼 때 다시 시도).
-  조회: action_record_translation 에 그 언어 번역이 있으면 그대로, 없으면 번역해 저장한 뒤 돌려준다.
-        조회 때 번역이 실패하면 영어를 그대로 보여 준다(화면이 깨지지 않게).
+  저장: 작업자가 쓴 content 를 그대로 action_record.content 에 두고 `content_language`(= 작성 계정 언어)를 남긴다.
+        저장 때는 번역 API 를 부르지 않는다 — 키가 없어도 저장된다. 다른 언어를 미리 만들지도 않는다.
+  조회: 보는 사람 계정 언어가 content_language 와 같으면 그대로. 다르면 action_record_translation 에 있는 번역을
+        쓰고, 없으면 그때 번역해 저장한 뒤 돌려준다. 번역이 안 되면 원문을 그대로 보여 준다(화면이 깨지지 않게).
+  11-02 이전 기록은 영어로 저장돼 있다 — README 따라잡기 SQL 로 `content_language='en'` 을 채운다.
+  content_language 가 NULL 이면 언어를 모르는 기록(다국어 도입 전·시연 데이터) — 번역 없이 원문.
 
 화면이 content 앞에 붙이는 표시(`[판정:결함]`, `[변경 사유]`, `(메모 없음)`)는 번역하지 않는다 —
 프론트가 이 표시로 판정을 읽어 낸다(frontend/src/pages/result-model.ts parseContent).
@@ -22,7 +23,6 @@ from sqlalchemy.orm import Session
 
 from app.db.models import ActionRecord, ActionRecordTranslation
 from app.services import translate
-from app.services.languages import STORAGE_LANGUAGE, SUPPORTED_LANGUAGES
 
 # 번역하지 않고 그대로 두는 표시. 대괄호 표시 전부 + 빈 메모 자리표시.
 MARKER = re.compile(r"(\[[^\]\n]*\]|\(메모 없음\))")
@@ -32,7 +32,7 @@ MAX_PARALLEL = 8
 
 
 class TranslationUnavailable(Exception):
-    """OPENAI_API_KEY 가 없다. 라우터가 503 으로 바꾼다."""
+    """OPENAI_API_KEY 가 없다. 조회에서는 원문으로 대신한다."""
 
 
 def translate_content(content: str, source: str, target: str) -> str:
@@ -55,14 +55,9 @@ def translate_content(content: str, source: str, target: str) -> str:
     return "".join(parts)
 
 
-def to_storage(content: str, source: str) -> str:
-    """저장할 영어 content. 실패하면 예외 — 호출한 쪽이 저장을 막는다."""
-    return translate_content(content, source, STORAGE_LANGUAGE)
-
-
-def _try(content: str, target: str) -> str | None:
+def _try(content: str, source: str, target: str) -> str | None:
     try:
-        return translate_content(content, STORAGE_LANGUAGE, target)
+        return translate_content(content, source, target)
     except (translate.TranslateError, TranslationUnavailable):
         return None
 
@@ -76,28 +71,18 @@ def _save(db: Session, action_id: int, language: str, content: str) -> None:
     )
 
 
-def warm_cache(db: Session, action: ActionRecord) -> None:
-    """방금 저장한 조치의 다른 언어 번역을 미리 만든다. 실패한 언어는 건너뛴다(조회 때 다시 시도)."""
-    targets = [lang for lang in SUPPORTED_LANGUAGES if lang != STORAGE_LANGUAGE]
-    with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
-        results = list(pool.map(lambda lang: _try(action.content, lang), targets))
-    for lang, text in zip(targets, results):
-        if text is not None:
-            _save(db, action.action_id, lang, text)
-    db.commit()
-
-
 def localize(
     db: Session, actions: list[ActionRecord], language: str
 ) -> dict[int, tuple[str, str | None]]:
-    """조치마다 (보여 줄 content, 그 content 의 언어). 언어가 None 이면 다국어 도입 전 기록(원문 그대로)."""
+    """조치마다 (보여 줄 content, 그 content 의 언어). 언어가 None 이면 언어를 모르는 기록(원문 그대로).
+
+    보는 사람 언어와 다른 기록만 번역한다 — 저장된 번역이 있으면 그걸, 없으면 지금 번역해 저장한다.
+    """
     shown: dict[int, tuple[str, str | None]] = {}
     need: list[ActionRecord] = []
     for a in actions:
-        if a.source_language is None:
-            shown[a.action_id] = (a.content, None)
-        elif language == STORAGE_LANGUAGE:
-            shown[a.action_id] = (a.content, STORAGE_LANGUAGE)
+        if a.content_language is None or a.content_language == language:
+            shown[a.action_id] = (a.content, a.content_language)
         else:
             need.append(a)
     if not need:
@@ -116,7 +101,9 @@ def localize(
     if missing:
         # 번역은 스레드에서(HTTP 만), DB 쓰기는 여기서 — 세션은 스레드 간에 나누지 않는다
         with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
-            results = list(pool.map(lambda a: _try(a.content, language), missing))
+            results = list(
+                pool.map(lambda a: _try(a.content, a.content_language, language), missing)
+            )
         for a, text in zip(missing, results):
             if text is not None:
                 _save(db, a.action_id, language, text)
@@ -127,5 +114,5 @@ def localize(
         if a.action_id in cached:
             shown[a.action_id] = (cached[a.action_id], language)
         else:
-            shown[a.action_id] = (a.content, STORAGE_LANGUAGE)  # 번역 실패 — 영어 그대로
+            shown[a.action_id] = (a.content, a.content_language)  # 번역 실패 — 원문 그대로
     return shown

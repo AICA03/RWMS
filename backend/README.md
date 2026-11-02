@@ -331,35 +331,40 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 - 언어는 화면이 보내지 않는다. 서버가 로그인 계정 언어를 쓴다. 브라우저 녹음(webm)·아이폰(mp4)·삼성 녹음 앱(m4a) 모두 그대로 보내면 된다.
 - 503(키 없음)이면 지금처럼 브라우저 내장 인식이나 손 입력으로 넘어간다.
 
-### 메모 다국어 — 영어로 저장, 보는 사람 언어로 표시 (10-26)
+### 메모 다국어 — 원어 그대로 저장, 다른 언어 화면에서 볼 때만 번역 (10-26 도입 · 11-02 개편)
 
 작업자가 모국어로 남긴 조치 메모를 관리자·다음 교대 작업자가 **각자 계정 언어로** 본다. **프론트는 바꿀 것이 없다** —
 지금처럼 `POST /api/inspections/{id}/actions` 로 `[판정:결함] 메모` 를 보내고, 판정 조회의 `actions[].content` 를 그대로 읽으면 된다.
 
+**11-02 개편(사용자 결정)**: 영어를 거치지 않고 **쓴 언어 그대로 저장**하고, 다른 언어 계정이 **볼 때만** 그 언어로 번역한다.
+미리 번역하지 않는다. 종전(10-26)에는 저장 때 영어 번역 + 나머지 5개 언어 미리 번역으로 메모 1건에 OpenAI 호출이
+최대 12번이었다(메모 + 변경 사유 × 6개 언어). 지금은 저장 0번, 다른 언어로 처음 볼 때 조각 수만큼(메모 1~2번).
+
 ```
 녹음 → POST /api/stt/transcribe          → {text, language}    계정 언어로 받아쓰기 (작업자가 확인·수정)
-저장 → POST /api/inspections/{id}/actions {content}            서버가 영어로 번역해 저장 (+ 다른 언어 번역 미리 생성)
-보기 → GET /api/inspections[/{id}]        → actions[].content   보는 사람 계정 언어로 번역된 메모
+저장 → POST /api/inspections/{id}/actions {content}            쓴 언어 그대로 저장 (번역 호출 없음, 키 없어도 됨)
+보기 → GET /api/inspections[/{id}]        → actions[].content   보는 사람 언어가 다르면 그때 번역 (한 번 만든 번역은 재사용)
 ```
 
 | 무엇 | 내용 |
 |---|---|
 | 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`·`km`·`si`, 기본 `ko`; `km`·`si` 는 10-28 추가). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
-| 저장 | `action_record.content` 는 **영어**, `source_language` 에 작업자 언어. **번역이 안 되면 저장하지 않는다** — 502(OpenAI 실패) · 503(키 없음). 화면의 입력 글은 남아 있으니 다시 저장하면 된다 |
-| 표시 | `actions[].content` = 보는 사람 언어, `content_language` = 그 언어(번역 실패 시 `en`, 다국어 도입 전 기록은 `null` — 원문 그대로), `source_language` = 작업자 언어 |
+| 저장 | `action_record.content` 는 **쓴 언어 그대로**, `source_language`·`content_language` 에 작업자 언어. 저장 때 번역 호출 없음 — 키가 없어도 저장된다 |
+| 표시 | `actions[].content` = 보는 사람 언어(기록 언어와 같으면 원문), `content_language` = 그 언어(번역 실패·키 없음이면 원문 언어, 언어 모르는 기록은 `null`), `source_language` = 작업자 언어 |
 | 표시 문자열 | `[판정:…]`·`[변경 사유]`·`(메모 없음)` 은 **번역하지 않는다** — 화면의 `parseContent` 가 그대로 동작한다 |
-| 번역 저장 | `action_record_translation(action_id, language, content)` — 한 번 번역한 것을 다시 쓴다. 번역 모델을 바꾸면 이 테이블만 비운다 |
-| 작업자 본인 | 원문은 저장하지 않으므로 **영어를 다시 번역한 문장**이 보인다 (10-22 결정) |
+| 번역 저장 | `action_record_translation(action_id, language, content)` — 다른 언어로 처음 볼 때 만들고 다시 쓴다. 번역 모델을 바꾸면 이 테이블만 비운다 |
+| 작업자 본인 | **쓴 그대로** 보인다 (11-02. 10-26~11-02 는 영어를 다시 번역한 문장이었다) |
+| 11-02 이전 기록 | 영어로 저장돼 있다. 따라잡기 SQL 로 `content_language='en'` 을 채우면 영어 기록으로 보고 번역한다. 안 채우면 `null` = 원문(영어) 그대로 |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `TRANSLATE_MODEL` | `gpt-4o-mini` | 번역 모델. **임시** — 마이크 실험 뒤 확정 (10-22). 키는 STT 와 같은 `OPENAI_API_KEY` |
 
-- 코드: `services/languages.py`(언어 목록) · `services/translate.py`(OpenAI 채팅 API, httpx) · `services/memo_translation.py`(표시 문자열 보존·저장·표시·번역 저장)
+- 코드: `services/languages.py`(언어 목록) · `services/translate.py`(OpenAI 채팅 API, httpx) · `services/memo_translation.py`(표시 문자열 보존·조회 시 번역·번역 저장)
 - 번역 지시문: 용접 작업자 메모를 번역하되 **더하거나 빼거나 누그러뜨리지 말고 부정어·숫자·공정 번호를 지킬 것** — 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다
-- 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `source_language` 가 비어 있어 번역 없이 그대로 보인다
-- 보고서 5종(`report_sections.py`)·인수인계 초안(`report_agent.py`)의 "최근 조치"는 **만드는 관리자 계정 언어**로 번역해 넣는다 (10-26, `memo_translation.localize`). 번역 실패 시 영어 그대로, 옛 기록은 원문 그대로
-- 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `en:원문` 을 돌려준다 — 조치를 저장하는 다른 테스트도 키 없이 돈다
+- 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `content_language` 가 비어 있어 번역 없이 그대로 보인다
+- 보고서 5종(`report_sections.py`)·인수인계 초안(`report_agent.py`)의 "최근 조치"는 **만드는 관리자 계정 언어**로 번역해 넣는다 (10-26, `memo_translation.localize`). 번역 실패 시 원문 그대로
+- 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `대상언어:원문` 을 돌려준다
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
@@ -536,6 +541,10 @@ ALTER TABLE report ADD CONSTRAINT ck_report_type
 -- 10-26 · 메모 다국어 (설계서 v1.9) — 계정 언어, 조치 작성 언어. 조치 번역(action_record_translation)은 새 테이블이라 create_all() 이 만든다
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS language VARCHAR(5) NOT NULL DEFAULT 'ko';
 ALTER TABLE action_record ADD COLUMN IF NOT EXISTS source_language VARCHAR(5);
+
+-- 11-02 · 메모 번역 흐름 개편 (설계서 v1.14) — 원어 그대로 저장. 그 전 기록은 영어라 content_language='en' 으로 표시한다
+ALTER TABLE action_record ADD COLUMN IF NOT EXISTS content_language VARCHAR(5);
+UPDATE action_record SET content_language = 'en' WHERE source_language IS NOT NULL AND content_language IS NULL;
 
 -- 10-28 · 작업자 허용 언어 (API_REQUESTS.md 10절). 전체 공지(notice)는 새 테이블이라 create_all() 이 만든다
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';

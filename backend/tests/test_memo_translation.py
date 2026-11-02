@@ -1,4 +1,4 @@
-"""메모 다국어 (10-26) — 조치 content 는 영어로 저장, 보는 사람 계정 언어로 번역해 보여 준다.
+"""메모 다국어 (10-26 도입 · 11-02 개편) — 조치 content 는 쓴 언어 그대로 저장, 다른 언어 계정이 볼 때만 번역.
 
 OpenAI 는 부르지 않는다. conftest 의 `_fake_translate` 가 `대상언어:원문` 을 돌려준다.
 """
@@ -40,9 +40,9 @@ def _stored(action_id: int) -> ActionRecord:
 
 
 def test_markers_are_kept_and_only_text_is_translated():
-    out = memo_translation.translate_content("[판정:결함] รูไม่ใหญ่\n[변경 사유] ขุดลึก", "th", "en")
+    out = memo_translation.translate_content("[판정:결함] รูไม่ใหญ่\n[변경 사유] ขุดลึก", "th", "ko")
 
-    assert out == "[판정:결함] en:รูไม่ใหญ่\n[변경 사유] en:ขุดลึก"
+    assert out == "[판정:결함] ko:รูไม่ใหญ่\n[변경 사유] ko:ขุดลึก"
 
 
 def test_empty_memo_placeholder_is_not_translated(monkeypatch):
@@ -86,34 +86,39 @@ def test_new_account_language_defaults_to_korean(people):
     assert m.get("/api/auth/me").json()["language"] == "ko"
 
 
-# ── 저장은 영어, 보기는 계정 언어 ───────────────────────────────
+# ── 저장은 쓴 언어 그대로, 다른 언어로 볼 때만 번역 (11-02) ────────
 
 
-def test_action_is_stored_in_english_and_shown_in_each_viewers_language(people):
+def test_action_is_stored_as_written_and_translated_only_for_other_languages(people, monkeypatch):
     _set_language(people, "worker", "th")
     w = login_as(people, "worker")
     iid = _make_inspection(people, w)
 
+    calls = []
+    real = translate.translate
+    monkeypatch.setattr(translate, "translate", lambda *a: calls.append(a) or real(*a))
     r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] รูไม่ใหญ่"})
 
     assert r.status_code == 201, r.text
+    assert calls == [], "저장 때는 번역을 부르지 않는다"
     action_id = r.json()["action_id"]
     stored = _stored(action_id)
-    assert stored.content == "[판정:결함] en:รูไม่ใหญ่"  # DB 에는 영어
-    assert stored.source_language == "th"
-    # 작업자 본인에게는 영어를 다시 태국어로 바꾼 문장
-    assert r.json()["content"] == "[판정:결함] th:en:รูไม่ใหญ่"
+    assert stored.content == "[판정:결함] รูไม่ใหญ่"  # DB 에는 원문
+    assert stored.source_language == "th" and stored.content_language == "th"
+    # 작업자 본인에게는 쓴 그대로
+    assert r.json()["content"] == "[판정:결함] รูไม่ใหญ่"
     assert r.json()["content_language"] == "th"
 
-    # 한국어 관리자는 한국어로
+    # 한국어 관리자가 볼 때 태국어 → 한국어로 바로(영어를 거치지 않고) 번역
     m = login_as(people, "manager")
     shown = m.get(f"/api/inspections/{iid}").json()["actions"][0]
-    assert shown["content"] == "[판정:결함] ko:en:รูไม่ใหญ่"
+    assert shown["content"] == "[판정:결함] ko:รูไม่ใหญ่"
     assert shown["content_language"] == "ko"
     assert shown["source_language"] == "th"
+    assert [(s, t) for _, s, t in calls] == [("th", "ko")]
 
 
-def test_english_viewer_sees_stored_text(people):
+def test_english_viewer_sees_translation_from_original(people):
     _set_language(people, "manager", "en")
     w = login_as(people, "worker")
     iid = _make_inspection(people, w)
@@ -126,29 +131,29 @@ def test_english_viewer_sees_stored_text(people):
 
 
 def test_translations_are_made_once_and_reused(people, monkeypatch):
+    _set_language(people, "manager", "id")
     w = login_as(people, "worker")
     iid = _make_inspection(people, w)
     action_id = w.post(
         f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"}
     ).json()["action_id"]
-    with SessionLocal() as s:
-        languages = set(
-            s.scalars(
-                select(ActionRecordTranslation.language).where(
-                    ActionRecordTranslation.action_id == action_id
+
+    def languages():
+        with SessionLocal() as s:
+            return set(
+                s.scalars(
+                    select(ActionRecordTranslation.language).where(
+                        ActionRecordTranslation.action_id == action_id
+                    )
                 )
             )
-        )
-    assert languages == {
-        "ko",
-        "id",
-        "th",
-        "km",
-        "si",
-    }  # 저장할 때 다른 언어를 미리 만든다 (km·si 는 10-28 추가)
+
+    assert languages() == set(), "저장 때 미리 만들지 않는다"
+    m = login_as(people, "manager")
+    assert m.get(f"/api/inspections/{iid}").status_code == 200
+    assert languages() == {"id"}, "본 사람 언어만 만든다"
 
     monkeypatch.setattr(translate, "translate", lambda *a: pytest.fail("저장된 번역을 써야 한다"))
-    m = login_as(people, "manager")
     assert m.get(f"/api/inspections/{iid}").status_code == 200
     assert m.get("/api/inspections", params={"process_id": people["p_mine"]}).status_code == 200
 
@@ -162,44 +167,26 @@ def test_list_shows_actions_in_viewer_language(people):
     rows = login_as(people, "manager").get("/api/inspections", params={"limit": 200}).json()
     row = next(x for x in rows if x["inspection_id"] == iid)
 
-    assert row["actions"][0]["content"] == "[판정:결함] id:en:재용접"
+    assert row["actions"][0]["content"] == "[판정:결함] id:재용접"
 
 
-def test_translation_failure_blocks_save(people, monkeypatch):
-    def broken(*a):
-        raise translate.TranslateError("번역 요청 실패 (HTTP 500)")
-
-    monkeypatch.setattr(translate, "translate", broken)
-    w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
-
-    r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
-
-    assert r.status_code == 502
-    with SessionLocal() as s:
-        assert s.scalar(select(ActionRecord).where(ActionRecord.inspection_id == iid)) is None
-
-
-def test_no_key_blocks_save(people, monkeypatch):
+def test_save_works_without_translation(people, monkeypatch):
+    """키가 없거나 OpenAI 가 죽어도 저장은 된다 (11-02) — 번역은 볼 때 일이다."""
     monkeypatch.setattr(translate, "translate", lambda *a: None)
     w = login_as(people, "worker")
     iid = _make_inspection(people, w)
 
     r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
 
-    assert r.status_code == 503
+    assert r.status_code == 201, r.text
+    assert r.json()["content"] == "[판정:결함] 재용접"
 
 
-def test_view_falls_back_to_english_when_translation_fails(people, monkeypatch):
+def test_view_falls_back_to_original_when_translation_fails(people, monkeypatch):
     _set_language(people, "manager", "th")
     w = login_as(people, "worker")
     iid = _make_inspection(people, w)
-    action_id = w.post(
-        f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"}
-    ).json()["action_id"]
-    with SessionLocal() as s:  # 미리 만든 태국어 번역을 지워 조회 때 번역이 필요하게
-        s.query(ActionRecordTranslation).filter_by(action_id=action_id, language="th").delete()
-        s.commit()
+    w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
 
     def broken(*a):
         raise translate.TranslateError("x")
@@ -207,14 +194,14 @@ def test_view_falls_back_to_english_when_translation_fails(people, monkeypatch):
     monkeypatch.setattr(translate, "translate", broken)
     shown = login_as(people, "manager").get(f"/api/inspections/{iid}").json()["actions"][0]
 
-    assert shown["content"] == "[판정:결함] en:재용접"
-    assert shown["content_language"] == "en"
+    assert shown["content"] == "[판정:결함] 재용접"
+    assert shown["content_language"] == "ko"
 
 
 def test_record_before_multilingual_is_shown_as_is(people):
     w = login_as(people, "worker")
     iid = _make_inspection(people, w)
-    with SessionLocal() as s:  # 시연 데이터처럼 source_language 없이 한국어로 들어간 기록
+    with SessionLocal() as s:  # 시연 데이터처럼 언어 없이 한국어로 들어간 기록
         s.add(
             ActionRecord(
                 inspection_id=iid,
@@ -228,6 +215,28 @@ def test_record_before_multilingual_is_shown_as_is(people):
 
     assert shown["content"] == "[판정:결함] 가스 유량 조정"
     assert shown["content_language"] is None
+
+
+def test_record_stored_in_english_before_1102_is_translated_from_english(people):
+    """11-02 이전 기록은 영어로 저장돼 있다 — 따라잡기 SQL 이 content_language='en' 을 채우면 영어에서 번역한다."""
+    w = login_as(people, "worker")
+    iid = _make_inspection(people, w)
+    with SessionLocal() as s:
+        s.add(
+            ActionRecord(
+                inspection_id=iid,
+                content="[판정:결함] rewelded",
+                source_language="th",
+                content_language="en",
+                performed_by=people["ids"]["worker"],
+            )
+        )
+        s.commit()
+
+    shown = w.get(f"/api/inspections/{iid}").json()["actions"][0]  # 작업자 계정 언어 ko
+
+    assert shown["content"] == "[판정:결함] ko:rewelded"
+    assert shown["content_language"] == "ko"
 
 
 # ── 근무자 관리: 계정 언어 ─────────────────────────────────────────
@@ -275,7 +284,7 @@ def test_handover_draft_uses_memo_in_managers_language(people, monkeypatch):
 
     assert r.status_code == 201, r.text
     people["reports"].append(r.json()["report_id"])
-    assert "[판정:결함] ko:en:รูไม่ใหญ่" in r.json()["draft_content"]
+    assert "[판정:결함] ko:รูไม่ใหญ่" in r.json()["draft_content"]
 
 
 def test_report_sections_show_memo_in_managers_language(people, monkeypatch):
@@ -294,4 +303,4 @@ def test_report_sections_show_memo_in_managers_language(people, monkeypatch):
     assert r.status_code == 201, r.text
     people["reports"].append(r.json()["report_id"])
     text = json.dumps(r.json(), ensure_ascii=False)
-    assert "[판정:결함] ko:en:รูไม่ใหญ่" in text
+    assert "[판정:결함] ko:รูไม่ใหญ่" in text

@@ -27,7 +27,7 @@ from app.schemas.inspections import (
     InspectionOut,
     SeverityUpdate,
 )
-from app.services import memo_translation, translate
+from app.services import memo_translation
 from app.services.inspections import judge_sample
 from app.services.ml_bridge import DEFECT_NAMES
 
@@ -312,24 +312,13 @@ def create_action(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "판정을 찾을 수 없습니다")
     require_process(who.principal, inspection.process_id)
 
-    # 메모는 영어로 저장한다 (10-26). 번역이 안 되면 저장하지 않는다 — 화면에 쓴 글이 남아 있어 다시 누르면 된다
+    # 메모는 쓴 언어 그대로 저장한다 (11-02 개편). 번역은 다른 언어 화면에서 볼 때만 — 저장은 키 없이도 된다
     language = who.user.language
-    try:
-        content = memo_translation.to_storage(payload.content, language)
-    except translate.TranslateError as exc:
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY, f"메모를 영어로 바꾸지 못해 저장하지 않았습니다 — {exc}"
-        ) from exc
-    except memo_translation.TranslationUnavailable as exc:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "번역이 설정되지 않아 저장하지 않았습니다(OPENAI_API_KEY 없음)",
-        ) from exc
-
     action = ActionRecord(
         inspection_id=inspection_id,
-        content=content,
+        content=payload.content,
         source_language=language,
+        content_language=language,
         param_before=payload.param_before,
         param_after=payload.param_after,
         result_status=payload.result_status,
@@ -348,6 +337,4 @@ def create_action(
 
     db.commit()
     db.refresh(action)
-    # 다른 언어 번역을 미리 만들어 둔다 — 관리자·다음 교대가 볼 때 기다리지 않게
-    memo_translation.warm_cache(db, action)
     return _actions_out(db, [action], language)[0]
