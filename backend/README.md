@@ -58,7 +58,7 @@ python -m pytest tests -q            # API 테스트
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
-| `MODEL_WEIGHTS` | 없음 = 더미 | `.pt` 경로. 저장소에 넣지 않는다 |
+| `MODEL_WEIGHTS` | 없음 = 더미 | `.pt` 경로. 상대 경로는 저장소 루트 기준. 시연 가중치는 저장소에 있다(`model/field_cls_demo_1030/`, 11-02) |
 | `MODEL_CHAIN` | `intel` | 모델 계열 = 입력 체인. `intel`(Intel 11클래스) 또는 `field`(현장 8클래스, 아래 절). 스트림이 흘리는 샘플 풀도 이 값으로 고른다 |
 | `MODEL_IMGSZ` | `224x480` | `intel` 입력 높이x너비. 학습과 같아야 한다 |
 | `BBOX_WEIGHTS` | 없음 | `field` 전용. 비드 바운딩 박스 검출 가중치. 없으면 사진을 이미 4:3 크롭본으로 본다 |
@@ -94,7 +94,7 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 ### 현장 분류 모델 + 현장 사진 (2026-10-30 팀 결정)
 
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
-yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립트·README·해시는 `ml/field_cls/release/demo_1030/`)로
+yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
 확정했고, 같은 날 팀이 세 가지를 정했다.
 
 | # | 물음 | 결정 | 백엔드 |
@@ -116,8 +116,8 @@ yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립�
 연결 순서 (서버 PC):
 
 ```bash
-# 1) 가중치 — 노션 10/30 field_cls_demo_1030.zip 을 저장소 루트 model/field_cls_demo_1030/ 에 풀고 SHA256SUMS 를 맞춘다
-#    (선택) 바운딩 박스 모델 bbox_v4_s480_e30_seed2026_1030.zip 도 같은 식으로. 둘 다 깃·공개 URL 금지 (BR-01)
+# 1) 가중치 — 저장소에 있다: model/field_cls_demo_1030/ (11-02 부터 깃 포함, pull 만 하면 됨). .env 의 MODEL_WEIGHTS 는 .env.example 값 그대로
+#    (선택) 바운딩 박스 모델 bbox_v4_s480_e30_seed2026_1030.zip 은 노션 10/30 에서 받아 model/ 에 푼다(아직 깃에 없음). 현장 사진은 계속 깃 금지
 # 2) 현장 사진 — dataset_v5(라벨러 크롭 4:3) 묶음을 FIELD_DATA_ROOT 에 둔다. <root>/val/images/*.jpg + <root>/val_manifest.csv
 # 3) .env
 #    MODEL_WEIGHTS=C:/절대경로/Final_project/model/field_cls_demo_1030/field_cls_v2345_11n_800str_s2026_1030.pt
@@ -127,6 +127,8 @@ yolo11n-cls · 8클래스 · 노션 10/30 `field_cls_demo_1030.zip`, 스크립�
 # 4) DB — 아래 "기존 DB 따라잡기" 의 10-30 SQL (CHECK 11종)
 # 5) 적재 (Intel 을 먼저 넣은 뒤) — val 분할만. test 는 봉인이라 스크립트가 거부한다.
 #    제품(part_no) 1개 = 비드 사진 5장이 샘플 1개다 (sample_id `field/<part_no>`, 10-30). val 200장 → 40개
+#    사진은 원본 해상도 크롭(dataset_v5 규격, 매니페스트 out_w·out_h)이어야 한다. 긴 변 800 으로 줄인 학습용
+#    사본(ds_v5/crop)은 크기 검사에서 거부된다 — 판정 확률이 달라진다 (11-02)
 python scripts/load_field.py --root "$FIELD_DATA_ROOT"
 # 6) 서버를 다시 띄운다 (.env 는 시작할 때만 읽는다)
 ```

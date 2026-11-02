@@ -13,12 +13,13 @@ data/
 !.env.example
 
 # ── 모델 가중치 ────────────────────────────────────────────────────
-# 김대호 공유 묶음(adopted_*·candidate_*)은 model/ 에 푼다. Intel 파생물이라 통째로 제외 (BR-01)
-model/
-*.pt
-*.pth
-*.onnx
-*.engine
+# 11-02 결정: 가중치는 깃에 올린다 (비공개 저장소, 파일당 50MB 이하 — GitHub 경고선).
+# 시연 가중치는 model/field_cls_demo_1030/ 에 있다. pull 만 하면 .env 의 MODEL_WEIGHTS 로 바로 뜬다.
+# Intel 데이터로 학습한 묶음만 계속 제외한다 (Intel Research Use License, BR-01) — Intel 은 더 쓰지 않는다.
+model/adopted_*/
+model/candidate_*/
+model/aug5_*/
+model/*.zip
 
 # ── 실험 산출물 ────────────────────────────────────────────────────
 # 스크립트와 결과 JSON은 추적하고, 무거운 시각화·중간 산출물만 제외한다.

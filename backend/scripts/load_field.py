@@ -6,8 +6,10 @@
 
 `--root` 는 `ml/field_dataset` 의 dataset_vN 묶음 구성이다 — `<root>/<split>/images/*.jpg` 와
 `<root>/<split>_manifest.csv`(또는 `<root>/<split>/manifest.csv`). 사진은 라벨러 크롭(4:3)
-그대로이고 백엔드가 판정할 때 800×800 으로 왜곡 리사이즈한다 (`services/ml_bridge.py` field 체인,
-`BBOX_WEIGHTS` 없이). 원본 사진을 쓰려면 `BBOX_WEIGHTS` 를 주고 이 스크립트 대신 원본 폴더
+**원본 해상도 그대로**(매니페스트 `out_w`·`out_h`)이고 백엔드가 판정할 때 800×800 으로 왜곡 리사이즈한다
+(`services/ml_bridge.py` field 체인, `BBOX_WEIGHTS` 없이). 긴 변을 줄여 둔 학습용 사본(예: `ds_v5/crop`,
+max_side 800)을 넣으면 리샘플이 한 번 더 들어가 판정 확률이 달라지므로 **크기가 매니페스트와 다르면 거부한다**
+(11-02, galaxy5-81 판정 불일치 원인). 원본 사진을 쓰려면 `BBOX_WEIGHTS` 를 주고 이 스크립트 대신 원본 폴더
 매니페스트를 만들어 넣는다 — 지금은 범위 밖.
 
 - `sample_id` 와 `image_paths` 는 `field/` 로 시작한다 (`app.config.FIELD_PREFIX`). 이 접두사로
@@ -93,6 +95,32 @@ def rows_from_manifest(manifest: Path, split: str) -> list[dict]:
     return list(groups.values())
 
 
+def check_image_sizes(root: Path, manifest: Path, split: str) -> None:
+    """사진 크기가 매니페스트 `out_w`·`out_h` 와 다르면 중단한다 — 규격(원본 해상도 크롭) 사본만 받는다.
+    JPEG 인코더(Pillow 버전) 차이는 크기를 바꾸지 않으므로 해시가 아니라 크기로 본다."""
+    from PIL import Image
+
+    bad: list[str] = []
+    with manifest.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        if not {"out_w", "out_h"} <= set(reader.fieldnames or []):
+            return  # 크기 열이 없는 옛 형식은 검사하지 않는다
+        for r in reader:
+            p = root / split / "images" / r["file"].strip()
+            if not p.is_file():
+                continue
+            with Image.open(p) as im:
+                if im.size != (int(r["out_w"]), int(r["out_h"])):
+                    bad.append(
+                        f"{r['file']} {im.size[0]}x{im.size[1]} (매니페스트 {r['out_w']}x{r['out_h']})"
+                    )
+    if bad:
+        sys.exit(
+            f"사진 크기가 매니페스트와 다른 파일 {len(bad)}건 (예: {bad[0]}). 긴 변을 줄인 학습용 사본이 아닌지"
+            " 확인한다 — 원본에서 manifests_vN 으로 다시 만든 dataset_vN(rebuild_from_manifests.py) 을 넣는다"
+        )
+
+
 def clear() -> None:
     with SessionLocal() as s:
         n_insp = s.scalar(
@@ -122,6 +150,7 @@ def load(root: Path, split: str) -> None:
     ]
     if missing:
         sys.exit(f"사진 파일이 없는 행 {len(missing)}건 (예: {missing[0]}). --root 를 확인한다")
+    check_image_sizes(root, manifest, split)
 
     clear()
     with SessionLocal() as s:

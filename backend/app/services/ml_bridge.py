@@ -38,8 +38,19 @@ from app.services.judgement import (
 
 __all__ = ["DEFECT_NAMES", "ChannelResult", "DefectProbability", "classify_image"]
 
-# 가중치 경로. 저장소에 넣지 않는다.
-MODEL_WEIGHTS: str | None = env("MODEL_WEIGHTS")
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _weights_path(value: str | None) -> str | None:
+    """가중치 경로. 상대 경로는 저장소 루트 기준이다 — 시연 가중치가 깃에 있어(11-02,
+    `model/field_cls_demo_1030/`) `.env.example` 값 그대로 pull 뒤 바로 뜬다. uvicorn 을 backend/ 에서
+    띄우므로 CWD 기준이면 어긋난다."""
+    if value and not Path(value).is_absolute():
+        return str(_REPO_ROOT / value)
+    return value
+
+
+MODEL_WEIGHTS: str | None = _weights_path(env("MODEL_WEIGHTS"))
 # 모델 계열 = 입력 체인. "intel"(기본, Intel 11클래스 224×480) 또는 "field"(현장 8클래스 800²).
 # 스트림 시연이 흘리는 샘플 풀도 이 값으로 고른다 (services/stream.py).
 MODEL_CHAIN = env("MODEL_CHAIN", "intel")
@@ -48,7 +59,7 @@ MODEL_IMGSZ = env("MODEL_IMGSZ", "224x480")
 MODEL_DEVICE = env("MODEL_DEVICE", "cpu")
 # field 전용. 비드 바운딩 박스 검출 가중치(10/25 채택본 v4_s480_e30_seed2026_last.pt). 없으면
 # 사진을 이미 4:3 크롭본으로 본다.
-BBOX_WEIGHTS: str | None = env("BBOX_WEIGHTS")
+BBOX_WEIGHTS: str | None = _weights_path(env("BBOX_WEIGHTS"))
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
