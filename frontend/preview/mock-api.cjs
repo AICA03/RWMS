@@ -106,12 +106,22 @@ const processes = ['A', 'B'].flatMap((line, li) =>
 )
 const processIdOf = (line, proc) =>
   (line.startsWith('B') ? 3 : 0) + Number(proc)
+// 계정 언어·허용 언어 (서버 seed.py 10-30 과 같다, PR #55). 프론트 workerLanguages 시드와도 같다
+const LANG_SEED = {
+  20240001: ['ko', ['ko', 'en']],
+  20240002: ['id', ['id', 'ko', 'en']],
+  20240003: ['th', ['th', 'ko', 'en']],
+  20240004: ['si', ['si', 'ko', 'en']],
+}
+const LANGS = ['ko', 'en', 'id', 'th', 'km', 'si']
 const users = fixture.users.map((u, i) => ({
   user_id: i + 1,
   login_id: u.no,
   name: u.name,
   org: '시연',
   role: u.role === 'admin' ? 'MANAGER' : 'WORKER',
+  language: (LANG_SEED[u.no] || ['ko'])[0],
+  allowed_languages: (LANG_SEED[u.no] || ['ko', ['ko']])[1],
   process_ids: u.scope
     ? Object.entries(u.scope).flatMap(([l, ps]) =>
         ps.map((p) => processIdOf(l, p)),
@@ -551,6 +561,8 @@ http
           name: name.trim(),
           org: '시연',
           role: 'WORKER',
+          language: 'ko',
+          allowed_languages: ['ko'],
           process_ids: [...new Set(process_ids)].sort((a, b) => a - b),
           created_at: new Date().toISOString(),
         }
@@ -616,8 +628,12 @@ http
       if (p === '/api/users/me' && m === 'PATCH') {
         // 내 계정 설정(요청 중 · API_REQUESTS.md 7절). 지금은 언어만 받아 둔다
         const { language } = await readBody()
-        if (!['ko', 'en', 'id', 'th', 'km', 'si'].includes(language))
+        if (!LANGS.includes(language))
           return send(422, { detail: '지원하지 않는 언어입니다' })
+        if (!(me.allowed_languages || LANGS).includes(language))
+          return send(422, {
+            detail: `언어 ${language} 가 허용 언어에 없습니다`,
+          })
         me.language = language
         return send(200, me)
       }
@@ -643,15 +659,40 @@ http
         if (me.role !== 'MANAGER')
           return send(403, { detail: '근무자 관리는 관리자만 할 수 있습니다' })
         if (!upd) return send(404, { detail: '근무자를 찾을 수 없습니다' })
-        const { process_ids } = await readBody()
-        if (
-          !Array.isArray(process_ids) ||
-          process_ids.some(
-            (id) => !processes.some((pr) => pr.process_id === id),
+        const { process_ids, language, allowed_languages } = await readBody()
+        if (process_ids !== undefined) {
+          if (
+            !Array.isArray(process_ids) ||
+            process_ids.some(
+              (id) => !processes.some((pr) => pr.process_id === id),
+            )
           )
-        )
-          return send(422, { detail: '없는 공정입니다' })
-        upd.process_ids = [...new Set(process_ids)].sort((a, b) => a - b)
+            return send(422, { detail: '없는 공정입니다' })
+          upd.process_ids = [...new Set(process_ids)].sort((a, b) => a - b)
+        }
+        // 계정 언어·허용 언어 (서버 users.py 와 같은 규칙: language 는 allowed 안에 있어야 한다). 검증 뒤에 대입
+        let nextAllowed = upd.allowed_languages
+        let nextLang = upd.language
+        if (allowed_languages !== undefined) {
+          if (
+            !Array.isArray(allowed_languages) ||
+            !allowed_languages.length ||
+            allowed_languages.some((k) => !LANGS.includes(k))
+          )
+            return send(422, { detail: '허용 언어가 올바르지 않습니다' })
+          nextAllowed = [...new Set(allowed_languages)]
+        }
+        if (language !== undefined) {
+          if (!LANGS.includes(language))
+            return send(422, { detail: '지원하지 않는 언어입니다' })
+          nextLang = language
+        }
+        if (!nextAllowed.includes(nextLang))
+          return send(422, {
+            detail: `언어 ${nextLang} 가 허용 언어에 없습니다`,
+          })
+        upd.allowed_languages = nextAllowed
+        upd.language = nextLang
         return send(200, upd)
       }
       if (p === '/api/knowhow' && m === 'GET') {

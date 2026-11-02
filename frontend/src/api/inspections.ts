@@ -71,6 +71,9 @@ export type UserOut = {
   name: string
   role: 'MANAGER' | 'WORKER'
   process_ids: number[]
+  /** 계정 언어·허용 언어 (PR #55). 구 서버·모의 서버는 없을 수 있다 */
+  language?: string
+  allowed_languages?: string[]
 }
 
 const PAGE = 200
@@ -172,6 +175,15 @@ export const updateUserProcesses = (userId: number, processIds: number[]) =>
   apiRequest<UserOut>(`/api/users/${userId}`, {
     method: 'PATCH',
     body: JSON.stringify({ process_ids: processIds }),
+  })
+/** 관리자가 작업자의 허용·기본 언어를 저장 (PATCH /api/users/{id}, 10절). language 는 allowed_languages 안이어야 422 가 안 난다 */
+export const updateUserLanguage = (
+  userId: number,
+  input: { language: string; allowed_languages: string[] },
+) =>
+  apiRequest<UserOut>(`/api/users/${userId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
   })
 
 // ── 현장 지식 (backend/app/api/knowhow.py, FR-09) ──

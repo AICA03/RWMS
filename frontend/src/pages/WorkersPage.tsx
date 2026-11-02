@@ -12,6 +12,7 @@ import {
   listShifts,
   listProcesses,
   listUsers,
+  updateUserLanguage,
   updateUserProcesses,
   type InspectionOut,
   type ProcessOut,
@@ -30,7 +31,8 @@ import {
 } from '../settings/settings'
 import {
   getWorkerLanguage,
-  setWorkerLanguage,
+  languageOfUser,
+  rememberWorkerLanguage,
   type WorkerLanguage,
 } from './workerLanguages'
 import './WorkersPage.css'
@@ -84,9 +86,12 @@ export default function WorkersPage() {
       listProcesses(c.signal),
       listInspections(c.signal),
     ])
-      .then(([users, processes, inspections]) =>
-        setData({ users, processes, inspections }),
-      )
+      .then(([users, processes, inspections]) => {
+        // 서버가 정한 언어를 캐시에 — 설정 팝업·화면 언어가 같은 값을 보게
+        for (const u of users)
+          rememberWorkerLanguage(u.login_id, languageOfUser(u))
+        setData({ users, processes, inspections })
+      })
       .catch((e) => {
         if (!c.signal.aborted)
           setLoadError(
@@ -320,10 +325,10 @@ export default function WorkersPage() {
     }
   }
 
-  // ── 화면 언어 (API 없음: 이 브라우저에만 저장, workerLanguages.ts) ──
-  const [langs, setLangs] = useState<Record<string, WorkerLanguage>>({})
+  // ── 화면 언어 (서버 저장: PATCH /api/users/{id} language·allowed_languages, PR #55) ──
+  // 표·상세는 서버 응답의 두 필드를 그대로 보고, 구 서버라 필드가 없으면 workerLanguages 시드
   const langOf = (u: UserOut) =>
-    langs[u.login_id] ?? getWorkerLanguage(u.login_id)
+    languageOfUser(u) ?? getWorkerLanguage(u.login_id)
   const [editLang, setEditLang] = useState<WorkerLanguage | null>(null)
   // 마지막 허용 언어는 끌 수 없고, 기본 언어를 끄면 남은 첫 언어가 기본이 된다
   function toggleLang(k: Language) {
@@ -338,12 +343,32 @@ export default function WorkersPage() {
       def: allow.includes(editLang.def) ? editLang.def : allow[0],
     })
   }
-  function saveLang() {
-    if (!editLang) return
-    setWorkerLanguage(selected.login_id, editLang)
-    setLangs((m) => ({ ...m, [selected.login_id]: editLang }))
-    setEditLang(null)
-    setNotice('화면 언어를 저장했습니다.', 'success')
+  async function saveLang() {
+    if (!selected || !editLang) return
+    setBusy(true)
+    try {
+      const updated = await updateUserLanguage(selected.user_id, {
+        language: editLang.def,
+        allowed_languages: editLang.allow,
+      })
+      rememberWorkerLanguage(updated.login_id, languageOfUser(updated))
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              users: d.users.map((u) =>
+                u.user_id === updated.user_id ? updated : u,
+              ),
+            }
+          : d,
+      )
+      setEditLang(null)
+      setNotice('화면 언어를 계정에 저장했습니다.', 'success')
+    } catch (err) {
+      setNotice(errorText(err, '화면 언어를 저장하지 못했습니다.'), 'error')
+    } finally {
+      setBusy(false)
+    }
   }
   const langChip = (k: Language) => (
     <span key={k} className="wm-lang-chip">
@@ -828,7 +853,8 @@ export default function WorkersPage() {
                         <button
                           type="button"
                           className="wm-primary"
-                          onClick={saveLang}
+                          onClick={() => void saveLang()}
+                          disabled={busy}
                         >
                           언어 저장
                         </button>
