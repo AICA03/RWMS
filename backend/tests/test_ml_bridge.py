@@ -241,3 +241,18 @@ def test_category_stub_fakes_probabilities_from_label(monkeypatch):
     assert good.status == "NORMAL"
     comp = ml_bridge.classify_image(Path("c.jpg"), category_hint="Porosity_w_Excessive_Penetration")
     assert sorted(d.defect_code for d in comp.defects if d.is_over_threshold) == ["C01", "C06"]
+
+
+def test_weights_path_relative_to_repo_root():
+    """상대 경로 가중치는 저장소 루트 기준 — 깃에 든 시연 가중치를 .env.example 값 그대로 쓴다 (11-02)."""
+    from pathlib import Path
+
+    from app.services import ml_bridge
+
+    rel = "model/field_cls_demo_1030/field_cls_v2345_11n_800str_s2026_1030.pt"
+    got = Path(ml_bridge._weights_path(rel))
+    assert got.is_absolute() and got == ml_bridge._REPO_ROOT / rel
+    assert (ml_bridge._REPO_ROOT / "backend" / "app").is_dir(), "루트 계산이 어긋남"
+    assert ml_bridge._weights_path(None) is None
+    absolute = str(Path.cwd() / "x.pt")
+    assert ml_bridge._weights_path(absolute) == absolute
