@@ -161,3 +161,20 @@ def test_change_my_password(people):
         fresh.post("/api/auth/login", json={"login_id": login, "password": new_pw}).status_code
         == 200
     )
+
+
+def test_manager_may_pick_any_supported_language(people):
+    """관리자는 화면 언어 6종 전부 허용 (11-02 결정, 프론트 workerLanguages.ts 와 같음). 작업자는 종전대로."""
+    from app.services.languages import SUPPORTED_LANGUAGES
+
+    m = _client(people, "manager")
+    me = m.get("/api/auth/me").json()
+    assert me["allowed_languages"] == list(SUPPORTED_LANGUAGES)
+    r = m.patch("/api/users/me", json={"language": "en"})
+    assert r.status_code == 200, r.text
+    assert r.json()["language"] == "en"
+    assert m.patch("/api/users/me", json={"language": "ko"}).status_code == 200  # 원복
+    w = _client(people, "worker")
+    assert w.patch("/api/users/me", json={"language": "en"}).status_code == 422, (
+        "작업자는 허용 언어 안에서만"
+    )
