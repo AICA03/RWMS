@@ -25,11 +25,19 @@ const valid = (v: WorkerLanguage | undefined): v is WorkerLanguage =>
   v.allow.every((k) => LANGUAGES.includes(k)) &&
   v.allow.includes(v.def)
 
-/** 서버 사용자 응답의 language·allowed_languages → 화면용. 필드가 없거나 깨졌으면 null */
+/** 서버 사용자 응답의 language·allowed_languages → 화면용. 필드가 없거나 깨졌으면 null.
+ *  관리자는 시스템 언어 6개 전부 허용(11-02 결정) — 서버 allowed_languages 와 무관하게 LANGUAGES, 기본은 서버 language */
 export function languageOfUser(u: {
+  role?: 'MANAGER' | 'WORKER'
   language?: string | null
   allowed_languages?: string[] | null
 }): WorkerLanguage | null {
+  if (u.role === 'MANAGER') {
+    const def = LANGUAGES.includes(u.language as Language)
+      ? (u.language as Language)
+      : 'ko'
+    return { allow: [...LANGUAGES], def }
+  }
   if (!u.language || !u.allowed_languages) return null
   const v = {
     allow: u.allowed_languages as Language[],
