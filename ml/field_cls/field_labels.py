@@ -14,7 +14,9 @@ LABEL_TO_CLASS = {
     "용락": "burnthrough",
     "과볼록": "overconvex",
     "작업 누락": "missing",
-    "편용접": "offweld",
+    # "편용접": "offweld",  # 11/3 팀장 확정으로 클래스 제외(누적 15장·측정 불가·전 실험 F1 0).
+    #                        # 버전×스케일부터 6클래스. 라벨러는 계속 기록하며, 매핑 제외라 빌드·하네스가 자동 제외.
+    #                        # 7클래스 기록(3×3 이전)을 재현하려면 이 줄을 복원한다.
     "오버랩": "overlap",   # v5(10/27 수집)부터 — 신규 결함, 한 공정 한정(아이폰만). v2~v4 엔 없음
 }
 CLASS_TO_LABEL = {v: k for k, v in LABEL_TO_CLASS.items()}
