@@ -39,9 +39,11 @@ FILE_INDEX = {f: os.path.join(ROOT, d, f) for d in ORIG_DIRS
 NOT_USABLE = ("라벨", "삭제 요망", "비드가 아닌 것")
 
 TRAIN_ONLY = {}
-FORCE_MERGE = {}
+FORCE_MERGE = {"labeling_iphone13_dh_1102": [   # 11-03 팀장 검수 — 3+4 (4+1=5 검산)
+    (13, 18),
+]}
 FORCE_SPLIT = {}
-USER_OK = {}
+USER_OK = {"labeling_iphone13_dh_1102": {"3+4"}}   # 11-03 팀장 검수
 
 
 def phototime(fname):
