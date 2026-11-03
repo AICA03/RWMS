@@ -75,6 +75,46 @@ class InspectionOut(BaseModel):
     actions: list[ActionOut] = []
 
 
+class SimilarKnowhowOut(BaseModel):
+    """유사 현장 지식 1건 (FR-09, 11-03). 제목·본문·주의사항은 보는 사람 언어 번역이 있으면 그것."""
+
+    knowhow_id: int
+    title: str | None
+    content: str
+    caution: str | None
+    defect_codes: list[str]
+    author_name: str
+    created_at: dt.datetime
+    # 코사인 유사도 0~1 (가까울수록 1). 임베딩 모델이 없으면 null — 결함 코드 필터만 적용된 결과
+    similarity: float | None
+
+
+class SimilarActionOut(BaseModel):
+    """같은 결함을 겪은 다른 판정의 조치 기록 1건."""
+
+    action_id: int
+    inspection_id: int
+    content: str  # 보는 사람 언어
+    content_language: str | None
+    result_status: str | None
+    effective: bool  # 재검사 결과가 정상·부분 개선
+    performed_by: int
+    performed_at: dt.datetime
+    defect_codes: list[str]  # 그 판정의 기준 초과 결함
+
+
+class SimilarOut(BaseModel):
+    """GET /api/inspections/{id}/similar — 상세 보기 「유사 사례 Top 3」·「추천 조치 후보」."""
+
+    inspection_id: int
+    defect_codes: list[str]  # 이 판정의 기준 초과 결함 (검색 기준)
+    defect_names: list[str]
+    knowhow: list[SimilarKnowhowOut] = []
+    actions: list[SimilarActionOut] = []
+    # 가장 가까운 현장 지식의 실제 조치, 없으면 효과 있었던 최근 조치. LLM 이 아니라 검색 결과 그대로
+    recommendation: str | None = None
+
+
 class SeverityUpdate(BaseModel):
     severity_grade: str = Field(pattern="^(USE_AS_IS|REPAIR|REJECT)$")
     severity_note: str | None = None

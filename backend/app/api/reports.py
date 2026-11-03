@@ -24,6 +24,7 @@ from app.db.access import Principal
 from app.db.models import Process, Report
 from app.schemas.reports import (
     ChangeCreate,
+    HandoverCreate,
     IssueCreate,
     PerformanceCreate,
     ReportConfirm,
@@ -32,7 +33,7 @@ from app.schemas.reports import (
     ReportOut,
 )
 from app.services import report_sections as rs
-from app.services.report_agent import draft_handover_report, polish_draft
+from app.services.report_agent import draft_handover, write_draft
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -75,7 +76,8 @@ def _save(
     params: dict | None = None,
 ) -> Report:
     text = rs.sections_text(sections)
-    draft = polish_draft(report_type, text) or text
+    # LLM 이 다듬은 글. 근거 밖 작업 ID 가 섞이면 전문 그대로 (report_agent.grounded)
+    draft = write_draft(report_type, sections, {r.inspection_id for r in rows}) or text
     report = Report(
         report_type=report_type,
         period_from=period_from,
@@ -253,10 +255,31 @@ def create_notice_report(
 def create_handover_report(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
+    payload: HandoverCreate | None = None,
 ) -> Report:
+    """교대 인수인계 (FR-25 · S-08, 11-03). 구역 8개 + 초안 + 인용. 본문 없이 보내면 어제~오늘·전체."""
     _require_manager(who.principal)
-    draft, citations = draft_handover_report(db, who.principal)
-    report = Report(report_type="HANDOVER", draft_content=draft, citations=citations)
+    payload = payload or HandoverCreate()
+    place = _place_of(db, payload.process_id)  # 없는 공정이면 422
+    sections, draft, citations, params = draft_handover(
+        db,
+        who.principal,
+        who.user.language,
+        period_from=payload.period_from,
+        period_to=payload.period_to,
+        process_id=payload.process_id,
+    )
+    params["scope"] = place
+    report = Report(
+        report_type="HANDOVER",
+        period_from=dt.date.fromisoformat(params["period_from"]),
+        period_to=dt.date.fromisoformat(params["period_to"]),
+        process_id=payload.process_id,
+        params=params,
+        draft_content=draft,
+        sections=sections,
+        citations=citations,
+    )
     db.add(report)
     db.commit()
     db.refresh(report)

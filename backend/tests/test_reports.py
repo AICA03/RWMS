@@ -156,3 +156,45 @@ def test_draft_can_be_saved_until_confirmed(people):
         .status_code
         == 403
     )
+
+
+def test_nonconformance_uses_closest_knowhow_first(people):
+    """05 재발방지 대책은 결함 코드가 같은 현장 지식 중 글이 가장 비슷한 것부터 (11-03, 벡터 검색)."""
+    from sqlalchemy import select
+
+    from app.db.models import Knowhow
+    from app.db.session import SessionLocal
+
+    w = _client(people, "worker")
+    iid = _make(people, w)
+    with SessionLocal() as s:
+        from app.db.models import InspectionDefect
+
+        s.add(
+            InspectionDefect(
+                inspection_id=iid, defect_code="C01", probability=0.9, is_over_threshold=True
+            )
+        )
+        s.commit()
+    m = _client(people, "manager")
+    for title, content in [
+        ("지그 점검", "지그 재고정과 루트 갭 재측정"),
+        ("기공 노즐 청소", "기공 발생 시 노즐 청소 뒤 재용접"),
+    ]:
+        assert (
+            m.post(
+                "/api/knowhow", json={"title": title, "content": content, "defect_codes": ["C01"]}
+            ).status_code
+            == 201
+        )
+    with SessionLocal() as s:
+        assert all(
+            k.embedding is not None
+            for k in s.scalars(select(Knowhow).where(Knowhow.author_id == people["ids"]["manager"]))
+        )
+
+    out = _keep(people, m.post("/api/reports/nonconformance", json={"inspection_ids": [iid]}))
+
+    prevention = out["sections"][4]["text"]
+    assert prevention.startswith("기공 노즐 청소:"), prevention
+    assert any(c["source_type"] == "KNOWHOW" for c in out["citations"])

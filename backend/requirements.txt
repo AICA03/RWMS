@@ -15,5 +15,7 @@ anthropic>=0.75
 httpx>=0.27
 # 녹음 파일 업로드(multipart/form-data) 파싱 — FastAPI UploadFile 에 필요
 python-multipart>=0.0.9
+# 유사 사례 검색 임베딩 — 로컬 intfloat/multilingual-e5-base (11-03, 설계서 3.7). 첫 실행 때 ~1.1GB 내려받음
+sentence-transformers>=3.0
 # 테스트
 pytest>=8
