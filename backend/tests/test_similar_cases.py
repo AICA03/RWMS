@@ -128,6 +128,22 @@ def test_similar_lists_past_actions_of_same_defect_with_effectiveness(people):
     assert acts[0]["defect_codes"] == ["C01"]
 
 
+def test_recommendation_skips_actions_without_memo_text(people):
+    """현장 지식이 없을 때 추천은 글이 있는 효과 있던 조치 — 「[판정:정상] (메모 없음)」 은 건너뛴다."""
+    w = login_as(people, "worker")
+    empty = _inspection(people, w, ["C01"])
+    w.post(
+        f"/api/inspections/{empty}/actions",
+        json={"content": "[판정:정상] (메모 없음)", "result_status": "NORMAL"},
+    )
+    now = _inspection(people, w, ["C01"])
+
+    out = w.get(f"/api/inspections/{now}/similar").json()
+
+    assert out["recommendation"] != "[판정:정상] (메모 없음)"
+    assert out["recommendation"] is None or "(메모 없음)" not in out["recommendation"]
+
+
 def test_similar_works_without_embedding_model(people, monkeypatch):
     monkeypatch.setattr(embeddings, "_encode", lambda t: None)
     monkeypatch.setattr(embeddings, "available", lambda: False)

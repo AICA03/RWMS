@@ -195,6 +195,7 @@ def recommendation_of(knowhow: list[KnowhowHit], actions: list[ActionHit]) -> st
     if knowhow:
         return knowhow[0].knowhow.content
     for hit in actions:
-        if hit.effective:
-            return memo_text(hit.content) or hit.content
+        text = memo_text(hit.content)
+        if hit.effective and text:  # 「(메모 없음)」만 있는 판정 기록은 추천이 못 된다
+            return text
     return None
