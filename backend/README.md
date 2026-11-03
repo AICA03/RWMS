@@ -106,6 +106,13 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 
 ### 현장 분류 모델 + 현장 사진 (2026-10-30 팀 결정)
 
+> **11-03 rectS 1120 묶음** (`model/field_cls_rectS1120_1103/`, 대호 노션 11/3): 3×3 실험 1위 가중치. demo_1030 과
+> 다른 점 — 7클래스(오버랩 없음), 입력이 **4:3 비왜곡 1493×1120**, `predict()` 금지(정사각 CenterCrop 이 양옆을
+> 자름). 백엔드는 `.env` 두 줄로 바꾼다: `MODEL_WEIGHTS=model/field_cls_rectS1120_1103/…_1103.pt` ·
+> `FIELD_INPUT=1493x1120`. `FieldClassifier` 가 직사각이면 Resize→ToTensor→forward 를 직접 한다
+> (`infer_field_rect.classify` 와 같은 경로). 오버랩(C04)은 확률 0 으로 내려간다. 시연 채택본 교체 여부는 팀 결정.
+> 이 가중치는 BB 크롭 체인 대조(200장)를 아직 안 했다(대호 권고).
+
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
 확정했고, 같은 날 팀이 세 가지를 정했다.
