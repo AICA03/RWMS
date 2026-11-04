@@ -120,7 +120,8 @@ export default function WorkerDashboardPage() {
   const base = dates.at(-1) ?? todayKst()
 
   const [shift, setShift] = useState<Shift>('all')
-  const [period, setPeriod] = useState('all')
+  // 결함 결과별 탐지건수의 기본 조회 기간은 최근 7일 (11-04 사용자 결정). 전체 기간은 선택지로 남긴다
+  const [period, setPeriod] = useState('7')
   const [fromIn, setFromIn] = useState('')
   const [toIn, setToIn] = useState('')
   const [range, setRange] = useState<{ from: string; to: string } | null>(null)
@@ -133,7 +134,11 @@ export default function WorkerDashboardPage() {
   )
   const [dError, setDError] = useState('')
   const [hover, setHover] = useState<number | null>(null)
-  const from = range?.from ?? spanFrom,
+  // 직접 고르기 전엔 기본 기간(최근 7일, 자료 시작일보다 앞서지 않게)
+  const sevenFrom = offset(base, -6)
+  const defaultFrom =
+    period === '7' && sevenFrom > spanFrom ? sevenFrom : spanFrom
+  const from = range?.from ?? defaultFrom,
     to = range?.to ?? base
   const dFrom = dRange?.from ?? spanFrom,
     dTo = dRange?.to ?? base
