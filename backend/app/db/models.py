@@ -258,10 +258,13 @@ class ActionRecord(Base):
     inspection_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("inspection.inspection_id"), nullable=False, index=True
     )
-    # 영어로 저장한다 (10-26). 작업자가 쓴 언어 → 영어 번역은 API 가 저장 직전에 한다
+    # 작성자가 쓴 언어 그대로 저장한다 (11-02 개편. 10-26~11-02 는 영어로 번역해 저장했다)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    # 작업자가 쓴(말한) 언어. NULL 이면 다국어 도입 전 기록 — content 가 영어가 아닐 수 있어 번역 없이 보여 준다
+    # 작업자가 쓴(말한) 언어. NULL 이면 다국어 도입 전 기록
     source_language: Mapped[str | None] = mapped_column(String(5))
+    # content 가 실제로 어떤 언어인지 (11-02). 새 기록은 source_language 와 같고, 11-02 이전 기록은 'en'(따라잡기 SQL).
+    # NULL 이면 언어를 모르는 기록 — 번역 없이 원문 그대로 보여 준다
+    content_language: Mapped[str | None] = mapped_column(String(5))
     # 바꾼 항목만 담기 위해 JSON으로 둔다.
     param_before: Mapped[dict | None] = mapped_column(JSONB)
     param_after: Mapped[dict | None] = mapped_column(JSONB)

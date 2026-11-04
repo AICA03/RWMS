@@ -80,7 +80,9 @@ def test_everyone_can_read_user_names_without_secrets(people):
     assert r.status_code == 200
     rows = {u["user_id"]: u for u in r.json()}
     assert rows[people["ids"]["manager"]]["name"] == "관리자"
-    assert set(rows[people["ids"]["worker"]].keys()) == {"user_id", "login_id", "name"}
+    # role 은 현장 지식 작성자 고르기(본인+관리자)용 (11-04)
+    assert rows[people["ids"]["manager"]]["role"] == "MANAGER"
+    assert set(rows[people["ids"]["worker"]].keys()) == {"user_id", "login_id", "name", "role"}
 
 
 # ── 10-29 · 현장 지식 번역 (API_REQUESTS.md 12절) ──

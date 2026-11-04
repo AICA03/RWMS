@@ -95,7 +95,7 @@ def list_user_names(
 ) -> list[UserNameOut]:
     """이름 목록. 관리자 전용인 /api/users 와 달리 누구나 — 비밀번호·담당은 싣지 않는다."""
     return [
-        UserNameOut(user_id=u.user_id, login_id=u.login_id, name=u.name)
+        UserNameOut(user_id=u.user_id, login_id=u.login_id, name=u.name, role=u.role)
         for u in db.scalars(select(AppUser).order_by(AppUser.login_id))
     ]
 
