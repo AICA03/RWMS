@@ -430,13 +430,13 @@ var PAST = {
   // 알림음 2종(FR-11): 정상 = 차분한 단음 / 결함·보류 = 동일 주의음(2회)
   function beep(kind){ if(window.AUTH_USER && window.AUTH_USER.role === 'admin') return;
     try{
-      var AC = window.AudioContext||window.webkitAudioContext; if(!AC) return; var ac = beep.ac || (beep.ac = new AC());
+      var AC = window.AudioContext||window.webkitAudioContext; if(!AC) return; var ac = beep.ac && beep.ac.state !== 'closed' ? beep.ac : (beep.ac = new AC()); if(ac.state === 'suspended') ac.resume();
       var t = ac.currentTime, times = kind==='ok' ? [0] : [0, 0.22];
       times.forEach(function(off){
         var o = ac.createOscillator(), g = ac.createGain();
         o.type = kind==='ok' ? 'sine' : 'square'; o.frequency.value = kind==='ok' ? 660 : 880;
-        g.gain.setValueAtTime(0.0001, t+off); g.gain.exponentialRampToValueAtTime(kind==='ok'?0.12:0.2, t+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+off+(kind==='ok'?0.35:0.15));
-        o.connect(g); g.connect(ac.destination); o.start(t+off); o.stop(t+off+0.4);
+        g.gain.setValueAtTime(0.0001, t+off); g.gain.exponentialRampToValueAtTime(kind==='ok'?0.45:0.2, t+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+off+(kind==='ok'?0.7:0.15));
+        o.connect(g); g.connect(ac.destination); o.start(t+off); o.stop(t+off+(kind==='ok'?0.8:0.4));
       });
     }catch(e){}
   }

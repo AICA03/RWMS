@@ -16,6 +16,7 @@ from app.config import COOKIE_NAME, COOKIE_SECURE, SESSION_TTL_HOURS
 from app.db.models import AppUser, UserSession
 from app.schemas.auth import LoginRequest, UserOut
 from app.services import auth as auth_service
+from app.services.languages import allowed_languages_of
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -31,7 +32,7 @@ def _user_out(user: AppUser, session: UserSession) -> UserOut:
         role=user.role,
         process_ids=list(session.process_ids or []),
         language=user.language,
-        allowed_languages=list(user.allowed_languages or []),
+        allowed_languages=allowed_languages_of(user.role, user.allowed_languages),
     )
 
 

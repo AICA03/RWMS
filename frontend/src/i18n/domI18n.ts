@@ -10,6 +10,14 @@ const D: Record<string, string[]> = {}
 for (const k in R) D[k] = R[k].split('|')
 const ATTRS = ['placeholder', 'title', 'aria-label']
 const HAN = /[가-힣]/
+// 계정 이름(백엔드 seed.py USERS와 같다). DB엔 한글만 있어서 한국어가 아닌 화면에선 로마자로 바꿔 보여 준다
+const NAMES: [string, string][] = [
+  ['독고수진', 'Dokgo Su-jin'],
+  ['크리스티나', 'Kristina'],
+  ['김길동', 'Kim Gil-dong'],
+  ['박수진', 'Park Su-jin'],
+  ['김관리', 'Kim Gwan-ri'],
+]
 let cur: Language = 'ko'
 let user = ''
 let manager = false
@@ -30,6 +38,11 @@ export function tr(s: string): string {
     const m = t.match(P[j][0])
     // 패턴 안 단어(결함 종류·라인 공정 등)도 사전·패턴으로 번역
     if (m) v = P[j][1].split('|')[li].replace(/\$(\d)/g, (_, n) => tr(m[n]))
+  }
+  // 사전에 없는 글이면 그 안의 계정 이름만 로마자로("20240002 크리스티나" 등)
+  if (!v) {
+    const n = NAMES.reduce((a, [ko, ro]) => a.split(ko).join(ro), t)
+    if (n !== t) v = n
   }
   if (!v) return s
   const i = s.indexOf(t)

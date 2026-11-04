@@ -66,6 +66,27 @@ def test_set_status_rule():
     assert set_status([]) == "HOLD", "사진이 없으면 보류"
 
 
+def test_check_image_sizes_refuses_resized_copies(tmp_path):
+    """긴 변을 줄인 학습용 사본(ds_v5/crop 같은)은 거부한다 — 800² 왜곡 전 리샘플이 한 번 더 들어가 판정이 달라진다."""
+    from PIL import Image
+
+    m = tmp_path / "val_manifest.csv"
+    m.write_text(
+        "file,part_no,label,out_w,out_h\ndh5_0001.jpg,iphone5-1,정상,1681,1261\n",
+        encoding="utf-8",
+    )
+    img = tmp_path / "val" / "images" / "dh5_0001.jpg"
+    img.parent.mkdir(parents=True)
+    Image.new("RGB", (1681, 1261)).save(img)
+    load_field.check_image_sizes(tmp_path, m, "val")  # 규격 크기면 통과
+    Image.new("RGB", (800, 600)).save(img)
+    with pytest.raises(SystemExit, match="크기가 매니페스트와 다른"):
+        load_field.check_image_sizes(tmp_path, m, "val")
+    # 크기 열이 없는 옛 매니페스트는 검사하지 않는다
+    m.write_text("file,part_no,label\ndh5_0001.jpg,iphone5-1,정상\n", encoding="utf-8")
+    load_field.check_image_sizes(tmp_path, m, "val")
+
+
 def test_rows_from_manifest_refuses_test_split_and_unknown_label(tmp_path):
     m = tmp_path / "test_manifest.csv"
     m.write_text("file,part_no,label\na.jpg,p1,정상\n", encoding="utf-8")

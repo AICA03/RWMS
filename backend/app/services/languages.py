@@ -8,9 +8,6 @@ from __future__ import annotations
 
 DEFAULT_LANGUAGE = "ko"
 
-# 메모(조치 기록 content)는 영어로 저장하고, 볼 때 보는 사람 언어로 번역한다.
-STORAGE_LANGUAGE = "en"
-
 # 번역 지시문에 들어가는 영어 이름.
 LANGUAGE_NAMES = {
     "ko": "Korean",
@@ -22,3 +19,11 @@ LANGUAGE_NAMES = {
 }
 
 SUPPORTED_LANGUAGES = tuple(LANGUAGE_NAMES)
+
+
+def allowed_languages_of(role: str, allowed: list[str] | None) -> list[str]:
+    """계정이 고를 수 있는 화면 언어. 관리자는 6종 전부(11-02 결정, 프론트 workerLanguages.ts 와 같음),
+    작업자는 관리자가 정한 allowed_languages."""
+    if role == "MANAGER":
+        return list(SUPPORTED_LANGUAGES)
+    return list(allowed or [])

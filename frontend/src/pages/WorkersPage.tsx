@@ -21,6 +21,10 @@ import {
 } from '../api/inspections'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
+import {
+  confirmDiscard,
+  useUnsavedGuard,
+} from '../components/feedback/useUnsavedGuard'
 import { toRecord, type Lookup, type Record_ } from './result-model'
 import {
   LANGUAGE_EN,
@@ -418,16 +422,29 @@ export default function WorkersPage() {
     overnight: false,
   })
   const [shiftError, setShiftError] = useState('')
+  const [shiftBase, setShiftBase] = useState('')
+  const sameSet = (a: readonly unknown[], b: readonly unknown[]) =>
+    a.length === b.length && a.every((x) => b.includes(x))
+  const editDirty =
+    !!selected &&
+    ((editScope !== null && !sameSet(editScope, selected.process_ids)) ||
+      (editLang !== null &&
+        (editLang.def !== langOf(selected).def ||
+          !sameSet(editLang.allow, langOf(selected).allow))))
+  const dirty = editDirty || (shiftOpen && JSON.stringify(shift) !== shiftBase)
+  useUnsavedGuard(dirty)
   function openShift() {
-    setShift({
+    const next = {
       userId: selected?.user_id ?? workers[0]?.user_id ?? 0,
       date: day,
       start: '09:00',
       end: '18:00',
       task: '',
       overnight: false,
-    })
+    }
+    setShift(next)
     setShiftError('')
+    setShiftBase(JSON.stringify(next))
     setShiftOpen(true)
   }
   async function submitShift(e: FormEvent) {
@@ -701,7 +718,8 @@ export default function WorkersPage() {
                           ) : (
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={async () => {
+                                if (!(await confirmDiscard(editDirty))) return
                                 setSelectedId(u.user_id)
                                 setEditScope(null)
                                 setEditLang(null)
@@ -721,7 +739,8 @@ export default function WorkersPage() {
                           <button
                             type="button"
                             aria-pressed={on}
-                            onClick={() => {
+                            onClick={async () => {
+                              if (!(await confirmDiscard(editDirty))) return
                               setSelectedId(u.user_id)
                               setEditScope(null)
                               setEditLang(null)
@@ -783,7 +802,10 @@ export default function WorkersPage() {
                       <div className="wm-actions">
                         <button
                           type="button"
-                          onClick={() => setEditScope(null)}
+                          onClick={async () => {
+                            if (await confirmDiscard(editDirty))
+                              setEditScope(null)
+                          }}
                         >
                           취소
                         </button>
@@ -847,7 +869,12 @@ export default function WorkersPage() {
                       </select>
                     </label>
                     <div className="wm-actions">
-                      <button type="button" onClick={() => setEditLang(null)}>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (await confirmDiscard(editDirty)) setEditLang(null)
+                        }}
+                      >
                         취소
                       </button>
                       <button
@@ -906,7 +933,8 @@ export default function WorkersPage() {
                       key={r.id}
                       type="button"
                       className="wm-task"
-                      onClick={() =>
+                      onClick={async () =>
+                        (await confirmDiscard(dirty)) &&
                         navigate(
                           '/result?inspection_id=' + encodeURIComponent(r.code),
                         )
@@ -999,7 +1027,8 @@ export default function WorkersPage() {
                             type="button"
                             className={'wm-event' + (s.lineB ? ' line-b' : '')}
                             title={`${s.example ? '시연 예시 · ' : ''}${nameOf(s.userId)} · ${s.start}–${s.end} · ${s.task}`}
-                            onClick={() => {
+                            onClick={async () => {
+                              if (!(await confirmDiscard(editDirty))) return
                               setSelectedId(s.userId)
                               setEditScope(null)
                               setEditLang(null)
@@ -1118,7 +1147,12 @@ export default function WorkersPage() {
               </label>
               <div className="wm-actions">
                 <span role="alert">{shiftError}</span>
-                <button type="button" onClick={() => setShiftOpen(false)}>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (await confirmDiscard(dirty)) setShiftOpen(false)
+                  }}
+                >
                   취소
                 </button>
                 <button className="wm-primary" type="submit">

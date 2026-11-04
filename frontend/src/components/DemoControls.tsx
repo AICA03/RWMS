@@ -134,10 +134,12 @@ export function DemoControls({ user }: { user: SessionUser }) {
         const n = nextIndex('wd_demo_' + value)
         const ids = pids.current.length ? pids.current : user.process_ids
         // 판정은 세트 단위(비드 5장). image_no 는 보내지 않는다 (서버 10-30)
-        await createInspection({
+        const insp = await createInspection({
           sample_id: list[n % list.length],
           process_id: ids[n % ids.length],
         })
+        // 폴링(5초)을 기다리지 않고 taskFeed 가 바로 반영·알림음을 내게 한다
+        window.dispatchEvent(new CustomEvent('wd:inspection', { detail: insp }))
         note(
           value === 'arrive_ok'
             ? '정상 1건 도착 요청을 보냈습니다'

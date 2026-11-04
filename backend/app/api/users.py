@@ -35,6 +35,7 @@ from app.schemas.users import (
     UserOut,
     UserUpdate,
 )
+from app.services.languages import allowed_languages_of
 
 router = APIRouter(tags=["users"])
 
@@ -53,7 +54,7 @@ def _to_out(u: AppUser) -> UserOut:
         role=u.role,
         process_ids=list(u.process_ids or []),
         language=u.language,
-        allowed_languages=list(u.allowed_languages or []),
+        allowed_languages=allowed_languages_of(u.role, u.allowed_languages),
         created_at=u.created_at,
     )
 
@@ -94,7 +95,7 @@ def list_user_names(
 ) -> list[UserNameOut]:
     """이름 목록. 관리자 전용인 /api/users 와 달리 누구나 — 비밀번호·담당은 싣지 않는다."""
     return [
-        UserNameOut(user_id=u.user_id, login_id=u.login_id, name=u.name)
+        UserNameOut(user_id=u.user_id, login_id=u.login_id, name=u.name, role=u.role)
         for u in db.scalars(select(AppUser).order_by(AppUser.login_id))
     ]
 
@@ -103,9 +104,10 @@ def list_user_names(
 def update_me(
     body: MeUpdate, db: DbDep, who: Annotated[CurrentUser, Depends(current_user)]
 ) -> UserOut:
-    """본인 화면 언어. 허용 언어 밖이면 422. 살아 있는 세션에 바로 반영된다 (언어는 세션에 안 싣는다)."""
+    """본인 화면 언어. 허용 언어 밖이면 422 — 관리자는 6종 전부 허용(11-02). 살아 있는 세션에 바로 반영된다
+    (언어는 세션에 안 싣는다)."""
     user = db.get(AppUser, who.user.user_id)
-    _checked_languages(list(user.allowed_languages or []), body.language)
+    _checked_languages(allowed_languages_of(user.role, user.allowed_languages), body.language)
     user.language = body.language
     db.commit()
     db.refresh(user)
