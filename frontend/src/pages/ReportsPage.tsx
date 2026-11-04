@@ -29,6 +29,7 @@ import {
   type Lookup,
   type Record_,
 } from './result-model'
+import { confirmDiscard } from '../components/feedback/useUnsavedGuard'
 import './mvp3.css'
 import './ReportsPage.css'
 
@@ -244,11 +245,7 @@ export default function ReportsPage() {
     }
   }
   async function openReport(id: number) {
-    if (
-      dirty &&
-      !window.confirm('수정 중인 내용이 있습니다. 다른 보고서를 열까요?')
-    )
-      return
+    if (!(await confirmDiscard(dirty))) return
     try {
       const r = await getReport(id)
       setCurrent(r)

@@ -23,6 +23,10 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { VoiceInput } from '../components/VoiceInput'
 import { useNotice } from '../components/feedback/useNotice'
 import {
+  confirmDiscard,
+  useUnsavedGuard,
+} from '../components/feedback/useUnsavedGuard'
+import {
   actOf,
   callPending,
   JUDGES,
@@ -37,7 +41,6 @@ import {
   type Judge,
   type Lookup,
 } from './result-model'
-import { tr } from '../i18n/domI18n'
 import { ResultDetail } from './ResultDetail'
 import './ResultPage.css'
 
@@ -142,7 +145,7 @@ export default function ResultPage() {
           `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
           'info',
           {
-            onClick: () => navigate('/result?inspection_id=' + latest),
+            onClick: () => leave('/result?inspection_id=' + latest),
             hint: list.length > 1 ? `눌러서 W-${latest} 보기` : '눌러서 보기',
           },
         )
@@ -218,13 +221,17 @@ export default function ResultPage() {
           ? record.memo.text
           : '') ||
       reason !== (record.memo?.reason ?? ''))
+  // 알림 클릭처럼 예전 렌더에서 만든 콜백도 지금 dirty 를 보도록 ref 에 둔다
+  const dirtyRef = useRef(false)
+  dirtyRef.current = dirty
+  useUnsavedGuard(dirty)
+  /** 다른 화면으로 갈 때 — 저장 안 한 입력이 있으면 먼저 묻는다 */
+  async function leave(path: string) {
+    if (await confirmDiscard(dirtyRef.current)) navigate(path)
+  }
 
-  function go(id: number) {
-    if (
-      dirty &&
-      !confirm(tr('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
-    )
-      return
+  async function go(id: number) {
+    if (!(await confirmDiscard(dirty))) return
     setNeedOpen(false)
     navigate('/result?inspection_id=' + id)
     window.scrollTo(0, 0)
@@ -298,12 +305,8 @@ export default function ResultPage() {
       setBusy(false)
     }
   }
-  function cancel() {
-    if (
-      dirty &&
-      !confirm(tr('작성 중인 조치 기록이 있습니다. 입력을 되돌릴까요?'))
-    )
-      return
+  async function cancel() {
+    if (!(await confirmDiscard(dirty))) return
     setFormState(blankForm())
   }
   async function requestCall() {
@@ -503,7 +506,7 @@ export default function ResultPage() {
             type="button"
             className="rs-know"
             onClick={() =>
-              navigate('/knowhow?source=' + encodeURIComponent(r.code))
+              leave('/knowhow?source=' + encodeURIComponent(r.code))
             }
           >
             현장 지식 추가하기
@@ -629,7 +632,7 @@ export default function ResultPage() {
           <div className="rs-need-more">
             <button
               type="button"
-              onClick={() => navigate('/history?judge=판정 전')}
+              onClick={() => leave('/history?judge=판정 전')}
             >
               더보기 →
             </button>
@@ -978,7 +981,7 @@ export default function ResultPage() {
           <h2>최근 판정</h2>
           <span>
             <span>최근 5건 · 최신순</span>
-            <button type="button" onClick={() => navigate('/history')}>
+            <button type="button" onClick={() => leave('/history')}>
               전체 보기
             </button>
           </span>
@@ -1078,8 +1081,8 @@ export default function ResultPage() {
                 actOf(x) === '조치 완료',
             ).length
           }
-          onKnow={() => navigate('/knowhow')}
-          onSimilar={() => navigate('/history')}
+          onKnow={() => leave('/knowhow')}
+          onSimilar={() => leave('/history')}
         />
       )}
       <NoticeToast notice={notice} onClose={() => setNotice('')} />

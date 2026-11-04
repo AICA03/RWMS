@@ -23,6 +23,10 @@ import {
 import { useSession } from '../auth/session'
 import '../components/NoticeText.css'
 import { NoticeToast } from '../components/feedback/NoticeToast'
+import {
+  confirmDiscard,
+  useUnsavedGuard,
+} from '../components/feedback/useUnsavedGuard'
 import { useNotice } from '../components/feedback/useNotice'
 import {
   DEFECT_ORDER,
@@ -243,6 +247,13 @@ export default function KnowhowPage() {
     prelinked ? { ...blankForm(), linked: true, source: prelinked } : null,
   )
   const [busy, setBusy] = useState(false)
+  const [base, setBase] = useState(() => JSON.stringify(form))
+  const dirty = form !== null && JSON.stringify(form) !== base
+  useUnsavedGuard(dirty)
+  function openForm(f: Form) {
+    setForm(f)
+    setBase(JSON.stringify(f))
+  }
   const formOf = (k: KnowhowOut): Form => {
     const c = k.conditions ?? {}
     return {
@@ -398,8 +409,10 @@ export default function KnowhowPage() {
       setBusy(false)
     }
   }
-  const open = (r: Record_) =>
-    navigate('/result?inspection_id=' + encodeURIComponent(r.code))
+  const open = async (r: Record_) => {
+    if (await confirmDiscard(dirty))
+      navigate('/result?inspection_id=' + encodeURIComponent(r.code))
+  }
 
   if (loadError)
     return (
@@ -518,7 +531,9 @@ export default function KnowhowPage() {
         <button
           type="button"
           className="mvp3-btn primary"
-          onClick={() => setForm(blankForm())}
+          onClick={async () => {
+            if (await confirmDiscard(dirty)) openForm(blankForm())
+          }}
         >
           + 현장 지식 등록
         </button>
@@ -575,7 +590,8 @@ export default function KnowhowPage() {
                   type="button"
                   className="mvp3-k-item"
                   aria-pressed={!form && k.knowhow_id === selected?.knowhow_id}
-                  onClick={() => {
+                  onClick={async () => {
+                    if (!(await confirmDiscard(dirty))) return
                     setSelectedId(k.knowhow_id)
                     setForm(null)
                   }}
@@ -884,7 +900,9 @@ export default function KnowhowPage() {
                   <button
                     type="button"
                     className="mvp3-btn"
-                    onClick={() => setForm(null)}
+                    onClick={async () => {
+                      if (await confirmDiscard(dirty)) setForm(null)
+                    }}
                   >
                     취소
                   </button>
@@ -943,7 +961,9 @@ export default function KnowhowPage() {
                         <button
                           type="button"
                           className="mvp3-btn"
-                          onClick={() => setForm(formOf(k))}
+                          onClick={async () => {
+                            if (await confirmDiscard(dirty)) openForm(formOf(k))
+                          }}
                         >
                           수정
                         </button>
