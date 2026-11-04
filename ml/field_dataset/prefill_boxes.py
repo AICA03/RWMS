@@ -15,11 +15,11 @@
   (val 실측 0.025~0.239 사례 3장) 풀을 먼저 자르면 선택이 깨진다.
 - 화면에 담는 박스는 show-conf 이상 + 선택된 박스(conf 무관 항상 포함). 사람이 지우는 게
   그리는 것보다 빠르고, 확인된 박스 전부가 재학습 라벨이 된다.
-- 크롭 폭 α는 학습셋 실측(merged_labels + train_manifest 중앙값, 실행 시점 재측정).
-  세로 오프셋 β는 **BETA_PHONE 고정** — margin_rule() 의 β는 2차 학습분(DSLR 88%)에서
-  나온 -0.368 인데, 5차에서 라벨러가 자르기를 고친 927행 전원이 β를 0 근처로 되돌렸다
-  (전체 중앙값 -0.022 · 아이폰 -0.014 · 갤럭시 -0.081 · 폐기장 -0.069, 10-28 실측.
-  2차 순수 사람 값 아이폰 -0.083/+0.046 과도 일치). α는 아무도 안 고쳐 실측 유지.
+- 크롭 폭 = **박스 폭 + 편측 50px(원본 기준) 더하기** — 11/4 팀장 결정(종전 곱하기 α=1.047 폐지).
+  곱하기는 긴 비드에서 여백이 비례해 커지는 문제(7차 실측 p90 편측 72px, 도구 자동제안은 229px).
+  50px 근거: 현행 중앙값(48px)과 동일 수준이면서 BB 가장자리 오차 실측 p90(45px)을 덮는다.
+  세로 오프셋 β는 **BETA_PHONE 고정** — 5차에서 라벨러가 자르기를 고친 927행 전원이 β를 0 근처로
+  되돌렸다(전체 중앙값 -0.022, 10-28 실측).
 - 예측은 패키지의 large/ 이미지(EXIF 회전이 구워진 프레임)에 돌린다 — 라벨러가 보는
   화면과 좌표계가 같아 휴대폰 회전 문제가 없다. 좌표는 0~1 비율 [x,y,w,h].
 - 사람이 손대지 않은 행은 CSV 내보내기에서 labeler 가 모델 이름으로 남는다
@@ -39,31 +39,14 @@ DEFAULT_WEIGHTS = os.path.join(ROOT, "bbox_weights", "s480_seed7_last.pt")
 # 자르기 세로 오프셋(박스 높이 배수). 측정 근거는 모듈 docstring — 바꾸려면 같은 방식으로
 # (사람이 프리필과 다르게 고친 자르기만, 수용행 제외) 다시 재서 갱신한다.
 BETA_PHONE = -0.02
+MARGIN_PX = 50   # 자르기 편측 여백(회전 반영 원본 px) — 11/4 팀장 결정, 근거는 docstring
 
 
-def margin_rule():
-    """학습셋에서 라벨러 자르기↔비드 박스 관계의 중앙값 (stage2_consistency.py 와 동일)."""
-    import numpy as np
-    info = {}
-    for r in csv.DictReader(open(os.path.join(ROOT, "merged_labels.csv"), encoding="utf-8-sig")):
-        if r["boxes"] and r["boxes"] != "[]" and r["crop"]:
-            info[(r["package"], int(r["id"]))] = (json.loads(r["boxes"])[0], json.loads(r["crop"]))
-    alphas, betas = [], []
-    for r in csv.DictReader(open(os.path.join(HERE, "train_manifest.csv"), encoding="utf-8-sig")):
-        k = (r["package"], int(r["id"]))
-        if k not in info:
-            continue
-        (bx, by, bw, bh), (cx, cy, cw, ch) = info[k]
-        alphas.append(cw / bw)
-        betas.append(((cy + ch / 2) - (by + bh / 2)) / bh)
-    return float(np.median(alphas)), float(np.median(betas))
-
-
-def derive_crop_n(box_xyxyn, W, H, alpha, beta):
+def derive_crop_n(box_xyxyn, W, H, beta=BETA_PHONE):
     """예측 박스(정규화 xyxy) → 라벨러식 4:3 크롭, 도구 형식 [x,y,w,h] 0~1."""
     bx, by = box_xyxyn[0], box_xyxyn[1]
     bw, bh = box_xyxyn[2] - box_xyxyn[0], box_xyxyn[3] - box_xyxyn[1]
-    cw = min(alpha * bw, 1.0)
+    cw = min(bw + 2 * MARGIN_PX / W, 1.0)
     ch = min((cw * W) * 3 / 4 / H, 1.0)
     ccx = bx + bw / 2
     ccy = by + bh / 2 + beta * bh
@@ -85,10 +68,8 @@ def main():
     with open(os.path.join(pkg, "items.js"), encoding="utf-8") as f:
         items = json.loads(re.search(r"const ITEMS = (\[.*?\]);", f.read(), re.S).group(1))
 
-    alpha, _beta_dslr = margin_rule()
-    beta = BETA_PHONE
-    print("크롭 파생 규칙: 폭 x%.3f(학습셋 중앙값) · 세로 오프셋 %+.3fbh(BETA_PHONE 고정, "
-          "DSLR 유래 %+.3f 대체)" % (alpha, beta, _beta_dslr))
+    print("크롭 파생 규칙: 폭 = 박스 폭 + 편측 %dpx(원본 기준, 더하기 — 11/4 결정) · "
+          "세로 오프셋 %+.3fbh(BETA_PHONE 고정)" % (MARGIN_PX, BETA_PHONE))
 
     from ultralytics import YOLO
     model = YOLO(args.weights)
@@ -109,7 +90,7 @@ def main():
         shown = [b for i, (b, c) in enumerate(pool) if c >= args.show_conf or i == k]
         boxes = [[round(b[0], 4), round(b[1], 4), round(b[2] - b[0], 4), round(b[3] - b[1], 4)]
                  for b in shown]
-        crop = derive_crop_n(pool[k][0], it["w"], it["h"], alpha, beta)
+        crop = derive_crop_n(pool[k][0], it["w"], it["h"])
         dist[len(boxes)] = dist.get(len(boxes), 0) + 1
         n_box += len(boxes)
         rows.append([it["id"], it["file"], "", "", "", json.dumps(boxes), json.dumps(crop), labeler])

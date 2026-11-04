@@ -401,11 +401,12 @@ function handleAt(r, p) {
   return null;
 }
 const CROP_AR = 4 / 3;   // 자르기 박스 비율 고정: 가로 4 : 세로 3 (픽셀 기준)
-const CROP_MARGIN = 1.15; // 자동 자르기: 박스 긴 변보다 15% 크게
+const CROP_MARGIN_PX = 50; // 자동 자르기 편측 여백(회전 반영 원본 px 기준) — 11/4 팀장 결정(곱하기 1.15 → 더하기)
 // 박스를 중심 공유로 감싸는 4:3 자르기 제안 (입력·출력 모두 0~1 비율)
 function autoCropN(b) {
   const bp = pxRect(b);
-  let w = Math.max(bp.w, bp.h * CROP_AR) * CROP_MARGIN;
+  const m = 2 * CROP_MARGIN_PX / ed.it.w * cv.width;   // 원본 px → 캔버스 px 환산 (양측 합)
+  let w = Math.max(bp.w, bp.h * CROP_AR) + m;
   w = Math.min(w, cv.width, cv.height * CROP_AR);
   const h = w / CROP_AR;
   let x = bp.x + bp.w / 2 - w / 2, y = bp.y + bp.h / 2 - h / 2;
