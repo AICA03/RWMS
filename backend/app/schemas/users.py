@@ -36,11 +36,12 @@ class UserOut(BaseModel):
 
 class UserNameOut(BaseModel):
     """이름 목록 (10-21). 작업자도 읽는다 — 조치·호출·현장 지식의 사람 ID 를 이름으로 보이기 위해.
-    담당 공정·역할은 싣지 않는다."""
+    담당 공정은 싣지 않는다. 역할은 현장 지식 작성자를 본인+관리자로 거르려고 싣는다 (11-04)."""
 
     user_id: int
     login_id: str
     name: str
+    role: str
 
 
 class UserUpdate(BaseModel):
