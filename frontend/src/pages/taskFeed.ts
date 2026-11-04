@@ -94,15 +94,40 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
         Promise.all(fetchIds.map((id) => getInspection(id).catch(() => null)))
           .then((list) => {
             const found = list.filter((x): x is InspectionOut => !!x)
+            // 같은 판정이 두 번 들어가면 배지가 한 번 더 올라 알림음이 다시 울린다
+            // (StrictMode 의 updater 2회 실행·폴링과 도착 이벤트가 겹칠 때) — 이미 있는 건 뺀다
             if (found.length)
-              setBase((b2) =>
-                b2 ? { ...b2, inspections: [...found, ...b2.inspections] } : b2,
-              )
+              setBase((b2) => {
+                if (!b2) return b2
+                const have = new Set(b2.inspections.map((x) => x.inspection_id))
+                const add = found.filter((x) => !have.has(x.inspection_id))
+                return add.length
+                  ? { ...b2, inspections: [...add, ...b2.inspections] }
+                  : b2
+              })
           })
           .catch(() => {})
       return b
     })
   }, [])
+  // 시연 「도착」 버튼이 만든 판정은 즉시 넣고 TASK 도 바로 다시 읽는다 (DemoControls)
+  const hasBase = !!base
+  useEffect(() => {
+    if (!hasBase) return
+    const onNew = (e: Event) => {
+      const insp = (e as CustomEvent<InspectionOut>).detail
+      setBase((b) =>
+        b && !b.inspections.some((x) => x.inspection_id === insp.inspection_id)
+          ? { ...b, inspections: [insp, ...b.inspections] }
+          : b,
+      )
+      listTasks()
+        .then(setTasks)
+        .catch(() => {})
+    }
+    window.addEventListener('wd:inspection', onNew)
+    return () => window.removeEventListener('wd:inspection', onNew)
+  }, [hasBase])
   useEffect(() => {
     if (!base) return
     const c = new AbortController()
@@ -145,13 +170,34 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
     ? calls.filter((c) => !c.seen_at && !c.completed_at).length
     : records.filter((r) => r.model !== 'ok' && !r.memo).length
   // 새 결과 도착(작업자)·관리자 호출(관리자)로 배지가 늘면 알림음. 첫 로드와 설정 「알림 소리」 끔은 제외
-  const lastBadge = useRef<number | null>(null)
+  // 숫자가 아니라 처음 보는 id 로 판단 — 폴링 중 배지가 잠깐 줄었다 다시 늘어도 또 울리지 않게
+  const pendingIds = manager
+    ? calls.filter((c) => !c.seen_at && !c.completed_at).map((c) => c.call_id)
+    : records.filter((r) => r.model !== 'ok' && !r.memo).map((r) => r.id)
+  const okIds = manager
+    ? []
+    : records.filter((r) => r.model === 'ok').map((r) => r.id)
+  const seenPending = useRef<Set<number> | null>(null)
+  const seenOk = useRef<Set<number> | null>(null)
+  const pendingKey = pendingIds.join(',')
+  const okKey = okIds.join(',')
   useEffect(() => {
     if (!base) return
-    if (lastBadge.current !== null && badge > lastBadge.current)
-      playAlert('alert')
-    lastBadge.current = badge
-  }, [badge, base])
+    const fresh = (seen: { current: Set<number> | null }, ids: number[]) => {
+      const first = seen.current === null
+      const set = seen.current ?? new Set<number>()
+      const added = ids.filter((id) => !set.has(id))
+      for (const id of added) set.add(id)
+      seen.current = set
+      return !first && added.length > 0
+    }
+    const newPending = fresh(seenPending, pendingIds)
+    // 정상 결과는 배지를 안 올리므로 따로 본다 — 새로 오면 정상음(띵). 작업자만
+    const newOk = fresh(seenOk, okIds)
+    if (newPending) playAlert('alert')
+    else if (newOk) playAlert('ok')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingKey, okKey, base])
   const acknowledge = useCallback(async (task: TaskOut) => {
     const next = await acknowledgeTask(task.task_id)
     setTasks((ts) => ts.map((t) => (t.task_id === next.task_id ? next : t)))
