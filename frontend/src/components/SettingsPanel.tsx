@@ -256,7 +256,7 @@ export function SettingsPanel({
             </dl>
           </section>
 
-          <Row title="테마" hint="다크가 기본입니다">
+          <Row title="테마" hint="라이트가 기본입니다">
             <Choice<Theme>
               name="theme"
               value={settings.theme}
