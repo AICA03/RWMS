@@ -6,7 +6,7 @@ export type Theme = 'dark' | 'light'
 export type Language = 'ko' | 'en' | 'id' | 'th' | 'km' | 'si'
 export type FontSize = 'small' | 'normal' | 'large'
 export type Settings = {
-  /** 화면 테마. 다크가 기본 */
+  /** 화면 테마. 라이트가 기본 (11-04 변경, 다크는 선택) */
   theme: Theme
   /** 화면 언어. 문구 전환은 i18n/domI18n.ts 가 한다 */
   language: Language
@@ -18,7 +18,7 @@ export type Settings = {
   fontSize: FontSize
 }
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'dark',
+  theme: 'light',
   language: 'ko',
   sound: true,
   handoffPopup: true,
@@ -50,6 +50,9 @@ export function languageName(k: Language) {
     : LANGUAGE_LABEL[k]
 }
 const KEY = 'fp-settings'
+// 저장 형식 버전. 1(버전 없음)은 기본이 다크이던 때라 테마가 선택 없이도 'dark' 로 적혀 있다 →
+// 한 번만 라이트로 옮긴다(11-04 기본 테마 변경). 2부터는 적힌 테마를 사용자 선택으로 본다.
+const SETTINGS_VERSION = 2
 // 글자 크기는 사번마다 따로 기억한다 (fp-font.<사번>). 로그인 전엔 fp-font
 let fontUser = ''
 const fontKey = () => (fontUser ? `fp-font.${fontUser}` : 'fp-font')
@@ -66,9 +69,9 @@ function read(): Settings {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return { ...DEFAULT_SETTINGS, fontSize: readFont() }
-    const v = JSON.parse(raw) as Partial<Settings>
+    const v = JSON.parse(raw) as Partial<Settings> & { v?: number }
     return {
-      theme: v.theme === 'light' ? 'light' : 'dark',
+      theme: v.v === SETTINGS_VERSION && v.theme === 'dark' ? 'dark' : 'light',
       language: LANGUAGES.includes(v.language as Language)
         ? (v.language as Language)
         : 'ko',
@@ -96,7 +99,10 @@ export function useSettings(): Settings {
 export function updateSettings(patch: Partial<Settings>) {
   current = { ...current, ...patch }
   try {
-    localStorage.setItem(KEY, JSON.stringify(current))
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ ...current, v: SETTINGS_VERSION }),
+    )
     if (patch.fontSize) localStorage.setItem(fontKey(), patch.fontSize)
   } catch {
     /* 비공개 창 등 저장이 막혀도 이번 세션 동안은 적용된다 */

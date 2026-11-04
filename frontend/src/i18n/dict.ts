@@ -38,7 +38,7 @@ export const R: Record<string, string> = {
 "알림 소리":"Alert sound|Suara notifikasi|เสียงแจ้งเตือน|សំឡេងជូនដំណឹង|දැනුම්දීම් හඬ",
 "새 결과 도착 미리보기":"Preview new result sound|Coba suara hasil baru|ฟังเสียงผลใหม่|ស្តាប់សំឡេងលទ្ធផលថ្មី|නව ප්‍රතිඵල හඬ පෙරසවන",
 "내 화면에만 적용돼요":"Applies to your screen only|Hanya untuk layar Anda|ใช้กับหน้าจอของคุณเท่านั้น|អនុវត្តតែលើអេក្រង់អ្នក|ඔබේ තිරයට පමණි",
-"다크가 기본입니다":"Dark is the default|Gelap adalah bawaan|ค่าเริ่มต้นคือโหมดมืด|ងងឹតជាលំនាំដើម|අඳුරු පෙරනිමියයි",
+"라이트가 기본입니다":"Light is the default|Terang adalah bawaan|ค่าเริ่มต้นคือโหมดสว่าง|ភ្លឺជាលំនាំដើម|ආලෝක පෙරනිමියයි",
 "모니터가 멀면 크게":"Use Large if the monitor is far|Pilih Besar jika monitor jauh|ถ้าจอไกลให้เลือกใหญ่|បើម៉ូនីទ័រឆ្ងាយ ជ្រើសធំ|මොනිටරය දුර නම් විශාල",
 "주기적으로 바꿔 주세요":"Please change it regularly|Ganti secara berkala|โปรดเปลี่ยนเป็นระยะ|សូមប្តូរជាប្រចាំ|නිතිපතා වෙනස් කරන්න",
 "비밀번호":"Password|Kata sandi|รหัสผ่าน|ពាក្យសម្ងាត់|මුරපදය",
