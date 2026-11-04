@@ -622,7 +622,7 @@ export const R: Record<string, string> = {
 "결과 보기 →":"View result →|Lihat hasil →|ดูผล →|មើលលទ្ធផល →|ප්‍රතිඵලය බලන්න →",
 "관리자가 허용한 언어 중에서 고를 수 있어요":"You can choose from the languages your admin allowed|Pilih dari bahasa yang diizinkan admin|เลือกได้จากภาษาที่ผู้ดูแลอนุญาต|អាចជ្រើសពីភាសាដែលអ្នកគ្រប់គ្រងអនុញ្ញាត|පරිපාලක අවසර දුන් භාෂා අතරින් තෝරාගත හැක",
 "분석 결과를 불러오지 못했습니다.":"Could not load the analysis result.|Gagal memuat hasil analisis.|โหลดผลการวิเคราะห์ไม่สำเร็จ|មិនអាចផ្ទុកលទ្ធផលវិភាគបានទេ។|විශ්ලේෂණ ප්‍රතිඵලය පූරණය කළ නොහැකි විය.",
-"10글자 이상 작성해 주세요.":"Please write at least 10 characters.|Tulis minimal 10 karakter.|กรุณาเขียนอย่างน้อย 10 ตัวอักษร|សូមសរសេរយ៉ាងហោចណាស់ 10 តួអក្សរ។|අවම වශයෙන් අක්ෂර 10ක් ලියන්න.",
+"조치 메모를 입력해 주세요.":"Please enter an action memo.|Masukkan catatan tindakan.|กรุณากรอกบันทึกการดำเนินการ|សូមបញ្ចូលកំណត់ចំណាំសកម្មភាព។|කරුණාකර ක්‍රියාමාර්ග සටහන ඇතුළත් කරන්න.",
 "판정 변경 사유를 입력해 주세요.":"Please enter the reason for the change.|Masukkan alasan perubahan keputusan.|กรุณากรอกเหตุผลที่เปลี่ยนผลการตัดสิน|សូមបញ្ចូលមូលហេតុនៃការប្តូរការវិនិច្ឆ័យ។|තීරණය වෙනස් කිරීමට හේතුව ඇතුළත් කරන්න.",
 "호출 상태를 저장했습니다.":"Call status saved.|Status panggilan disimpan.|บันทึกสถานะการเรียกแล้ว|បានរក្សាទុកស្ថានភាពការហៅ។|ඇමතුම් තත්ත්වය සුරැකිණි.",
 "서버 연결을 확인한 뒤 새로고침해 주세요.":"Check the server connection, then refresh.|Periksa koneksi server, lalu muat ulang.|กรุณาตรวจสอบการเชื่อมต่อเซิร์ฟเวอร์แล้วรีเฟรช|សូមពិនិត្យការភ្ជាប់ម៉ាស៊ីនមេ រួចផ្ទុកឡើងវិញ។|සේවාදායක සම්බන්ධතාව පරීක්ෂා කර නැවුම් කරන්න.",

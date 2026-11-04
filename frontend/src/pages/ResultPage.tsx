@@ -263,8 +263,8 @@ export default function ResultPage() {
       setNotice('판정 결과를 먼저 선택하세요', 'warning')
       return
     }
-    if (Array.from(memo.trim()).length < 10) {
-      setFormMsg('10글자 이상 작성해 주세요.')
+    if (!memo.trim()) {
+      setFormMsg('조치 메모를 입력해 주세요.')
       return
     }
     const changed =
