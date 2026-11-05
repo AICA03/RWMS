@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
 export type Language = 'ko' | 'en' | 'id' | 'th' | 'km' | 'si'
-export type FontSize = 'small' | 'normal' | 'large'
+export type FontSize = 'normal' | 'large'
 export type Settings = {
   /** 화면 테마. 라이트가 기본 (11-04 변경, 다크는 선택) */
   theme: Theme
@@ -59,7 +59,7 @@ const fontKey = () => (fontUser ? `fp-font.${fontUser}` : 'fp-font')
 function readFont(): FontSize {
   try {
     const v = localStorage.getItem(fontKey())
-    return v === 'small' || v === 'large' ? v : 'normal'
+    return v === 'large' ? 'large' : 'normal'
   } catch {
     return 'normal'
   }
@@ -115,17 +115,20 @@ export function updateSettings(patch: Partial<Settings>) {
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
 }
-// 작게 87.5% · 보통 · 크게 112.5%. px 로 박힌 글자도 같이 커지도록 <html> 전체를 zoom 한다.
-// zoom 이 걸리면 100vh·100vw 도 같이 커지므로 CSS 에서는 calc(100vh / var(--pz, 1)) 로 나눠 쓴다
+// 보통 100% · 크게 115% (11-05: 종전 작게 87.5/보통/크게 112.5 세 단계에서 두 단계로).
+// px 로 박힌 글자도 같이 커지도록 <html> 전체를 zoom 한다.
+// zoom 이 걸리면 100vh·100vw 도 같이 커지므로 CSS 에서는 calc(100vh / var(--pz, 1)) 로 나눠 쓴다.
+// 화면 폭(.workspace 1440px)·로고는 v82.css 에서 /var(--pz) 로 나눠 글자 크기와 무관하게 고정한다.
 const FONT_ZOOM: Record<FontSize, string> = {
-  small: '0.875',
   normal: '',
-  large: '1.125',
+  large: '1.15',
 }
 export function applyFontSize(size: FontSize) {
   const root = document.documentElement
   root.style.zoom = FONT_ZOOM[size]
   root.style.setProperty('--pz', FONT_ZOOM[size] || '1')
+  // zoom 은 미디어쿼리에 안 잡히므로 상단 바 줄바꿈 등은 이 속성으로 건다
+  root.dataset.font = size
 }
 /** 로그인·로그아웃 때 session.ts 가 부른다 — 그 사번의 글자 크기로 바꾼다 */
 export function setFontUser(loginId: string | null) {
