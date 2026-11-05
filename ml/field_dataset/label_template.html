@@ -60,6 +60,7 @@ button{cursor:pointer}
     <option value="bead">비드만 (정상+결함)</option>
     <option value="tagpair">라벨+다음 장</option>
   </select></label>
+  <label>라벨 <select id="labf"></select></label>
   <span id="count"></span>
   <button id="save">CSV 내려받기</button>
   <button id="load">CSV 불러오기</button>
@@ -199,15 +200,17 @@ let state = {who: '', from: 1, to: ITEMS.length, view: 'all', labels: {}};
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (state.todo) { state.view = 'todo'; delete state.todo; }   // v3.1 저장본 이행
 if (!state.view) state.view = 'all';
+if (!('labf' in state)) state.labf = '';   // v3.3 라벨별 필터
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(4, '0');
-$('who').value = state.who; $('from').value = state.from; $('to').value = state.to; $('view').value = state.view;
-for (const id of ['who', 'from', 'to', 'view']) {
+$('labf').innerHTML = '<option value="">라벨 전체</option>' + LABELS.map(s => `<option value="${s}">${s}</option>`).join('');
+$('who').value = state.who; $('from').value = state.from; $('to').value = state.to; $('view').value = state.view; $('labf').value = state.labf;
+for (const id of ['who', 'from', 'to', 'view', 'labf']) {
   $(id).addEventListener('input', () => {
     state.who = $('who').value.trim(); state.from = +$('from').value || 1;
-    state.to = +$('to').value || ITEMS.length; state.view = $('view').value;
+    state.to = +$('to').value || ITEMS.length; state.view = $('view').value; state.labf = $('labf').value;
     persist(); render();
   });
 }
@@ -269,19 +272,25 @@ function progress() {
   $('fill').style.width = (m.length ? 100 * done / m.length : 0) + '%';
 }
 // 보기 필터 (11/3 팀원 요청): 전체 · 라벨 안 한 것만 · 비드만(정상+결함, 라벨/비드 아님/삭제 요망 제외) · 라벨+다음 장
+// + 라벨별 필터 (11/5 팀장 요청, v3.3): 선택한 라벨이 주·보조 어디에든 있는 사진만 — 보기 필터와 AND
 const NON_BEAD = ['라벨', '비드가 아닌 것', '삭제 요망'];
 function viewItems() {
   const m = mine(), lab = id => (state.labels[id] || {}).label || '';
-  if (state.view === 'todo') return m.filter(it => !lab(it.id));
-  if (state.view === 'bead') return m.filter(it => lab(it.id) && !NON_BEAD.includes(lab(it.id)));
-  if (state.view === 'tagpair') {   // '라벨' 사진과 바로 다음 사진을 쌍으로 (경계 검수용)
-    const out = new Map();
+  let out = m;
+  if (state.view === 'todo') out = m.filter(it => !lab(it.id));
+  else if (state.view === 'bead') out = m.filter(it => lab(it.id) && !NON_BEAD.includes(lab(it.id)));
+  else if (state.view === 'tagpair') {   // '라벨' 사진과 바로 다음 사진을 쌍으로 (경계 검수용)
+    const pairs = new Map();
     m.forEach((it, i) => {
-      if (lab(it.id) === '라벨') { out.set(it.id, it); if (m[i + 1]) out.set(m[i + 1].id, m[i + 1]); }
+      if (lab(it.id) === '라벨') { pairs.set(it.id, it); if (m[i + 1]) pairs.set(m[i + 1].id, m[i + 1]); }
     });
-    return [...out.values()];
+    out = [...pairs.values()];
   }
-  return m;
+  if (state.labf) out = out.filter(it => {
+    const e = state.labels[it.id] || {};
+    return e.label === state.labf || e.label2 === state.labf || e.label3 === state.labf;
+  });
+  return out;
 }
 function render() {
   const grid = $('grid'); grid.innerHTML = '';
