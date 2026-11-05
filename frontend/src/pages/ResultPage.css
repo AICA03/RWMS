@@ -530,9 +530,15 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 18px 0;
+  padding: 18px 0 12px; /* 11-05: 아래 간격 축소 */
 }
-.rs-card-body > .head {
+.rs-card-headrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rs-card-headrow > .head {
   font-size: 18px;
   font-weight: 600;
 }
@@ -586,7 +592,7 @@
 }
 .rs-cut-note {
   text-align: right;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--muted);
 }
 .rs-probs {
@@ -686,7 +692,7 @@
 /* 작업자 최종 판정 정보 */
 /* 11-05: 오른쪽 열(.rs-card) 안, 안내문 아래에 놓인다 */
 .rs-final {
-  margin: 28px 0 0;
+  margin: 16px 0 0;
   padding: 0;
 }
 .rs-final h2,
