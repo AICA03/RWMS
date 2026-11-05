@@ -1272,7 +1272,11 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 0 -40px;
+  /* 11-05: 안 보일 때도 41px 자리를 차지해 제목이 다른 화면(판정 이력)보다 아래로 밀리던 문제 —
+     높이를 고정하고 그만큼 음수 마진으로 당겨 흐름에서 자리를 없앤다 (띠는 스크롤 때 덮어서 보임) */
+  height: 41px;
+  box-sizing: border-box;
+  margin: 0 -40px -41px;
   padding: 8px 40px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
@@ -1334,13 +1338,13 @@
 /* workspace 좌우 여백(v82.css: 1150px 이하 24px, 850px 이하 20px)에 맞춤 — 안 맞으면 창 밖으로 삐져나감 */
 @media (max-width: 1150px) {
   .rs-sticky {
-    margin: 0 -24px;
+    margin: 0 -24px -41px;
     padding: 8px 24px;
   }
 }
 @media (max-width: 850px) {
   .rs-sticky {
-    margin: 0 -20px;
+    margin: 0 -20px -41px;
     padding: 8px 20px;
   }
 }
