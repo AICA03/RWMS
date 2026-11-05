@@ -5,7 +5,7 @@ import {
   languageOfUser,
   rememberWorkerLanguage,
 } from '../pages/workerLanguages'
-import { setFontUser } from '../settings/settings'
+import { setFontUser, updateSettings } from '../settings/settings'
 
 export type SessionUser = {
   user_id: number
@@ -113,5 +113,7 @@ export async function login(loginId: string, password: string) {
 export async function logout() {
   await apiRequest<void>('/api/auth/logout', { method: 'POST' })
   generation++
+  // 공용 단말기라 다음 사람은 라이트로 시작한다. 다크는 각자 로그인 후 다시 고른다
+  updateSettings({ theme: 'light' })
   publish({ phase: 'ready', user: null, message: '' })
 }
