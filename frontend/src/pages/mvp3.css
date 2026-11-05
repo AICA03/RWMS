@@ -1,3 +1,4 @@
+/* 11-05: 현장 지식·보고서 글자가 작다는 피드백 — 11~14px 를 한 단계씩 키움 (11·12→13, 13→14, 14→15) */
 /* 3차 화면(현장 지식·보고서) 공통 스타일. reference-v43.html 의 mvp3-* 중 공통 부분만 옮겼다.
    색은 index.css 토큰만 쓴다 — 원본의 #374657(버튼)은 --border, #263343·#505b69(입력)은 --surface·--border 로 대신한다. */
 .kh-state,
@@ -45,12 +46,12 @@
 }
 .mvp3-muted {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .mvp3-empty {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
 }
 .v82-app .mvp3-btn {
@@ -60,7 +61,7 @@
   color: var(--ink);
   padding: 10px 15px;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -85,7 +86,7 @@
   border-radius: 8px;
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   padding: 9px 11px;
   box-sizing: border-box;
 }
@@ -110,7 +111,7 @@
   flex-direction: column;
   gap: 7px;
   color: var(--secondary);
-  font-size: 13px;
+  font-size: 15px; /* 11-05: 다른 화면 라벨(label.f 15px)과 맞춤 */
 }
 .mvp3-view input[type='checkbox'],
 .mvp3-view input[type='radio'] {

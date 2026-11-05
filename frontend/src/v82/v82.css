@@ -973,8 +973,10 @@
 .v82-app .recent-section > div:first-child > span:first-child {
   font-size: 22px !important;
 }
-.v82-app .topnav > div {
-  font-size: 16px !important;
+.v82-app .topnav > div,
+.v82-app .topnav .navitem {
+  /* 11-05: 상단 메뉴 글자 16 → 18px (사용자 요청). 메뉴는 <a class=navitem> */
+  font-size: 18px !important;
 }
 .v82-app .page-heading #hId,
 .v82-app .page-heading #hSub {
@@ -3843,7 +3845,9 @@ html[data-font='large'] .v82-app .topbar > div:last-child {
   opacity: 0.5;
 }
 .v82-app #ovWorkers .wm-day.is-selected {
-  background: var(--surface-3);
+  /* 11-05: 다른 칸과 구분이 안 된다는 피드백 — 강조색 테두리 + 옅은 강조 바탕 */
+  background: color-mix(in srgb, var(--focus) 10%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--focus);
 }
 .v82-app #ovWorkers button.wm-date {
   padding: 2px;
@@ -3860,8 +3864,10 @@ html[data-font='large'] .v82-app .topbar > div:last-child {
   font-weight: 700;
 }
 .v82-app #ovWorkers .wm-day.is-selected button.wm-date {
-  outline: 1px solid var(--accent-text);
-  outline-offset: 2px;
+  background: var(--focus);
+  color: var(--on-primary);
+  border-radius: 50%;
+  font-weight: 700;
 }
 .v82-app #ovWorkers button.wm-event {
   display: block;
