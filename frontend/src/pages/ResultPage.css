@@ -1472,7 +1472,9 @@
   margin-left: 4px;
   padding: 1px 6px;
   border: 1px solid var(--border);
-  background: #222d3b;
+  background: var(
+    --surface-2
+  ); /* 11-05: 다크 고정색 → 토큰 (라이트에서 글자 안 보이던 문제) */
   color: var(--secondary);
   font-size: 15px;
 }
@@ -1546,7 +1548,7 @@
   font-size: 13px;
   font-weight: 700;
   background: var(--rag-border, #a0a0a0);
-  color: #222d3b;
+  color: var(--bg);
 }
 .rs-dt-rsub {
   padding: 10px 14px 0;
@@ -1796,7 +1798,7 @@
   min-height: 220px;
 }
 .rs-dt-case {
-  background: #222d3b;
+  background: var(--surface-2);
   border: 1px solid var(--divider, var(--border));
   display: flex;
   gap: 12px;
@@ -1832,9 +1834,9 @@
   color: var(--rag-muted, #bcbcbb);
 }
 .rs-dt-case .res {
-  background: #1d3026;
-  border: 1px solid #355947;
-  color: #82e3b0;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok-text);
   font-weight: 600;
   padding: 2px 8px;
 }
@@ -1845,8 +1847,8 @@
 }
 .rs-dt-case .chip {
   font-size: 15px;
-  color: var(--ink-2, #dfdfdf);
-  background: #222d3b;
+  color: var(--ink);
+  background: var(--surface);
   border: 1px solid var(--border);
   padding: 5px 10px;
   white-space: nowrap;
