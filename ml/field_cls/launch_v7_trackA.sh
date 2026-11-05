@@ -8,6 +8,14 @@ cd /data/field_cls
 export PYTHONIOENCODING=utf-8
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
 
+# ⓪ dataset_v7 업로드 완료 대기 — SHA 전수 검증이 통과할 때까지(업로드와 병행 가동용, 5분 간격)
+until [ -f dataset_v7/SHA256SUMS.txt ] \
+      && (cd dataset_v7 && tr -d "\r" < SHA256SUMS.txt | sha256sum -c --quiet > /dev/null 2>&1); do
+  echo "[$(date +%F' '%H:%M:%S)] dataset_v7 업로드 대기"
+  sleep 300
+done
+echo "dataset_v7 SHA 전수 확인 $(date)"
+
 # ① 빌드 (멱등) — field_labels 5클래스 매핑이라 폴더는 정확히 5개 생긴다
 if [ ! -d ds_v7/train ]; then
   python3 build_cls_dataset.py --src /data/field_cls/dataset_v7 --out /data/field_cls/ds_v7 \
