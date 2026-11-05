@@ -41,6 +41,8 @@ import {
 } from './workerLanguages'
 import './WorkersPage.css'
 
+const PAGE = 10
+
 const SHIFT_KEY = 'fp-workers-shifts'
 type Shift = {
   id: string
@@ -164,6 +166,18 @@ export default function WorkersPage() {
 
   // ── 선택·날짜·시계 ──
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  // 계정 표 페이지 넘김(11-05): 계정이 200건 넘게 쌓여 끝없이 길어지는 문제. 이력 화면과 같은 10건/쪽
+  const [page, setPage] = useState(1)
+  const pageCount = Math.max(1, Math.ceil(users.length / PAGE))
+  const current = Math.min(page, pageCount)
+  const shownUsers = users.slice((current - 1) * PAGE, current * PAGE)
+  const pages: (number | '…')[] = []
+  for (let n = 1, last = 0; n <= pageCount; n++) {
+    if (n !== 1 && n !== pageCount && Math.abs(n - current) > 1) continue
+    if (last && n - last > 1) pages.push('…')
+    pages.push(n)
+    last = n
+  }
   const selected =
     users.find((u) => u.user_id === selectedId) ??
     workers[0] ??
@@ -702,7 +716,7 @@ export default function WorkersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((u) => {
+                  {shownUsers.map((u) => {
                     const on = u.user_id === selected.user_id
                     return (
                       <tr key={u.user_id} className={on ? 'wm-selected' : ''}>
@@ -755,6 +769,47 @@ export default function WorkersPage() {
                 </tbody>
               </table>
             </div>
+            {pageCount > 1 && (
+              <nav className="wm-pager" aria-label="계정 목록 페이지">
+                <span>
+                  {users.length}개 · {(current - 1) * PAGE + 1}–
+                  {Math.min(current * PAGE, users.length)}
+                </span>
+                <button
+                  type="button"
+                  disabled={current === 1}
+                  aria-label="이전 페이지"
+                  onClick={() => setPage(current - 1)}
+                >
+                  이전
+                </button>
+                {pages.map((p, i) =>
+                  p === '…' ? (
+                    <span key={'e' + i} className="ellipsis">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-label={`${p}페이지`}
+                      aria-current={p === current ? 'page' : undefined}
+                      onClick={() => setPage(p)}
+                    >
+                      {p}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  disabled={current === pageCount}
+                  aria-label="다음 페이지"
+                  onClick={() => setPage(current + 1)}
+                >
+                  다음
+                </button>
+              </nav>
+            )}
           </section>
 
           <div className="wm-workspace">
