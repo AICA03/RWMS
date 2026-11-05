@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--rect", type=int, nargs=2, metavar=("W", "H"),
                     help="직사각 평가 (예: --rect 1067 800) — predict 대신 수동 전처리 경로")
+    ap.add_argument("--exclude", nargs="*", default=[],
+                    help="평가에서 제외할 라벨(한글) — 예: --exclude '작업 누락' 편용접")
     ap.add_argument("--out", required=True, help="metrics.json 경로")
     ap.add_argument("--preds", default="", help="예측 CSV 경로 (선택)")
     args = ap.parse_args()
@@ -56,6 +58,9 @@ def main():
     from ultralytics import YOLO
 
     rows = load_rows(args.src, args.split)
+    excl = {e.strip() for e in args.exclude}
+    n_excluded = sum(1 for r in rows if r["label"].strip() in excl)
+    rows = [r for r in rows if r["label"].strip() not in excl]
     unmapped = [r for r in rows if r["label"].strip() not in LABEL_TO_CLASS]
     rows = [r for r in rows if r["label"].strip() in LABEL_TO_CLASS]
 
@@ -171,6 +176,8 @@ def main():
         "n_good": n_good,
         "n_defect": n_defect,
         "n_unmapped_label": len(unmapped),
+        "excluded_labels": sorted(excl),
+        "n_excluded_rows": n_excluded,
         "argmax": {
             "image_accuracy": round(correct / len(preds), 4) if preds else 0,
             "miss": bin_fn, "over": bin_fp,
