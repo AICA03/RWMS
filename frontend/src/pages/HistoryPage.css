@@ -300,7 +300,8 @@ html:not([lang='ko']) .hs th {
   color: var(--muted);
 }
 .hs td.act.wait {
-  color: var(--ng-text);
+  /* 11-05: "할 일" 이지 결함이 아니므로 결함 빨강 대신 보류 황갈 — 한 행에 빨강이 세 번 겹치지 않게 */
+  color: var(--hold-text);
   font-weight: 600;
 }
 .hs td.act.more {
