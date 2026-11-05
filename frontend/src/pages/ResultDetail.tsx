@@ -95,11 +95,8 @@ const PAST: Record<string, { sim: number; text: string; tags: string[] }[]> = {
   ],
 }
 
-const TABS = ['이미지', '오디오', '센서'] as const
-
 export function ResultDetail(p: Props) {
   const { r, bead, top3, autoOk } = p
-  const [tab, setTab] = useState<(typeof TABS)[number]>('이미지')
   // 판정 전 건은 처음부터 작성 모드, 기록이 있으면 '메모 수정'을 눌러야 열린다
   // 기록(memoAt)이 바뀌면 작성 모드가 저절로 닫히도록, 열었을 때의 기록 시각과 함께 기억한다 (effect 없이)
   const memoAt = r.memo?.at
@@ -293,60 +290,33 @@ export function ResultDetail(p: Props) {
 
         <div className="rs-dt-cols">
           <div className="rs-dt-panel">
-            <div className="rs-dt-ph">분석 이미지 및 채널 결과</div>
-            <div className="rs-dt-tabs">
-              {TABS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className={tab === t ? 'on' : ''}
-                  aria-pressed={tab === t}
-                  onClick={() => setTab(t)}
-                >
-                  {tab === t && '✓ '}
-                  {t}
-                  {t !== '이미지' && (
-                    <small className="rs-dt-badge">준비 중</small>
-                  )}
-                </button>
-              ))}
-            </div>
+            {/* 11-05: 이미지 단일 채널로 확정 — 오디오·센서 탭 삭제 */}
+            <div className="rs-dt-ph">분석 이미지</div>
             <div className="rs-dt-tabbody">
-              {tab === '이미지' ? (
-                bead.image ? (
-                  <div className="rs-dt-img">
-                    <img src={bead.image} alt={`${r.code} 용접부`} />
-                    <button
-                      type="button"
-                      className="rs-dt-zoom"
-                      onClick={p.onZoom}
-                      aria-label="이미지 확대"
+              {bead.image ? (
+                <div className="rs-dt-img">
+                  <img src={bead.image} alt={`${r.code} 용접부`} />
+                  <button
+                    type="button"
+                    className="rs-dt-zoom"
+                    onClick={p.onZoom}
+                    aria-label="이미지 확대"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="M21 21l-5-5M11 8v6M8 11h6" />
-                      </svg>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="rs-dt-img none">이미지 없음</div>
-                )
-              ) : (
-                <div className="rs-dt-img none">
-                  <b>
-                    {tab === '오디오'
-                      ? '오디오 분석'
-                      : '센서 분석 · 실시간 그래프'}
-                  </b>
-                  <span>2차 개발 예정 — 1차는 이미지 단일 채널로 판정</span>
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="M21 21l-5-5M11 8v6M8 11h6" />
+                    </svg>
+                  </button>
                 </div>
+              ) : (
+                <div className="rs-dt-img none">이미지 없음</div>
               )}
             </div>
           </div>
