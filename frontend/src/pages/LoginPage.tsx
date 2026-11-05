@@ -37,11 +37,8 @@ export default function LoginPage() {
           </div>
         </div>
         <div className="stage">
-          {/* 11-05: 사용자 시안 — 왼쪽 큰 아이콘 + 오른쪽 폼 두 칸 카드 */}
+          {/* 11-05: 사용자 시안 — 현장 사진 패널(public/login-bg.webp) 왼쪽에 로그인 카드 */}
           <div className="auth-panel">
-            <div className="auth-art" aria-hidden="true">
-              <WeldIcon size={240} />
-            </div>
             <form
               className="card"
               id="loginCard"
