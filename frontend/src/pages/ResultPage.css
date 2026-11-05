@@ -396,6 +396,16 @@
 .rs-thumb.hold::after {
   background: color-mix(in srgb, var(--hold) 35%, transparent);
 }
+/* 11-05: 라이트에서는 35% 가 사진을 덮어 버려 22% 로. 테두리 2px 가 상태를 알린다 */
+:root[data-theme='light'] .rs-thumb.ok::after {
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
+}
+:root[data-theme='light'] .rs-thumb.ng::after {
+  background: color-mix(in srgb, var(--ng) 22%, transparent);
+}
+:root[data-theme='light'] .rs-thumb.hold::after {
+  background: color-mix(in srgb, var(--hold) 22%, transparent);
+}
 .rs-thumb.ok {
   border-color: var(--ok);
 }

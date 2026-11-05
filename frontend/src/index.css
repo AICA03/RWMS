@@ -104,8 +104,8 @@
   --chart-accent: #4f63c9;
   --chart-grid: #c9d2dc;
   --chart-tick: #4b5564;
-  /* 채움은 글자색보다 채도를 낮춰 넓은 면적에서 튀지 않게 */
-  --chart-neutral: #9aa8b8;
+  /* 채움은 글자색보다 채도를 낮춰 넓은 면적에서 튀지 않게. 11-05: 연한 회색 바탕에서 묻혀 한 단계 진하게(#9aa8b8 → #8a97a8) */
+  --chart-neutral: #8a97a8;
   --chart-ok: #6fb98a;
   --chart-ng: #e8857c;
   --chart-hold: #d9a85c;
