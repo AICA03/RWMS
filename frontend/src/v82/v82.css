@@ -3957,6 +3957,19 @@ html[data-font='large'] .v82-app .topbar > div:last-child {
   background: var(--surface-2);
   color: var(--ink-2);
 }
+/* 11-06: 선택한 날짜의 스케줄 박스 — 사용자 지정 색 (다크 496280, 라이트 C7D7E6) */
+.v82-app #ovWorkers .wm-day.is-selected button.wm-event {
+  background: #496280;
+  color: #dfdfdf;
+}
+:root[data-theme='light']
+  .v82-app
+  #ovWorkers
+  .wm-day.is-selected
+  button.wm-event {
+  background: #c7d7e6;
+  color: var(--ink-2);
+}
 .v82-app #ovWorkers .wm-day-agenda {
   margin-top: 16px;
 }
