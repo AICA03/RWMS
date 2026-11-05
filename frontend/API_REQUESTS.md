@@ -157,6 +157,39 @@
 - 번역 대상에서 뺄 것: `conditions` 의 `source`(작업 ID)·`material`·`thickness`·`current`·`voltage`·`gas`·`result`(코드값)·`photos`(사진 data URL).
 - 모의 구현: `preview/mock-api.cjs` 의 `fakeKnowhowTr()` — 번역 대신 `[언어코드] 원문` 을 돌려주는 표시 확인용.
 
+## 13. 최종 버전 기준 재점검 (2026-11-05, 소민) — 노션 「11/5」 아카이빙 토글과 같은 내용
+
+시연 범위가 아니라 **최종 제품** 기준. 프론트 호출 API 전체 ↔ integration(`82056c6`) 백엔드 라우트 ↔ REQUIREMENTS_v2 FR 목록을 대조했다. OpenAI 키는 있는 것으로 본다. **RH/LH 공정별 비드 불량률 통계는 제외**(11-06 노션 데이터 정의 뒤 별도 요청).
+
+### A. 꼭 필요한 것
+
+| #   | 항목                                                             | 지금 상태                                                                                                                                                                                                     | 요청                                                                                                                                                                                                               |
+| --- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A1  | 유사 사례 Top 3 · 인수인계 초안 · 보고서 근거 (RAG, FR-09·25·08) | 상세 보기 유사 사례는 **고정 데이터**(`ResultDetail.tsx` PAST). 백엔드 PR #76(feature/rag, OPEN)에 `GET /api/inspections/{id}/similar`·`POST /api/reports/handover` 확장·근거 임베딩 구현, integration 미머지 | ① PR #76 머지 ② `.env` `LLM_PROVIDER`·`LLM_MODEL`·키 ③ `python scripts/embed_knowhow.py` 1회 ④ 키 있는 PC에서 실제 LLM 호출 1건 확인. 프론트는 머지 뒤 `/similar` 응답으로 교체                                    |
+| A2  | 판정 이력 서버 검색·페이징 (FR-14)                               | 프론트가 `/api/inspections` 전부 받아 브라우저에서 거르고 10건씩. 서버는 `status`·`defect_code`·`process_id`·`since_id`·`limit/offset`만                                                                      | `GET /api/inspections`에 `date_from`·`date_to`·`line_code`·`final_judge`(NORMAL/DEFECT/HOLD/NONE)·`action_status`(판정 대기/자동 완료/조치 완료)·`code`(작업 ID 부분 일치) 추가. `X-Total-Count` 유지, 최신순 고정 |
+| A3  | 현장 지식 사진 업로드 (FR-07)                                    | `conditions.photos`에 data URL 문자열로 JSON 저장(최대 5장) — 목록마다 사진까지 내려와 느리고 DB 커짐                                                                                                         | `POST /api/knowhow/{id}/photos`(multipart, jpg/png, 5MB·5장) → `{photo_id, url}`; `DELETE /api/knowhow/{id}/photos/{photo_id}`; `KnowhowOut.photos: [{photo_id, url}]`. 저장 위치는 백엔드 판단                    |
+| A4  | 정적 파일 캐시 헤더                                              | `main.py`가 `frontend/dist`를 `FileResponse`로 그대로 — Cache-Control 없음. 배포 뒤 옛 번들이 남아 Ctrl+F5 필요(11-05 재현)                                                                                   | `index.html` → `Cache-Control: no-cache`, `/assets/*` → `public, max-age=31536000, immutable`                                                                                                                      |
+| A5  | 음성 → 글 (STT)                                                  | `POST /api/stt/transcribe` 구현·연결 완료. 키 없으면 503 → "직접 입력" 안내                                                                                                                                   | 운영 `.env`에 `OPENAI_API_KEY`, 실제 전사 1회 확인. 용어 힌트 `융합 불량` 포함 확인                                                                                                                                |
+
+### B. 있으면 좋은 것
+
+| #   | 항목                                    | 지금 상태                                      | 요청                                                                                                          |
+| --- | --------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| B1  | 오늘의 브리핑 문장 (작업자·관리자 통계) | 프론트 템플릿, 원인 칸 "추가 확인 필요" 고정   | PR #76 ReportAgent 틀로 `GET /api/briefing?date&scope` → 상위 결함·원인 후보·권고 1~2문장. 없으면 템플릿 유지 |
+| B2  | TASK 알림 "작업 당시 담당자" (FR-24·25) | `/api/shifts`는 있으나 `TaskOut`에 담당자 없음 | `TaskOut.assignee_at_time: {user_id, name} \| null` 추가, 또는 프론트가 shifts로 계산 — 어느 쪽인지 결정      |
+| B3  | 보고서·인수인계 파일 내려받기 (FR-17)   | 브라우저 인쇄(→PDF 저장)                       | 인쇄로 충족으로 볼지, `GET /api/reports/{id}/download?format=pdf\|docx`를 줄지 결정                           |
+| B4  | 새 결과·호출 알림                       | `since_id`·`/api/calls` 폴링                   | 트래픽이 문제면 SSE(`GET /api/events`). 지금은 요청 아님                                                      |
+
+### C. 서버에 이미 있음 — 프론트 숙제 (소민)
+
+- `GET /api/stats`의 `basis=final`·`line_code`·`process_id`·`user_id`·`by_process` 구현 완료. 프론트 `getStats`는 아직 `date_from/date_to`만 보냄 → RH/LH 그래프 작업 때 서버 집계로 전환.
+- 현장 지식·공지 번역, 근무 예정, 비밀번호 변경, `/api/users/names`, 보고서 6종·초안 저장, 작업자 언어 서버 저장, 세션 만료 — 모두 연결됨.
+
+### D. 요구사항 문서와 어긋남 [확인 필요]
+
+- **오디오·센서 채널 삭제**(11-05 사용자 결정, 상세 보기 탭 제거) ↔ REQUIREMENTS_v2 FR-02·FR-16. 문서를 "이미지 단일 채널 최종"으로 고칠지 결정 필요.
+- 심각도 자동 판정 제외는 FR-04와 일치 — 추가 요청 없음.
+
 ## 5. 확인 필요 (프론트가 임의로 정한 것)
 
 - ~~통계는 서버가 모델 판정(status) 기준이라 화면도 그렇게 센다~~ → 10-26 팀 결정으로 **확정 판정**(작업자 최종 판정, 없으면 모델 판정) 기준. 화면이 세는 칸은 이미 그렇게 세고, 서버 `/api/stats`는 4절의 `basis=final` 반영 대기. 그때까지 두 숫자가 다를 수 있다.
