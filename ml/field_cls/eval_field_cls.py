@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--rect", type=int, nargs=2, metavar=("W", "H"),
                     help="직사각 평가 (예: --rect 1067 800) — predict 대신 수동 전처리 경로")
+    ap.add_argument("--multilabel", action="store_true",
+                    help="트랙 B(BCE 학습) 평가: logits→시그모이드, 결함 점수 = 결함 헤드 max. --rect 필수")
     ap.add_argument("--exclude", nargs="*", default=[],
                     help="평가에서 제외할 라벨(한글) — 예: --exclude '작업 누락' 편용접")
     ap.add_argument("--out", required=True, help="metrics.json 경로")
@@ -89,12 +91,18 @@ def main():
                     if im is None:
                         raise FileNotFoundError(r["_path"])
                     ims.append(tf(Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))))
-                out = net(torch.stack(ims).to(dev))
-                if isinstance(out, (list, tuple)):
-                    out = out[0]
+                raw = net(torch.stack(ims).to(dev))
+                if args.multilabel:
+                    # BCE 학습 모델: softmax 가 아니라 logits(튜플 2번째, 8.4.138 실측)에 시그모이드
+                    assert isinstance(raw, (list, tuple)) and len(raw) >= 2, \
+                        "multilabel 평가는 (probs, logits) 튜플 출력 전제 — 모델 출력 형식 확인 필요"
+                    out = torch.sigmoid(raw[1])
+                else:
+                    out = raw[0] if isinstance(raw, (list, tuple)) else raw
                 for r, p in zip(chunk, out.cpu().tolist()):
                     preds.append((r, {names[j]: p[j] for j in range(len(p))}))
     else:
+        assert not args.multilabel, "--multilabel 은 --rect 수동 경로에서만 지원"
         for i in range(0, len(rows), args.batch):
             chunk = rows[i:i + args.batch]
             results = model.predict([r["_path"] for r in chunk], imgsz=args.imgsz,
@@ -106,13 +114,19 @@ def main():
 
     classes = sorted(preds[0][1].keys()) if preds else []
 
-    # 임계값 스윕 — 결함 점수 = 1 - P(good)
+    def dscore(p):
+        # 결함 점수: softmax = 1 - P(good) · multilabel = 결함 헤드 시그모이드 max
+        if args.multilabel:
+            return max((v for k, v in p.items() if k != GOOD), default=0.0)
+        return 1.0 - p.get(GOOD, 0.0)
+
+    # 임계값 스윕
     sweep = {}
     for t in THRESHOLDS:
         fn = fp = 0
         for r, p in preds:
             gt_defect = r["label"].strip() != "정상"
-            pred_defect = (1.0 - p.get(GOOD, 0.0)) >= t
+            pred_defect = dscore(p) >= t
             if gt_defect and not pred_defect:
                 fn += 1
             if (not gt_defect) and pred_defect:
@@ -171,6 +185,7 @@ def main():
 
     metrics = {
         "weights": args.weights,
+        "mode": "multilabel" if args.multilabel else "softmax",
         "split": args.split,
         "n_images": len(preds),
         "n_good": n_good,
@@ -200,7 +215,7 @@ def main():
             w.writerow(["file", "gt_label", "pred_class", "defect_score"] + classes)
             for r, p in preds:
                 top = max(p, key=p.get)
-                w.writerow([r["file"], r["label"], top, round(1.0 - p.get(GOOD, 0.0), 4)]
+                w.writerow([r["file"], r["label"], top, round(dscore(p), 4)]
                            + [round(p[c], 4) for c in classes])
 
 

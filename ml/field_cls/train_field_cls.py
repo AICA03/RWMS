@@ -21,34 +21,83 @@ import argparse
 import json
 import os
 
-RECT = None  # (H, W) — --rect 지정 시 트레이너 서브클래스가 읽는다
+RECT = None       # (H, W) — --rect 지정 시 트레이너 서브클래스가 읽는다
+MULTILABEL = False  # --multilabel 지정 시: 학습 타깃 멀티-핫 + BCE (11/5 two-track B)
 
 
-def make_rect_trainer():
+class _BCECriterion:
+    """v8ClassificationLoss(F.cross_entropy) 대체 — 클래스별 시그모이드 + BCE.
+
+    학습 배치의 cls 는 (B, C) float 멀티-핫(커스텀 데이터셋), 내부 val 로더의 cls 는
+    (B,) 정수 — 후자는 원-핫으로 변환해 진단 손실만 낸다(지표는 자체 하네스가 정본).
+    reduction='mean' 그대로(스케일 조작 없음 — 하이퍼파라미터 기본값 원칙).
+    """
+
+    def __call__(self, preds, batch):
+        import torch.nn.functional as F
+        preds = preds[1] if isinstance(preds, (list, tuple)) else preds  # v8 손실과 동일 언래핑
+        y = batch["cls"]
+        if y.dim() == 1:
+            y = F.one_hot(y.long(), preds.shape[1])
+        y = y.float().to(preds.device)
+        loss = F.binary_cross_entropy_with_logits(preds, y, reduction="mean")
+        return loss, {"loss": loss.detach()}  # v8ClassificationLoss(8.4.x)와 동일 반환 형식
+
+
+def make_trainer(data_root):
+    import csv
+    import os
+
+    import numpy as np
     import torchvision.transforms as T
     from ultralytics.models.yolo.classify.train import ClassificationTrainer
 
-    class RectClassificationTrainer(ClassificationTrainer):
+    multihot = None
+    if MULTILABEL:
+        path = os.path.join(data_root, "multihot.csv")
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            rdr = csv.DictReader(f)
+            cls_cols = [c for c in rdr.fieldnames if c not in ("file", "split")]
+            multihot = {r["file"]: np.array([float(r[c]) for c in sorted(cls_cols)], dtype=np.float32)
+                        for r in rdr}
+        # 주의: 벡터 열 순서는 sorted(클래스명) = ultralytics 폴더 알파벳 순(클래스 인덱스)과 일치
+
+    class FieldClassificationTrainer(ClassificationTrainer):
         def build_dataset(self, img_path, mode="train", batch=None):
             ds = super().build_dataset(img_path, mode, batch)
-            h, w = RECT
-            tfs = []
-            for t in ds.torch_transforms.transforms:
-                if isinstance(t, T.RandomResizedCrop):
-                    k = w / float(h)
-                    tfs.append(T.RandomResizedCrop(
-                        (h, w), scale=t.scale, ratio=(t.ratio[0] * k, t.ratio[1] * k),
-                        interpolation=t.interpolation))
-                elif isinstance(t, T.Resize):
-                    tfs.append(T.Resize((h, w), interpolation=t.interpolation))
-                elif isinstance(t, T.CenterCrop):
-                    continue  # Resize 가 정확 크기를 만들므로 절단 제거
-                else:
-                    tfs.append(t)
-            ds.torch_transforms = T.Compose(tfs)
+            if RECT is not None:
+                h, w = RECT
+                tfs = []
+                for t in ds.torch_transforms.transforms:
+                    if isinstance(t, T.RandomResizedCrop):
+                        k = w / float(h)
+                        tfs.append(T.RandomResizedCrop(
+                            (h, w), scale=t.scale, ratio=(t.ratio[0] * k, t.ratio[1] * k),
+                            interpolation=t.interpolation))
+                    elif isinstance(t, T.Resize):
+                        tfs.append(T.Resize((h, w), interpolation=t.interpolation))
+                    elif isinstance(t, T.CenterCrop):
+                        continue  # Resize 가 정확 크기를 만들므로 절단 제거
+                    else:
+                        tfs.append(t)
+                ds.torch_transforms = T.Compose(tfs)
+            if multihot is not None and mode == "train":
+                # 학습 타깃을 멀티-핫 벡터로 교체 (val 로더는 정수 유지 — 진단용)
+                ds.samples = [list(s) for s in ds.samples]  # tuple 방어
+                for s in ds.samples:
+                    vec = multihot.get(os.path.basename(str(s[0])))
+                    if vec is None:
+                        raise KeyError("multihot.csv 에 없는 학습 파일: %s" % s[0])
+                    s[1] = vec
             return ds
 
-    return RectClassificationTrainer
+        def get_model(self, cfg=None, weights=None, verbose=True):
+            model = super().get_model(cfg, weights, verbose)
+            if MULTILABEL:
+                model.criterion = _BCECriterion()  # BaseModel.loss 는 기존 criterion 을 존중한다
+            return model
+
+    return FieldClassificationTrainer
 
 
 def main():
@@ -63,6 +112,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--rect", type=int, nargs=2, metavar=("W", "H"),
                     help="직사각 입력 (예: --rect 1067 800). imgsz 는 명목값으로만 기록된다")
+    ap.add_argument("--multilabel", action="store_true",
+                    help="트랙 B(11/5): 멀티-핫 + 클래스별 시그모이드 BCE 학습. --data 에 multihot.csv 필요")
     ap.add_argument("--out", required=True, help="결과 폴더 (project/name 으로 분해)")
     # 에폭×학습률 실험용(10/29). 미지정이면 ultralytics 기본(optimizer=auto)과 완전히 같다.
     # 주의: auto 는 iterations = ceil(학습 장수 / max(batch, nbs=64)) × epochs 가 10,000 을 넘으면
@@ -80,10 +131,17 @@ def main():
 
     from ultralytics import YOLO  # 느린 import 를 인자 검증 뒤로
 
+    global MULTILABEL
     trainer = None
     if args.rect:
         RECT = (args.rect[1], args.rect[0])  # torchvision 순서 (H, W)
-        trainer = make_rect_trainer()
+    if args.multilabel:
+        MULTILABEL = True
+        extra_ml = {"plots": False}  # 배치 플롯이 멀티-핫 cls 를 못 그려 스레드 예외(비치명) — 끔
+    else:
+        extra_ml = {}
+    if args.rect or args.multilabel:
+        trainer = make_trainer(os.path.abspath(args.data))
 
     out = os.path.abspath(args.out)
     extra = {}
@@ -100,6 +158,7 @@ def main():
     model = YOLO(args.model)
     model.train(
         trainer=trainer,
+        **extra_ml,
         **extra,
         data=os.path.abspath(args.data),
         epochs=args.epochs,
