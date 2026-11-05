@@ -81,15 +81,22 @@ def make_trainer(data_root):
                     else:
                         tfs.append(t)
                 ds.torch_transforms = T.Compose(tfs)
+            return ds
+
+        def get_dataloader(self, *a, **k):
+            # 멀티-핫 치환은 로더 생성 "뒤"에 한다 — 8.4.138 get_dataloader 가
+            # max(x[1] for x in samples) 로 nc 를 추정해서, 배열이면 비교가 깨진다(게이트 실측)
+            mode = k.get("mode", a[3] if len(a) > 3 else "train")
+            loader = super().get_dataloader(*a, **k)
             if multihot is not None and mode == "train":
-                # 학습 타깃을 멀티-핫 벡터로 교체 (val 로더는 정수 유지 — 진단용)
+                ds = loader.dataset
                 ds.samples = [list(s) for s in ds.samples]  # tuple 방어
                 for s in ds.samples:
                     vec = multihot.get(os.path.basename(str(s[0])))
                     if vec is None:
                         raise KeyError("multihot.csv 에 없는 학습 파일: %s" % s[0])
                     s[1] = vec
-            return ds
+            return loader
 
         def get_model(self, cfg=None, weights=None, verbose=True):
             model = super().get_model(cfg, weights, verbose)
