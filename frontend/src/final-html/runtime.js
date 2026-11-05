@@ -1818,11 +1818,12 @@ window.prototypeOpen=id=>{stack.length=0;show('result',id,false);};
  function prepare(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!context){
-   context=new AC();buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
-   const samples=buffer.getChannelData(0),notes=[[0,740,.18],[.24,988,.18],[.48,1175,.38]];
+   context=new AC();buffer=context.createBuffer(1,context.sampleRate*3,context.sampleRate);
+   // 관리자 호출음 D8: 튜블러벨 상승 4음, 2.76배 부분음은 더 빨리 사라진다.
+   const samples=buffer.getChannelData(0),notes=[[0,587,1.1],[.22,740,1.1],[.44,880,1.1],[.66,1175,1.6]];
    for(let i=0;i<samples.length;i++){
     const t=i/context.sampleRate;let value=0;
-    notes.forEach(([start,f,d])=>{const u=t-start;if(u>=0&&u<d){const env=Math.min(u/.015,1)*Math.exp(-3*u/d)*Math.min((d-u)/.045,1);value+=.27*env*(Math.sin(2*Math.PI*f*u)+.16*Math.sin(2*Math.PI*f*2*u));}});
+    notes.forEach(([start,f,d])=>{const u=t-start;if(u>=0&&u<d){const env=Math.min(u/.015,1)*Math.exp(-3*u/d)*Math.min((d-u)/.045,1),partial=Math.exp(-3*u/(d*.35));value+=.2*env*(Math.sin(2*Math.PI*f*u)+.15*partial*Math.sin(2*Math.PI*f*2.76*u));}});
     samples[i]=value;
    }
   }
