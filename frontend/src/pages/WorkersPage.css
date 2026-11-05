@@ -101,7 +101,13 @@
 }
 
 /* 화면 언어: 예전 설정 화면 작업자 언어 탭의 칩 모양(현지어 + 작은 영어 이름)을 상세 패널로 옮김 */
+/* 11-06 가독성: 크기는 그대로, 인니어 첫 줄·나머지 다음 줄, 언어 이름 굵게, 기본 문구 살짝 굵게 */
 .v82-app #ovWorkers .wm-lang-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v82-app #ovWorkers .wm-lang-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -114,16 +120,23 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
 }
 .v82-app #ovWorkers .wm-lang-chip small {
   color: var(--muted);
   font-size: 10px;
+  font-weight: 500;
+}
+/* 라이트에서는 회색 패널 위 칩 테두리가 묻혀서 연한 회색 테두리로 (흰색은 도드라짐) */
+:root[data-theme='light'] .v82-app #ovWorkers .wm-lang-chip {
+  border-color: #bfc3c8;
 }
 .v82-app #ovWorkers .wm-lang-now {
   margin: 10px 0 12px;
   color: var(--secondary);
   font-size: 13px;
+  font-weight: 600;
 }
 /* 좁은 상세 패널에서 라벨이 세로로 꺾이지 않게 라벨을 선택 상자 위 한 줄로 */
 .v82-app #ovWorkers .wm-lang-def {

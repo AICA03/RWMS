@@ -953,8 +953,18 @@ export default function WorkersPage() {
                   </>
                 ) : (
                   <>
+                    {/* 11-06: 이름이 긴 인도네시아어는 첫 줄 따로, 나머지는 다음 줄에 나란히 */}
                     <div className="wm-lang-chips">
-                      {langOf(selected).allow.map(langChip)}
+                      {langOf(selected).allow.includes('id') && (
+                        <div className="wm-lang-row">{langChip('id')}</div>
+                      )}
+                      {langOf(selected).allow.some((k) => k !== 'id') && (
+                        <div className="wm-lang-row">
+                          {langOf(selected)
+                            .allow.filter((k) => k !== 'id')
+                            .map(langChip)}
+                        </div>
+                      )}
                     </div>
                     <p className="wm-lang-now">
                       기본: {languageName(langOf(selected).def)}
