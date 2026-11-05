@@ -1,6 +1,6 @@
 // S-03 분석 결과. reference-v43.html 의 #viewResult 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import {
   createCall,
@@ -74,6 +74,7 @@ type Loaded = {
 export default function ResultPage() {
   const { user } = useSession(),
     navigate = useNavigate(),
+    location = useLocation(),
     [params] = useSearchParams()
   const manager = user?.role === 'MANAGER'
   const who = user ? `${user.login_id} ${user.name}` : '-'
@@ -233,7 +234,8 @@ export default function ResultPage() {
   async function go(id: number) {
     if (!(await confirmDiscard(dirty))) return
     setNeedOpen(false)
-    navigate('/result?inspection_id=' + id)
+    // 11-05: 화면 안에서 옮긴 것(세트 이동·큐 선택)은 판정 폼으로 끌어내리지 않고 맨 위 유지
+    navigate('/result?inspection_id=' + id, { state: { keepTop: true } })
     window.scrollTo(0, 0)
   }
   /** 저장·호출 뒤 그 건만 다시 읽어 화면에 반영한다 */
@@ -358,12 +360,16 @@ export default function ResultPage() {
     return () => io.disconnect()
   }, [record?.id])
   // 4) TASK 패널·판정 이력·호출에서 ?inspection_id= 로 들어오면 판정 폼으로 맞춘다
+  //    단, 화면 안 이동(go)으로 온 경우는 건너뛴다
+  const keepTop = Boolean(
+    (location.state as { keepTop?: boolean } | null)?.keepTop,
+  )
   useEffect(() => {
-    if (!wanted) return
+    if (!wanted || keepTop) return
     document
       .querySelector<HTMLElement>('.rs-final')
       ?.scrollIntoView({ block: 'start' })
-  }, [wanted, record?.id])
+  }, [wanted, keepTop, record?.id])
 
   if (loadError)
     return (
