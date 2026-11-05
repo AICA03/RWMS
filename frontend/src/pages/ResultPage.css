@@ -684,10 +684,10 @@
 }
 
 /* 작업자 최종 판정 정보 */
+/* 11-05: 오른쪽 열(.rs-card) 안, 안내문 아래에 놓인다 */
 .rs-final {
-  margin: 42px 0 18px;
-  padding: 4px 0 18px;
-  border-bottom: 1px solid var(--border);
+  margin: 28px 0 0;
+  padding: 0;
 }
 .rs-final h2,
 .rs-call h2 {
@@ -1503,35 +1503,6 @@
   font-size: 14px;
   font-weight: 400;
   color: var(--muted);
-}
-.rs-dt-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border);
-}
-.rs-dt-tabs button {
-  flex: 1;
-  min-height: 40px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font-size: 16px;
-  color: var(--muted);
-  cursor: pointer;
-}
-.rs-dt-tabs button.on {
-  border-bottom-color: var(--ink);
-  color: var(--ink);
-  font-weight: 700;
-}
-.rs-dt-tabs .rs-dt-badge {
-  margin-left: 4px;
-  padding: 1px 6px;
-  border: 1px solid var(--border);
-  background: var(
-    --surface-2
-  ); /* 11-05: 다크 고정색 → 토큰 (라이트에서 글자 안 보이던 문제) */
-  color: var(--secondary);
-  font-size: 15px;
 }
 .rs-dt-tabbody {
   padding: 12px 14px;

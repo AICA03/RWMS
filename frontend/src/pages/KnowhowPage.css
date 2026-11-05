@@ -1,3 +1,4 @@
+/* 11-05: 다른 화면(15~16px 본문)과 맞춰 11~14px 글자를 한 단계씩 키움 (11·12→13, 13→14, 14→15) */
 /* 현장 지식 전용. 공통 mvp3 스타일은 mvp3.css. 원본의 #263747(선택 항목)은 --surface, #e0e7ee(본문)는 --ink 로 대신한다. */
 .mvp3-knowledge-layout {
   display: grid;
@@ -35,13 +36,13 @@
 }
 .mvp3-k-item strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
 }
 .mvp3-k-item span {
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .mvp3-k-detail {
@@ -61,7 +62,7 @@
 }
 .mvp3-k-meta {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 7px;
 }
 .mvp3-record-card {
@@ -83,7 +84,7 @@
   justify-content: center;
   overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .mvp3-record-card .mvp3-image-placeholder img {
   width: 100%;
@@ -95,7 +96,7 @@
   grid-template-columns: minmax(72px, max-content) 1fr; /* 번역 라벨이 길면 칸을 늘림 — 언어 QA 10-28 */
   gap: 7px 10px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .mvp3-record-card dt {
   color: var(--muted);
@@ -116,7 +117,7 @@
   margin: 0;
   white-space: pre-wrap;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
 }
 .mvp3-k-form-grid {
@@ -135,7 +136,7 @@
   flex-direction: column;
   gap: 7px;
   color: var(--secondary);
-  font-size: 13px;
+  font-size: 14px;
 }
 .mvp3-view label.kh-check,
 .mvp3-radio-row label {
@@ -153,7 +154,7 @@
   display: inline-flex;
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   border: 1px solid var(--border);
 }
 .mvp3-result-ok {
@@ -210,7 +211,7 @@
   gap: 8px;
   margin-bottom: 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .kh-photo-drop {
   display: flex;
@@ -220,7 +221,7 @@
   border: 1px dashed var(--border);
   border-radius: 8px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .kh-photo-drop:hover,
@@ -235,7 +236,7 @@
 }
 .kh-photo-drop small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .kh-photo-list {
   display: flex;
@@ -265,7 +266,7 @@
   border-radius: 50%;
   background: rgb(0 0 0 / 0.6);
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 22px;
   cursor: pointer;
 }
@@ -280,7 +281,7 @@
   border-radius: 4px;
   background: rgb(0 0 0 / 0.6);
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
 }
 /* 상세보기 사진 칸: 카드 아래 썸네일 줄 */
 .kh-photo-thumbs {
@@ -321,5 +322,5 @@
   flex: none;
   align-self: flex-end;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }

@@ -789,29 +789,31 @@ export default function ResultPage() {
               </>
             )}
           </div>
+          {/* 11-05: 사용자 배치 요청 — 작업자 최종 판정을 오른쪽 열 안내문 아래로 */}
+          <section className="rs-final">
+            <h2>작업자 최종 판정</h2>
+            <p>
+              AI 분석: <strong>{AI_LABEL[r.model]}</strong>　 /　최종 판정:{' '}
+              <strong>{r.memo ? r.memo.judge : '작업자 미판정'}</strong>
+            </p>
+            {r.memo ? (
+              <>
+                <p>
+                  변경 사유: {r.memo.reason || '기존 기록 · 변경 사유 미기록'}
+                </p>
+                <p>실제 조치: {r.memo.text}</p>
+                <small>
+                  {r.memo.by} · {r.memo.at}
+                </small>
+              </>
+            ) : (
+              <p className="rs-muted">
+                AI 확률과 기준 초과 개수는 최종 판정 저장 후에도 유지됩니다.
+              </p>
+            )}
+          </section>
         </div>
       </div>
-
-      <section className="rs-final">
-        <h2>작업자 최종 판정</h2>
-        <p>
-          AI 분석: <strong>{AI_LABEL[r.model]}</strong>　 /　최종 판정:{' '}
-          <strong>{r.memo ? r.memo.judge : '작업자 미판정'}</strong>
-        </p>
-        {r.memo ? (
-          <>
-            <p>변경 사유: {r.memo.reason || '기존 기록 · 변경 사유 미기록'}</p>
-            <p>실제 조치: {r.memo.text}</p>
-            <small>
-              {r.memo.by} · {r.memo.at}
-            </small>
-          </>
-        ) : (
-          <p className="rs-muted">
-            AI 확률과 기준 초과 개수는 최종 판정 저장 후에도 유지됩니다.
-          </p>
-        )}
-      </section>
 
       {!autoOk && (
         <div className={'rs-judge' + (readOnly ? ' ro' : '')}>
