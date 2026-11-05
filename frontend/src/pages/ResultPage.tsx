@@ -770,9 +770,14 @@ export default function ResultPage() {
             </button>
           </div>
           <div className="rs-card-body">
-            <div className="head">{bodyHead}</div>
+            {/* 11-05: 눈금 안내를 머리글 오른쪽으로 (사용자 배치 요청) */}
+            <div className="rs-card-headrow">
+              <div className="head">{bodyHead}</div>
+              <div className="rs-cut-note">
+                막대 위 눈금 = 표시 기준 {r.cut}%
+              </div>
+            </div>
             {bead.probs.map(bar)}
-            <div className="rs-cut-note">막대 위 눈금 = 표시 기준 {r.cut}%</div>
           </div>
           <div className="rs-card-note">
             {bead.model === 'ok' ? (
