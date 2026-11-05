@@ -1887,7 +1887,7 @@
 .v82-app #auth .card {
   flex: 1 1 0;
   min-width: 0;
-  background: var(--surface-soft);
+  background: var(--surface); /* 11-05: 아이콘 면과 같은 색으로 통일 */
   padding: 40px;
   box-sizing: border-box;
 }
