@@ -1876,12 +1876,29 @@
   padding: 40px 56px;
   box-sizing: border-box;
   border-radius: 12px;
-  background: #0b1522 url('/login-bg.webp') center / cover no-repeat;
+  /* 11-06: 낮 사진을 깔고 밤 사진(::before)을 겹쳐 불투명도로 바꿈 → 테마 바꿀 때 사진이 서서히 넘어감 */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #dfe4ea url('/login-bg-light.webp') center / cover no-repeat;
   box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+  transition: box-shadow 0.35s ease;
+}
+.v82-app #auth .auth-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #0b1522 url('/login-bg.webp') center / cover no-repeat;
+  opacity: 1;
+  transition: opacity 0.4s ease;
 }
 :root[data-theme='light'] .v82-app #auth .auth-panel {
-  background: #dfe4ea url('/login-bg-light.webp') center / cover no-repeat;
   box-shadow: 0 16px 48px rgb(0 0 0 / 0.14);
+}
+:root[data-theme='light'] .v82-app #auth .auth-panel::before {
+  opacity: 0;
 }
 :root[data-theme='light'] .v82-app #auth .card {
   box-shadow: 0 12px 36px rgb(0 0 0 / 0.18);
@@ -1911,6 +1928,102 @@
 :root[data-theme='light'] .v82-app #auth .btn.primary {
   background: #1f2d42 !important; /* .v82-app .btn 의 !important 를 덮음 */
   color: #fff;
+}
+/* 11-06: 다크 색감 — 어두운 유리 카드·밝은 버튼 (프로토 1105에서 옮김) */
+.v82-app #auth {
+  transition: background-color 0.35s ease;
+}
+.v82-app #auth .card,
+.v82-app #auth .field input,
+.v82-app #auth .field label,
+.v82-app #auth .btn.primary {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+:root[data-theme='dark'] .v82-app #auth {
+  background: #0d141e;
+}
+:root[data-theme='dark'] .v82-app #auth .auth-top {
+  background: transparent !important;
+}
+:root[data-theme='dark'] .v82-app #auth .card {
+  background: rgb(13 20 30 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+}
+:root[data-theme='dark'] .v82-app #auth .card h1,
+:root[data-theme='dark'] .v82-app #auth .card h2 {
+  color: #f2f5f9;
+}
+:root[data-theme='dark'] .v82-app #auth .field label {
+  color: #e6ebf2;
+  font-weight: 600;
+}
+:root[data-theme='dark'] .v82-app #auth .field input {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.18);
+  color: #f2f5f9;
+}
+:root[data-theme='dark'] .v82-app #auth .btn.primary {
+  background: #e3e9f1 !important;
+  color: #0f1a2a !important;
+}
+/* 11-06: 카드 오른쪽 위 해/달 토글 — 지금 테마 쪽만 흰 동그라미 */
+.v82-app #auth .card {
+  position: relative;
+}
+.v82-app #auth .theme-toggle {
+  position: absolute;
+  top: 42px;
+  right: 40px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: rgb(120 140 165 / 0.12);
+  border: 1px solid rgb(120 140 165 / 0.16);
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+.v82-app #auth .theme-toggle span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #7d8ba0;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.v82-app #auth .theme-toggle svg {
+  width: 13px;
+  height: 13px;
+}
+:root[data-theme='light'] .v82-app #auth .theme-toggle .sun {
+  background: rgb(255 255 255 / 0.9);
+  color: #33445c;
+  box-shadow: 0 1px 2px rgb(20 40 70 / 0.08);
+}
+:root[data-theme='dark'] .v82-app #auth .theme-toggle {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.1);
+}
+:root[data-theme='dark'] .v82-app #auth .theme-toggle span {
+  color: #8796ab;
+}
+:root[data-theme='dark'] .v82-app #auth .theme-toggle .moon {
+  background: rgb(255 255 255 / 0.14);
+  color: #e6ebf2;
 }
 .v82-app #auth .card {
   flex: 0 0 480px;
