@@ -1840,6 +1840,12 @@
   padding: 0 40px;
   background: var(--surface-soft);
 }
+.v82-app #auth .auth-top .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent-text);
+}
 .v82-app #auth .auth-top .brand span {
   font-size: 24px;
   font-weight: 700;
@@ -1854,13 +1860,41 @@
   overflow: auto;
   padding: 24px;
 }
-.v82-app #auth .card {
-  width: 480px;
+/* 11-05: 로그인 카드 — 왼쪽 아이콘 면(흰색) + 오른쪽 폼 면 두 칸 */
+.v82-app #auth .auth-panel {
+  display: flex;
+  width: 960px;
   max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.08);
+}
+.v82-app #auth .auth-art {
+  flex: 0 0 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: var(--surface);
+  color: var(--accent-text);
+}
+.v82-app #auth .auth-art svg {
+  --bg: var(--surface); /* 토치 머리 채움을 아이콘 면 색과 맞춤 */
+  width: 240px;
+  height: 240px;
+  stroke-width: 2.2;
+}
+.v82-app #auth .card {
+  flex: 1 1 0;
+  min-width: 0;
   background: var(--surface-soft);
-  border-radius: 8px;
   padding: 40px;
   box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .v82-app #auth .auth-art {
+    display: none;
+  }
 }
 .v82-app #auth .card h1 {
   font-size: 24px;
