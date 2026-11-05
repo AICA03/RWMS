@@ -5,6 +5,7 @@
 // 이 객체를 `environment.api` 로 HTML 스크립트에 건넨다.
 import { ApiError, apiRequest } from '../api/client'
 import { DEMO_NG, DEMO_OK } from '../api/demoSamples'
+import type { ShiftOut } from '../api/inspections'
 
 // ── 백엔드 응답 모양 (backend/app/schemas) ──────────────────────────────
 type DefectOut = { defect_code: string; name: string; probability: number }
@@ -170,6 +171,22 @@ export type Bridge = {
     password: string
     scope: { [line: string]: string[] }
   }) => Promise<Account>
+  /** 근무 예정 — 관리자는 전체, 작업자는 본인 것만 온다 */
+  listShifts: () => Promise<Shift[]>
+  /** 근무 예정 등록 (관리자만) */
+  createShift: (s: Omit<Shift, 'id' | 'scope' | 'example'>) => Promise<Shift>
+}
+
+export type Shift = {
+  id: number
+  no: string
+  date: string
+  start: string
+  end: string
+  overnight: boolean
+  task: string
+  scope: { [line: string]: string[] }
+  example: false
 }
 
 async function pageAll(): Promise<InspectionOut[]> {
@@ -538,5 +555,50 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
         throw fail('계정 추가', e)
       }
     },
+    async listShifts() {
+      try {
+        const rows = await apiRequest<ShiftOut[]>('/api/shifts')
+        return rows.map(toShift)
+      } catch (e) {
+        throw fail('근무 예정 조회', e)
+      }
+    },
+    async createShift(s) {
+      const user_id = Number(
+        Object.keys(users).find((id) => users[+id].startsWith(s.no + ' ')),
+      )
+      if (!user_id) throw new Error('작업자를 찾지 못했습니다')
+      try {
+        const out = await apiRequest<ShiftOut>('/api/shifts', {
+          method: 'POST',
+          body: JSON.stringify({
+            user_id,
+            date: s.date,
+            start: s.start,
+            end: s.end,
+            overnight: s.overnight,
+            task: s.task,
+          }),
+        })
+        return toShift(out)
+      } catch (e) {
+        throw fail('근무 예정 저장', e)
+      }
+    },
+  }
+
+  function toShift(s: ShiftOut): Shift {
+    const no = (users[s.user_id] || '').split(' ')[0]
+    return {
+      id: s.shift_id,
+      no,
+      date: s.date,
+      start: s.start.slice(0, 5),
+      end: s.end.slice(0, 5),
+      overnight: s.overnight,
+      task: s.task,
+      scope: accounts.find((a) => a.no === no)?.scope || {},
+      example: false,
+    }
   }
 }

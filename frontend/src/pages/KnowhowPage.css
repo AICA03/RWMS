@@ -197,14 +197,7 @@
   margin-top: 0 !important;
   flex: none;
 }
-/* 등록 작성자 선택 · 직접 올린 현장 사진 */
-/* 라벨 모양은 다른 폼 칸(소재·두께 등)과 같은 공통 label 규칙을 따른다 */
-.kh-author {
-  margin-bottom: 14px;
-}
-.kh-author select {
-  min-width: 220px;
-}
+/* 직접 올린 현장 사진 */
 .kh-photo {
   display: flex;
   flex-direction: column;
