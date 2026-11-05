@@ -424,6 +424,10 @@ export default function ResultPage() {
   const idx = queue.findIndex((q) => q.id === r.id)
   const prev = idx > 0 ? queue[idx - 1] : null
   const next = idx >= 0 ? (queue[idx + 1] ?? null) : (queue[0] ?? null)
+  // 세트 단위 이동(11-05): 담당 범위의 판정 목록(최신순)에서 앞뒤 세트. 큐와 무관하게 전부 돈다
+  const setIdx = records.findIndex((x) => x.id === r.id)
+  const prevSet = setIdx > 0 ? records[setIdx - 1] : null
+  const nextSet = setIdx >= 0 ? (records[setIdx + 1] ?? null) : null
   const call = r.call
   const callState = call
     ? call.completed_at
@@ -522,6 +526,27 @@ export default function ResultPage() {
               <span className="rs-card-title">{headText}</span>
               <span className="rs-set-sub">{setSub}</span>
             </div>
+          </div>
+          <div className="rs-set-nav" aria-label="세트 이동">
+            <span>다음 작업</span>
+            <button
+              type="button"
+              aria-label="이전 세트"
+              title={prevSet ? prevSet.code : undefined}
+              disabled={!prevSet}
+              onClick={() => prevSet && go(prevSet.id)}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              aria-label="다음 세트"
+              title={nextSet ? nextSet.code : undefined}
+              disabled={!nextSet}
+              onClick={() => nextSet && go(nextSet.id)}
+            >
+              →
+            </button>
           </div>
         </div>
       )}

@@ -325,6 +325,33 @@
   height: 16px;
   border-radius: 50%;
 }
+/* 배너 오른쪽 「다음 작업 ← →」 — 세트 단위 이동 (11-05) */
+.rs-set-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+.rs-set-nav button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rs-set-nav button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.rs-set-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .rs-set-sub {
   display: block;
   margin-top: 2px;
