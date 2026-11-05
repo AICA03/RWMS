@@ -703,6 +703,10 @@
 .rs-muted {
   color: var(--muted);
 }
+/* 11-05: 「AI 확률과 기준 초과 개수는 …」 보조 안내 — 중요하지 않은 문구라 작게 */
+.rs-final .rs-muted {
+  font-size: 13px;
+}
 
 /* 조치 기록 패널 */
 .rs-judge {
