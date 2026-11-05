@@ -186,12 +186,27 @@ export default function DashboardPage() {
     key: string
     message: string
   } | null>(null)
-  const statsKey = `${start}|${end}|${base}`
+  // 조회 범위 집계에만 라인·공정·작업자 조건을 서버로 넘긴다.
+  // 라인 없이 공정 번호만 고르면 process_id 하나로 못 정해 화면 집계로 남긴다.
+  const processId =
+    line !== 'all' && proc !== 'all'
+      ? data?.processes.find(
+          (p) => p.line_code === line && String(p.process_no) === proc,
+        )?.process_id
+      : undefined
+  const clientOnly = proc !== 'all' && processId === undefined
+  const lineCode = line !== 'all' ? line : undefined,
+    userId = worker !== 'all' ? Number(worker) : undefined
+  const statsKey = `${start}|${end}|${base}|${lineCode}|${processId}|${userId}`
   useEffect(() => {
     if (!data) return
     const c = new AbortController()
     Promise.all([
-      getStats(start, end, c.signal),
+      getStats(start, end, c.signal, {
+        line_code: lineCode,
+        process_id: processId,
+        user_id: userId,
+      }),
       getStats(monthStart, base, c.signal),
       getStats(previousStart, previousEnd, c.signal),
       getStats(base, base, c.signal),
@@ -211,7 +226,19 @@ export default function DashboardPage() {
           })
       })
     return () => c.abort()
-  }, [data, start, end, base, monthStart, previousStart, previousEnd, statsKey])
+  }, [
+    data,
+    start,
+    end,
+    base,
+    monthStart,
+    previousStart,
+    previousEnd,
+    statsKey,
+    lineCode,
+    processId,
+    userId,
+  ])
   const live = stats && stats.key === statsKey ? stats.value : null
   const statsError =
     statsFail && statsFail.key === statsKey ? statsFail.message : ''
@@ -225,7 +252,6 @@ export default function DashboardPage() {
       const pr = look.processes[id]
       return pr && pr.line_code === l && String(pr.process_no) === p
     })
-  const filtered = worker !== 'all' || line !== 'all' || proc !== 'all'
   const scoped = records.filter(
     (r) =>
       (line === 'all' || r.line === line) &&
@@ -241,15 +267,15 @@ export default function DashboardPage() {
   const dailyOf = (s: StatsOut | undefined, d: string) =>
     s?.daily.find((x) => x.date === d)
 
-  // 판정 현황·결함 유형: 전체 범위면 서버 집계, 좁혔으면 화면 집계
-  const counts: Counts = filtered
+  // 판정 현황·결함 유형: 서버 집계, 서버가 못 좁히는 조건(공정만 선택)이면 화면 집계
+  const counts: Counts = clientOnly
     ? count(rows)
     : live
       ? statsCounts(live.range)
       : count(rows)
   const ranked: [string, number][] = DEFECT_ORDER.map((name) => [
     name,
-    filtered || !live
+    clientOnly || !live
       ? rows.filter(
           (r) => (r.probs.find(([n]) => n === name)?.[1] ?? 0) >= r.cut,
         ).length

@@ -152,12 +152,27 @@ export type StatsOut = {
   defects: { defect_code: string; name: string; count: number }[]
   daily: { date: string; normal: number; defect: number; hold: number }[]
 }
-/** 기간 통계. 서버는 라인·공정·작업자 필터가 없어 담당 범위 전체 집계만 준다. */
-export const getStats = (from: string, to: string, signal: AbortSignal) =>
-  apiRequest<StatsOut>(
-    '/api/stats?' + new URLSearchParams({ date_from: from, date_to: to }),
-    { signal },
-  )
+export type StatsFilter = {
+  line_code?: string
+  process_id?: number
+  user_id?: number
+}
+/** 기간 통계. 사람 최종 판정(basis=final) 기준, 라인·공정·작업자(담당 공정)로 좁힐 수 있다. */
+export const getStats = (
+  from: string,
+  to: string,
+  signal: AbortSignal,
+  filter: StatsFilter = {},
+) => {
+  const q = new URLSearchParams({
+    date_from: from,
+    date_to: to,
+    basis: 'final',
+  })
+  for (const [k, v] of Object.entries(filter))
+    if (v !== undefined) q.set(k, String(v))
+  return apiRequest<StatsOut>('/api/stats?' + q, { signal })
+}
 
 // ── 근무자 관리 (backend/app/api/users.py, 관리자만) ──
 export type UserCreate = {
@@ -216,8 +231,6 @@ export type KnowhowCreate = {
   content: string
   conditions: Record<string, string>
   defect_codes: string[]
-  /** 요청 중인 필드 — 대신 등록할 때 작성자. 없으면 서버가 로그인한 사람으로 둔다 */
-  author_id?: number
 }
 export const listKnowhow = (signal: AbortSignal) =>
   apiRequest<KnowhowOut[]>('/api/knowhow', { signal })
