@@ -709,8 +709,11 @@
   display: flex;
   flex-direction: column;
   margin-top: 24px;
-  background: var(--surface-soft);
+  /* 11-05 피드백: 핵심 입력 영역이 바탕에 묻혀 흰 카드 + 테두리로 */
+  background: var(--surface);
+  border: 1.5px solid var(--border);
   border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
 }
 .rs-judge-in {
   display: flex;
@@ -743,13 +746,27 @@
   padding: 11px 0;
   margin-left: -1.5px;
   border: 1.5px solid var(--border);
-  background: var(--surface-soft);
+  background: var(--surface);
   color: var(--ink);
   font-size: 15px;
+  font-weight: 600;
   position: relative;
 }
 .rs-pick:hover {
   filter: brightness(1.15);
+}
+/* 11-05 피드백: 누르기 전에도 어떤 판정인지 보이게 상태색 글자·테두리 */
+.rs-pick.ok:not([aria-pressed='true']) {
+  color: var(--ok-text);
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+}
+.rs-pick.ng:not([aria-pressed='true']) {
+  color: var(--ng-text);
+  border-color: color-mix(in srgb, var(--ng) 55%, var(--border));
+}
+.rs-pick.hold:not([aria-pressed='true']) {
+  color: var(--hold-text);
+  border-color: color-mix(in srgb, var(--hold) 55%, var(--border));
 }
 .rs-pick[aria-pressed='true'] {
   font-weight: 700;

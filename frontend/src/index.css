@@ -139,12 +139,13 @@
 :root[data-theme='light'],
 :root[data-theme='light'] .v82-app {
   color-scheme: light;
-  /* 11-04: 푸른 기 없는 연한 회색 바탕으로 (사용자 선택). 전엔 #e9edf2·#fbfcfd·#c9d2dc 계열 */
-  --bg: #f2f3f5;
-  --surface-soft: #f7f8fa;
+  /* 11-04: 푸른 기 없는 연한 회색 바탕으로 (사용자 선택). 전엔 #e9edf2·#fbfcfd·#c9d2dc 계열
+     11-05 피드백: 바탕이 누렇게 보이고 흰 카드와 구분이 약해 한 단계 진한 옅은 회색으로 (#f2f3f5 → #e9ecf0) */
+  --bg: #e9ecf0;
+  --surface-soft: #f4f6f8;
   --surface: #ffffff;
-  --border: #d6dae0;
-  --divider: #e4e7eb;
+  --border: #cfd5dc;
+  --divider: #dfe3e8;
   --ink: #19212c;
   --ink-2: #2a3442;
   --secondary: #4b5564;
@@ -162,8 +163,8 @@
   --rag-border: #8a94a1;
   --rag-text: #1f3a57;
   --rag-muted: #4b5564;
-  --surface-2: #eceef1;
-  --surface-3: #e3e6ea;
+  --surface-2: #e4e8ed;
+  --surface-3: #dde1e6;
   --surface-deep: #dfe2e6;
   --chart-neutral: #b8c3d1;
   --chart-accent: #4f63c9;
@@ -174,7 +175,7 @@
   --chart-ok: #6fb98a;
   --chart-ng: #e8857c;
   --chart-hold: #d9a85c;
-  --chart-sep: #f2f3f5;
+  --chart-sep: #e9ecf0;
   --ok: #1f8a4c;
   --ok-text: #166e3c;
   /* 면 색은 페이지 배경에 상태색을 살짝 섞어 바탕과 같은 계열로 */
