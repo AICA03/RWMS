@@ -1844,7 +1844,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--accent-text);
+  color: var(--ink); /* 11-05: 아이콘은 글자색(파랑 아님) */
+}
+.v82-app #auth .auth-top .brand svg {
+  color: var(
+    --ink
+  ) !important; /* .v82-app .brand svg 의 파랑 !important 를 덮음 */
 }
 .v82-app #auth .auth-top .brand span {
   font-size: 24px;
@@ -1860,40 +1865,43 @@
   overflow: auto;
   padding: 24px;
 }
-/* 11-05: 로그인 카드 — 왼쪽 아이콘 면(흰색) + 오른쪽 폼 면 두 칸 */
+/* 11-05: 로그인 — 현장 사진 패널 위 왼쪽에 흰 카드 (사용자 시안).
+   사진: 다크 public/login-bg.webp · 라이트 public/login-bg-light.webp (라이트 테마와 톤을 맞추려고 밝은 장면) */
 .v82-app #auth .auth-panel {
   display: flex;
-  width: 960px;
-  max-width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.08);
-}
-.v82-app #auth .auth-art {
-  flex: 0 0 50%;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 40px;
-  background: var(--surface);
-  color: var(--accent-text);
+  width: 1040px;
+  max-width: 100%;
+  min-height: 585px;
+  padding: 40px 56px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #0b1522 url('/login-bg.webp') center / cover no-repeat;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
 }
-.v82-app #auth .auth-art svg {
-  --bg: var(--surface); /* 토치 머리 채움을 아이콘 면 색과 맞춤 */
-  width: 240px;
-  height: 240px;
-  stroke-width: 2.2;
+:root[data-theme='light'] .v82-app #auth .auth-panel {
+  background: #dfe4ea url('/login-bg-light.webp') center / cover no-repeat;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.14);
+}
+:root[data-theme='light'] .v82-app #auth .card {
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.18);
 }
 .v82-app #auth .card {
-  flex: 1 1 0;
-  min-width: 0;
-  background: var(--surface); /* 11-05: 아이콘 면과 같은 색으로 통일 */
+  flex: 0 0 480px;
+  max-width: 100%;
+  background: var(--bg); /* 11-05: 페이지 바탕과 같은 색으로 */
+  border-radius: 10px;
   padding: 40px;
   box-sizing: border-box;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.35);
 }
 @media (max-width: 760px) {
-  .v82-app #auth .auth-art {
-    display: none;
+  .v82-app #auth .auth-panel {
+    padding: 24px;
+    min-height: 0;
+  }
+  .v82-app #auth .card {
+    flex: 1 1 auto;
   }
 }
 .v82-app #auth .card h1 {
