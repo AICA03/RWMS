@@ -303,7 +303,7 @@
   border-radius: 8px;
 }
 .mvp3-picker-table table {
-  min-width: 850px;
+  min-width: calc(850px / var(--pz, 1));
   width: 100%;
   border-collapse: collapse;
 }

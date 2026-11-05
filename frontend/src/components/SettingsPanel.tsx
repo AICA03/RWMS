@@ -298,7 +298,6 @@ export function SettingsPanel({
               name="fontSize"
               value={settings.fontSize}
               options={[
-                ['small', '작게'],
                 ['normal', '보통'],
                 ['large', '크게'],
               ]}

@@ -222,7 +222,8 @@
 }
 .hs table {
   width: 100%;
-  min-width: 1250px;
+  /* 11-05: 글자 「크게」(zoom)일 때 화면 폭은 고정이므로 표 최소 폭도 같이 나눠 가로 스크롤이 안 생기게 */
+  min-width: calc(1250px / var(--pz, 1));
   border-collapse: collapse;
 }
 .hs th {
