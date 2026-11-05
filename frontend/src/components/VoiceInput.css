@@ -12,12 +12,14 @@
   gap: 8px;
   min-height: 34px;
   padding: 0 14px;
-  border: 1px solid var(--border);
+  /* 11-05 피드백: 핵심 기능이 눈에 띄게 진한 테두리 + 연한 강조 바탕 */
+  border: 1.5px solid var(--link);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--accent-soft, var(--surface-2));
   color: var(--ink);
   font: inherit;
   font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   user-select: none;
   touch-action: none;
