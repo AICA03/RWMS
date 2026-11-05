@@ -167,3 +167,34 @@
 .v82-app #ovWorkers .wm-table th:nth-child(3) {
   padding-left: 21px;
 }
+
+/* 계정 표 페이지 넘김(11-05) — 이력 화면 .hs-pager 와 같은 모양 */
+.v82-app #ovWorkers .wm-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 0 4px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.v82-app #ovWorkers .wm-pager > span {
+  margin-right: 8px;
+}
+.v82-app #ovWorkers .wm-pager button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.v82-app #ovWorkers .wm-pager button[aria-current='page'] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.v82-app #ovWorkers .wm-pager button:disabled {
+  opacity: 0.4;
+}
