@@ -18,7 +18,8 @@
   cursor: default;
 }
 .hs .mono {
-  font-family: Consolas, 'Malgun Gothic', monospace;
+  /* 11-05: 영문·숫자 코드도 Pretendard 로 통일(고정폭 대신 tabular-nums 로 자릿수 정렬) */
+  font-family: 'Pretendard', Consolas, 'Malgun Gothic', monospace;
   font-variant-numeric: tabular-nums;
 }
 .hs-state {
