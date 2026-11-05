@@ -208,7 +208,9 @@ export default function WorkersPage() {
 
   // ── 근무 예정: 서버(/api/shifts) 우선, 없으면 브라우저 탭 보관 ──
   const [shifts, setShifts] = useState<Shift[] | null>(null)
-  const [server, setServer] = useState<ShiftOut[] | 'unsupported' | null>(null)
+  const [server, setServer] = useState<
+    ShiftOut[] | 'unsupported' | 'error' | null
+  >(null)
   useEffect(() => {
     if (!data) return
     const c = new AbortController()
@@ -216,7 +218,7 @@ export default function WorkersPage() {
       .then(setServer)
       .catch((e) => {
         if (c.signal.aborted) return
-        setServer('unsupported')
+        setServer(isUnsupported(e) ? 'unsupported' : 'error')
         if (!isUnsupported(e))
           setNotice(
             e instanceof Error ? e.message : '근무 예정을 불러오지 못했습니다.',
@@ -244,6 +246,7 @@ export default function WorkersPage() {
   }
   const shiftList = useMemo<Shift[]>(() => {
     if (Array.isArray(server)) return server.map(fromServer)
+    if (server === 'error') return []
     if (shifts) return shifts
     if (!data || server === null) return []
     try {
@@ -505,6 +508,12 @@ export default function WorkersPage() {
       })
     ) {
       setShiftError('해당 근무자의 기존 일정과 시간이 겹칩니다.')
+      return
+    }
+    if (server === 'error') {
+      setShiftError(
+        '근무 예정을 불러오지 못해 저장할 수 없습니다. 새로고침해 주세요.',
+      )
       return
     }
     if (serverMode) {
@@ -1221,7 +1230,9 @@ export default function WorkersPage() {
               계정과 담당 공정은 서버에 저장됩니다.{' '}
               {serverMode
                 ? '근무 예정도 서버에 저장됩니다.'
-                : '근무 예정은 서버 API(/api/shifts, 요청 중)가 없어 현재 탭에만 저장됩니다.'}{' '}
+                : server === 'error'
+                  ? '근무 예정을 서버에서 불러오지 못했습니다.'
+                  : '근무 예정은 서버 API(/api/shifts, 요청 중)가 없어 현재 탭에만 저장됩니다.'}{' '}
               실제 출퇴근 기록과는 별개입니다.
             </span>
           </div>
