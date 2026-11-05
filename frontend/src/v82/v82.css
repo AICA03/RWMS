@@ -399,7 +399,8 @@
   gap: 20px !important;
 }
 .v82-app .concept-note {
-  max-width: 1440px;
+  /* 11-05: 글자 크기(zoom)를 키워도 화면 폭은 1440px 물리 폭으로 고정 — 글자만 커진다 */
+  max-width: calc(1440px / var(--pz, 1));
   width: 100%;
   padding: 8px 40px 0;
   margin: auto;
@@ -415,7 +416,7 @@
 }
 .v82-app .workspace {
   display: block !important;
-  max-width: 1440px;
+  max-width: calc(1440px / var(--pz, 1));
   width: 100%;
   margin: 0 auto;
   padding: 0 40px 32px;
@@ -984,7 +985,8 @@
   font-size: 15px;
 }
 .v82-app #viewHistory table {
-  min-width: 1250px;
+  /* 11-05: 글자 「크게」(zoom)일 때 화면 폭은 고정이므로 표 최소 폭도 같이 나눠 가로 스크롤이 안 생기게 */
+  min-width: calc(1250px / var(--pz, 1));
 }
 .v82-app #viewHistory > div:has(> table) {
   overflow: auto;
@@ -2151,8 +2153,35 @@
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 .v82-app .brand span {
-  font-size: 24px;
+  /* 11-05: 로고는 글자 크기 설정과 무관하게 고정 크기(글자 28px · 아이콘 44px) */
+  font-size: calc(28px / var(--pz, 1));
   color: var(--ink-strong);
+}
+.v82-app #frame .brand {
+  gap: calc(12px / var(--pz, 1));
+}
+.v82-app #frame .brand svg {
+  width: calc(44px / var(--pz, 1));
+  height: calc(44px / var(--pz, 1));
+}
+/* 글자 크기 「크게」: zoom 은 미디어쿼리에 안 잡혀 상단 바가 넘치므로 메뉴를 둘째 줄로 (아래 1550px 규칙과 같은 모양) */
+html[data-font='large'] .v82-app #frame .topbar {
+  height: auto !important;
+  min-height: 80px;
+  flex-wrap: wrap;
+  padding-top: 16px !important;
+  padding-bottom: 12px !important;
+  gap: 14px !important;
+}
+html[data-font='large'] .v82-app .topnav {
+  order: 3;
+  flex-basis: 100% !important;
+  max-width: 100%;
+  overflow: auto;
+}
+html[data-font='large'] .v82-app .topbar > div:last-child {
+  margin-left: auto;
+  min-width: 0;
 }
 .v82-app .topnav .navitem {
   color: var(--ink-2) !important;
