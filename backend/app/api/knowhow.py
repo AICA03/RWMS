@@ -1,8 +1,9 @@
 """노하우 입력·저장(FR-09). RAG는 defect_codes 배열로 1차 필터 후 embedding으로
 2차 검색한다(설계서 3.7) — 이번엔 1차 필터까지만 다룬다.
 
-`embedding`은 아직 안 채운다. `intfloat/multilingual-e5-base` 연결은 TODO —
-실제로 쓰게 되면 `app/services/report_agent.py`가 검색할 때 붙인다.
+`embedding`(11-03)은 등록·수정 때 `services/similar_cases.embed_knowhow` 가 채운다 — 로컬
+`intfloat/multilingual-e5-base`(services/embeddings.py). 모델이 없으면 비워 두고 검색은 코드 필터로 돈다.
+옛 글은 `scripts/embed_knowhow.py` 로 따라잡는다. 검색은 `GET /api/inspections/{id}/similar`.
 
 수정·삭제(FR-07, 10-21)는 **본인 글 또는 관리자**만 — 최종 HTML 의 `canEditK` 와 같다.
 
@@ -23,7 +24,7 @@ from sqlalchemy import select
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.db.models import AppUser, Knowhow
 from app.schemas.knowhow import KnowhowCreate, KnowhowOut, KnowhowUpdate
-from app.services import translate
+from app.services import similar_cases, translate
 from app.services.languages import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 
 router = APIRouter(prefix="/api/knowhow", tags=["knowhow"])
@@ -106,6 +107,7 @@ def create_knowhow(
     )
     # 번역은 DB 쓰기 전에 — 공지와 같다
     knowhow.translations = _translations(knowhow, who.user.language)
+    similar_cases.embed_knowhow(knowhow)
     db.add(knowhow)
     db.commit()
     db.refresh(knowhow)
@@ -144,6 +146,7 @@ def update_knowhow(
     # 관리자가 고쳐도 원문 언어는 작성자 계정 언어 그대로 — 글은 작성자 것이다 (12절)
     knowhow.source_language = author.language if author else DEFAULT_LANGUAGE
     knowhow.translations = _translations(knowhow, knowhow.source_language)
+    similar_cases.embed_knowhow(knowhow)
     db.commit()
     db.refresh(knowhow)
     return _to_out(knowhow, author.name if author else "")
