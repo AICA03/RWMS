@@ -427,17 +427,20 @@ var PAST = {
   function queue(){ return SCOPED().filter(function(r){ return window.AUTH_USER?.role==='admin' ? !!r.callAdmin&&!r.callAdmin.completed : r.model!=='ok' && !r.memo; })
                              .sort(function(a,b){ return a.id < b.id ? -1 : 1; }); }
   window.inScope = inScope; window.taskState = taskState;
-  // 알림음 2종(FR-11): 정상 = 딩↑동 벨(F) / 결함·보류 = 동일 주의음(2회)
-  function beep(kind){ if(window.AUTH_USER && window.AUTH_USER.role === 'admin') return;
+  // 알림음 2종(FR-11): 정상 = 딩↑동 벨(F) / 결함·보류 = 880 사각파 3회(U2), 설정에서 끄면 안 울림
+  function beep(kind){ if(window.AUTH_USER && window.AUTH_USER.role === 'admin') return; if(environment.soundOn && !environment.soundOn()) return;
     try{
       var AC = window.AudioContext||window.webkitAudioContext; if(!AC) return; var ac = beep.ac && beep.ac.state !== 'closed' ? beep.ac : (beep.ac = new AC()); if(ac.state === 'suspended') ac.resume();
-      var t = ac.currentTime, times = kind==='ok' ? [0] : [0, 0.22];
+      var t = ac.currentTime;
       if(kind==='ok'){ [[0,784,.45,1.1],[0,1568,.108,.55],[.3,1047,.55,1.3],[.3,2094,.132,.65]].forEach(function(n){ var o=ac.createOscillator(), g=ac.createGain(), s=t+n[0]; o.type='sine'; o.frequency.value=n[1]; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(n[2],s+0.01); g.gain.exponentialRampToValueAtTime(0.0001,s+n[3]); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s+n[3]+0.05); }); return; }
-      times.forEach(function(off){
-        var o = ac.createOscillator(), g = ac.createGain();
-        o.type = kind==='ok' ? 'sine' : 'square'; o.frequency.value = kind==='ok' ? 660 : 880;
-        g.gain.setValueAtTime(0.0001, t+off); g.gain.exponentialRampToValueAtTime(kind==='ok'?0.45:0.2, t+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+off+(kind==='ok'?0.7:0.15));
-        o.connect(g); g.connect(ac.destination); o.start(t+off); o.stop(t+off+(kind==='ok'?0.8:0.4));
+      var n = ac.sampleRate*0.6, buf = ac.createBuffer(2, n, ac.sampleRate);
+      for(var c=0;c<2;c++){ var d = buf.getChannelData(c); for(var i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n,3); }
+      var verb = ac.createConvolver(), wet = ac.createGain(); verb.buffer = buf; wet.gain.value = 0.25; verb.connect(wet); wet.connect(ac.destination);
+      [0, 0.2, 0.4].forEach(function(off){
+        var o = ac.createOscillator(), g = ac.createGain(), s = t+off;
+        o.type = 'square'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.6, s+0.004); g.gain.setValueAtTime(0.6, s+0.091); g.gain.exponentialRampToValueAtTime(0.0001, s+0.31);
+        o.connect(g); g.connect(ac.destination); g.connect(verb); o.start(s); o.stop(s+0.33);
       });
     }catch(e){}
   }
