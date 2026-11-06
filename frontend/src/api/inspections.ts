@@ -98,6 +98,44 @@ export const listNewInspections = (sinceId: number, signal: AbortSignal) =>
   })
 export const getInspection = (id: number, signal?: AbortSignal) =>
   apiRequest<InspectionOut>(`/api/inspections/${id}`, { signal })
+// ── 유사 사례 (backend RAG 3종 ①, 11-03 · 프론트 연결 11-06) ──
+export type SimilarKnowhowOut = {
+  knowhow_id: number
+  title: string | null
+  content: string
+  caution: string | null
+  defect_codes: string[]
+  author_name: string
+  created_at: string
+  /** 코사인 유사도 0~1. 임베딩 모델이 없으면 null (결함 코드 필터만) */
+  similarity: number | null
+}
+export type SimilarActionOut = {
+  action_id: number
+  inspection_id: number
+  content: string
+  content_language: string | null
+  result_status: string | null
+  /** 재검사 결과가 정상·부분 개선 */
+  effective: boolean
+  performed_by: number
+  performed_at: string
+  defect_codes: string[]
+}
+export type SimilarOut = {
+  inspection_id: number
+  defect_codes: string[]
+  defect_names: string[]
+  knowhow: SimilarKnowhowOut[]
+  actions: SimilarActionOut[]
+  /** 가장 가까운 현장 지식의 실제 조치, 없으면 효과 있던 최근 조치. LLM 아님 */
+  recommendation: string | null
+}
+/** 상세 보기 「유사 사례 Top 3」. 정상 판정은 세 목록이 비어 온다 */
+export const getSimilar = (id: number, limit: number, signal?: AbortSignal) =>
+  apiRequest<SimilarOut>(`/api/inspections/${id}/similar?limit=${limit}`, {
+    signal,
+  })
 export const listProcesses = (signal: AbortSignal) =>
   apiRequest<ProcessOut[]>('/api/processes', { signal })
 export const listUsers = (signal: AbortSignal) =>

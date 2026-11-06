@@ -1828,6 +1828,11 @@
 .rs-dt-rsub span {
   color: var(--rag-muted, #bcbcbb);
 }
+.rs-dt-empty {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
 .rs-dt-past {
   padding: 9px 12px 10px;
   display: flex;
