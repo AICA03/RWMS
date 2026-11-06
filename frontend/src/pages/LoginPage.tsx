@@ -3,9 +3,11 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { homePath, login, useSession } from '../auth/session'
 import { isPreview } from '../v82/data'
+import { updateSettings, useSettings } from '../settings/settings'
 export default function LoginPage() {
   const navigate = useNavigate(),
-    { user, message } = useSession()
+    { user, message } = useSession(),
+    { theme } = useSettings()
   const [id, setId] = useState(''),
     [password, setPassword] = useState(''),
     [error, setError] = useState(''),
@@ -46,6 +48,43 @@ export default function LoginPage() {
               aria-busy={busy}
             >
               <h1>로그인</h1>
+              {/* 11-06: 낮/밤 토글 — 고른 테마는 저장되고, 로그아웃하면 라이트로 돌아감 */}
+              <button
+                type="button"
+                className="theme-toggle"
+                aria-label="낮/밤 테마 바꾸기"
+                onClick={() =>
+                  updateSettings({ theme: theme === 'dark' ? 'light' : 'dark' })
+                }
+              >
+                <span className="sun">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                  </svg>
+                </span>
+                <span className="moon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+                  </svg>
+                </span>
+              </button>
               <p className="sub">용접 품질 관리 시스템에 접속합니다.</p>
               {(error || message) && (
                 <div className="banner err show" role="alert">

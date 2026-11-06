@@ -96,7 +96,6 @@ const blankForm = () => ({
 })
 type Form = ReturnType<typeof blankForm> & {
   editId?: number
-  authorId?: number
 }
 // 올린 사진은 긴 변 1024px JPEG 로 줄여 conditions 에 담는다 (원본을 그대로 넣으면 글 한 건이 수 MB 가 된다)
 const PHOTO_MAX = 1024
@@ -258,7 +257,6 @@ export default function KnowhowPage() {
     const c = k.conditions ?? {}
     return {
       editId: k.knowhow_id,
-      authorId: k.author_id,
       linked: !!c.source,
       source: c.source ?? '',
       title: k.title ?? '',
@@ -372,7 +370,6 @@ export default function KnowhowPage() {
         content: form.action.trim(),
         conditions,
         defect_codes: form.defects.map((d) => KO2CODE[d]).filter(Boolean),
-        author_id: form.authorId ?? user?.user_id,
       }
       const created = form.editId
         ? await updateKnowhow(form.editId, input)
@@ -629,31 +626,6 @@ export default function KnowhowPage() {
                 </div>
               </div>
               <form style={{ marginTop: 18 }} onSubmit={submit}>
-                <label className="kh-author">
-                  등록 작성자
-                  <select
-                    value={form.authorId ?? user?.user_id ?? ''}
-                    onChange={(e) =>
-                      setForm({ ...form, authorId: Number(e.target.value) })
-                    }
-                  >
-                    {/* 작성자는 로그인한 본인과 관리자 중에서만 고른다. 역할을 모르는 계정은 빼므로 서버가 role 을 안 주면 본인만 남는다 */}
-                    {Object.entries(data.users)
-                      .filter(
-                        ([id, u]) =>
-                          Number(id) === user?.user_id || u.role === 'MANAGER',
-                      )
-                      .sort(([, a], [, b]) =>
-                        a.name.localeCompare(b.name, 'ko'),
-                      )
-                      .map(([id, u]) => (
-                        <option key={id} value={id}>
-                          {u.name} · {u.no}
-                          {Number(id) === user?.user_id ? ' (나)' : ''}
-                        </option>
-                      ))}
-                  </select>
-                </label>
                 <div className="mvp3-radio-row">
                   <label>
                     <input
