@@ -42,9 +42,12 @@ assert len(FILE_INDEX) == _n_files, "파일명 충돌 — sw/폐기장 대역 �
 NOT_USABLE = ("라벨", "삭제 요망", "비드가 아닌 것")
 
 TRAIN_ONLY = {}
-FORCE_MERGE = {}
+FORCE_MERGE = {"labeling_iphone13_dh_1103": [   # 11-06 팀장 검수 — 인접 조각 합=5 검산 완료
+    (240, 241),   # 35+36 (2+3, 사이 51s — 팀장 확인)
+    (451, 452),   # 68+69 (1+4)
+]}
 FORCE_SPLIT = {}
-USER_OK = {}
+USER_OK = {"labeling_iphone13_dh_1103": {"35+36", "68+69"}}   # 11-06 팀장 검수
 
 
 def phototime(fname):
