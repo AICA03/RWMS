@@ -362,8 +362,10 @@
 .rs-card-head .rs-set-sub {
   font-size: 13px;
 }
+/* 11-06: 상태 면(세트 배너·비드 카드 머리)에 상태색 테두리 1.5px (사용자 선택 V1) — 라이트에서 바탕과 구분 */
 .rs-set.ok {
   background: var(--ok-bg);
+  border: 1.5px solid var(--ok-border);
 }
 .rs-set.ok .rs-card-dot {
   background: var(--ok);
@@ -373,6 +375,7 @@
 }
 .rs-set.ng {
   background: var(--ng-bg);
+  border: 1.5px solid var(--ng-border);
 }
 .rs-set.ng .rs-card-dot {
   background: var(--ng);
@@ -382,6 +385,7 @@
 }
 .rs-set.hold {
   background: var(--hold-bg);
+  border: 1.5px solid var(--hold-border);
 }
 .rs-set.hold .rs-card-dot {
   background: var(--hold);
@@ -629,6 +633,7 @@
 }
 .rs-ok .rs-card-head {
   background: var(--ok-bg);
+  border: 1.5px solid var(--ok-border);
 }
 .rs-ok .rs-card-dot,
 .rs-ok .rs-bar.over .fill {
@@ -640,6 +645,7 @@
 }
 .rs-ng .rs-card-head {
   background: var(--ng-bg);
+  border: 1.5px solid var(--ng-border);
 }
 .rs-ng .rs-card-dot,
 .rs-ng .rs-bar.over .fill {
@@ -651,6 +657,7 @@
 }
 .rs-hold .rs-card-head {
   background: var(--hold-bg);
+  border: 1.5px solid var(--hold-border);
 }
 .rs-hold .rs-card-dot,
 .rs-hold .rs-bar.over .fill {
@@ -663,6 +670,7 @@
 /* 작업자 최종 판정이 있으면 머리띠 색만 최종 판정을 따른다 */
 .rs-card-head.ok {
   background: var(--ok-bg);
+  border: 1.5px solid var(--ok-border);
 }
 .rs-card-head.ok .rs-card-dot {
   background: var(--ok);
@@ -672,6 +680,7 @@
 }
 .rs-card-head.ng {
   background: var(--ng-bg);
+  border: 1.5px solid var(--ng-border);
 }
 .rs-card-head.ng .rs-card-dot {
   background: var(--ng);
@@ -681,6 +690,7 @@
 }
 .rs-card-head.hold {
   background: var(--hold-bg);
+  border: 1.5px solid var(--hold-border);
 }
 .rs-card-head.hold .rs-card-dot {
   background: var(--hold);

@@ -27,6 +27,10 @@ const CODE2KO: Record<string, string> = {
   C10: '작업 누락',
   C11: '편용접',
 }
+/** 결함 이름 → 코드 (이력 서버 검색 `defect_code` 용, 11-06) */
+export const KO2CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(CODE2KO).map(([c, n]) => [n, c]),
+)
 /** 화면에 항상 보여 주는 결함 5종 (사용자 결정 10-30). 응답에 다른 코드가 오면 뒤에 덧붙여 숨기지 않는다 */
 export const DEFECT_ORDER = [
   '기공',
