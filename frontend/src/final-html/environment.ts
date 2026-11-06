@@ -1,3 +1,4 @@
+import { getSettings } from '../settings/settings'
 // Keep the preserved HTML's DOM, listeners, timers and storage inside its own lifetime.
 export function createEnvironment(root: ShadowRoot) {
   const realWindow = window
@@ -115,6 +116,7 @@ export function createEnvironment(root: ShadowRoot) {
     localStorage: storage(realWindow.localStorage),
     sessionStorage: storage(realWindow.sessionStorage),
     MutationObserver: ScopedObserver,
+    soundOn: () => getSettings().sound,
     setTimeout(callback: TimerHandler, delay?: number) {
       const id = realWindow.setTimeout(() => {
         timeouts.delete(id)
