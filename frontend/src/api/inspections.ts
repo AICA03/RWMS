@@ -2,7 +2,7 @@
 // feature/prototype-api 의 api-bridge.ts(InspectionOut·TaskOut·CallOut)를 따른다.
 // actions·completed_* 는 PR #10(2026-10-19) 이후 응답에 있으며, 그 전 서버와도 돌도록 선택 필드로 둔다.
 import type { Language } from '../settings/settings'
-import { ApiError, apiRequest } from './client'
+import { ApiError, apiRequest, apiRequestWithHeaders } from './client'
 
 export type DefectOut = {
   defect_code: string
@@ -91,6 +91,36 @@ export async function listInspections(signal: AbortSignal) {
     if (page.length < PAGE) break
   }
   return rows
+}
+/** 이력 화면 서버 검색 (11-06, 백엔드 A2). 값 뜻은 backend/README 「11-06 추가」 표 */
+export type InspectionQuery = {
+  date_from?: string
+  date_to?: string
+  process_id?: number
+  status?: 'NORMAL' | 'DEFECT' | 'HOLD'
+  final_judge?: 'NORMAL' | 'DEFECT' | 'HOLD' | 'NONE'
+  action_status?: 'wait' | 'auto' | 'more' | 'done'
+  defect_code?: string
+  /** 작업 ID 부분 일치 — 서버는 숫자만 본다 */
+  code?: string
+  limit?: number
+  offset?: number
+}
+export async function searchInspections(
+  q: InspectionQuery,
+  signal: AbortSignal,
+) {
+  const sp = new URLSearchParams()
+  for (const [k, v] of Object.entries(q))
+    if (v !== undefined && v !== '') sp.set(k, String(v))
+  const { data, headers } = await apiRequestWithHeaders<InspectionOut[]>(
+    '/api/inspections?' + sp,
+    { signal },
+  )
+  return {
+    rows: data,
+    total: Number(headers.get('X-Total-Count') ?? data.length),
+  }
 }
 export const listNewInspections = (sinceId: number, signal: AbortSignal) =>
   apiRequest<InspectionOut[]>(`/api/inspections?since_id=${sinceId}`, {
@@ -256,7 +286,10 @@ export type KnowhowOut = {
   source_lang?: Language
   /** 요청 중인 필드 — 언어별 번역(공지와 같은 방식). 없는 칸은 원문을 보여 준다 */
   translations?: Partial<Record<Language, KnowhowText>> | null
+  /** 11-06 · 직접 올린 현장 사진(최대 5장, 올린 순). `conditions.photos`(data URL) 대신 쓴다 */
+  photos?: KnowhowPhotoOut[]
 }
+export type KnowhowPhotoOut = { photo_id: number; url: string }
 /** 번역되는 글 칸. situation·judgment·caution·other 는 conditions 안의 같은 키 */
 export type KnowhowText = {
   title?: string
@@ -332,6 +365,19 @@ export const updateKnowhow = (id: number, input: KnowhowCreate) =>
   })
 export const deleteKnowhow = (id: number) =>
   apiRequest<void>(`/api/knowhow/${id}`, { method: 'DELETE' })
+/** 현장 지식 사진 1장 올리기 (11-06, 백엔드 A3). jpg·png · 5MB · 글당 5장. 409 다 참 / 413 크기 / 415 형식 */
+export const uploadKnowhowPhoto = (id: number, blob: Blob, name: string) => {
+  const body = new FormData()
+  body.append('file', blob, name)
+  return apiRequest<KnowhowPhotoOut>(`/api/knowhow/${id}/photos`, {
+    method: 'POST',
+    body,
+  })
+}
+export const deleteKnowhowPhoto = (id: number, photoId: number) =>
+  apiRequest<void>(`/api/knowhow/${id}/photos/${photoId}`, {
+    method: 'DELETE',
+  })
 /** 모든 사용자가 읽는 이름 목록(요청 중). 없으면 관리자만 /api/users 를 쓴다 */
 export const listUserNames = (signal: AbortSignal) =>
   apiRequest<

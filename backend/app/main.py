@@ -28,6 +28,19 @@ from app.api import (
 )
 from app.db.access import AccessDenied
 
+NO_CACHE = {"Cache-Control": "no-cache"}
+IMMUTABLE = "public, max-age=31536000, immutable"
+
+
+class _ImmutableFiles(StaticFiles):
+    """해시 이름 번들(/assets/*)용 — 응답마다 1년 불변 캐시 헤더를 붙인다."""
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = IMMUTABLE
+        return response
+
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Weld Defect — 백엔드", version="0.1.0")
@@ -59,9 +72,11 @@ def create_app() -> FastAPI:
     # React 빌드 결과 (frontend/dist, `npm run build`) 를 같은 오리진에서 서빙한다 (10-13).
     # 배포·시연 때 포트 하나(8000)로 화면과 API 를 함께 낸다 — Vite 개발 프록시 없이도 쿠키가 먹는다.
     # dist 가 없으면(개발 중) 아무것도 걸지 않는다. /api 는 위 라우터가 먼저 받는다.
+    # 캐시(11-05 소민 요청 A4): /assets/* 는 파일명에 해시가 붙어 내용이 바뀌면 이름도 바뀌므로 1년 불변,
+    # index.html 과 그 밖의 루트 파일은 이름이 고정이라 매번 서버에 물어본다 — 배포 뒤 Ctrl+F5 없이 새 번들
     dist_dir = frontend_dir / "dist"
     if (dist_dir / "index.html").is_file():
-        app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="assets")
+        app.mount("/assets", _ImmutableFiles(directory=str(dist_dir / "assets")), name="assets")
 
         @app.get("/{full_path:path}", include_in_schema=False)
         def spa(full_path: str) -> FileResponse:
@@ -70,8 +85,8 @@ def create_app() -> FastAPI:
                 raise HTTPException(status.HTTP_404_NOT_FOUND)
             target = (dist_dir / full_path).resolve()
             if full_path and target.is_file() and dist_dir in target.parents:
-                return FileResponse(str(target))
-            return FileResponse(str(dist_dir / "index.html"))
+                return FileResponse(str(target), headers=NO_CACHE)
+            return FileResponse(str(dist_dir / "index.html"), headers=NO_CACHE)
 
     return app
 

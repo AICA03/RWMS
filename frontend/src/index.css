@@ -169,20 +169,21 @@
   --chart-sep: #e9ecf0;
   --ok: #1f8a4c;
   --ok-text: #166e3c;
-  /* 면 색은 페이지 배경에 상태색을 살짝 섞어 바탕과 같은 계열로 */
-  --ok-bg: color-mix(in srgb, var(--ok) 10%, var(--bg));
-  --ok-border: color-mix(in srgb, var(--ok) 28%, var(--bg));
-  --ok-soft: color-mix(in srgb, var(--ok) 6%, var(--bg));
+  /* 11-06: 면·테두리는 상태색과 같은 색상(H)에서 OKLCH L·C 만 맞춘 고정값 (D안 — 면 L .948 C .024, 테두리 L .83 C .06. 더 진하면 형광처럼 보임. 정상은 민트 기운을 빼려고 H145·C .016 으로 더 낮춤).
+     전엔 회색 바탕에 10% 섞어 채도가 0.01 안팎이라 바탕과 구분이 안 됐다. 문서: work/presentation/light-status-colors */
+  --ok-bg: #e7f0e7;
+  --ok-border: #b4d0b4;
+  --ok-soft: #eef3ee;
   --ng: #d9453a;
   --ng-text: #b8322a;
-  --ng-bg: color-mix(in srgb, var(--ng) 10%, var(--bg));
-  --ng-border: color-mix(in srgb, var(--ng) 28%, var(--bg));
-  --ng-soft: color-mix(in srgb, var(--ng) 6%, var(--bg));
+  --ng-bg: #fee8e5;
+  --ng-border: #ecb9b2;
+  --ng-soft: #faefed;
   --hold: #b7791f;
   --hold-text: #8f5e12;
-  --hold-bg: color-mix(in srgb, var(--hold) 10%, var(--bg));
-  --hold-border: color-mix(in srgb, var(--hold) 28%, var(--bg));
-  --hold-soft: color-mix(in srgb, var(--hold) 6%, var(--bg));
+  --hold-bg: #f9ebdd;
+  --hold-border: #e1c19d;
+  --hold-soft: #f7f1e9;
 }
 
 /* 라이트 테마 — 요약 타일(v82 .summary-item)의 색은 상태 토큰으로 맞춘다 */
