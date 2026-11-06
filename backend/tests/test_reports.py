@@ -1,21 +1,17 @@
 """보고서 5종 + 초안 저장 (10-21 · API_REQUESTS.md 2절). 구역 제목·문장은 최종 HTML 의 buildSections 와 같다.
 
-더미 모델은 HOLD 를 내므로 결함 빈도는 0 이고, 문장의 "없음" 갈래가 나온다. LLM 키는 테스트에서 비운다.
+더미 모델은 HOLD 를 내므로 결함 빈도는 0 이고, 문장의 "없음" 갈래가 나온다. LLM 은 conftest `_no_llm` 이 None 으로
+둔다 — 11-06 까지 이 파일에 같은 이름의 fixture(키 환경변수만 지움)가 있어 그것을 가렸고, .env 에 OpenAI 키가
+생기자 테스트가 실제 LLM 을 불렀다.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 
-import pytest
 from conftest import login_as as _client
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
-
-
-@pytest.fixture(autouse=True)
-def _no_llm(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
 
 
 def _make(people, client) -> int:
