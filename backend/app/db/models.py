@@ -431,6 +431,26 @@ class Knowhow(Base):
     )
 
 
+class KnowhowPhoto(Base):
+    """현장 지식에 직접 올린 사진 (v1.16, 11-06 · 소민 요청 A3). 글 1건에 최대 5장.
+
+    파일은 DB 에 없고 `KNOWHOW_MEDIA_ROOT` 아래 `rel_path` 다 — 샘플 사진과 같은 "경로만 저장" 원칙.
+    글이 지워지면 행도 같이 지워진다(ON DELETE CASCADE). 파일은 API 가 지운다.
+    """
+
+    __tablename__ = "knowhow_photo"
+
+    photo_id: Mapped[int] = _pk()
+    knowhow_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("knowhow.knowhow_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # `<knowhow_id>/<무작위 16자>.jpg|png` — 루트 기준 상대 경로
+    rel_path: Mapped[str] = mapped_column(String(80), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    created_at: Mapped[dt.datetime] = _now()
+
+
 class Report(Base):
     """보고서·인수인계. confirmed_at이 비어 있으면 초안이다 (FR-08)."""
 

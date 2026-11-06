@@ -257,8 +257,17 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다.
 
 `GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
-로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더. 결함 코드
-필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
+로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더(필터 적용 뒤 건수).
+결함 코드 필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
+
+**11-06 추가 (소민 요청 A2 — 이력 화면이 전부 받아 브라우저에서 거르던 것을 서버로)**: 정렬은 최신순 고정.
+
+| 파라미터 | 값 | 뜻 (화면 `result-model.ts` actOf · HistoryPage 와 같다) |
+|---|---|---|
+| `line_code` | `A` · `B` | 라인 |
+| `final_judge` | `NORMAL` · `DEFECT` · `HOLD` · `NONE` | **확정 판정** — 마지막 조치의 `[판정:…]`(통계 `basis=final` 과 같은 규칙). `NORMAL` 은 조치 없는 정상 자동 건 포함, `HOLD` = 추가 검사 필요, `NONE` = 조치 없는 결함·보류(판정 전) |
+| `action_status` | `wait` · `auto` · `more` · `done` | 처리 상태 — 판정 대기(조치 없는 결함·보류) · 자동 완료(조치 없는 정상) · 추가 검사 · 조치 완료(그 밖의 조치 있음) |
+| `code` | 글자 | 작업 ID 부분 일치. `W-12` · `w12` · `12` 전부 같다(숫자만 본다). 숫자가 없으면 필터 없음, 숫자가 아니면 0건 |
 
 ### 근무자 관리 — `/api/users` · `/api/processes` (S-11 · FR-26)
 
@@ -301,6 +310,27 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 관리자 호출은 `POST /api/calls` → `PATCH /api/calls/{id}/seen`(확인) → `PATCH
 /api/calls/{id}/complete`(완료, 10-13) 세 단계다. 확인 전 완료는 409.
+
+### 현장 지식 사진 — `/api/knowhow/{id}/photos` (11-06, 소민 요청 A3)
+
+종전엔 프론트가 사진을 줄인 data URL 문자열로 `conditions.photos` 에 넣어 목록마다 사진까지 내려왔다.
+이제 파일로 올린다. 파일은 DB 에 없고 `KNOWHOW_MEDIA_ROOT`(기본 `backend/media/knowhow`, 깃 제외) 아래
+`<knowhow_id>/<무작위>.jpg|png` 이고 DB `knowhow_photo` 에는 경로만 있다(샘플 사진과 같은 원칙).
+
+| 메서드 · 경로 | 하는 일 | 응답 |
+|---|---|---|
+| `POST /api/knowhow/{id}/photos` | multipart `file` 1장. jpg·png(파일 머리 바이트로 판별) · 5MB 이하 · 글당 5장. 글을 고칠 수 있는 사람(본인·관리자)만 | 201 `{photo_id, url}` / 409 5장 다 참 / 413 초과 / 415 형식 |
+| `GET /api/knowhow/{id}/photos/{photo_id}` | 사진 파일 — `KnowhowOut.photos[].url` 을 `<img src>` 에 그대로. 로그인만 있으면 누구나. 1년 불변 캐시 | 파일 / 404 |
+| `DELETE /api/knowhow/{id}/photos/{photo_id}` | 사진 삭제(행 + 파일). 본인·관리자 | 204 |
+
+`GET /api/knowhow` · `PATCH` 응답에 `photos: [{photo_id, url}]`(올린 순)이 붙는다. 글을 지우면 사진 행은
+FK CASCADE 로, 파일은 API 가 같이 지운다. 운영에서 오브젝트 스토리지로 옮기려면 `api/knowhow.py` 의
+저장(`upload_photo`)·응답(`get_photo`) 두 곳만 바꾼다.
+
+### 정적 파일 캐시 (11-06, 소민 요청 A4)
+
+`frontend/dist` 를 서빙할 때 `index.html` 과 루트 파일(이름 고정)은 `Cache-Control: no-cache`, 해시가 붙은
+`/assets/*` 는 `public, max-age=31536000, immutable`. 배포 뒤 Ctrl+F5 없이 새 번들을 받는다(`main.py`).
 
 ### 유사 사례 검색 · 인수인계 초안 · 보고서 근거 — RAG 3종 (11-03, FR-09 · FR-25 · FR-08)
 
@@ -617,6 +647,17 @@ UPDATE app_user SET name = '김관리' WHERE login_id = '20150031' AND name = '�
 
 -- 10-30 · 세트 판정(제품 1개 = 비드 사진 5장, API_REQUESTS.md 11절). 비드별 결과를 JSON 으로 둔다
 ALTER TABLE inspection ADD COLUMN IF NOT EXISTS beads JSONB;
+
+-- 11-06 · 현장 지식 사진 (설계서 v1.16, 소민 요청 A3). 새 테이블이라 create_all()(seed.py·load_*.py)로도 생긴다
+CREATE TABLE IF NOT EXISTS knowhow_photo (
+  photo_id     BIGSERIAL PRIMARY KEY,
+  knowhow_id   BIGINT NOT NULL REFERENCES knowhow(knowhow_id) ON DELETE CASCADE,
+  rel_path     VARCHAR(80) NOT NULL,
+  content_type VARCHAR(20) NOT NULL,
+  size_bytes   BIGINT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_knowhow_photo_knowhow_id ON knowhow_photo (knowhow_id);
 ```
 
 ```bash

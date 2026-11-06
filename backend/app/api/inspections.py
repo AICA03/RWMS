@@ -11,13 +11,13 @@ import datetime as dt
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import exists, func, select
+from sqlalchemy import String, cast, exists, false, func, select
 
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.api.samples import image_urls
-from app.api.stats import local_date
+from app.api.stats import _final_status, local_date
 from app.db.access import require_process, scope_inspections
-from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, WeldSample
+from app.db.models import ActionRecord, Inspection, InspectionDefect, Process, Task, WeldSample
 from app.schemas.inspections import (
     ActionCreate,
     ActionOut,
@@ -163,10 +163,22 @@ def list_inspections(
     status_: Annotated[str | None, Query(alias="status", pattern="^(NORMAL|DEFECT|HOLD)$")] = None,
     defect_code: Annotated[str | None, Query(pattern="^C(0[1-9]|1[01])$")] = None,
     process_id: int | None = None,
+    line_code: Annotated[str | None, Query(pattern="^[AB]$")] = None,
+    final_judge: Annotated[str | None, Query(pattern="^(NORMAL|DEFECT|HOLD|NONE)$")] = None,
+    action_status: Annotated[str | None, Query(pattern="^(wait|auto|more|done)$")] = None,
+    code: Annotated[str | None, Query(max_length=20)] = None,
 ) -> list[InspectionOut]:
-    """목록 (FR-14). 기간·상태·결함 유형·공정으로 거르고 페이지로 자른다.
-    전체 건수는 `X-Total-Count` 헤더. `since_id` 를 주면 그 뒤에 생긴 판정만
-    오래된 순으로 — 화면이 새 판정을 받아 가는 폴링용."""
+    """목록 (FR-14). 기간·상태·결함 유형·공정·라인·확정 판정·처리 상태·작업 ID 로 거르고
+    페이지로 자른다. 전체 건수는 `X-Total-Count` 헤더. `since_id` 를 주면 그 뒤에 생긴 판정만
+    오래된 순으로 — 화면이 새 판정을 받아 가는 폴링용.
+
+    11-05 소민 요청 A2(이력 화면이 전부 받아 브라우저에서 거르던 것을 서버로). 값의 뜻은 화면
+    (`result-model.ts` actOf · HistoryPage 판정 필터)과 같다:
+    - `final_judge` — 마지막 조치의 `[판정:…]` 기준. NORMAL(조치 없는 정상 자동 건 포함) ·
+      DEFECT · HOLD(추가 검사 필요) · NONE(조치 없는 결함·보류 = 판정 전)
+    - `action_status` — wait(조치 없는 결함·보류 = 판정 대기) · auto(조치 없는 정상 = 자동 완료) ·
+      more(추가 검사) · done(그 밖의 조치 있음 = 조치 완료)
+    - `code` — 작업 ID 부분 일치. `W-12`·`w12`·`12` 전부 같은 뜻(숫자만 본다)"""
     stmt = scope_inspections(select(Inspection), who.principal)
     day = local_date(Inspection.inspected_at)
     if date_from is not None:
@@ -177,6 +189,37 @@ def list_inspections(
         stmt = stmt.where(Inspection.status == status_)
     if process_id is not None:
         stmt = stmt.where(Inspection.process_id == process_id)
+    if line_code is not None:
+        stmt = stmt.where(
+            Inspection.process_id.in_(
+                select(Process.process_id).where(Process.line_code == line_code)
+            )
+        )
+    if code is not None:
+        digits = code.strip().upper().removeprefix("W-").removeprefix("W")
+        if digits:
+            if not digits.isdigit():
+                stmt = stmt.where(false())
+            else:
+                stmt = stmt.where(cast(Inspection.inspection_id, String).like(f"%{digits}%"))
+    if final_judge is not None or action_status is not None:
+        last, final = _final_status()  # 통계 `basis=final` 과 같은 규칙 (한 곳)
+        stmt = stmt.outerjoin(last, last.c.inspection_id == Inspection.inspection_id)
+        has_action = last.c.inspection_id.is_not(None)
+        if final_judge == "NONE":
+            stmt = stmt.where(~has_action, Inspection.status != "NORMAL")
+        elif final_judge == "NORMAL":
+            stmt = stmt.where(final == "NORMAL")
+        elif final_judge is not None:
+            stmt = stmt.where(has_action, final == final_judge)
+        if action_status == "wait":
+            stmt = stmt.where(~has_action, Inspection.status != "NORMAL")
+        elif action_status == "auto":
+            stmt = stmt.where(~has_action, Inspection.status == "NORMAL")
+        elif action_status == "more":
+            stmt = stmt.where(has_action, final == "HOLD")
+        elif action_status == "done":
+            stmt = stmt.where(has_action, final != "HOLD")
     if defect_code is not None:
         # 결함 유형 필터는 inspection_defect 를 EXISTS 로 탄다 (설계서 6장)
         stmt = stmt.where(

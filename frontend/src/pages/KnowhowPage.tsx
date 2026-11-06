@@ -2,12 +2,14 @@
 // 서버 계약(KnowhowCreate: title·content·conditions·defect_codes)에 맞춰 화면 항목을 이렇게 담는다.
 //   content = 실제 조치, defect_codes = 관련 결함(C01~C09),
 //   conditions = { source(연결 작업 W-…), material, thickness, current, voltage, gas, other, situation, judgment, result, caution }
-//   + photos(직접 올린 현장 사진 1~5장, 줄인 JPEG data URL 배열을 JSON 문자열로 — 사진 업로드 API 가 생기면 그쪽으로 옮긴다)
+//   + 사진은 11-06 부터 파일 업로드(/api/knowhow/{id}/photos) — 옛 글의 conditions.photos(data URL) 는 읽기만 한다
 // 수정·삭제·작성자 이름은 백엔드에 요청한 API(frontend/API_REQUESTS.md)를 쓰며, 서버가 없으면 안내만 띄운다.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   createKnowhow,
+  deleteKnowhowPhoto,
+  uploadKnowhowPhoto,
   deleteKnowhow,
   isUnsupported,
   listInspections,
@@ -92,16 +94,20 @@ const blankForm = () => ({
   action: '',
   result: '',
   caution: '',
-  photos: [] as string[],
+  photos: [] as PhotoItem[],
 })
+/** 폼의 사진 한 장 — 서버에 있는 것(photo_id)·새로 고른 것(blob)·옛 글의 data URL(둘 다 없음, 저장하면 빠짐) */
+type PhotoItem = { src: string; photo_id?: number; blob?: Blob }
 type Form = ReturnType<typeof blankForm> & {
   editId?: number
 }
 // 올린 사진은 긴 변 1024px JPEG 로 줄여 conditions 에 담는다 (원본을 그대로 넣으면 글 한 건이 수 MB 가 된다)
 const PHOTO_MAX = 1024
 const PHOTO_LIMIT = 5
-// 예전 글은 photo 한 장으로 저장돼 있어 둘 다 읽는다
-function photosOf(c: Record<string, string>): string[] {
+// 서버 photos(11-06) 가 있으면 그것, 없으면 예전 글의 conditions.photos / photo(data URL)
+function photosOf(k: KnowhowOut): string[] {
+  if (k.photos?.length) return k.photos.map((x) => x.url)
+  const c = k.conditions ?? {}
   if (c.photos)
     try {
       return JSON.parse(c.photos) as string[]
@@ -111,7 +117,7 @@ function photosOf(c: Record<string, string>): string[] {
   return c.photo ? [c.photo] : []
 }
 function shrinkPhoto(file: File) {
-  return new Promise<string>((resolve, reject) => {
+  return new Promise<PhotoItem>((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
@@ -121,7 +127,14 @@ function shrinkPhoto(file: File) {
       c.height = Math.round(img.height * k)
       c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
       URL.revokeObjectURL(url)
-      resolve(c.toDataURL('image/jpeg', 0.85))
+      c.toBlob(
+        (blob) =>
+          blob
+            ? resolve({ src: URL.createObjectURL(blob), blob })
+            : reject(new Error('이미지를 읽지 못했습니다.')),
+        'image/jpeg',
+        0.85,
+      )
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
@@ -272,7 +285,9 @@ export default function KnowhowPage() {
       action: k.content,
       result: c.result ?? '',
       caution: c.caution ?? '',
-      photos: photosOf(c),
+      photos: k.photos?.length
+        ? k.photos.map((x) => ({ src: x.url, photo_id: x.photo_id }))
+        : photosOf(k).map((src) => ({ src })),
     }
   }
   async function remove(k: KnowhowOut) {
@@ -362,7 +377,6 @@ export default function KnowhowPage() {
     put('judgment', form.judgment)
     put('result', form.result)
     put('caution', form.caution)
-    if (form.photos.length) conditions.photos = JSON.stringify(form.photos)
     setBusy(true)
     try {
       const input = {
@@ -371,9 +385,27 @@ export default function KnowhowPage() {
         conditions,
         defect_codes: form.defects.map((d) => KO2CODE[d]).filter(Boolean),
       }
-      const created = form.editId
+      let created = form.editId
         ? await updateKnowhow(form.editId, input)
         : await createKnowhow(input)
+      // 사진: 새로 고른 것은 올리고, 빠진 서버 사진은 지운다 (옛 data URL 사진은 저장하면 빠진다)
+      const keep = new Set(
+        form.photos.map((x) => x.photo_id).filter((x) => x !== undefined),
+      )
+      for (const old of created.photos ?? [])
+        if (!keep.has(old.photo_id))
+          await deleteKnowhowPhoto(created.knowhow_id, old.photo_id)
+      const photos = (created.photos ?? []).filter((x) => keep.has(x.photo_id))
+      for (const [i, x] of form.photos.entries())
+        if (x.blob)
+          photos.push(
+            await uploadKnowhowPhoto(
+              created.knowhow_id,
+              x.blob,
+              `photo-${i + 1}.jpg`,
+            ),
+          )
+      created = { ...created, photos }
       setData((d) =>
         d
           ? {
@@ -671,7 +703,11 @@ export default function KnowhowPage() {
                     </label>
                     <div style={{ marginBottom: 16 }}>
                       {formRecord ? (
-                        recordCard(formRecord, 'kh-form-record', form.photos)
+                        recordCard(
+                          formRecord,
+                          'kh-form-record',
+                          form.photos.map((x) => x.src),
+                        )
                       ) : (
                         <p className="mvp3-muted">
                           작업을 선택하면 이미지와 판정 정보를 확인할 수
@@ -689,7 +725,7 @@ export default function KnowhowPage() {
                     <div className="kh-photo-list">
                       {form.photos.map((p, i) => (
                         <div className="kh-photo-item" key={i}>
-                          <img src={p} alt={`올린 현장 사진 ${i + 1}`} />
+                          <img src={p.src} alt={`올린 현장 사진 ${i + 1}`} />
                           <button
                             type="button"
                             className="kh-photo-remove"
@@ -894,7 +930,7 @@ export default function KnowhowPage() {
                 r = recordOf(k),
                 a = authorOf(k),
                 c = k.conditions ?? {},
-                photos = photosOf(c)
+                photos = photosOf(k)
               const conditions =
                 [
                   c.material && `소재 ${c.material}`,
