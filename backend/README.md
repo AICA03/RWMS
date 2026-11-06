@@ -332,6 +332,48 @@ FK CASCADE 로, 파일은 API 가 같이 지운다. 운영에서 오브젝트 �
 `frontend/dist` 를 서빙할 때 `index.html` 과 루트 파일(이름 고정)은 `Cache-Control: no-cache`, 해시가 붙은
 `/assets/*` 는 `public, max-age=31536000, immutable`. 배포 뒤 Ctrl+F5 없이 새 번들을 받는다(`main.py`).
 
+### 유사 사례 검색 · 인수인계 초안 · 보고서 근거 — RAG 3종 (11-03, FR-09 · FR-25 · FR-08)
+
+LLM 을 쓰는 곳은 `services/report_agent.py` 하나다(ARCHITECTURE "자동화 수준"). 흐름은 셋 다 같다 —
+**DB 에서 근거를 결정적으로 모은다 → 프롬프트 하나 → LLM 1회 → 저장**. 프레임워크 없이 `services/llm.py` 가
+제공자 REST/SDK 를 직접 부른다(2026-09-17 결정). 키가 없으면 근거 구역 전문이 그대로 초안이 된다.
+
+**임베딩** — `services/embeddings.py`, 로컬 `intfloat/multilingual-e5-base`(768차원, `knowhow.embedding`). 첫 호출 때
+모델을 내려받는다(약 1.1GB, 이 PC 실측 4.5분, 그다음부터 글 1건 0.03초). 현장 지식 등록·수정 때 자동으로 채우고,
+11-03 이전 글은 한 번 돌린다:
+
+```bash
+# Git Bash · backend/
+python scripts/embed_knowhow.py          # 비어 있는 글만
+python scripts/embed_knowhow.py --all    # EMBED_MODEL 을 바꿨을 때
+```
+
+`sentence-transformers` 가 없거나 모델을 못 읽으면 임베딩은 비고 검색은 결함 코드 필터 + 최신순으로 내려간다(유사도 null).
+
+**① 유사 사례 — `GET /api/inspections/{id}/similar?limit=3`** (담당 범위는 판정 조회와 같다). 이 판정의 기준 초과 결함을
+검색 기준으로:
+- `knowhow[]`: 결함 코드가 겹치는 현장 지식을 코사인 유사도 순(검색어 = 결함 이름 + 이 판정의 최근 메모), 모자라면 다른
+  코드 글로 채움. `{knowhow_id, title, content, caution, defect_codes, author_name, created_at, similarity}` — 제목·본문·주의는
+  보는 사람 언어 번역이 있으면 그것
+- `actions[]`: 같은 결함을 겪은 **다른** 판정의 조치 기록 최신순(전 공정 — B-9 "유사 사례 세부 권한" 미정이라 범위를 걸지 않음).
+  `{action_id, inspection_id, content(보는 사람 언어), result_status, effective, performed_at, defect_codes}`.
+  `effective` = 재검사 결과 정상·부분 개선
+- `recommendation`: 가장 가까운 현장 지식의 실제 조치, 없으면 효과 있던 최근 조치. **LLM 이 아니라 검색 결과 그대로**
+- 결함이 없는 판정(정상)은 세 목록 다 빈 값. 화면 「유사 사례 Top 3」·「추천 조치 후보」(`ResultDetail.tsx` 고정 문자열) 대체용
+
+**② 인수인계 — `POST /api/reports/handover`** 본문 `{period_from?, period_to?, process_id?}`(없으면 어제~오늘·전체, 10-21 호출과
+호환). `services/handover.py` 가 S-08 항목을 구역 8개로 만든다: 01 기간·범위 · 02 판정 요약 · 03 반복 결함(공정 표시, 2건 이상
+표기) · 04 조치 기록(재검사 결과 포함) · 05 효과 있었던 조치(결함별 효과/전체 = 성공률) · 06 주의사항(상위 결함으로 현장 지식
+검색) · 07 미처리 작업(기간 무관, 열린 TASK 전부 — 승계) · 08 데이터 부족 항목(재검사 결과 없는 조치·조치 없는 결함·현장 지식
+없는 결함). 응답은 다른 보고서와 같은 `ReportOut`(`sections`·`citations`·`params{scope, period_from, period_to, open_tasks, actions}`).
+
+**③ 보고서 5종** — `report_sections.relevant_knowhow` 가 결함 코드 필터 뒤 임베딩 유사도 순으로 현장 지식을 붙인다(종전 최신순).
+초안 글은 `report_agent.write_draft`: 구역 전문을 LLM 에 보내 보고서 문체로 다듬되, **돌아온 글에 근거에 없는 작업 ID(W-n)가
+있으면 버리고 구역 전문을 쓴다**(`grounded`). temperature 0.2 고정.
+
+테스트: `tests/test_similar_cases.py` 10건 · `tests/test_handover.py` 6건 · `tests/test_reports.py` 1건 추가. conftest 가 임베딩을
+가짜(글자 bigram 해시)로, LLM 을 None 으로 둔다.
+
 ### 음성 메모 전사 — `POST /api/stt/transcribe` (조치 메모 받아쓰기, 10-21)
 
 신성우 공유본(`stt_mvp_share`, 10-15)을 이 저장소 규칙에 맞춰 옮겼다 — 경로 `/api/stt`, 인증 `deps.current_user`,

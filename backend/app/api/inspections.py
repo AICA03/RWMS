@@ -26,8 +26,11 @@ from app.schemas.inspections import (
     InspectionCreate,
     InspectionOut,
     SeverityUpdate,
+    SimilarActionOut,
+    SimilarKnowhowOut,
+    SimilarOut,
 )
-from app.services import memo_translation
+from app.services import memo_translation, similar_cases
 from app.services.inspections import judge_sample
 from app.services.ml_bridge import DEFECT_NAMES
 
@@ -301,6 +304,85 @@ def get_inspection(
         defects,
         db.get(WeldSample, inspection.sample_id),
         actions=_actions_out(db, actions, who.user.language),
+    )
+
+
+@router.get("/{inspection_id}/similar", response_model=SimilarOut)
+def similar_cases_of(
+    inspection_id: int,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+    limit: int = Query(default=3, ge=1, le=10),
+) -> SimilarOut:
+    """유사 사례·과거 조치 (FR-09, 11-03). 담당 범위는 판정 조회와 같다; 검색 대상은 전 공정이다."""
+    stmt = scope_inspections(
+        select(Inspection).where(Inspection.inspection_id == inspection_id), who.principal
+    )
+    inspection = db.scalar(stmt)
+    if inspection is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "판정을 찾을 수 없거나 담당 공정 밖입니다")
+    codes = sorted(
+        db.scalars(
+            select(InspectionDefect.defect_code).where(
+                InspectionDefect.inspection_id == inspection_id,
+                InspectionDefect.is_over_threshold.is_(True),
+            )
+        )
+    )
+    latest = db.scalar(
+        select(ActionRecord.content)
+        .where(ActionRecord.inspection_id == inspection_id)
+        .order_by(ActionRecord.performed_at.desc())
+        .limit(1)
+    )
+    language = who.user.language
+    knowhow = (
+        similar_cases.find_knowhow(db, similar_cases.query_text_for(codes, latest), codes, limit)
+        if codes
+        else []
+    )
+    actions = similar_cases.past_actions(
+        db, codes, language, exclude_inspection_id=inspection_id, limit=limit
+    )
+
+    def localized(k, field: str) -> str | None:
+        tr = (k.translations or {}).get(language) or {}
+        if field == "caution":
+            return tr.get("caution") or (k.conditions or {}).get("caution")
+        return tr.get(field) or getattr(k, field)
+
+    return SimilarOut(
+        inspection_id=inspection_id,
+        defect_codes=codes,
+        defect_names=[similar_cases.defect_name(c) for c in codes],
+        knowhow=[
+            SimilarKnowhowOut(
+                knowhow_id=h.knowhow.knowhow_id,
+                title=localized(h.knowhow, "title"),
+                content=localized(h.knowhow, "content"),
+                caution=localized(h.knowhow, "caution"),
+                defect_codes=h.knowhow.defect_codes or [],
+                author_name=h.author_name,
+                created_at=h.knowhow.created_at,
+                similarity=h.similarity,
+            )
+            for h in knowhow
+        ],
+        actions=[
+            SimilarActionOut(
+                action_id=h.action.action_id,
+                inspection_id=h.action.inspection_id,
+                content=h.content,
+                content_language=h.content_language,
+                result_status=h.action.result_status,
+                effective=h.effective,
+                performed_by=h.action.performed_by,
+                performed_at=h.action.performed_at,
+                defect_codes=h.defect_codes,
+            )
+            for h in actions
+        ],
+        recommendation=similar_cases.recommendation_of(knowhow, actions),
     )
 
 

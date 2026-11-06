@@ -284,7 +284,8 @@ def test_handover_draft_uses_memo_in_managers_language(people, monkeypatch):
 
     assert r.status_code == 201, r.text
     people["reports"].append(r.json()["report_id"])
-    assert "[판정:결함] ko:รูไม่ใหญ่" in r.json()["draft_content"]
+    # 11-03 부터 인수인계 구역은 `[판정:…]` 표시를 떼고 글만 싣는다 — 번역(관리자 언어)은 그대로
+    assert "ko:รูไม่ใหญ่" in r.json()["draft_content"]
 
 
 def test_report_sections_show_memo_in_managers_language(people, monkeypatch):

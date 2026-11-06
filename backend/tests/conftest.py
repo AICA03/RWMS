@@ -59,6 +59,37 @@ def _fake_translate(monkeypatch):
     )
 
 
+@pytest.fixture(autouse=True)
+def _no_llm(monkeypatch):
+    """보고서·인수인계 초안은 LLM 없이(근거 목록만으로) 만든다. LLM 자체를 보는 테스트는 다시 덮어쓴다."""
+    from app.services import llm
+
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: None)
+
+
+def fake_embedding(text: str, dim: int = 768) -> list[float]:
+    """글자 2개씩(bigram) 해시로 만든 결정적 벡터 — 같은 낱말을 쓴 글끼리 코사인 유사도가 높다.
+    e5 모델(1.1GB)을 테스트마다 읽지 않으려는 대체물이고, 검색 순서를 보는 데만 쓴다."""
+    import math
+    import zlib
+
+    body = text.split(": ", 1)[1] if text.startswith(("query: ", "passage: ")) else text
+    vec = [0.0] * dim
+    for i in range(len(body) - 1):
+        vec[zlib.crc32(body[i : i + 2].encode()) % dim] += 1.0
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return [v / norm for v in vec]
+
+
+@pytest.fixture(autouse=True)
+def _fake_embeddings(monkeypatch):
+    from app.services import embeddings
+
+    # 접두어("query: "·"passage: ")를 붙이는 진짜 embed_* 는 그대로 두고 모델 호출만 바꾼다
+    monkeypatch.setattr(embeddings, "_encode", fake_embedding)
+    monkeypatch.setattr(embeddings, "available", lambda: True)
+
+
 @pytest.fixture()
 def client() -> TestClient:
     return TestClient(create_app())

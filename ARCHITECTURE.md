@@ -50,7 +50,7 @@ v2.1(2026-08-31)에서 **Supervisor 자율 라우팅을 거뒀다.** 각 단계�
 | 판정 통합 | 채널별 결과를 병렬 유지한 채 최종 상태(정상/결함/판단 보류) 산출. 임계값 적용, 채널 불일치·결측 처리 | **규칙 기반 — LLM 미관여** |
 | **데이터베이스** | 이력(판정·심각도·조치·재검사·환경·사용자·TASK)과 **노하우 임베딩을 한 곳에** 둔다 | **PostgreSQL + pgvector** · 11테이블 · [데이터베이스_설계서.md](데이터베이스_설계서.md) |
 | **인증·권한 모듈** | 사번 로그인·세션·비밀번호 해시, 역할 및 담당 범위별 접근 제어 | 사전 등록 계정만 사용. 공개 회원가입 없음 (FR-20~22, NFR-12·13) |
-| **외부 LLM API** | 인수인계 초안과 보고서 서술 부분의 문장 생성 | **임계 판정에는 쓰지 않는다** (AIR-04). LangChain 같은 프레임워크 없이 **SDK 직접 호출** (2026-09-17) |
+| **외부 LLM API** | 인수인계 초안과 보고서 서술 부분의 문장 생성 | **임계 판정에는 쓰지 않는다** (AIR-04). LangChain 같은 프레임워크 없이 **SDK 직접 호출** (2026-09-17). 호출은 `services/llm.py` 한 곳, 제공자는 키로 고름(OpenAI 우선, 11-03). 근거 밖 작업 ID 가 섞인 글은 버린다 |
 | **입력 소스 어댑터** | 샘플을 순차 공급 | 시뮬↔실카메라 교체 지점. 최소 계약: `샘플ID`·채널 참조·결측 플래그 (FR-12). **MVP 이후** — 지금은 스트림 시뮬레이션을 직접 연결 (2026-09-17) |
 
 접근 제어는 화면뿐 아니라 **데이터 요청에도 적용한다.** 담당 외 작업은 주소를
@@ -229,10 +229,10 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | ~~백엔드 폴더 구조~~ | **확정 (2026-09-28)** — `app/api`(라우터) · `app/schemas`(pydantic) · `app/services`(규칙·DB). [backend/README.md](backend/README.md) |
 | ~~인증 API~~ | **완료 (2026-09-28)** — 로그인·로그아웃·내 정보. HttpOnly 쿠키 세션. `tests/test_auth.py` 9항목 통과 |
 | ~~DB 스키마~~ | **확정 (2026-09-21)** — PostgreSQL + pgvector · 11테이블. [데이터베이스_설계서.md](데이터베이스_설계서.md) |
-| ~~노하우 벡터 저장소~~ | **확정** — 별도 저장소를 두지 않고 `knowhow.embedding vector(768)`. 모델은 `intfloat/multilingual-e5-base`, 1차 필터는 `knowhow.defect_codes` |
+| ~~노하우 벡터 저장소~~ | **확정** — 별도 저장소를 두지 않고 `knowhow.embedding vector(768)`. 모델은 `intfloat/multilingual-e5-base`, 1차 필터는 `knowhow.defect_codes`. **구현 (2026-11-03)** — 등록·수정 때 채움(`services/embeddings.py`·`similar_cases.py`), `GET /api/inspections/{id}/similar` |
 | 프론트엔드 구조 | React + TypeScript + Vite, `frontend/`에 초기 환경 구성 (2026-09-17). 업무 화면·API 연동 미구현. [실행 안내](frontend/README.md) |
 | 오디오·센서 모델 | **방식 확정 (2026-09-17)** — 지도학습. 원 논문의 비지도 이상탐지(오토인코더)가 아니다. 실측 근거는 신성우 실험(지도 AUC 오디오 0.94 · 센서 0.92, 비지도 0.51 · 0.82) — [HANDOFF_SSW.md](HANDOFF_SSW.md). 코드는 이 저장소에 아직 없다 |
-| ~~LLM 프레임워크~~ | **확정 (2026-09-17)** — 쓰지 않는다. Agent가 ReportAgent 하나뿐이라 SDK 직접 호출 + 벡터 검색 함수 직접 작성. **제공자(Anthropic/OpenAI)는 미정** |
+| ~~LLM 프레임워크~~ | **확정 (2026-09-17)** — 쓰지 않는다. Agent가 ReportAgent 하나뿐이라 SDK 직접 호출 + 벡터 검색 함수 직접 작성. 제공자는 키로 고른다(`LLM_PROVIDER`, 기본 OpenAI — 번역·STT 와 같은 키, 2026-11-03) |
 | ~~입력 소스 어댑터 구현 시점 (FR-12)~~ | **확정 (2026-09-17)** — MVP 이후. 지금은 스트림 시뮬레이션 직접 연결 |
 | 세션 만료 시간 (NFR-12) | 미정 — 방식은 `user_session` 테이블로 확정. 구현 기본값 8시간(`SESSION_TTL_HOURS`) |
 | ~~근무자 관리에서 관리자가 **편집**까지 하는지~~ | **확정 (2026-09-21)** — 편집 가능. `app_user.process_ids`를 고친다 |
@@ -265,6 +265,8 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `POST /api/knowhow` · `GET` · `PATCH /{id}` · `DELETE /{id}` | 현장 지식(FR-07). 수정·삭제는 본인 글 또는 관리자. 응답 `source_lang`(작성자 계정 언어)·`translations`(10-29): 저장 때 제목·본문·조건 글 4칸을 나머지 5개 언어로 외부 번역 API 로 번역, 실패한 칸은 없음 | 로그인 | 10-21 · 완료 (번역 10-29) |
 | `POST /api/knowhow/{id}/photos` · `GET /{photo_id}` · `DELETE /{photo_id}` | 현장 지식 사진 업로드 (FR-07, 11-06 소민 요청 A3). multipart jpg·png 5MB·5장, 파일은 `KNOWHOW_MEDIA_ROOT`, DB `knowhow_photo` 에 경로만. 응답 `KnowhowOut.photos[{photo_id,url}]` | 올리기·지우기는 본인·관리자, 보기는 로그인 | 11-06 · 완료 |
 | `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26) | 관리자 | 10-21 · 완료 |
+| `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26). 11-03: 인수인계는 S-08 구역 8개(`{period_from?, period_to?, process_id?}`), 현장 지식은 임베딩 유사도 순, LLM 글은 근거 ID 검증 | 관리자 | 10-21 · 완료 (RAG 11-03) |
+| `GET /api/inspections/{id}/similar` | 유사 사례·과거 조치 (FR-09, 11-03). 현장 지식 임베딩 검색(코드 필터 → 코사인) + 같은 결함의 다른 판정 조치 기록(효과 표시) + 추천 조치 후보 | 담당 공정 | 11-03 · 완료 |
 | `GET /api/shifts` · `POST` · `DELETE /{id}` | 근무 예정 (근무자 관리 캘린더). 겹침 409 | 관리자 / 본인 | 10-21 · 완료 |
 | `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 계정 언어로 듣고, 텍스트만 돌려줌(저장 안 함). `OPENAI_API_KEY` 없으면 503 | 로그인 | 10-26 · 완료 |
 | `POST /api/inspections/{id}/actions` · 조회의 `actions[]` | 조치 메모 다국어 (10-26). 영어로 저장(`source_language`), 보는 사람 계정 언어로 번역해 표시(`content_language`). 저장 때 번역 실패 502 · 키 없음 503 | 담당 공정 | 10-26 · 완료 |
