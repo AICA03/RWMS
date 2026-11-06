@@ -1,10 +1,12 @@
 // 상세 분석 결과 모달 — 10/1 이관본(v82 v4-3) ovDetail 구성 그대로.
 // 폼 상태(판정·메모·사유)와 저장은 ResultPage 것을 그대로 받아 쓴다.
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { VoiceInput } from '../components/VoiceInput'
+import { getSimilar, type SimilarOut } from '../api/inspections'
 import {
   JUDGES,
   judgeModel,
+  kst,
   MODEL_LABEL,
   stampNow,
   type Judge,
@@ -37,64 +39,6 @@ type Props = {
   onSimilar: (k: string) => void
 }
 
-// 유사 사례 — v4-3 PAST·PAST_REC 그대로 (검색 연결 전 고정 데이터)
-const PAST_REC: Record<string, string> = {
-  스패터: '토치 각도·CTWD 재조정',
-  기공: '모재 표면 유분 제거 · 실드가스 노즐 청소',
-  과용입: '루트 갭 재측정 · 지그 재고정',
-  언더컷: '토치 각도 보정 · 위빙 폭 축소',
-}
-const PAST: Record<string, { sim: number; text: string; tags: string[] }[]> = {
-  스패터: [
-    {
-      sim: 94,
-      text: '토치 각도·CTWD 재조정 후 재용접 — 이후 같은 라인 재발 없음',
-      tags: ['K-001', 'SIMILAR'],
-    },
-    {
-      sim: 91,
-      text: '가스 유량 18 → 20L/min 상향 후 재용접 — 뒤 3건 정상',
-      tags: ['W-1031', '08-28 · A라인'],
-    },
-    {
-      sim: 87,
-      text: '같은 라인 앞 3건 함께 재검사 — 2건에서 동일 결함 확인',
-      tags: ['W-0987', '08-14 · A라인'],
-    },
-  ],
-  기공: [
-    {
-      sim: 93,
-      text: '가스 유량 상향 + 모재 표면 유분 제거 후 재용접',
-      tags: ['K-002', 'SIMILAR'],
-    },
-    {
-      sim: 88,
-      text: '토치 실드가스 노즐 청소 — 이후 5건 정상',
-      tags: ['W-1019', '08-21 · A라인'],
-    },
-  ],
-  과용입: [
-    {
-      sim: 92,
-      text: '용접 전류 10A 하향 후 재용접 — 용입 깊이 기준 내 복귀',
-      tags: ['K-004', 'SIMILAR'],
-    },
-    {
-      sim: 85,
-      text: '용접 속도 상향으로 입열량 조정',
-      tags: ['W-1002', '08-11 · B라인'],
-    },
-  ],
-  언더컷: [
-    {
-      sim: 90,
-      text: '토치 각도 보정 + 위빙 폭 축소 후 재용접',
-      tags: ['K-005', 'SIMILAR'],
-    },
-  ],
-}
-
 export function ResultDetail(p: Props) {
   const { r, bead, top3, autoOk } = p
   // 판정 전 건은 처음부터 작성 모드, 기록이 있으면 '메모 수정'을 눌러야 열린다
@@ -108,8 +52,52 @@ export function ResultDetail(p: Props) {
   const pickRo = autoOk || !editing
   const picked = autoOk ? '정상' : (p.judge ?? r.memo?.judge ?? null)
   const key = top3[0]?.[0] ?? ''
-  const pastKey = PAST[key] ? key : '스패터'
-  const past = PAST[pastKey]
+  // 유사 사례 — 서버 검색(GET /api/inspections/{id}/similar). 11-06: 고정 데이터(PAST) 대체
+  // 판정 id 별 결과를 들고 있다가 현재 판정과 다르면 '찾는 중'으로 본다 (effect 안에서 동기 setState 를 피함)
+  const [sim, setSim] = useState<{
+    id: number
+    out: SimilarOut | null
+    error: boolean
+  } | null>(null)
+  useEffect(() => {
+    const c = new AbortController()
+    getSimilar(r.id, 3, c.signal)
+      .then((out) => setSim({ id: r.id, out, error: false }))
+      .catch(() => {
+        if (!c.signal.aborted) setSim({ id: r.id, out: null, error: true })
+      })
+    return () => c.abort()
+  }, [r.id])
+  const similar = sim?.id === r.id ? sim.out : null
+  const simState: 'loading' | 'ok' | 'error' =
+    sim?.id !== r.id ? 'loading' : sim.error ? 'error' : 'ok'
+  /** 현장 지식 → 조치 기록 순으로 합쳐 카드 3장까지 */
+  const similarCases = (() => {
+    if (!similar) return []
+    const know = similar.knowhow.map((k) => ({
+      key: 'k' + k.knowhow_id,
+      kind: 'knowhow' as const,
+      head: k.title || k.content,
+      caseId: `K-${k.knowhow_id}`,
+      when: `${kst(k.created_at)[0]} · ${k.author_name}`,
+      result: k.caution ? `주의 · ${k.caution}` : null,
+      effective: false,
+      similarity: k.similarity === null ? null : Math.round(k.similarity * 100),
+    }))
+    const acts = similar.actions.map((a) => ({
+      key: 'a' + a.action_id,
+      kind: 'action' as const,
+      head: a.content,
+      caseId: `W-${a.inspection_id}`,
+      when: kst(a.performed_at).join(' '),
+      result: a.result_status
+        ? `${a.result_status}${a.effective ? ' · 효과 있음' : ''}`
+        : null,
+      effective: a.effective,
+      similarity: null as number | null,
+    }))
+    return [...know, ...acts].slice(0, 3)
+  })()
   const startEdit = () => {
     p.setEdit(true)
     setDEdit(true)
@@ -328,75 +316,79 @@ export function ResultDetail(p: Props) {
               <em>과거 기록 · 참고용</em>
             </div>
             <div className="rs-dt-rsub">
-              <strong>
-                {top3.map(([n, v], i) => (
-                  <Fragment key={n}>
-                    {i > 0 && ' · '}
-                    {n} {v}%
-                  </Fragment>
-                ))}
-              </strong>
-              와 비슷했던 과거 건에서 실제로 한 조치 — 가까운 순{' '}
-              <strong>{past.length}건</strong>
-              <br />
-              추천 조치 후보 · <strong>{PAST_REC[pastKey]}</strong>{' '}
-              <span>(설정값 추천 없음)</span>
+              {similar && similar.defect_names.length > 0 ? (
+                <>
+                  <strong>{similar.defect_names.join(' · ')}</strong>와 비슷했던
+                  과거 건에서 실제로 한 조치 — 가까운 순{' '}
+                  <strong>{similarCases.length}건</strong>
+                  <br />
+                  추천 조치 후보 ·{' '}
+                  <strong>{similar.recommendation ?? '없음'}</strong>{' '}
+                  <span>(검색 결과 그대로 · LLM 아님)</span>
+                </>
+              ) : simState === 'loading' ? (
+                '과거 사례를 찾는 중…'
+              ) : simState === 'error' ? (
+                '유사 사례를 불러오지 못했습니다.'
+              ) : (
+                '기준을 넘은 결함이 없어 유사 사례를 찾지 않습니다.'
+              )}
             </div>
             <div className="rs-dt-past">
-              {past.map((c, i) => {
-                const [head, result] = c.text.split(' — ')
-                return (
-                  <div key={i} className="rs-dt-case">
-                    <span className="mono no">0{i + 1}</span>
-                    <div className="main">
-                      <div className="head">{head}</div>
-                      {c.tags.map((t) =>
-                        /^W-\d+/.test(t) ? (
-                          <div key={t} className="prow">
-                            <span>사례 ID</span>
-                            <span className="mono">{t}</span>
-                          </div>
-                        ) : /^\d{2}-\d{2}/.test(t) ? (
-                          <div key={t} className="prow">
-                            <span>발생 일시</span>
-                            <span className="mono">{t}</span>
-                          </div>
-                        ) : null,
-                      )}
-                      {result && (
-                        <div className="prow">
-                          <span>결과</span>
-                          <span className="res">{result}</span>
-                        </div>
-                      )}
+              {similarCases.map((c, i) => (
+                <div key={c.key} className="rs-dt-case">
+                  <span className="mono no">0{i + 1}</span>
+                  <div className="main">
+                    <div className="head">{c.head}</div>
+                    {c.caseId && (
+                      <div className="prow">
+                        <span>사례 ID</span>
+                        <span className="mono">{c.caseId}</span>
+                      </div>
+                    )}
+                    <div className="prow">
+                      <span>{c.kind === 'knowhow' ? '작성' : '발생 일시'}</span>
+                      <span className="mono">{c.when}</span>
                     </div>
-                    <div className="side">
-                      <span className="chip">유사도 {c.sim}%</span>
-                      {c.tags.map((t) =>
-                        /^K-/.test(t) ? (
-                          <button
-                            key={t}
-                            type="button"
-                            className="chip link"
-                            onClick={() => p.onKnow(t)}
-                          >
-                            현장 지식 {t}
-                          </button>
-                        ) : t === 'SIMILAR' ? (
-                          <button
-                            key={t}
-                            type="button"
-                            className="chip link"
-                            onClick={() => p.onSimilar(pastKey)}
-                          >
-                            유사 조치 {p.similarCount(pastKey)}건
-                          </button>
-                        ) : null,
-                      )}
-                    </div>
+                    {c.result && (
+                      <div className="prow">
+                        <span>결과</span>
+                        <span className={c.effective ? 'res' : undefined}>
+                          {c.result}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )
-              })}
+                  <div className="side">
+                    {c.similarity !== null && (
+                      <span className="chip">유사도 {c.similarity}%</span>
+                    )}
+                    {c.kind === 'knowhow' ? (
+                      <button
+                        type="button"
+                        className="chip link"
+                        onClick={() => p.onKnow(c.caseId ?? '')}
+                      >
+                        현장 지식 {c.caseId}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="chip link"
+                        onClick={() => p.onSimilar(key)}
+                      >
+                        유사 조치 {p.similarCount(key)}건
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {simState === 'ok' && similarCases.length === 0 && (
+                <p className="rs-dt-empty">
+                  아직 비슷한 과거 사례가 없습니다. 조치와 현장 지식이 쌓이면
+                  여기에 나타납니다.
+                </p>
+              )}
             </div>
           </div>
         </div>
