@@ -20,6 +20,11 @@ WELD_DATA_ROOT = env("WELD_DATA_ROOT")
 # image_paths 는 `field/` 로 시작하고 그 뒤가 이 폴더 기준 상대 경로다. BR-01 — 서버 PC 로컬에만 둔다.
 FIELD_DATA_ROOT = env("FIELD_DATA_ROOT")
 FIELD_PREFIX = "field/"
+# 현장 지식에 직접 올린 사진이 놓이는 폴더 (11-06, 소민 요청 A3). 기본은 backend/media/knowhow — 깃 제외.
+# 운영에서 오브젝트 스토리지로 옮기려면 이 값을 바꾸는 것이 아니라 api/knowhow.py 의 저장·응답 두 함수를 바꾼다.
+KNOWHOW_MEDIA_ROOT = env(
+    "KNOWHOW_MEDIA_ROOT", str(Path(__file__).resolve().parents[1] / "media" / "knowhow")
+)
 
 
 def is_field_sample(sample_id: str) -> bool:

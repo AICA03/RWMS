@@ -14,19 +14,28 @@ situation·judgment·caution·other 를 작성자 계정 언어에서 나머지 
 
 from __future__ import annotations
 
+import secrets
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 
+from app import config
 from app.api.deps import CurrentUser, DbDep, current_user
-from app.db.models import AppUser, Knowhow
-from app.schemas.knowhow import KnowhowCreate, KnowhowOut, KnowhowUpdate
+from app.db.models import AppUser, Knowhow, KnowhowPhoto
+from app.schemas.knowhow import KnowhowCreate, KnowhowOut, KnowhowPhotoOut, KnowhowUpdate
 from app.services import translate
 from app.services.languages import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 
 router = APIRouter(prefix="/api/knowhow", tags=["knowhow"])
+
+# 직접 올린 사진 (11-06, 소민 요청 A3): 장당 5MB · 글당 5장 · jpg/png. 종류는 헤더가 아니라 파일 머리 바이트로 본다
+MAX_PHOTOS = 5
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+PHOTO_TYPES = {b"\xff\xd8\xff": ("image/jpeg", "jpg"), b"\x89PNG": ("image/png", "png")}
 
 # conditions 안에서 번역하는 글 칸. 나머지(source·material·thickness·current·voltage·gas·result·photos)는
 # 작업 ID·숫자·코드값·사진이라 번역하지 않는다 (12절)
@@ -65,7 +74,25 @@ def _translations(k: Knowhow, source: str) -> dict[str, dict[str, str]]:
     return out
 
 
-def _to_out(k: Knowhow, author_name: str) -> KnowhowOut:
+def _photo_url(p: KnowhowPhoto) -> str:
+    return f"/api/knowhow/{p.knowhow_id}/photos/{p.photo_id}"
+
+
+def _photos_of(db: DbDep, knowhow_ids: list[int]) -> dict[int, list[KnowhowPhoto]]:
+    """글 → 사진 행(올린 순). 목록 전체를 질의 한 번으로."""
+    out: dict[int, list[KnowhowPhoto]] = {}
+    if not knowhow_ids:
+        return out
+    for p in db.scalars(
+        select(KnowhowPhoto)
+        .where(KnowhowPhoto.knowhow_id.in_(knowhow_ids))
+        .order_by(KnowhowPhoto.photo_id)
+    ):
+        out.setdefault(p.knowhow_id, []).append(p)
+    return out
+
+
+def _to_out(k: Knowhow, author_name: str, photos: list[KnowhowPhoto] = ()) -> KnowhowOut:
     return KnowhowOut(
         knowhow_id=k.knowhow_id,
         author_id=k.author_id,
@@ -77,7 +104,21 @@ def _to_out(k: Knowhow, author_name: str) -> KnowhowOut:
         created_at=k.created_at,
         source_lang=k.source_language,
         translations=dict(k.translations or {}),
+        photos=[KnowhowPhotoOut(photo_id=p.photo_id, url=_photo_url(p)) for p in photos],
     )
+
+
+def _media_root() -> Path:
+    return Path(config.KNOWHOW_MEDIA_ROOT).resolve()
+
+
+def _photo_path(p: KnowhowPhoto) -> Path:
+    return _media_root() / p.rel_path
+
+
+def _remove_files(photos: list[KnowhowPhoto]) -> None:
+    for p in photos:
+        _photo_path(p).unlink(missing_ok=True)
 
 
 def _editable(db: DbDep, knowhow_id: int, who: CurrentUser) -> Knowhow:
@@ -125,7 +166,9 @@ def list_knowhow(
     )
     if defect_code is not None:
         stmt = stmt.where(Knowhow.defect_codes.overlap([defect_code]))
-    return [_to_out(k, name) for k, name in db.execute(stmt).all()]
+    rows = db.execute(stmt).all()
+    photos = _photos_of(db, [k.knowhow_id for k, _ in rows])
+    return [_to_out(k, name, photos.get(k.knowhow_id, [])) for k, name in rows]
 
 
 @router.patch("/{knowhow_id}", response_model=KnowhowOut)
@@ -146,7 +189,8 @@ def update_knowhow(
     knowhow.translations = _translations(knowhow, knowhow.source_language)
     db.commit()
     db.refresh(knowhow)
-    return _to_out(knowhow, author.name if author else "")
+    photos = _photos_of(db, [knowhow.knowhow_id]).get(knowhow.knowhow_id, [])
+    return _to_out(knowhow, author.name if author else "", photos)
 
 
 @router.delete("/{knowhow_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -156,6 +200,85 @@ def delete_knowhow(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Response:
     knowhow = _editable(db, knowhow_id, who)
-    db.delete(knowhow)
+    photos = _photos_of(db, [knowhow_id]).get(knowhow_id, [])
+    db.delete(knowhow)  # knowhow_photo 행은 FK CASCADE 로 같이 지워진다
     db.commit()
+    _remove_files(photos)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ── 직접 올린 사진 (11-06, 소민 요청 A3) ──────────────────────────────────────
+
+
+@router.post(
+    "/{knowhow_id}/photos", response_model=KnowhowPhotoOut, status_code=status.HTTP_201_CREATED
+)
+async def upload_photo(
+    knowhow_id: int,
+    file: UploadFile,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> KnowhowPhotoOut:
+    """multipart `file` 1장. jpg·png · 5MB 이하 · 글당 5장. 올릴 수 있는 사람은 글을 고칠 수 있는 사람
+    (본인 또는 관리자). 413 = 크기 초과 · 415 = jpg/png 아님 · 409 = 5장 다 참."""
+    knowhow = _editable(db, knowhow_id, who)
+    data = await file.read(MAX_PHOTO_BYTES + 1)
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "사진은 5MB 이하여야 합니다")
+    kind = next((v for magic, v in PHOTO_TYPES.items() if data.startswith(magic)), None)
+    if kind is None:
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "jpg·png 만 올릴 수 있습니다")
+    if len(_photos_of(db, [knowhow_id]).get(knowhow_id, [])) >= MAX_PHOTOS:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"사진은 글당 {MAX_PHOTOS}장까지입니다")
+    content_type, ext = kind
+    photo = KnowhowPhoto(
+        knowhow_id=knowhow.knowhow_id,
+        rel_path=f"{knowhow.knowhow_id}/{secrets.token_hex(8)}.{ext}",
+        content_type=content_type,
+        size_bytes=len(data),
+    )
+    path = _photo_path(photo)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    db.add(photo)
+    db.commit()
+    db.refresh(photo)
+    return KnowhowPhotoOut(photo_id=photo.photo_id, url=_photo_url(photo))
+
+
+@router.get("/{knowhow_id}/photos/{photo_id}")
+def get_photo(
+    knowhow_id: int,
+    photo_id: int,
+    db: DbDep,
+    _who: Annotated[CurrentUser, Depends(current_user)],
+) -> FileResponse:
+    """사진 파일. 로그인만 있으면 누구나(글 읽기와 같다). 주소가 사진마다 고정이라 1년 캐시."""
+    photo = db.get(KnowhowPhoto, photo_id)
+    if photo is None or photo.knowhow_id != knowhow_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "사진이 없습니다")
+    path = _photo_path(photo)
+    if _media_root() not in path.parents or not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "사진 파일이 없습니다")
+    return FileResponse(
+        path,
+        media_type=photo.content_type,
+        headers={"Cache-Control": "private, max-age=31536000, immutable"},
+    )
+
+
+@router.delete("/{knowhow_id}/photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_photo(
+    knowhow_id: int,
+    photo_id: int,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Response:
+    _editable(db, knowhow_id, who)
+    photo = db.get(KnowhowPhoto, photo_id)
+    if photo is None or photo.knowhow_id != knowhow_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "사진이 없습니다")
+    db.delete(photo)
+    db.commit()
+    _remove_files([photo])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
