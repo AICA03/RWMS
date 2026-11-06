@@ -148,6 +148,11 @@
 .hs-summary strong {
   font-weight: 700;
 }
+.hs-searching {
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .hs-summary .sep {
   color: var(--border);
   margin: 0 9px;

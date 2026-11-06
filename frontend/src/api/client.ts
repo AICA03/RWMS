@@ -17,10 +17,11 @@ export function onSessionExpired(listener: () => void) {
 }
 
 /** HttpOnly 쿠키는 브라우저가 관리한다. 토큰이나 비밀번호를 저장하지 않는다. */
-export async function apiRequest<T>(
+/** 본문과 응답 헤더를 함께 돌려준다 — 목록 API 의 `X-Total-Count`(전체 건수) 를 읽을 때 (11-06) */
+export async function apiRequestWithHeaders<T>(
   path: string,
   options: RequestInit = {},
-): Promise<T> {
+): Promise<{ data: T; headers: Headers }> {
   const headers = new Headers(options.headers)
   if (options.body && !(options.body instanceof FormData))
     headers.set('Content-Type', 'application/json')
@@ -61,13 +62,20 @@ export async function apiRequest<T>(
         '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     )
   }
-  if (response.status === 204) return undefined as T
+  if (response.status === 204)
+    return { data: undefined as T, headers: response.headers }
   try {
-    return (await response.json()) as T
+    return { data: (await response.json()) as T, headers: response.headers }
   } catch {
     throw new ApiError(
       response.status,
       '서버 응답을 확인할 수 없습니다. 다시 시도해 주세요.',
     )
   }
+}
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  return (await apiRequestWithHeaders<T>(path, options)).data
 }

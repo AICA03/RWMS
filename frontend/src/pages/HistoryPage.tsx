@@ -1,11 +1,11 @@
 // S-05 판정 이력(FR-14). reference-v43.html 의 #viewHistory 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
-// 필터는 원본과 같이 받아 온 목록(담당 범위, 최대 1,000건)에 화면에서 적용한다 — 확정 판정·조치 상태 필터는 서버에 없다.
+// 11-06: 필터·페이지는 서버 검색(GET /api/inspections 의 date_from·process_id·status·final_judge·action_status·defect_code·code·limit/offset)으로.
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
-  listInspections,
   listProcesses,
-  type InspectionOut,
+  searchInspections,
+  type InspectionQuery,
   type ProcessOut,
 } from '../api/inspections'
 import { NoticeToast } from '../components/feedback/NoticeToast'
@@ -13,6 +13,8 @@ import { useNotice } from '../components/feedback/useNotice'
 import {
   actOf,
   DEFECT_ORDER,
+  KO2CODE,
+  kst,
   MODEL_LABEL,
   toRecord,
   type Lookup,
@@ -25,6 +27,23 @@ const PAGE = 10
 const MODELS = ['전체', '정상', '결함', '판단 보류']
 const JUDGES = ['전체', '정상', '결함', '추가 검사 필요', '판정 전']
 const ACTS = ['전체', '판정 대기', '조치 완료', '추가 검사', '자동 완료']
+const MODEL_STATUS: Record<string, InspectionQuery['status']> = {
+  정상: 'NORMAL',
+  결함: 'DEFECT',
+  '판단 보류': 'HOLD',
+}
+const JUDGE_PARAM: Record<string, InspectionQuery['final_judge']> = {
+  정상: 'NORMAL',
+  결함: 'DEFECT',
+  '추가 검사 필요': 'HOLD',
+  '판정 전': 'NONE',
+}
+const ACT_PARAM: Record<string, InspectionQuery['action_status']> = {
+  '판정 대기': 'wait',
+  '조치 완료': 'done',
+  '추가 검사': 'more',
+  '자동 완료': 'auto',
+}
 const ACT_CLASS: Record<string, string> = {
   '판정 대기': 'wait',
   '추가 검사': 'more',
@@ -68,16 +87,21 @@ function JudgeChip({ judge, auto }: { judge: string | null; auto?: boolean }) {
 export default function HistoryPage() {
   const navigate = useNavigate(),
     [params] = useSearchParams()
-  const [data, setData] = useState<{
-    inspections: InspectionOut[]
-    processes: ProcessOut[]
-  } | null>(null)
+  // 11-06: 전부 받아 브라우저에서 거르던 것을 서버 검색(/api/inspections 필터·limit/offset)으로. 처음엔 공정 목록과 최신 1건만 읽어 기본 기간을 정한다
+  const [processes, setProcesses] = useState<ProcessOut[] | null>(null)
+  const [latest, setLatest] = useState<string | null>(null) // '' = 기록 없음
   const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useNotice()
   useEffect(() => {
     const c = new AbortController()
-    Promise.all([listProcesses(c.signal), listInspections(c.signal)])
-      .then(([processes, inspections]) => setData({ processes, inspections }))
+    Promise.all([
+      listProcesses(c.signal),
+      searchInspections({ limit: 1 }, c.signal),
+    ])
+      .then(([ps, first]) => {
+        setProcesses(ps)
+        setLatest(first.rows[0] ? kst(first.rows[0].inspected_at)[0] : '')
+      })
       .catch((e) => {
         if (!c.signal.aborted)
           setLoadError(
@@ -86,18 +110,16 @@ export default function HistoryPage() {
       })
     return () => c.abort()
   }, [])
-  const records = useMemo(() => {
-    if (!data) return []
-    const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
-    for (const p of data.processes) look.processes[p.process_id] = p
-    return data.inspections.map((x) => toRecord(x, look))
-  }, [data])
+  const look = useMemo(() => {
+    const l: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
+    for (const p of processes ?? []) l.processes[p.process_id] = p
+    return l
+  }, [processes])
   // 기본 기간: 원본처럼 최신 기록일 기준 최근 3일
-  const latest = records[0]?.date ?? ''
   const judgeParam = params.get('judge') ?? '전체'
   const defaults: Filter = {
     from: latest ? addDays(latest, -2) : '',
-    to: latest,
+    to: latest ?? '',
     line: '전체',
     model: '전체',
     judge: judgeParam,
@@ -106,7 +128,7 @@ export default function HistoryPage() {
     id: '',
   }
   // 입력값은 (최신일, 주소의 judge) 가 같을 때만 유지하고, 바뀌면 기본값으로 돌아간다
-  const key = latest + '|' + judgeParam
+  const key = (latest ?? '') + '|' + judgeParam
   const [filterState, setFilterState] = useState<
     (Filter & { key: string }) | null
   >(null)
@@ -121,41 +143,102 @@ export default function HistoryPage() {
   const [sel, setSel] = useState<Set<number>>(() => new Set())
   const [page, setPage] = useState(1)
 
-  const lineOptions = useMemo(() => {
-    const set = new Set(records.map((r) => r.where))
-    return ['전체', ...[...set].sort()]
-  }, [records])
-  // 필터 입력은 매 렌더마다 새 값이라 메모하지 않는다 (최대 1,000건 선형 필터)
-  const q = filter.id.trim().toUpperCase()
-  const list = records.filter((r) => {
-    if (filter.from && r.date < filter.from) return false
-    if (filter.to && r.date > filter.to) return false
-    if (filter.line !== '전체' && r.where !== filter.line) return false
-    if (filter.model !== '전체' && MODEL_LABEL[r.model] !== filter.model)
-      return false
-    if (filter.judge !== '전체') {
-      let j: string | null = r.memo ? r.memo.judge : null
-      if (j === null && r.model === 'ok') j = '정상' // 정상 자동 건 = 확정 정상
-      if (filter.judge === '판정 전' ? j !== null : j !== filter.judge)
-        return false
-    }
-    if (filter.defect !== '전체') {
-      const v = r.probs.find(([n]) => n === filter.defect)?.[1] ?? 0
-      if (v < r.cut) return false
-    }
-    if (filter.act !== '전체' && actOf(r) !== filter.act) return false
-    if (q && !r.code.toUpperCase().includes(q)) return false
-    return true
-  })
-  const pageCount = Math.max(1, Math.ceil(list.length / PAGE))
-  const current = Math.min(page, pageCount)
-  const shown = list.slice((current - 1) * PAGE, current * PAGE)
-  const counts = {
-    ok: list.filter((r) => r.model === 'ok').length,
-    ng: list.filter((r) => r.model === 'ng').length,
-    hold: list.filter((r) => r.model === 'hold').length,
-    wait: list.filter((r) => actOf(r) === '판정 대기').length,
+  const whereOf = (p: ProcessOut) => `${p.line_code}라인 ${p.process_no}공정`
+  const lineOptions = useMemo(
+    () => ['전체', ...(processes ?? []).map(whereOf).sort()],
+    [processes],
+  )
+  /** 화면 필터 → 서버 쿼리 (값 뜻은 backend/README 「11-06 추가」 표) */
+  const baseQuery: InspectionQuery = {
+    date_from: filter.from || undefined,
+    date_to: filter.to || undefined,
+    process_id:
+      filter.line === '전체'
+        ? undefined
+        : (processes ?? []).find((p) => whereOf(p) === filter.line)?.process_id,
+    status: MODEL_STATUS[filter.model],
+    final_judge: JUDGE_PARAM[filter.judge],
+    action_status: ACT_PARAM[filter.act],
+    defect_code: filter.defect === '전체' ? undefined : KO2CODE[filter.defect],
+    code: /\d/.test(filter.id) ? filter.id.trim() : undefined,
   }
+  const queryKey = JSON.stringify({ ...baseQuery, page })
+  const [result, setResult] = useState<{
+    key: string
+    rows: Record_[]
+    total: number
+    counts: { ok: number; ng: number; hold: number; wait: number }
+  } | null>(null)
+  useEffect(() => {
+    if (latest === null || !processes) return
+    const c = new AbortController()
+    // 입력 중 연타를 줄이려고 250ms 뒤에 보낸다
+    const t = setTimeout(() => {
+      const q = JSON.parse(queryKey) as InspectionQuery & { page: number }
+      const { page: pg, ...base } = q
+      const countOf = (s: 'NORMAL' | 'DEFECT' | 'HOLD') =>
+        base.status === undefined
+          ? searchInspections({ ...base, status: s, limit: 1 }, c.signal).then(
+              (r) => r.total,
+            )
+          : null
+      Promise.all([
+        searchInspections(
+          { ...base, limit: PAGE, offset: (pg - 1) * PAGE },
+          c.signal,
+        ),
+        countOf('NORMAL'),
+        countOf('DEFECT'),
+        countOf('HOLD'),
+        base.action_status === undefined
+          ? searchInspections(
+              { ...base, action_status: 'wait', limit: 1 },
+              c.signal,
+            ).then((r) => r.total)
+          : null,
+      ])
+        .then(([main, ok, ng, hold, wait]) => {
+          const pick = (n: number | null, s: 'NORMAL' | 'DEFECT' | 'HOLD') =>
+            n !== null ? n : base.status === s ? main.total : 0
+          setResult({
+            key: queryKey,
+            rows: main.rows.map((x) => toRecord(x, look)),
+            total: main.total,
+            counts: {
+              ok: pick(ok, 'NORMAL'),
+              ng: pick(ng, 'DEFECT'),
+              hold: pick(hold, 'HOLD'),
+              wait:
+                wait !== null
+                  ? wait
+                  : base.action_status === 'wait'
+                    ? main.total
+                    : 0,
+            },
+          })
+        })
+        .catch((e) => {
+          if (!c.signal.aborted)
+            setNotice(
+              e instanceof Error
+                ? e.message
+                : '판정 이력을 불러오지 못했습니다.',
+              'error',
+            )
+        })
+    }, 250)
+    return () => {
+      clearTimeout(t)
+      c.abort()
+    }
+  }, [queryKey, latest, processes, look, setNotice])
+  const searching = !result || result.key !== queryKey
+  const list = result?.rows ?? []
+  const total = result?.total ?? 0
+  const pageCount = Math.max(1, Math.ceil(total / PAGE))
+  const current = Math.min(page, pageCount)
+  const shown = list
+  const counts = result?.counts ?? { ok: 0, ng: 0, hold: 0, wait: 0 }
   const allChecked = list.length > 0 && list.every((r) => sel.has(r.id))
 
   function reset() {
@@ -167,7 +250,7 @@ export default function HistoryPage() {
     navigate('/result?inspection_id=' + r.code)
   }
   function exportCsv() {
-    const n = sel.size || list.length
+    const n = sel.size || total
     setNotice(
       `CSV 내보내기 — ${n}건` +
         (sel.size ? ' (선택 항목)' : ' (조회 결과 전체)'),
@@ -191,7 +274,7 @@ export default function HistoryPage() {
         <p>서버 연결을 확인한 뒤 새로고침해 주세요.</p>
       </section>
     )
-  if (!data)
+  if (!processes || latest === null)
     return (
       <p className="hs hs-state" role="status">
         판정 이력을 불러오고 있습니다.
@@ -312,7 +395,8 @@ export default function HistoryPage() {
 
       <div className="hs-summary">
         <div>
-          검색 결과 <strong>{list.length}건</strong>
+          검색 결과 <strong>{total}건</strong>
+          {searching && <span className="hs-searching">검색 중…</span>}
           <span className="sep">|</span>
           <span className="hs-pill ok">
             <span className="dot" />
@@ -438,8 +522,8 @@ export default function HistoryPage() {
       {pageCount > 1 && (
         <nav className="hs-pager" aria-label="목록 페이지">
           <span>
-            {list.length}건 · {(current - 1) * PAGE + 1}–
-            {Math.min(current * PAGE, list.length)}건
+            {total}건 · {(current - 1) * PAGE + 1}–
+            {Math.min(current * PAGE, total)}건
           </span>
           <button
             type="button"
