@@ -29,6 +29,8 @@ export type BeadOut = {
 export type InspectionOut = {
   inspection_id: number
   process_id: number
+  /** 판정한 샘플 ID — 현장 세트는 `field/<part_no>` (RH/LH 는 part_no 로 찾는다) */
+  sample_id: string
   /** 세트 판정 — 비드 하나라도 DEFECT 면 DEFECT, 아니면 하나라도 HOLD 면 HOLD */
   status: 'NORMAL' | 'DEFECT' | 'HOLD'
   threshold: number | null

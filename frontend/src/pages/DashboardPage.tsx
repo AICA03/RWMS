@@ -1,5 +1,5 @@
 // S-01 관리자 통계(작업 현황). reference-v43.html 의 #adminPane 을 선언형 React 로 옮기고 실제 API 에 연결한 화면.
-// 차트 부품(Pie·Spark·Defects·Quality·TrendBadge)은 v82/Charts.tsx 를 그대로 쓰고, 집계 계산만 여기서 한다.
+// 차트 부품(Pie·Spark·Defects·BeadQuality·TrendBadge)은 v82/Charts.tsx 를 그대로 쓰고, 집계 계산만 여기서 한다.
 //
 // 집계 근거 (API 계약은 바꾸지 않았다)
 // - 전체 작업·불량률 타일, 판정 현황(전체 범위), 주요 결함 유형(전체 범위), 오늘 결함 수·이전 30일 평균: GET /api/stats
@@ -24,9 +24,8 @@ import {
 import { ApiError } from '../api/client'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
-import { Defects, Pie, Quality, Spark, TrendBadge } from '../v82/Charts'
+import { BeadQuality, Defects, Pie, Spark, TrendBadge } from '../v82/Charts'
 import './DashboardPage.css'
-import type { Row } from '../v82/data'
 import {
   callPending,
   DEFECT_ORDER,
@@ -76,18 +75,6 @@ const statsCounts = (s: StatsOut): Counts => ({
   ok: s.normal,
   ng: s.defect,
   hold: s.hold,
-})
-/** Charts.Quality 가 원본 레코드 모양(Row)을 받으므로 필요한 칸만 맞춰 준다 */
-const asRow = (r: Record_): Row => ({
-  id: r.code,
-  date: r.date,
-  time: r.time,
-  line: r.line + '라인',
-  proc: r.proc,
-  st: r.st,
-  model: r.model,
-  p: {},
-  memo: null,
 })
 
 type Loaded = {
@@ -751,12 +738,9 @@ export default function DashboardPage() {
                 </div>
               </section>
             </div>
-            <Quality
+            <BeadQuality
               key={`${line}-${proc}-${worker}-${start}-${end}`}
-              rows={rows.map(asRow)}
-              line={line}
-              proc={proc}
-              allows={allows}
+              records={rows}
               available
             />
           </div>

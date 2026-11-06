@@ -69,6 +69,8 @@ export type Bead = {
 export type Record_ = {
   id: number
   code: string
+  /** 서버 sample_id (field/<part_no>). RH/LH 통계용 */
+  sampleId: string
   processId: number
   line: string
   proc: string
@@ -184,6 +186,7 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
   return {
     id: x.inspection_id,
     code: `W-${x.inspection_id}`,
+    sampleId: x.sample_id,
     processId: x.process_id,
     line,
     proc,
