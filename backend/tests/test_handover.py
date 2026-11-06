@@ -1,0 +1,166 @@
+"""인수인계 초안 (FR-25 · S-08 · 11-03) — POST /api/reports/handover.
+
+구역 8개를 DB 근거로 만들고(결정적), LLM 은 그 구역을 글로 다듬을 뿐이다. LLM 이 근거에 없는
+작업 ID 를 쓰면 그 글을 버리고 구역 전문으로 돌아간다. conftest 가 LLM 을 None 으로 둔다.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from conftest import login_as
+from sqlalchemy import select
+
+from app.db.models import InspectionDefect, Task
+from app.db.session import SessionLocal
+from app.services import llm, report_agent
+
+TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+TITLES = [
+    "01 기간·범위",
+    "02 근무 중 판정 요약",
+    "03 반복 결함",
+    "04 조치 기록",
+    "05 효과 있었던 조치",
+    "06 주의사항",
+    "07 미처리 작업",
+    "08 데이터 부족 항목",
+]
+
+
+def _inspection(people, client, codes: list[str]) -> int:
+    r = client.post(
+        "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
+    )
+    assert r.status_code == 201, r.text
+    iid = r.json()["inspection_id"]
+    people["inspections"].append(iid)
+    with SessionLocal() as s:
+        for code in codes:
+            s.add(
+                InspectionDefect(
+                    inspection_id=iid, defect_code=code, probability=0.9, is_over_threshold=True
+                )
+            )
+        s.commit()
+    return iid
+
+
+def _action(client, iid: int, content: str, result: str | None = None) -> None:
+    body = {"content": content}
+    if result:
+        body["result_status"] = result
+    r = client.post(f"/api/inspections/{iid}/actions", json=body)
+    assert r.status_code == 201, r.text
+
+
+def _complete_task(iid: int) -> None:
+    with SessionLocal() as s:
+        task = s.scalar(select(Task).where(Task.inspection_id == iid))
+        task.completed_at = dt.datetime.now(dt.timezone.utc)
+        task.completed_by = task.acknowledged_by
+        s.commit()
+
+
+def _keep(people, r) -> dict:
+    assert r.status_code == 201, r.text
+    people["reports"].append(r.json()["report_id"])
+    return r.json()
+
+
+def test_handover_without_body_covers_today_and_has_eight_sections(people):
+    w = login_as(people, "worker")
+    _inspection(people, w, ["C01"])
+
+    out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
+
+    assert out["report_type"] == "HANDOVER"
+    assert [s["title"] for s in out["sections"]] == TITLES
+    assert out["period_to"] == TODAY and out["period_from"] <= TODAY
+    assert out["process_id"] is None and out["params"]["scope"] == "전체"
+    assert out["draft_content"].startswith("01 기간·범위\n")
+
+
+def test_handover_sections_are_built_from_records(people):
+    w = login_as(people, "worker")
+    a = _inspection(people, w, ["C01"])  # 조치 → 재검사 정상 = 효과 있음
+    _action(w, a, "[판정:결함] 노즐 청소 후 재용접", "NORMAL")
+    b = _inspection(people, w, ["C01"])  # 조치했지만 재검사 결과 없음
+    _action(w, b, "[판정:결함] 가스 유량 상향")
+    c = _inspection(people, w, ["C09"])  # 조치 없음 → 미처리
+    _complete_task(a)
+    m = login_as(people, "manager")
+    assert (
+        m.post(
+            "/api/knowhow",
+            json={
+                "title": "기공 대응",
+                "content": "노즐 청소",
+                "defect_codes": ["C01"],
+                "conditions": {"caution": "용접 전 노즐 스패터 확인"},
+            },
+        ).status_code
+        == 201
+    )
+
+    out = _keep(
+        people,
+        m.post(
+            "/api/reports/handover",
+            json={"period_from": TODAY, "period_to": TODAY, "process_id": people["p_mine"]},
+        ),
+    )
+    text = {s["title"]: s["text"] for s in out["sections"]}
+
+    assert "판단 보류 3건" in text["02 근무 중 판정 요약"]  # 더미 모델은 HOLD
+    assert "기공 2건" in text["03 반복 결함"]
+    assert f"W-{a}" in text["04 조치 기록"] and "노즐 청소 후 재용접" in text["04 조치 기록"]
+    assert "재검사 정상" in text["04 조치 기록"]
+    assert "기공: 1/2건" in text["05 효과 있었던 조치"] and "50%" in text["05 효과 있었던 조치"]
+    assert "용접 전 노즐 스패터 확인" in text["06 주의사항"]
+    assert f"W-{c}" in text["07 미처리 작업"] and f"W-{a}" not in text["07 미처리 작업"]
+    assert f"W-{b}" in text["07 미처리 작업"], "조치했어도 TASK 가 열려 있으면 승계 대상"
+    assert "재검사 결과가 없는 조치 1건" in text["08 데이터 부족 항목"]
+    assert "조치 기록이 없는 결함·보류 1건" in text["08 데이터 부족 항목"]
+    assert out["process_id"] == people["p_mine"]
+    cited = {c["inspection_id"] for c in out["citations"] if c["source_type"] == "INSPECTION"}
+    assert {a, b, c} <= cited
+    assert any(c["source_type"] == "KNOWHOW" for c in out["citations"])
+
+
+def test_handover_uses_llm_text_when_grounded(people, monkeypatch):
+    w = login_as(people, "worker")
+    iid = _inspection(people, w, ["C01"])
+    seen = {}
+
+    def fake(prompt, **kw):
+        seen["prompt"] = prompt
+        return f"다음 근무자는 W-{iid} 부터 확인하세요."
+
+    monkeypatch.setattr(llm, "complete", fake)
+
+    out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
+
+    assert out["draft_content"] == f"다음 근무자는 W-{iid} 부터 확인하세요."
+    assert "07 미처리 작업" in seen["prompt"], "구역 전문이 프롬프트에 들어간다"
+    assert [s["title"] for s in out["sections"]] == TITLES, "구역은 LLM 과 무관하게 남는다"
+
+
+def test_handover_rejects_llm_text_with_unknown_ids(people, monkeypatch):
+    w = login_as(people, "worker")
+    _inspection(people, w, ["C01"])
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: "W-999999 를 먼저 보세요.")
+
+    out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
+
+    assert out["draft_content"].startswith("01 기간·범위\n"), "근거에 없는 ID → 구역 전문으로"
+
+
+def test_handover_is_manager_only(people):
+    assert login_as(people, "worker").post("/api/reports/handover").status_code == 403
+
+
+def test_grounded_accepts_only_known_ids():
+    assert report_agent.grounded("W-12 와 #7 을 보라", {12, 7}) is True
+    assert report_agent.grounded("W-12 와 W-13", {12}) is False
+    assert report_agent.grounded("ID 없는 글", set()) is True

@@ -52,6 +52,14 @@ class IssueCreate(BaseModel):
     inspection_ids: list[int] = Field(min_length=1, max_length=50)
 
 
+class HandoverCreate(BaseModel):
+    """교대 인수인계 (11-03). 본문 없이 보내면 어제~오늘·전체 범위 — 10-21 계약과 호환."""
+
+    period_from: dt.date | None = None
+    period_to: dt.date | None = None
+    process_id: int | None = None
+
+
 class ReportSection(BaseModel):
     title: str
     text: str

@@ -16,26 +16,14 @@ from sqlalchemy.orm import Session
 
 from app.db.access import Principal, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Knowhow, Process
-from app.services import memo_translation
+from app.services import memo_translation, similar_cases
 from app.services.ml_bridge import DEFECT_NAMES
+from app.services.similar_cases import DEFECT_KO
 
 TZ = "Asia/Seoul"
 KST = dt.timezone(dt.timedelta(hours=9))
 
-# 화면 표기 — 결함 코드 → 한글 (최종 HTML 의 결함 이름)
-DEFECT_KO = {
-    "C01": "기공",
-    "C02": "스패터",
-    "C03": "언더컷",
-    "C04": "오버랩",
-    "C05": "과볼록",
-    "C06": "과용입",
-    "C07": "융합 불량",
-    "C08": "용락",
-    "C09": "크레이터 균열",
-    "C10": "작업 누락",
-    "C11": "편용접",
-}
+# 화면 표기 — 결함 코드 → 한글. 검색(similar_cases)과 같은 표를 쓴다
 STATUS_KO = {"NORMAL": "정상", "DEFECT": "결함", "HOLD": "판단 보류"}
 
 
@@ -189,17 +177,13 @@ def top_processes(rows: list[Row], limit: int = 4) -> list[tuple[str, float]]:
 
 
 def relevant_knowhow(db: Session, rows: list[Row], limit: int = 5) -> list[Knowhow]:
+    """보고서 근거로 붙일 현장 지식 — 결함 코드 1차 필터 뒤 임베딩 유사도 순 (11-03, RAG).
+    임베딩 모델이 없으면 코드 필터 + 최신순(similar_cases.find_knowhow 가 알아서 내려간다)."""
     codes = sorted({code for r in rows for code in r.defects})
     if not codes:
         return []
-    return list(
-        db.scalars(
-            select(Knowhow)
-            .where(Knowhow.defect_codes.overlap(codes))
-            .order_by(Knowhow.created_at.desc())
-            .limit(limit)
-        )
-    )
+    query = " ".join(similar_cases.defect_name(c) for c in codes)
+    return [h.knowhow for h in similar_cases.find_knowhow(db, query, codes, limit)]
 
 
 def _kst(t: dt.datetime) -> str:

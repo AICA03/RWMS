@@ -7,6 +7,8 @@ import {
   escapeHtml as esc,
 } from './data'
 import { statusPie } from './statusPie.js'
+import type { Record_ } from '../pages/result-model'
+import { SIDES, sideOf, type Side } from '../pages/partSide'
 
 export function Pie({ counts }: { counts: Counts }) {
   return (
@@ -231,40 +233,43 @@ export function Defects({
   )
 }
 
-export function Quality({
-  rows,
-  line,
-  proc,
-  allows,
+/** 11-06: 「라인·공정별 품질 현황」을 대체 — 공정(RH·LH)별 비드 1~5 품질 현황.
+ *  비드별 판정(records[].beads[].model)을 세고, 막대 위 숫자는 불량률. side 는 부품표(partSide.ts)로 찾는다. */
+export function BeadQuality({
+  records,
   available,
 }: {
-  rows: Row[]
-  line: string
-  proc: string
-  allows: (l: string, p: string) => boolean
+  records: Record_[]
   available: boolean
 }) {
+  const [side, setSide] = useState<Side>('RH')
   const [tooltip, setTooltip] = useState<string | null>(null)
-  const groups = ['A', 'B']
-    .filter((l) => line === 'all' || line === l)
-    .flatMap((l) =>
-      ['1', '2', '3']
-        .filter((p) => (proc === 'all' || proc === p) && allows(l, p))
-        .map((p) => ({
-          l,
-          p,
-          c: count(rows.filter((r) => r.line === l + '라인' && r.proc === p)),
-        })),
-    )
-  const groupWidth = 900 / Math.max(1, groups.length),
-    barWidth = Math.min(64, groupWidth * 0.46)
+  const sided = records.filter((r) => sideOf(r.sampleId) === side)
+  const unknown = records.filter((r) => sideOf(r.sampleId) === null).length
+  const beads = [1, 2, 3, 4, 5].map((no) => {
+    const c = { ok: 0, hold: 0, ng: 0, total: 0 }
+    for (const r of sided) {
+      const b = r.beads.find((x) => x.no === no)
+      if (!b) continue
+      c[b.model] += 1
+      c.total += 1
+    }
+    return { no, c }
+  })
+  const worst = beads.reduce(
+    (m, b) => (b.c.total && b.c.ng / b.c.total > m ? b.c.ng / b.c.total : m),
+    0,
+  )
+  const groupWidth = 900 / 5,
+    barWidth = 64
   return (
     <section className="admin-section">
       <div className="quality-heading">
         <div>
-          <h2>라인·공정별 품질 현황</h2>
+          <h2>공정(RH·LH)별 비드 품질 현황</h2>
           <p>
-            선택 기간 · 정상·판단 보류·결함 비율 · 막대 위 숫자는 정상률입니다.
+            선택 기간 · 비드 1~5의 정상·판단 보류·결함 비율 · 막대 위 숫자는
+            불량률입니다.
           </p>
         </div>
         <div className="admin-quality-legend">
@@ -273,17 +278,36 @@ export function Quality({
           <span style={{ color: 'var(--ng)' }}>결함</span>
         </div>
       </div>
+      <div className="bead-quality-ctrl">
+        <div className="bead-side-seg" role="group" aria-label="공정">
+          {SIDES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={side === s}
+              onClick={() => setSide(s)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <span className="bead-quality-sum">
+          <b>{side}</b> · 세트 {sided.length}건 · 비드{' '}
+          {beads.reduce((n, b) => n + b.c.total, 0)}개
+          {unknown > 0 && ` · 좌우 미분류 ${unknown}건 제외`}
+        </span>
+      </div>
       <p className="quality-readout">
         {tooltip ??
           (available
             ? '막대에 마우스를 올리거나 Tab으로 선택하면 건수와 비율을 확인할 수 있습니다.'
-            : '라인·공정별 집계는 API 연결 확인이 필요합니다.')}
+            : '비드별 집계는 API 연결 확인이 필요합니다.')}
       </p>
       <div id="adminLines">
         <svg
           viewBox="0 0 1000 365"
           role="group"
-          aria-label="선택 기간 라인·공정별 정상·판단 보류·결함 비율"
+          aria-label={`선택 기간 ${side} 비드별 정상·판단 보류·결함 비율`}
         >
           {[0, 25, 50, 75, 100].map((n) => (
             <g key={n}>
@@ -303,18 +327,17 @@ export function Quality({
               />
             </g>
           ))}
-          {groups.map((g, i) => {
+          {beads.map((g, i) => {
             const x = 65 + (i + 0.5) * groupWidth,
               left = x - barWidth / 2,
-              okRate =
-                available && g.c.total
-                  ? ((g.c.ok / g.c.total) * 100).toFixed(1) + '%'
-                  : '—'
+              rate = available && g.c.total ? g.c.ng / g.c.total : null,
+              ngRate = rate === null ? '—' : (rate * 100).toFixed(1) + '%',
+              hi = rate !== null && rate > 0 && rate === worst
             let bottom = 300
-            const desc = `${g.l}라인 ${g.p}공정: 정상률 ${okRate}, 정상 ${g.c.ok}건 · 판단 보류 ${g.c.hold}건 · 결함 ${g.c.ng}건 / 전체 ${g.c.total}건`
+            const desc = `${side} 비드 ${g.no}: 불량률 ${ngRate}, 정상 ${g.c.ok}개 · 판단 보류 ${g.c.hold}개 · 결함 ${g.c.ng}개 / 전체 ${g.c.total}개`
             return (
               <g
-                key={g.l + g.p}
+                key={g.no}
                 className="quality-column"
                 tabIndex={0}
                 role="img"
@@ -339,11 +362,11 @@ export function Quality({
                   x={x}
                   y="55"
                   textAnchor="middle"
-                  fill="var(--ink)"
+                  fill={hi ? 'var(--ng-text)' : 'var(--ink)'}
                   fontSize="22"
                   fontWeight="600"
                 >
-                  {okRate}
+                  {ngRate}
                 </text>
                 {available && g.c.total ? (
                   <>
@@ -397,11 +420,11 @@ export function Quality({
                   x={x}
                   y="329"
                   textAnchor="middle"
-                  fill="var(--ink)"
+                  fill={hi ? 'var(--ng-text)' : 'var(--ink)'}
                   fontSize="16"
-                  fontWeight="600"
+                  fontWeight={hi ? 700 : 600}
                 >
-                  {g.l}라인 {g.p}공정
+                  비드 {g.no}
                 </text>
                 <text
                   x={x}
@@ -410,7 +433,7 @@ export function Quality({
                   fill="var(--secondary)"
                   fontSize="14"
                 >
-                  전체 {available ? g.c.total : '—'}건
+                  전체 {available ? g.c.total : '—'}개
                 </text>
               </g>
             )
