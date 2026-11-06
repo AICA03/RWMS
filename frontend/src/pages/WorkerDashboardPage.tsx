@@ -195,20 +195,10 @@ export default function WorkerDashboardPage() {
     .forEach((r) => (placeNg[r.where] = (placeNg[r.where] || 0) + 1))
   const topPlace = Object.entries(placeNg).sort((a, b) => b[1] - a[1])[0]
 
-  // 내 담당 공정별 불량률
+  // 내 담당 공정 (범위 문구용). 11-06: 「불량 발생 탐지 라인」 섹션은 사용자 결정으로 삭제 — RH/LH 체계로 바뀌면 통계도 그 기준
   const myProcs = (data?.processes ?? []).filter((p) =>
     user?.process_ids.includes(p.process_id),
   )
-  const procRows = myProcs.map((p) => {
-    const all = scoped.filter((r) => r.processId === p.process_id)
-    const ng = all.filter((r) => r.st === 'ng').length
-    return {
-      name: `${p.line_code}라인 ${p.process_no}공정`,
-      ng,
-      total: all.length,
-      rate: all.length ? (ng / all.length) * 100 : 0,
-    }
-  })
 
   // 기간 추세
   const trendDays = dayList(from, to)
@@ -411,31 +401,6 @@ export default function WorkerDashboardPage() {
               </div>
             </section>
           </div>
-
-          <section className="line-section" style={{ margin: '24px 0 0' }}>
-            <h2>불량 발생 탐지 라인</h2>
-            <p>내 담당 공정 · 공정별 전체 작업 대비 불량률</p>
-            <div>
-              {procRows.length ? (
-                procRows.map((p) => (
-                  <div key={p.name} className="line-row">
-                    <div>
-                      <strong>{p.name}</strong>
-                      <span>
-                        불량 {p.ng}건 / 전체 {p.total}건 · 불량률{' '}
-                        {p.rate.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="line-track">
-                      <i style={{ width: p.rate.toFixed(1) + '%' }} />
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p>담당 공정이 없습니다.</p>
-              )}
-            </div>
-          </section>
 
           <section className="trend-section">
             <div className="trend-head">

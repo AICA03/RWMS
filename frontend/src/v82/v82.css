@@ -3374,6 +3374,42 @@ html[data-font='large'] .v82-app .topbar > div:last-child {
   color: var(--secondary);
   min-height: 22px;
 }
+/* 11-06: 공정(RH·LH)별 비드 품질 현황 — 토글·요약 줄 */
+.v82-app #adminPane .bead-quality-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+}
+.v82-app #adminPane .bead-side-seg {
+  display: inline-flex;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.v82-app #adminPane .bead-side-seg button {
+  min-width: 72px;
+  height: 38px;
+  border: 0;
+  background: var(--surface);
+  color: var(--secondary);
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.v82-app #adminPane .bead-side-seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-primary);
+}
+.v82-app #adminPane .bead-quality-sum {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.v82-app #adminPane .bead-quality-sum b {
+  color: var(--ink);
+}
 .v82-app #adminLines {
   overflow-x: auto;
 }
