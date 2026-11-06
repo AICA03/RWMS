@@ -31,6 +31,13 @@ class KnowhowUpdate(KnowhowCreate):
     """수정(10-21). 본문은 KnowhowCreate 와 같다 — 작성자는 바뀌지 않는다."""
 
 
+class KnowhowPhotoOut(BaseModel):
+    """직접 올린 현장 사진 1장 (11-06, 소민 요청 A3). `url` 을 `<img src>` 에 그대로 넣는다 (로그인 필요)."""
+
+    photo_id: int
+    url: str
+
+
 class KnowhowOut(BaseModel):
     knowhow_id: int
     author_id: int
@@ -44,3 +51,5 @@ class KnowhowOut(BaseModel):
     # 그 언어를 뺀 지원 언어 → {title, content, situation, judgment, caution, other}. 번역 못 한 칸은 없다
     source_lang: str
     translations: dict[str, dict[str, str]]
+    # 11-06 · 직접 올린 사진(최대 5장, 올린 순). `conditions.photos`(data URL 문자열) 대신 이것을 쓴다
+    photos: list[KnowhowPhotoOut] = []

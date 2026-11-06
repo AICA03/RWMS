@@ -257,11 +257,14 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
 | `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈. 시연 조작이라 역할을 안 가른다 | 로그인 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
+| `GET /api/inspections?line_code=&final_judge=&action_status=&code=` | 이력 서버 검색 (FR-14, 11-06 소민 요청 A2) — 라인 · 확정 판정(NORMAL/DEFECT/HOLD/NONE) · 처리 상태(wait/auto/more/done) · 작업 ID 부분 일치. 기존 기간·상태·결함·공정 필터와 조합, `X-Total-Count` | 담당 공정 | 11-06 · 완료 |
 | `GET /api/stats?date_from&date_to&line_code&process_id&user_id&basis` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 공정별 집계 · 확인 필요 TASK. 기본 오늘. `basis=final`(10-28)은 확정 판정(마지막 조치의 `[판정:…]`, 없으면 모델) 기준 | **라인** 범위 / 관리자 | 1차 · 완료 |
 | `GET /api/users` · `POST` · `PATCH /api/users/{id}` · `GET /api/processes` · `GET /api/users/names` | 근무자 관리 (S-11·FR-26). 계정 발급, 담당 공정·계정 언어·허용 언어(`allowed_languages`, 10-28) 편집. 살아 있는 세션엔 담당 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
 | `PATCH /api/users/me` · `POST /api/users/me/password` | 본인 화면 언어(허용 언어 안에서만, 아니면 422) · 비밀번호 변경(204, 현재 비밀번호 틀리면 400) | 로그인 | 10-28 · 완료 |
 | `GET /api/notices/current` · `GET /api/notices` · `POST` · `PATCH …/{id}/close` | 전체 공지 (10-28). 게시 중은 하나(새로 올리면 이전 것은 내려감), 게시 종료 일시·내림. `translations` 는 저장 때 외부 번역 API 로 만든 언어별 번역(실패·키 없음이면 빈 값) | 로그인 / 관리자 | 10-28 · 완료 |
 | `POST /api/knowhow` · `GET` · `PATCH /{id}` · `DELETE /{id}` | 현장 지식(FR-07). 수정·삭제는 본인 글 또는 관리자. 응답 `source_lang`(작성자 계정 언어)·`translations`(10-29): 저장 때 제목·본문·조건 글 4칸을 나머지 5개 언어로 외부 번역 API 로 번역, 실패한 칸은 없음 | 로그인 | 10-21 · 완료 (번역 10-29) |
+| `POST /api/knowhow/{id}/photos` · `GET /{photo_id}` · `DELETE /{photo_id}` | 현장 지식 사진 업로드 (FR-07, 11-06 소민 요청 A3). multipart jpg·png 5MB·5장, 파일은 `KNOWHOW_MEDIA_ROOT`, DB `knowhow_photo` 에 경로만. 응답 `KnowhowOut.photos[{photo_id,url}]` | 올리기·지우기는 본인·관리자, 보기는 로그인 | 11-06 · 완료 |
+| `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26) | 관리자 | 10-21 · 완료 |
 | `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26). 11-03: 인수인계는 S-08 구역 8개(`{period_from?, period_to?, process_id?}`), 현장 지식은 임베딩 유사도 순, LLM 글은 근거 ID 검증 | 관리자 | 10-21 · 완료 (RAG 11-03) |
 | `GET /api/inspections/{id}/similar` | 유사 사례·과거 조치 (FR-09, 11-03). 현장 지식 임베딩 검색(코드 필터 → 코사인) + 같은 결함의 다른 판정 조치 기록(효과 표시) + 추천 조치 후보 | 담당 공정 | 11-03 · 완료 |
 | `GET /api/shifts` · `POST` · `DELETE /{id}` | 근무 예정 (근무자 관리 캘린더). 겹침 409 | 관리자 / 본인 | 10-21 · 완료 |
