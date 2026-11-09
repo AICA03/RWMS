@@ -23,6 +23,7 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { VoiceInput } from '../components/VoiceInput'
 import { useNotice } from '../components/feedback/useNotice'
 import { FadeImage } from '../design/FadeImage'
+import { useArrival } from '../design/useArrival'
 import {
   confirmDiscard,
   useUnsavedGuard,
@@ -367,6 +368,8 @@ export default function ResultPage() {
   const keepTop = Boolean(
     (location.state as { keepTop?: boolean } | null)?.keepTop,
   )
+  // 11-09: 판정 도착 시퀀스(design/useArrival) — 화면 안 이동(keepTop)은 제외
+  const arriving = useArrival(record?.id, !keepTop)
   useEffect(() => {
     if (!wanted || keepTop) return
     document
@@ -486,7 +489,10 @@ export default function ResultPage() {
   )
 
   return (
-    <section className={'rs rs-' + r.model} aria-busy={busy}>
+    <section
+      className={'rs rs-' + r.model + (arriving ? ' rs-arrive' : '')}
+      aria-busy={busy}
+    >
       <div
         className={'rs-sticky ' + headModel + (stuck ? ' on' : '')}
         aria-hidden={!stuck}

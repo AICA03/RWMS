@@ -758,20 +758,12 @@
   padding-right: 48px;
 }
 
-/* ---- 비드 썸네일 선택 표시: 바깥 파란 링 대신 안쪽에 그 비드의 상태색 이중선 (11-09, 본문 폭 밖으로 안 나가게) ---- */
+/* ---- 비드 썸네일 선택 표시 (11-09): 바깥 파란 링 없이 상태색 테두리 하나만, 선택된 비드는 그 테두리를 3px 로 굵게.
+   안쪽 이중선은 "박스가 두 개로 보인다"는 피드백으로 뺐다 ---- */
 .v82-app .rs-thumb.sel {
   box-shadow: none;
-  outline: 2px solid var(--secondary);
-  outline-offset: -5px;
-}
-.v82-app .rs-thumb.ok.sel {
-  outline-color: var(--ok);
-}
-.v82-app .rs-thumb.ng.sel {
-  outline-color: var(--ng);
-}
-.v82-app .rs-thumb.hold.sel {
-  outline-color: var(--hold);
+  outline: none;
+  border-width: 3px;
 }
 
 /* ---- 판정 이력 표: 최소 폭 1250px 가 본문(1184px)보다 커서 가로 스크롤이 생김 → 본문 폭에 맞춤 (11-09) ---- */
