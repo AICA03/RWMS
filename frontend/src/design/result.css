@@ -382,9 +382,18 @@
   filter: brightness(1.03);
 }
 .v82-app .rs-card-recent.on {
-  /* 안쪽으로 그려 다른 카드·본문 폭 밖으로 튀어나오지 않게 (11-09) */
-  outline: 2px solid var(--arc);
+  /* 안쪽으로 그려 다른 카드·본문 폭 밖으로 튀어나오지 않게 (11-09). 색은 파랑 대신 그 카드의 상태색 (11-09 저녁 요청) */
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
+}
+.v82-app .rs-card-recent.on.ok {
+  outline-color: var(--ok);
+}
+.v82-app .rs-card-recent.on.ng {
+  outline-color: var(--ng);
+}
+.v82-app .rs-card-recent.on.hold {
+  outline-color: var(--hold);
 }
 .v82-app .rs-card-recent .id {
   font-size: 16px;
