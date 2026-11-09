@@ -35,8 +35,15 @@
       crossorigin
     />
     <script>
-      // 켤 때는 항상 라이트 (저장값이 다크여도, 11-09 — settings.ts read 와 같은 규칙)
-      document.documentElement.dataset.theme = 'light'
+      // 설정(fp-settings)의 테마를 첫 그리기 전에 건다 — 다크 사용자에게 라이트가 번쩍이지 않게 (기본 라이트, 11-04)
+      try {
+        var s = JSON.parse(localStorage.getItem('fp-settings') || '{}')
+        // settings.ts 와 같은 규칙: 저장 버전 2 에서 다크를 골랐을 때만 다크
+        document.documentElement.dataset.theme =
+          s.v === 2 && s.theme === 'dark' ? 'dark' : 'light'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light'
+      }
     </script>
   </head>
   <body>
