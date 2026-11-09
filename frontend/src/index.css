@@ -296,3 +296,10 @@ a {
 .page-placeholder p {
   color: var(--secondary);
 }
+
+/* 라이트·다크 전환 페이드 (11-09 확정 0.7초, settings.ts applyTheme) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: ease;
+}
