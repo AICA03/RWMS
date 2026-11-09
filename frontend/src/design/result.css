@@ -475,12 +475,15 @@
   height: 18px;
 }
 
-/* ---- 3번: 원그래프 펼침 중에는 라벨·인출선·하단 합계를 숨기고, 끝나면 살짝 나타난다 ---- */
+/* ---- 3번: 원그래프 펼침 중에는 라벨·인출선·하단 합계를 숨기고, 끝나면 살짝 나타난다 ----
+   11-09: 라벨·인출선이 <g class="pie-tag"> 로 묶이면서 `> text` 선택자가 빗나가 펼치는 동안 소수점 건수가 그대로 보였다 → .pie-tag 도 숨긴다 */
 .v82-app .is-sweeping .admin-pie > text,
+.v82-app .is-sweeping .admin-pie > .pie-tag,
 .v82-app .is-sweeping .admin-pie > path[fill='none'] {
   opacity: 0;
 }
 .v82-app .admin-pie > text,
+.v82-app .admin-pie > .pie-tag,
 .v82-app .admin-pie > path[fill='none'] {
   transition: opacity 0.35s ease-out;
 }
@@ -1093,4 +1096,39 @@
 .v82-app #auth .auth-panel > form {
   position: relative;
   z-index: 1;
+}
+
+/* ---- 로그인 다크 테마 손질 (11-09 사용자 지적 "다크 로그인이 이상하다") ----
+   원인: 15:47 에 넣은 낮 장면 배경 영상(.lv)이 z-index 0 으로 밤 사진(::before, z-index -1)을 항상 덮어,
+   다크에서도 밝은 낮 화면 위에 어두운 카드와 보이지 않는 로고가 놓였다.
+   → 다크에서는 영상을 끄고 밤 사진을 쓴다(테마 전환 때 .lv 의 0.6초 페이드로 자연스럽게 넘어감). */
+:root[data-theme='dark'] .v82-app #auth .auth-panel .lv {
+  opacity: 0;
+}
+/* 왼쪽 위 로고: 밤 사진 위에서 밝은 글자 + 은은한 그림자로 윤곽 확보 */
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand,
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand span {
+  color: #f2f5f9;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.55);
+}
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand svg {
+  color: #f2f5f9 !important;
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.55));
+}
+/* 로그인 카드: 조금 더 불투명한 남색 면 + 1px 밝은 테두리, 입력칸·보조 글자도 밤 사진 위 대비에 맞춤 */
+:root[data-theme='dark'] .v82-app #auth .card {
+  background: rgb(15 22 32 / 0.74);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+:root[data-theme='dark'] .v82-app #auth .card .sub,
+:root[data-theme='dark'] .v82-app #auth .card .help {
+  color: #b7c0cc;
+}
+:root[data-theme='dark'] .v82-app #auth .field input {
+  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.2);
+}
+:root[data-theme='dark'] .v82-app #auth .field input::placeholder {
+  color: #8d98a6;
 }
