@@ -528,8 +528,7 @@ export default function ResultPage() {
       </div>
 
       {multi && (
-        // 11-09: key — 작업이 바뀌면 다시 그려 도착 강조 모션(result.css rs-arrive)을 재생
-        <div className={'rs-set ' + headModel} ref={setBannerEl} key={r.id}>
+        <div className={'rs-set ' + headModel} ref={setBannerEl}>
           <div>
             <span className="rs-card-dot" />
             <div>
@@ -743,7 +742,6 @@ export default function ResultPage() {
           <div
             className={'rs-card-head ' + (multi ? bead.model : headModel)}
             ref={multi ? undefined : setBannerEl}
-            key={r.id}
           >
             <div>
               <span className="rs-card-dot" />

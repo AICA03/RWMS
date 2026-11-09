@@ -133,19 +133,13 @@
   border-radius: var(--r);
 }
 
-/* ---- 사진: 어두운 액자 + 필름스트립 (액자 4px, 안쪽은 동심 0) ---- */
+/* ---- 사진 ---- */
 .v82-app .rs-layout {
   gap: 28px;
 }
-.v82-app .rs-image {
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--r);
-  background: var(--frame);
-}
+/* 11-09: 어두운 액자(--frame)는 사용자 요청으로 제거 — 사진·썸네일은 원래 배치(간격 14px, 연한 면) */
 .v82-app .rs-stage {
-  border-radius: 0;
-  background: var(--frame-2);
+  border-radius: var(--r);
 }
 .v82-app .rs-stage .label {
   left: 12px;
@@ -177,7 +171,8 @@
 }
 /* ---- 판정 카드: 머리띠는 기존 색 면·테두리, 몸통은 흰 면 ---- */
 .v82-app .rs-card {
-  align-self: start;
+  /* 11-09: 왼쪽 사진+썸네일 높이에 맞춰 늘어나고, 안의 내용은 위아래로 고르게 퍼진다 */
+  align-self: stretch;
   gap: 0;
   border-radius: var(--r);
   background: var(--surface);
@@ -208,11 +203,16 @@
   margin-top: 3px;
 }
 .v82-app .rs-card-body {
+  flex: 1 1 auto;
+  justify-content: space-evenly;
   padding: 18px 24px 10px;
-  gap: 16px;
+  gap: 18px;
+}
+.v82-app .rs-bar {
+  min-height: 44px;
 }
 .v82-app .rs-card-headrow > .head {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
 }
 .v82-app .rs-cut-note {
@@ -224,10 +224,10 @@
   gap: 14px;
 }
 .v82-app .rs-bar .name {
-  font-size: 14px;
+  font-size: 16px;
 }
 .v82-app .rs-bar .track {
-  height: 6px;
+  height: 12px;
   border: 0;
   border-radius: 0;
   background: var(--surface-2);
@@ -239,15 +239,15 @@
   transform-origin: left center;
 }
 .v82-app .rs-bar .cut {
-  top: -12px;
-  bottom: -12px;
+  top: -16px;
+  bottom: -16px;
   width: 0;
   background: none;
   border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .v82-app .rs-bar .val {
-  width: 44px;
-  font-size: 14px;
+  width: 52px;
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 .v82-app .rs-bar.over .name,
@@ -382,8 +382,9 @@
   filter: brightness(1.03);
 }
 .v82-app .rs-card-recent.on {
+  /* 안쪽으로 그려 다른 카드·본문 폭 밖으로 튀어나오지 않게 (11-09) */
   outline: 2px solid var(--arc);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 .v82-app .rs-card-recent .id {
   font-size: 16px;
@@ -440,62 +441,6 @@
 @media (prefers-reduced-motion: reduce) {
   .v82-app .rs > :not(.rs-sticky) {
     animation: none;
-  }
-}
-
-/* ---- 1번: 새 판정 도착 강조 — 작업이 바뀌어 배너·판정 머리가 다시 그려질 때 상태색이 한 번 번지고 가라앉는다 (0.9초, 1회) ---- */
-@keyframes rs-arrive-ok {
-  0% {
-    background-color: color-mix(in srgb, var(--ok) 42%, var(--ok-bg));
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 30%, transparent);
-  }
-  100% {
-    background-color: var(--ok-bg);
-    box-shadow: 0 0 0 4px transparent;
-  }
-}
-@keyframes rs-arrive-ng {
-  0% {
-    background-color: color-mix(in srgb, var(--ng) 42%, var(--ng-bg));
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ng) 30%, transparent);
-  }
-  100% {
-    background-color: var(--ng-bg);
-    box-shadow: 0 0 0 4px transparent;
-  }
-}
-@keyframes rs-arrive-hold {
-  0% {
-    background-color: color-mix(in srgb, var(--hold) 42%, var(--hold-bg));
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--hold) 30%, transparent);
-  }
-  100% {
-    background-color: var(--hold-bg);
-    box-shadow: 0 0 0 4px transparent;
-  }
-}
-.v82-app .rs-set.ok,
-.v82-app .rs-card-head.ok {
-  animation: rs-arrive-ok 0.9s var(--ease) both;
-}
-.v82-app .rs-set.ng,
-.v82-app .rs-card-head.ng {
-  animation: rs-arrive-ng 0.9s var(--ease) both;
-}
-.v82-app .rs-set.hold,
-.v82-app .rs-card-head.hold {
-  animation: rs-arrive-hold 0.9s var(--ease) both;
-}
-/* 결함·보류는 0.5초 뒤 한 번 더 짧게 */
-.v82-app .rs-set.ng,
-.v82-app .rs-set.hold {
-  animation-iteration-count: 2;
-  animation-duration: 0.7s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .v82-app .rs-set,
-  .v82-app .rs-card-head {
-    animation: none !important;
   }
 }
 
@@ -654,7 +599,7 @@
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.35),
     0 12px 30px rgb(0 0 0 / 0.45);
-  background-color: var(--frame-2);
+  background-color: var(--surface-2);
   background-repeat: no-repeat;
   pointer-events: none;
   z-index: 2;
@@ -766,4 +711,68 @@
   border-color: var(--hold);
   background: var(--hold-bg);
   color: var(--hold-text);
+}
+
+/* ---- 새 판정 도착 팝업 맥동: 나타날 때 테두리가 3번 번진다 (배너 점멸 대신, 11-09) ---- */
+@keyframes notice-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 16px 48px rgb(0 0 0 / 0.28),
+      0 0 0 0 color-mix(in srgb, var(--focus) 55%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 16px 48px rgb(0 0 0 / 0.28),
+      0 0 0 10px color-mix(in srgb, var(--focus) 0%, transparent);
+  }
+}
+.react-notice[data-action] {
+  animation:
+    notice-in 0.18s ease-out,
+    notice-pulse 0.6s ease-out 0.15s 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-notice[data-action] {
+    animation: none;
+  }
+}
+
+/* ---- 전체 폭: 화면 끝에 붙지 않게 (11-09) — 작업 영역 1440 → 1280px, 좌우 여백 40 → 48px ---- */
+.v82-app .workspace {
+  max-width: calc(1280px / var(--pz, 1));
+  padding-left: 48px;
+  padding-right: 48px;
+}
+.v82-app #frame .topbar {
+  padding-left: 48px !important;
+  padding-right: 48px !important;
+}
+.v82-app .rs-sticky {
+  margin-left: -48px;
+  margin-right: -48px;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+/* ---- 비드 썸네일 선택 표시: 바깥 파란 링 대신 안쪽에 그 비드의 상태색 이중선 (11-09, 본문 폭 밖으로 안 나가게) ---- */
+.v82-app .rs-thumb.sel {
+  box-shadow: none;
+  outline: 2px solid var(--secondary);
+  outline-offset: -5px;
+}
+.v82-app .rs-thumb.ok.sel {
+  outline-color: var(--ok);
+}
+.v82-app .rs-thumb.ng.sel {
+  outline-color: var(--ng);
+}
+.v82-app .rs-thumb.hold.sel {
+  outline-color: var(--hold);
+}
+
+/* ---- 판정 이력 표: 최소 폭 1250px 가 본문(1184px)보다 커서 가로 스크롤이 생김 → 본문 폭에 맞춤 (11-09) ---- */
+.v82-app .hs table,
+.v82-app #viewHistory table {
+  min-width: 100%;
 }
