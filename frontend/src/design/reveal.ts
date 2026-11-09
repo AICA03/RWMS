@@ -6,7 +6,8 @@ const TARGETS = [
   '.result-series', // 날짜별 탐지 건수(면 그래프)
   '#adminDefects', // 결함 유형(막대사탕)
   '.summary-chart', // 요약 타일 스파크라인
-  '#adminPane .admin-section svg:not(.admin-pie)', // 관리자 통계의 나머지 SVG(비드 품질 등). 원그래프는 자체 펼침
+  // 관리자 통계의 나머지 SVG(비드 품질 등)는 상자를 감시한다 — SVG 자체를 clip 으로 가리면 IO 가 「안 보임」으로 보고 영영 안 켜진다 (11-09)
+  '#adminPane .admin-section:has(svg:not(.admin-pie))',
 ].join(',')
 
 if (

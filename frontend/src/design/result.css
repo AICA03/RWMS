@@ -508,16 +508,20 @@
 }
 /* 면 그래프·스파크라인·결함 유형·비드 품질: 왼쪽에서 오른쪽으로 그려진다 */
 .v82-app .result-series.reveal svg,
-.v82-app .summary-chart.reveal svg,
-.v82-app #adminDefects.reveal svg,
-.v82-app svg.reveal {
+.v82-app .summary-chart.reveal svg {
   clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 결함 유형(막대사탕)·공정별 비드 품질: 아래에서 위로 쭉 올라온다 (11-09 사용자 요청) */
+.v82-app #adminDefects.reveal svg,
+.v82-app .admin-section.reveal svg:not(.admin-pie) {
+  clip-path: inset(100% 0 0 0);
   transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .v82-app .result-series.reveal.is-in svg,
 .v82-app .summary-chart.reveal.is-in svg,
 .v82-app #adminDefects.reveal.is-in svg,
-.v82-app svg.reveal.is-in {
+.v82-app .admin-section.reveal.is-in svg:not(.admin-pie) {
   clip-path: inset(0 0 0 0);
 }
 /* 막대사탕 머리는 선이 다 올라온 뒤 톡 커진다 */
@@ -536,7 +540,6 @@
 @media (prefers-reduced-motion: reduce) {
   .v82-app .reveal .rs-bar .fill,
   .v82-app .reveal svg,
-  .v82-app svg.reveal,
   .v82-app .reveal .defect-lollipop circle {
     transform: none !important;
     clip-path: none !important;
