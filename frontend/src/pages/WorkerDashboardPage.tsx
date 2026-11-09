@@ -7,6 +7,7 @@
 // - 주간/야간을 고르면 서버에 시간대 필터가 없어 GET /api/inspections(최대 1,000건)로 화면에서 센다
 // - 확인 필요(조치 없는 결함·보류)·조치 기록·공정별 불량률은 /api/inspections 로 센다
 // - 기준일: 담당 범위의 가장 최근 판정 날짜(없으면 오늘)
+import { CountUp } from '../design/CountUp'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   getStats,
@@ -18,7 +19,7 @@ import {
 } from '../api/inspections'
 import { useSession } from '../auth/session'
 import { Defects } from '../v82/Charts'
-import { statusPie } from '../v82/statusPie.js'
+import { SweepPie } from '../design/SweepPie'
 import {
   DEFECT_ORDER,
   toRecord,
@@ -298,17 +299,19 @@ export default function WorkerDashboardPage() {
         .join(' / ')
     : ''
   const baseDay = new Date(base + 'T12:00:00')
-  const tiles: [string, string | number, string, string, string][] = [
-    ['오늘 작업', d.total, '건', '', 'ok'],
+  // 11-09: 숫자는 CountUp 으로 올라오므로 값은 숫자로 두고 소수 자리만 표시 때 정한다
+  const tiles: [string, number, string, string, string, number][] = [
+    ['오늘 작업', d.total, '건', '', 'ok', 0],
     [
       '오늘 불량률',
-      rate(d).toFixed(1),
+      rate(d),
       '%',
       `결함 ${d.ng}건 / 전체 ${d.total}건`,
       'ng',
+      1,
     ],
-    ['확인 필요', waiting, '건', '판정 미완료', 'hold'],
-    ['조치 기록', recorded, '건', '기록 보유', 'purple'],
+    ['확인 필요', waiting, '건', '판정 미완료', 'hold', 0],
+    ['조치 기록', recorded, '건', '기록 보유', 'purple', 0],
   ]
 
   return (
@@ -342,11 +345,11 @@ export default function WorkerDashboardPage() {
       </header>
       <div className="dash-body">
         <aside className="summary-rail" aria-label="작업 요약">
-          {tiles.map(([label, value, unit, note, tone]) => (
+          {tiles.map(([label, value, unit, note, tone, dec]) => (
             <section key={label} className={`summary-item tone-${tone}`}>
               <h2>{label}</h2>
               <strong>
-                {value}
+                <CountUp value={value} decimals={dec} />
                 <small>{unit}</small>
               </strong>
               <p>{note}</p>
@@ -368,10 +371,12 @@ export default function WorkerDashboardPage() {
               </p>
               <p>{SHIFT_LABEL[shift]} 기준</p>
             </div>
-            <div
+            {/* 11-09: 원그래프 펼침 (design/SweepPie) — 원래 statusPie(d, false) 를 innerHTML 로 */}
+            <SweepPie
+              counts={d}
+              admin={false}
               id="todayLegend"
               className="today-legend"
-              dangerouslySetInnerHTML={{ __html: statusPie(d, false) }}
             />
             <section className="briefing">
               <h2>오늘의 브리핑</h2>

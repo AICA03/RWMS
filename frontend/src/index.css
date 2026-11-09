@@ -131,12 +131,13 @@
 :root[data-theme='light'] .v82-app {
   color-scheme: light;
   /* 11-04: 푸른 기 없는 연한 회색 바탕으로 (사용자 선택). 전엔 #e9edf2·#fbfcfd·#c9d2dc 계열
-     11-05 피드백: 바탕이 누렇게 보이고 흰 카드와 구분이 약해 한 단계 진한 옅은 회색으로 (#f2f3f5 → #e9ecf0) */
-  --bg: #e9ecf0;
-  --surface-soft: #f4f6f8;
+     11-05 피드백: 바탕이 누렇게 보이고 흰 카드와 구분이 약해 한 단계 진한 옅은 회색으로 (#f2f3f5 → #e9ecf0)
+     11-09: 상태색 박스가 바탕과 구분되게 다시 밝힘 — 흰색에 청색 한 방울 (#e9ecf0 → #f6f8fb, 면·테두리도 같은 비율) */
+  --bg: #f6f8fb;
+  --surface-soft: #fbfcfd;
   --surface: #ffffff;
-  --border: #cfd5dc;
-  --divider: #dfe3e8;
+  --border: #d4dae1;
+  --divider: #e4e8ed;
   --ink: #19212c;
   --ink-2: #2a3442;
   --secondary: #4b5564;
@@ -149,14 +150,14 @@
   --focus: #2f6fa3;
   --accent-text: #2f6fa3;
   --ink-strong: #0f1720;
-  --accent-soft: #e8ebef;
+  --accent-soft: #e9edf2;
   --rag-bg: #f5f7fa;
   --rag-border: #8a94a1;
   --rag-text: #1f3a57;
   --rag-muted: #4b5564;
-  --surface-2: #e4e8ed;
-  --surface-3: #dde1e6;
-  --surface-deep: #dfe2e6;
+  --surface-2: #eef1f5;
+  --surface-3: #e6eaef;
+  --surface-deep: #dfe4ea;
   --chart-neutral: #b8c3d1;
   --chart-accent: #4f63c9;
   --chart-grid: #c9d2dc;
@@ -166,7 +167,7 @@
   --chart-ok: #6fb98a;
   --chart-ng: #e8857c;
   --chart-hold: #d9a85c;
-  --chart-sep: #e9ecf0;
+  --chart-sep: #f6f8fb;
   --ok: #1f8a4c;
   --ok-text: #166e3c;
   /* 11-06: 면·테두리는 상태색과 같은 색상(H)에서 OKLCH L·C 만 맞춘 고정값 (D안 — 면 L .948 C .024, 테두리 L .83 C .06. 더 진하면 형광처럼 보임. 정상은 민트 기운을 빼려고 H145·C .016 으로 더 낮춤).
@@ -295,4 +296,11 @@ a {
 }
 .page-placeholder p {
   color: var(--secondary);
+}
+
+/* 라이트·다크 전환 페이드 (11-09 확정 0.7초, settings.ts applyTheme) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: ease;
 }

@@ -218,8 +218,10 @@ export default function AppLayout() {
                   <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
                 </svg>
                 {badge > 0 && (
+                  // 11-09: key — 건수가 바뀌면 다시 그려 한 번 튀는 모션(result.css #badge)을 재생
                   <span
                     id="badge"
+                    key={badge}
                     style={{
                       position: 'absolute',
                       top: -5,
