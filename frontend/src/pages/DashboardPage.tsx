@@ -6,6 +6,7 @@
 // - 라인·공정·작업자로 좁힌 판정 현황·결함 유형, 라인·공정별 품질 현황, 미처리 호출·조치 기록 타일, 브리핑의
 //   우선 확인 위치: 서버에 그 집계가 없어 GET /api/inspections(최대 1,000건)·/api/calls 를 화면에서 센다
 // - 기준일: 담당 범위의 가장 최근 판정 날짜(없으면 오늘). 원본의 "시연 기준일"과 같은 자리
+import { CountUp } from '../design/CountUp'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
@@ -24,7 +25,8 @@ import {
 import { ApiError } from '../api/client'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
-import { BeadQuality, Defects, Pie, Spark, TrendBadge } from '../v82/Charts'
+import { BeadQuality, Defects, Spark, TrendBadge } from '../v82/Charts'
+import { SweepPie } from '../design/SweepPie'
 import './DashboardPage.css'
 import {
   callPending,
@@ -464,9 +466,8 @@ export default function DashboardPage() {
                 <h2>{m.name}</h2>
                 <div className="summary-value">
                   <strong>
-                    {m.percentage
-                      ? m.value.toFixed(1)
-                      : m.value.toLocaleString('ko-KR')}
+                    {/* 11-09: 숫자 카운트업 (design/CountUp) */}
+                    <CountUp value={m.value} decimals={m.percentage ? 1 : 0} />
                     <small>{m.unit}</small>
                   </strong>
                   {hasPrevious && (
@@ -600,7 +601,13 @@ export default function DashboardPage() {
                       </button>
                     ))}
                   </div>
-                  <Pie counts={counts} />
+                  {/* 11-09: 원그래프 펼침 (design/SweepPie) — 원래 <Pie counts={counts} /> */}
+                  <SweepPie
+                    counts={counts}
+                    admin
+                    id="adminStatus"
+                    className="admin-donut-layout"
+                  />
                 </div>
                 <p>
                   불량률 = 결함 건수 ÷ 전체 작업 건수 × 100 · 판단 보류는 전체

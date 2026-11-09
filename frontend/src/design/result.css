@@ -1,0 +1,778 @@
+/* ============================================================
+   분석 결과 화면 재설계 (2026-11-09, 사용자 승인안 + 피드백 반영)
+   - ResultPage.css 는 손대지 않고 이 파일을 App.tsx 맨 뒤에서 불러와 덮어쓴다.
+   - 롤백: App.tsx 의 import 한 줄 + 이 파일 삭제.
+   - 규칙: 바탕은 기존 연회색, 포인트는 아크 파랑 하나, 상태 표시는 기존 방식(연한 색 면 + 테두리),
+           왼쪽 색 막대 금지, 모서리는 전부 --r(4px) 한 값(액자 안쪽은 동심 0), 등장 모션은 0.5초 안에 한 번.
+   ============================================================ */
+.v82-app .rs {
+  /* 포인트 색은 상단 로고 아이콘과 같은 토큰(--accent-text)으로 통일 (11-09) */
+  --arc: var(--accent-text, #2f6fa3);
+  --frame: #1b2029;
+  --frame-2: #272e3a;
+  --hair: rgb(25 33 44 / 0.1);
+  --hair-2: rgb(25 33 44 / 0.18);
+  --r: 4px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus: var(--arc);
+  --link: var(--arc);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] .v82-app .rs {
+  --arc: var(--accent-text, #b8d8f1);
+  --frame: #0d1117;
+  --frame-2: #161c25;
+  --hair: rgb(255 255 255 / 0.08);
+  --hair-2: rgb(255 255 255 / 0.14);
+}
+
+/* ---- 머리말 ---- */
+.v82-app .rs-heading {
+  padding: 20px 0 0;
+  margin: 0 0 20px;
+  align-items: flex-end;
+}
+.v82-app .rs-title {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-right: 6px;
+}
+.v82-app .rs-hid {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--arc);
+}
+.v82-app .rs-hsub,
+.v82-app .rs-hcall {
+  font-size: 14px;
+  color: var(--muted);
+}
+.v82-app .rs-know,
+.v82-app .rs-ghost,
+.v82-app .rs-btn2 {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.v82-app .rs-know:hover,
+.v82-app .rs-ghost:hover,
+.v82-app .rs-btn2:hover {
+  filter: none;
+  border-color: var(--ink);
+}
+.v82-app .rs-btn {
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: var(--r);
+  background: var(--arc);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+}
+:root[data-theme='dark'] .v82-app .rs-btn {
+  color: #061018;
+}
+.v82-app .rs-btn:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--arc) 86%, var(--ink));
+}
+.v82-app .rs-btn:active,
+.v82-app .rs-ghost:active,
+.v82-app .rs-know:active {
+  transform: scale(0.98);
+}
+
+/* ---- 세트 판정 배너: 기존 색 면·테두리 유지, 비율만 정리 ---- */
+.v82-app .rs-set {
+  border-radius: var(--r);
+  padding: 16px 22px;
+}
+.v82-app .rs-set .rs-card-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.v82-app .rs-set .rs-card-dot {
+  width: 12px;
+  height: 12px;
+}
+.v82-app .rs-set-sub {
+  font-size: 13px;
+}
+.v82-app .rs-set-nav {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.v82-app .rs-set-nav button {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r);
+  border: 1px solid var(--hair-2);
+  font-size: 16px;
+}
+.v82-app .rs-banner {
+  border-radius: var(--r);
+  border-color: var(--hair);
+  font-size: 14px;
+}
+.v82-app .rs-need {
+  border-radius: var(--r);
+}
+
+/* ---- 사진 ---- */
+.v82-app .rs-layout {
+  gap: 28px;
+}
+/* 11-09: 어두운 액자(--frame)는 사용자 요청으로 제거 — 사진·썸네일은 원래 배치(간격 14px, 연한 면) */
+.v82-app .rs-stage {
+  border-radius: var(--r);
+}
+.v82-app .rs-stage .label {
+  left: 12px;
+  bottom: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--r);
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+.v82-app .rs-stage .nope,
+.v82-app .rs-stage .hint {
+  color: #9aa6b5;
+}
+.v82-app .rs-zoom {
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  transition: background-color 0.15s;
+}
+.v82-app .rs-zoom:hover {
+  filter: none;
+  background: rgb(255 255 255 / 0.26);
+}
+/* ---- 판정 카드: 머리띠는 기존 색 면·테두리, 몸통은 흰 면 ---- */
+.v82-app .rs-card {
+  /* 11-09: 왼쪽 사진+썸네일 높이에 맞춰 늘어나고, 안의 내용은 위아래로 고르게 퍼진다 */
+  align-self: stretch;
+  gap: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  overflow: hidden;
+}
+.v82-app .rs-card-head {
+  border-radius: 0;
+  border-width: 0 0 1.5px 0;
+  padding: 18px 24px;
+  min-height: 0;
+}
+.v82-app .rs-card-head > div {
+  gap: 12px;
+}
+.v82-app .rs-card-head .rs-card-dot {
+  width: 12px;
+  height: 12px;
+}
+.v82-app .rs-card-head .rs-card-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.v82-app .rs-card-head .rs-set-sub {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.v82-app .rs-card-body {
+  flex: 1 1 auto;
+  justify-content: space-evenly;
+  padding: 18px 24px 10px;
+  gap: 18px;
+}
+.v82-app .rs-bar {
+  min-height: 44px;
+}
+.v82-app .rs-card-headrow > .head {
+  font-size: 17px;
+  font-weight: 600;
+}
+.v82-app .rs-cut-note {
+  font-size: 12px;
+}
+
+/* 확률 막대: 얇게, 기준선은 점선이 세로로 이어져 하나로 보이게 */
+.v82-app .rs-bar {
+  gap: 14px;
+}
+.v82-app .rs-bar .name {
+  font-size: 16px;
+}
+.v82-app .rs-bar .track {
+  height: 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-2);
+  overflow: visible;
+}
+.v82-app .rs-bar .fill {
+  border-radius: 0;
+  background: var(--chart-neutral, #9aa8b8);
+  transform-origin: left center;
+}
+.v82-app .rs-bar .cut {
+  top: -16px;
+  bottom: -16px;
+  width: 0;
+  background: none;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.v82-app .rs-bar .val {
+  width: 52px;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.v82-app .rs-bar.over .name,
+.v82-app .rs-bar.over .val {
+  font-weight: 600;
+}
+.v82-app .rs-probs {
+  border-radius: var(--r);
+  border: 1px solid var(--hair);
+  font-size: 14px;
+}
+.v82-app .rs-probs:hover {
+  filter: none;
+  border-color: var(--hair-2);
+}
+.v82-app .rs-card-note {
+  border-radius: var(--r);
+  font-size: 14px;
+}
+.v82-app .rs-final {
+  padding: 4px 24px 12px;
+  margin: 0;
+}
+.v82-app .rs-final h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.v82-app .rs-final p {
+  font-size: 14px;
+}
+
+/* ---- 작업자 최종 판정 ---- */
+.v82-app .rs-judge {
+  border: 1px solid var(--hair);
+  border-radius: var(--r);
+  box-shadow: none;
+  overflow: hidden;
+}
+.v82-app .rs-judge-in {
+  padding: 20px 24px;
+  gap: 16px;
+}
+.v82-app .rs-jlabel {
+  font-size: 14px;
+  font-weight: 600;
+  flex-basis: 200px;
+}
+.v82-app .rs-pick {
+  font-size: 14px;
+  font-weight: 500;
+}
+.v82-app .rs-pick:hover {
+  filter: none;
+  background: var(--surface-soft);
+}
+.v82-app .rs textarea {
+  border-radius: var(--r);
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.v82-app .rs textarea:focus {
+  border-color: var(--arc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--arc) 22%, transparent);
+  outline: none;
+}
+.v82-app .rs-jstamp {
+  border-radius: var(--r);
+  border-color: var(--hair);
+  font-size: 13px;
+}
+.v82-app .rs-jfoot {
+  height: 64px;
+  border-top: 1px solid var(--hair);
+  background: var(--surface-soft);
+}
+
+/* ---- 관리자 호출 ---- */
+.v82-app .rs-call {
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+}
+.v82-app .rs-call h2 {
+  font-size: 16px;
+}
+.v82-app .rs-badge {
+  font-size: 12px;
+  border-radius: var(--r);
+}
+.v82-app .rs-tl::before {
+  height: 1px;
+  background: var(--hair-2);
+}
+.v82-app .rs-st-dot {
+  width: 20px;
+  height: 20px;
+  border-color: var(--hair-2);
+  background: var(--surface);
+}
+.v82-app .rs-st.done .rs-st-dot {
+  background: var(--arc);
+  border-color: var(--arc);
+}
+.v82-app .rs-st strong {
+  font-size: 14px;
+}
+.v82-app .rs-st small {
+  font-size: 13px;
+}
+.v82-app .rs-call-actions button {
+  border-radius: var(--r);
+  border-color: var(--hair-2);
+}
+
+/* ---- 최근 판정: 기존 색 면 유지, 모서리·글자만 정리 ---- */
+.v82-app .rs-recent-head h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.v82-app .rs-recent-head button {
+  color: var(--arc);
+}
+.v82-app .rs-card-recent {
+  border-radius: var(--r);
+  min-height: 150px;
+  padding: 16px 14px;
+}
+.v82-app .rs-card-recent:hover {
+  filter: brightness(1.03);
+}
+.v82-app .rs-card-recent.on {
+  /* 안쪽으로 그려 다른 카드·본문 폭 밖으로 튀어나오지 않게 (11-09) */
+  outline: 2px solid var(--arc);
+  outline-offset: -2px;
+}
+.v82-app .rs-card-recent .id {
+  font-size: 16px;
+}
+.v82-app .rs-card-recent .name {
+  font-size: 15px;
+}
+.v82-app .rs-card-recent .act,
+.v82-app .rs-card-recent .date,
+.v82-app .rs-card-recent .time {
+  font-size: 13px;
+}
+
+/* 스크롤 때 뜨는 띠 */
+.v82-app .rs-sticky {
+  border-bottom-color: var(--hair);
+  font-size: 14px;
+}
+
+/* ---- 등장 모션: 머리말 → 배너 → 사진/카드 → 아래 순, 0.5초 안 ---- */
+@keyframes rs-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes rs-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.v82-app .rs > :not(.rs-sticky) {
+  animation: rs-up 0.5s var(--ease) both;
+}
+.v82-app .rs > :nth-child(3) {
+  animation-delay: 0.06s;
+}
+.v82-app .rs > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.v82-app .rs > :nth-child(5) {
+  animation-delay: 0.18s;
+}
+.v82-app .rs > :nth-child(n + 6) {
+  animation-delay: 0.24s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .rs > :not(.rs-sticky) {
+    animation: none;
+  }
+}
+
+/* ---- 새 판정 도착 팝업: 더 크게 (11-09 요청) ---- */
+.react-notice[data-action] {
+  width: min(600px, calc(100vw / var(--pz, 1) - 32px));
+  border-radius: var(--r);
+  border-width: 1.5px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+.react-notice[data-action] .react-notice-go {
+  padding: 22px 60px 22px 28px;
+  column-gap: 16px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.react-notice[data-action] .react-notice-go > small {
+  font-size: 15px;
+  margin-top: 4px;
+}
+.react-notice[data-action] .react-notice-go > svg {
+  width: 28px;
+  height: 28px;
+}
+.react-notice[data-action] > button:not(.react-notice-go) {
+  right: 12px;
+  top: 14px;
+  padding: 8px;
+}
+.react-notice[data-action] > button:not(.react-notice-go) svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- 3번: 원그래프 펼침 중에는 라벨·인출선·하단 합계를 숨기고, 끝나면 살짝 나타난다 ---- */
+.v82-app .is-sweeping .admin-pie > text,
+.v82-app .is-sweeping .admin-pie > path[fill='none'] {
+  opacity: 0;
+}
+.v82-app .admin-pie > text,
+.v82-app .admin-pie > path[fill='none'] {
+  transition: opacity 0.35s ease-out;
+}
+
+/* ---- 스크롤 그리기 (design/reveal.ts 가 화면에 들어온 차트에 is-in 을 붙인다) ---- */
+/* 확률 막대: 왼쪽에서 자란다 */
+.v82-app .rs-card-body.reveal .rs-bar .fill {
+  transform: scaleX(0);
+  transition: transform 0.7s var(--ease);
+}
+.v82-app .rs-card-body.reveal.is-in .rs-bar .fill {
+  transform: scaleX(1);
+}
+.v82-app .rs-card-body.reveal .rs-bar:nth-child(3) .fill {
+  transition-delay: 0.05s;
+}
+.v82-app .rs-card-body.reveal .rs-bar:nth-child(4) .fill {
+  transition-delay: 0.1s;
+}
+.v82-app .rs-card-body.reveal .rs-bar:nth-child(5) .fill {
+  transition-delay: 0.15s;
+}
+.v82-app .rs-card-body.reveal .rs-bar:nth-child(6) .fill {
+  transition-delay: 0.2s;
+}
+/* 면 그래프·스파크라인·결함 유형·비드 품질: 왼쪽에서 오른쪽으로 그려진다 */
+.v82-app .result-series.reveal svg,
+.v82-app .summary-chart.reveal svg,
+.v82-app #adminDefects.reveal svg,
+.v82-app svg.reveal {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v82-app .result-series.reveal.is-in svg,
+.v82-app .summary-chart.reveal.is-in svg,
+.v82-app #adminDefects.reveal.is-in svg,
+.v82-app svg.reveal.is-in {
+  clip-path: inset(0 0 0 0);
+}
+/* 막대사탕 머리는 선이 다 올라온 뒤 톡 커진다 */
+.v82-app #adminDefects.reveal .defect-lollipop circle {
+  transform: scale(0);
+  transition: transform 0.35s 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.v82-app #adminDefects.reveal.is-in .defect-lollipop circle {
+  transform: scale(1);
+}
+.v82-app #adminDefects.reveal.is-in .defect-lollipop:hover circle,
+.v82-app #adminDefects.reveal.is-in .defect-lollipop:focus-visible circle {
+  transform: scale(1.5);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .reveal .rs-bar .fill,
+  .v82-app .reveal svg,
+  .v82-app svg.reveal,
+  .v82-app .reveal .defect-lollipop circle {
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- 큰 비드 사진 크로스페이드 (design/FadeImage) ---- */
+.v82-app .rs-stage .rs-fade {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.v82-app .rs-stage .rs-fade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.v82-app .rs-stage .rs-fade img.in {
+  animation: rs-fade-in 0.25s ease-out both;
+}
+.v82-app .rs-stage .rs-fade img.out {
+  animation: rs-fade-out 0.25s ease-out both;
+}
+@keyframes rs-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rs-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .rs-stage .rs-fade img {
+    animation: none;
+  }
+}
+
+/* ---- 돋보기 렌즈 (design/FadeImage) ---- */
+.v82-app .rs-stage .rs-fade {
+  cursor: crosshair;
+}
+.v82-app .rs-stage .rs-lens {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: var(--r);
+  border: 2px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 12px 30px rgb(0 0 0 / 0.45);
+  background-color: var(--surface-2);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+.v82-app .rs-stage .rs-lens::after {
+  content: '×2';
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+@media (hover: none) {
+  .v82-app .rs-stage .rs-lens {
+    display: none;
+  }
+  .v82-app .rs-stage .rs-fade {
+    cursor: default;
+  }
+}
+
+/* ---- 확대 보기(오버레이)에서도 같은 렌즈 ---- */
+.v82-app .rs-ov-box {
+  border-radius: var(--r);
+}
+.v82-app .rs-ov-box .rs-fade {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  cursor: crosshair;
+}
+.v82-app .rs-ov-box .rs-fade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.v82-app .rs-ov-box .rs-fade img.in {
+  animation: rs-fade-in 0.25s ease-out both;
+}
+.v82-app .rs-ov-box .rs-fade img.out {
+  animation: rs-fade-out 0.25s ease-out both;
+}
+.v82-app .rs-ov-box .rs-lens {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: var(--r);
+  border: 2px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 12px 30px rgb(0 0 0 / 0.45);
+  background-color: var(--surface-deep);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+.v82-app .rs-ov-box .rs-lens::after {
+  content: '×2';
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+@media (hover: none) {
+  .v82-app .rs-ov-box .rs-lens {
+    display: none;
+  }
+}
+
+/* ---- 관리자 통계 요약 숫자: 작업자 화면처럼 상태색 글자 (.summary-value 한 겹 때문에 원래 규칙이 닿지 않았음, 11-09) ---- */
+.v82-app .summary-item .summary-value > strong,
+.v82-app #adminPane .summary-item .summary-value > strong small {
+  color: var(--card-ink) !important;
+}
+
+/* ---- TASK 종 배지: 건수가 바뀔 때 한 번 톡 튄다 (AppLayout 의 key={badge}) ---- */
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.v82-app #badge {
+  animation: badge-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app #badge {
+    animation: none;
+  }
+}
+
+/* ---- 작업자 최종 판정: 「추가 검사 필요」 선택 색 (정상·결함만 있고 보류가 빠져 있었음, 11-09) ---- */
+.v82-app .rs-pick.hold[aria-pressed='true'] {
+  border-color: var(--hold);
+  background: var(--hold-bg);
+  color: var(--hold-text);
+}
+
+/* ---- 새 판정 도착 팝업 맥동: 나타날 때 테두리가 3번 번진다 (배너 점멸 대신, 11-09) ---- */
+@keyframes notice-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 16px 48px rgb(0 0 0 / 0.28),
+      0 0 0 0 color-mix(in srgb, var(--focus) 55%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 16px 48px rgb(0 0 0 / 0.28),
+      0 0 0 10px color-mix(in srgb, var(--focus) 0%, transparent);
+  }
+}
+.react-notice[data-action] {
+  animation:
+    notice-in 0.18s ease-out,
+    notice-pulse 0.6s ease-out 0.15s 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-notice[data-action] {
+    animation: none;
+  }
+}
+
+/* ---- 전체 폭: 화면 끝에 붙지 않게 (11-09) — 작업 영역 1440 → 1280px, 좌우 여백 40 → 48px ---- */
+.v82-app .workspace {
+  max-width: calc(1280px / var(--pz, 1));
+  padding-left: 48px;
+  padding-right: 48px;
+}
+.v82-app #frame .topbar {
+  padding-left: 48px !important;
+  padding-right: 48px !important;
+}
+.v82-app .rs-sticky {
+  margin-left: -48px;
+  margin-right: -48px;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+/* ---- 비드 썸네일 선택 표시: 바깥 파란 링 대신 안쪽에 그 비드의 상태색 이중선 (11-09, 본문 폭 밖으로 안 나가게) ---- */
+.v82-app .rs-thumb.sel {
+  box-shadow: none;
+  outline: 2px solid var(--secondary);
+  outline-offset: -5px;
+}
+.v82-app .rs-thumb.ok.sel {
+  outline-color: var(--ok);
+}
+.v82-app .rs-thumb.ng.sel {
+  outline-color: var(--ng);
+}
+.v82-app .rs-thumb.hold.sel {
+  outline-color: var(--hold);
+}
+
+/* ---- 판정 이력 표: 최소 폭 1250px 가 본문(1184px)보다 커서 가로 스크롤이 생김 → 본문 폭에 맞춤 (11-09) ---- */
+.v82-app .hs table,
+.v82-app #viewHistory table {
+  min-width: 100%;
+}
