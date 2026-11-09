@@ -829,9 +829,9 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
             />
           </label>
           <label>
-            라인·공정
+            공정
             <select
-              aria-label="라인·공정"
+              aria-label="공정"
               value={scope}
               onChange={(e) => setScope(e.target.value)}
             >

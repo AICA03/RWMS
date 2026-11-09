@@ -1,6 +1,7 @@
 // 보고서(FR-08·FR-17). reference-v43.html 의 #viewReports 를 선언형 React 로 옮기고 /api/reports 에 연결했다.
 //   6종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
 //   10-21 PR #15 로 요청(frontend/API_REQUESTS.md 2절)이 서버에 들어왔다. 구버전 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
+import { SIDES, sideOfProcess } from './side'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
@@ -121,11 +122,12 @@ export default function ReportsPage() {
         const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
         for (const p of procs) look.processes[p.process_id] = p
         setRecords(inspections.map((x) => toRecord(x, look)))
+        // 11-09: 공정은 RH/LH 로 표시. 백엔드 보고서 API 가 process_id 하나만 받아 side 당 첫 공정 id 로 보낸다 [확인 필요: R8]
         setProcesses(
-          procs.map((p) => ({
-            process_id: p.process_id,
-            label: `${p.line_code}라인 ${p.process_no}공정`,
-          })),
+          SIDES.flatMap((side) => {
+            const first = procs.find((p) => sideOfProcess(p) === side)
+            return first ? [{ process_id: first.process_id, label: side }] : []
+          }),
         )
       })
       .catch((e) => {
@@ -442,7 +444,7 @@ export default function ReportsPage() {
           )}
           {group === 'regular' && kind !== 'handover' ? (
             <label>
-              라인·공정
+              공정
               <select
                 value={place}
                 onChange={(e) =>
@@ -775,7 +777,7 @@ function Picker({
               />
             </label>
             <label>
-              라인·공정
+              공정
               <select value={place} onChange={(e) => setPlace(e.target.value)}>
                 {places.map((p) => (
                   <option key={p}>{p}</option>
@@ -820,7 +822,7 @@ function Picker({
                   <th style={{ width: 42 }} />
                   <th>작업 ID</th>
                   <th>일시</th>
-                  <th>라인·공정</th>
+                  <th>공정</th>
                   <th>상태</th>
                   <th>주요 결함</th>
                   <th>조치</th>

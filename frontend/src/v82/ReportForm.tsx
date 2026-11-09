@@ -55,7 +55,7 @@ export function QualityDetail({ rows }: { rows: Row[] }) {
         <table className="s3-template-table">
           <thead>
             <tr>
-              <th>라인·공정</th>
+              <th>공정</th>
               <th>전체</th>
               <th>정상</th>
               <th>결함</th>

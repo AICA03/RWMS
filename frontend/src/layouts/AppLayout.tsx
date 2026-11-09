@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sideOfLine } from '../pages/side'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/previewState'
@@ -37,9 +38,7 @@ export default function AppLayout() {
   const scopeText = manager
     ? '관리자 · 전체'
     : account?.scope
-      ? Object.entries(account.scope)
-          .map(([line, procs]) => line + '라인 ' + procs.join('·') + '공정')
-          .join(' / ')
+      ? [...new Set(Object.keys(account.scope).map(sideOfLine))].join(' · ')
       : feed.scopeText || '작업자'
   async function signOut() {
     setBusy(true)

@@ -2,6 +2,7 @@
 // 작업자: 담당 공정 TASK(결함·판단 보류) 목록 + 「확인」(PATCH /api/tasks/{id}/acknowledge, FR-25)
 // 관리자: 관리자 호출 목록 + 「확인」(PATCH /api/calls/{id}/seen, FR-27)
 // 배지 숫자도 같은 데이터를 쓰므로 AppLayout 에서 한 번 만들고 패널에 넘긴다.
+import { sidesText } from './side'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   acknowledgeTask,
@@ -31,7 +32,7 @@ export type TaskFeed = {
   error: string
   /** 배지 숫자 — 작업자: 미처리 TASK, 관리자: 아직 확인하지 않은 호출 */
   badge: number
-  /** 상단 담당 범위 칩 — 'A라인 1·2공정 / B라인 3공정' (공정 목록을 읽기 전엔 '') */
+  /** 상단 담당 범위 칩 — 'RH' · 'LH' · 'RH · LH' (공정 목록을 읽기 전엔 '') */
   scopeText: string
   acknowledge: (task: TaskOut) => Promise<void>
   seen: (call: CallOut) => Promise<void>
@@ -208,15 +209,12 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
   }, [])
   const scopeText = useMemo(() => {
     if (!base || !user || manager) return ''
-    const byLine: Record<string, string[]> = {}
-    for (const id of user.process_ids) {
-      const p = base.processes.find((x) => x.process_id === id)
-      if (p) (byLine[p.line_code] ??= []).push(String(p.process_no))
-    }
-    return Object.entries(byLine)
-      .sort()
-      .map(([l, ps]) => `${l}라인 ${ps.sort().join('·')}공정`)
-      .join(' / ')
+    // 11-09: 담당 공정은 RH/LH 로 표기 (side.ts)
+    return sidesText(
+      user.process_ids
+        .map((id) => base.processes.find((x) => x.process_id === id))
+        .filter((p): p is NonNullable<typeof p> => !!p),
+    )
   }, [base, user, manager])
   return {
     records,

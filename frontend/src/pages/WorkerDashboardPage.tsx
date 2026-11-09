@@ -7,6 +7,7 @@
 // - 주간/야간을 고르면 서버에 시간대 필터가 없어 GET /api/inspections(최대 1,000건)로 화면에서 센다
 // - 확인 필요(조치 없는 결함·보류)·조치 기록·공정별 불량률은 /api/inspections 로 센다
 // - 기준일: 담당 범위의 가장 최근 판정 날짜(없으면 오늘)
+import { sidesText } from './side'
 import { CountUp } from '../design/CountUp'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
@@ -287,17 +288,7 @@ export default function WorkerDashboardPage() {
       </p>
     )
 
-  const scopeText = myProcs.length
-    ? '· 내 담당 ' +
-      Object.entries(
-        myProcs.reduce<Record<string, string[]>>((acc, p) => {
-          ;(acc[p.line_code] ??= []).push(String(p.process_no))
-          return acc
-        }, {}),
-      )
-        .map(([l, ps]) => `${l}라인 ${ps.join('·')}공정`)
-        .join(' / ')
-    : ''
+  const scopeText = myProcs.length ? '· 내 담당 ' + sidesText(myProcs) : ''
   const baseDay = new Date(base + 'T12:00:00')
   // 11-09: 숫자는 CountUp 으로 올라오므로 값은 숫자로 두고 소수 자리만 표시 때 정한다
   const tiles: [string, number, string, string, string, number][] = [

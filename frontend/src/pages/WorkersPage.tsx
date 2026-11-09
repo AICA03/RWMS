@@ -1,6 +1,14 @@
 // S-11 근무자 관리(FR-26). reference-v43.html 의 #ovWorkers 를 선언형 React 로 옮기고 실제 API 에 연결했다.
 // 계정 목록·추가·담당 공정 수정은 /api/users·/api/processes, 미처리 TASK 는 /api/inspections 로 센다.
 // 근무 예정(캘린더)은 요청한 /api/shifts(frontend/API_REQUESTS.md)를 먼저 쓰고, 서버에 없으면 원본처럼 이 브라우저 탭(sessionStorage)에 둔다.
+import {
+  lineOfSide,
+  SIDES,
+  sideOfLine,
+  sideOfProcess,
+  sidesText,
+  type Side,
+} from './side'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
@@ -112,44 +120,19 @@ export default function WorkersPage() {
   const users = data?.users ?? []
   const workers = users.filter((u) => u.role === 'WORKER')
   const procOf = (id: number) => processes.find((p) => p.process_id === id)
-  /** 담당 범위 문구 — 'A라인 1·2공정 / B라인 3공정' */
+  /** 담당 범위 문구 — 'RH' · 'LH' · 'RH · LH' (11-09, side.ts 임시 A=RH·B=LH) */
   const scopeText = (u: UserOut) => {
     if (u.role === 'MANAGER') return '전체'
-    const byLine: Record<string, string[]> = {}
-    for (const id of u.process_ids) {
-      const p = procOf(id)
-      if (p) (byLine[p.line_code] ??= []).push(String(p.process_no))
-    }
-    return (
-      Object.entries(byLine)
-        .sort()
-        .map(([l, ps]) => `${l}라인 ${ps.sort().join('·')}공정`)
-        .join(' / ') || '담당 없음'
-    )
+    const procs = u.process_ids
+      .map(procOf)
+      .filter((p): p is NonNullable<typeof p> => !!p)
+    return sidesText(procs) || '담당 없음'
   }
-  const lines = (u: UserOut) =>
-    u.role === 'MANAGER'
-      ? '전체'
-      : [
-          ...new Set(
-            u.process_ids.map((id) => procOf(id)?.line_code).filter(Boolean),
-          ),
-        ]
-          .sort()
-          .map((l) => l + '라인')
-          .join(' / ') || '—'
-  const procsText = (u: UserOut) =>
-    u.role === 'MANAGER'
-      ? '전체'
-      : Object.values(
-          u.process_ids.reduce<Record<string, string[]>>((acc, id) => {
-            const p = procOf(id)
-            if (p) (acc[p.line_code] ??= []).push(String(p.process_no))
-            return acc
-          }, {}),
-        )
-          .map((ps) => ps.sort().join('·') + '공정')
-          .join(' / ') || '—'
+  /** side 하나 → 그 쪽 공정 id 전부 (백엔드는 아직 A/B × 1~3 이라 같은 라인 3개를 모두 담당으로 둔다) */
+  const idsOfSide = (side: Side) =>
+    processes.filter((p) => sideOfProcess(p) === side).map((p) => p.process_id)
+  const sideOfIds = (ids: number[]): Side | null =>
+    SIDES.find((s) => idsOfSide(s).some((id) => ids.includes(id))) ?? null
   const records = useMemo(() => {
     if (!data) return []
     const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
@@ -295,12 +278,8 @@ export default function WorkersPage() {
     password: '',
     line: 'A',
   })
-  const [accountProcs, setAccountProcs] = useState<string[]>([])
   const [accountError, setAccountError] = useState('')
   const [busy, setBusy] = useState(false)
-  const processId = (line: string, no: string) =>
-    processes.find((p) => p.line_code === line && String(p.process_no) === no)
-      ?.process_id
   async function submitAccount(e: FormEvent) {
     e.preventDefault()
     const no = account.no.trim(),
@@ -315,13 +294,9 @@ export default function WorkersPage() {
       )
       return
     }
-    const ids = accountProcs
-      .map((p) => processId(account.line, p))
-      .filter((x): x is number => !!x)
+    const ids = idsOfSide(sideOfLine(account.line))
     if (account.password.length < 4 || !ids.length) {
-      setAccountError(
-        '비밀번호는 4자 이상, 담당 공정은 하나 이상 선택해 주세요.',
-      )
+      setAccountError('비밀번호는 4자 이상, 담당 공정을 선택해 주세요.')
       return
     }
     setBusy(true)
@@ -335,7 +310,6 @@ export default function WorkersPage() {
       setData((d) => (d ? { ...d, users: [...d.users, created] } : d))
       setSelectedId(created.user_id)
       setAccount({ no: '', name: '', password: '', line: 'A' })
-      setAccountProcs([])
       setAccountOpen(false)
       setAccountError('')
       setNotice(`${created.name} 계정을 추가했습니다.`, 'success')
@@ -658,34 +632,20 @@ export default function WorkersPage() {
                       }
                     />
                   </label>
-                  <label>
-                    담당 라인
-                    <select
-                      value={account.line}
-                      onChange={(e) =>
-                        setAccount({ ...account, line: e.target.value })
-                      }
-                    >
-                      <option value="A">A라인</option>
-                      <option value="B">B라인</option>
-                    </select>
-                  </label>
+                  {/* 11-09: 작업자는 RH 또는 LH 하나만 담당 */}
                   <fieldset>
                     <legend>담당 공정</legend>
-                    {['1', '2', '3'].map((p) => (
-                      <label key={p}>
+                    {SIDES.map((s) => (
+                      <label key={s}>
                         <input
-                          type="checkbox"
-                          checked={accountProcs.includes(p)}
-                          onChange={(e) =>
-                            setAccountProcs((ps) =>
-                              e.target.checked
-                                ? [...ps, p]
-                                : ps.filter((x) => x !== p),
-                            )
+                          type="radio"
+                          name="accountSide"
+                          checked={sideOfLine(account.line) === s}
+                          onChange={() =>
+                            setAccount({ ...account, line: lineOfSide(s) })
                           }
                         />
-                        {p}공정
+                        {s}
                       </label>
                     ))}
                   </fieldset>
@@ -718,7 +678,7 @@ export default function WorkersPage() {
                     <th>사번</th>
                     <th>이름</th>
                     <th>역할</th>
-                    <th>담당 라인·공정</th>
+                    <th>담당 공정</th>
                     <th>미처리 TASK</th>
                     <th>화면 언어</th>
                     <th>상세</th>
@@ -833,10 +793,8 @@ export default function WorkersPage() {
                 <div className="wm-profile-name">{selected.name}</div>
                 <div className="wm-profile-no">사번 {selected.login_id}</div>
                 <dl>
-                  <dt>담당 라인</dt>
-                  <dd>{lines(selected)}</dd>
                   <dt>담당 공정</dt>
-                  <dd>{procsText(selected)}</dd>
+                  <dd>{scopeText(selected)}</dd>
                 </dl>
               </div>
               {selected.role === 'WORKER' && (
@@ -844,22 +802,15 @@ export default function WorkersPage() {
                   {editScope ? (
                     <>
                       <div className="wm-scope-grid">
-                        {processes.map((p) => (
-                          <label key={p.process_id}>
+                        {SIDES.map((s) => (
+                          <label key={s}>
                             <input
-                              type="checkbox"
-                              checked={editScope.includes(p.process_id)}
-                              onChange={(e) =>
-                                setEditScope((ids) =>
-                                  e.target.checked
-                                    ? [...(ids ?? []), p.process_id]
-                                    : (ids ?? []).filter(
-                                        (x) => x !== p.process_id,
-                                      ),
-                                )
-                              }
+                              type="radio"
+                              name="editSide"
+                              checked={sideOfIds(editScope) === s}
+                              onChange={() => setEditScope(idsOfSide(s))}
                             />
-                            {p.line_code}라인 {p.process_no}공정
+                            {s}
                           </label>
                         ))}
                       </div>
@@ -1032,8 +983,8 @@ export default function WorkersPage() {
                   <p>전체 근무자 · 근무 예정 시간 (한국 시간)</p>
                 </div>
                 <div className="wm-calendar-key">
-                  <span>A라인</span>
-                  <span>B라인</span>
+                  <span>RH</span>
+                  <span>LH</span>
                 </div>
               </div>
               <div className="wm-month-bar">

@@ -67,7 +67,7 @@ export const statusPie = function (c, admin = false) {
     .map((s) => {
       const ox = s.k === 'ng' ? EX * Math.sin(s.mid) : 0,
         oy = s.k === 'ng' ? -EX * Math.cos(s.mid) : 0,
-        attrs = `class="pie-sector" tabindex="0" role="img" aria-label="${nm[s.k]} ${c[s.k]}건 · ${(s.fr * 100).toFixed(1)}%" style="transform-origin:${(cx + ox).toFixed(1)}px ${(cy + oy).toFixed(1)}px"`,
+        attrs = `class="pie-sector pie-${s.k}" tabindex="0" role="img" aria-label="${nm[s.k]} ${c[s.k]}건 · ${(s.fr * 100).toFixed(1)}%" style="transform-origin:${(cx + ox).toFixed(1)}px ${(cy + oy).toFixed(1)}px"`,
         t = `<title>${nm[s.k]} ${c[s.k]}건 · ${(s.fr * 100).toFixed(1)}%</title>`
       if (s.fr >= 1)
         return `<circle ${attrs} cx="${(cx + ox).toFixed(1)}" cy="${(cy + oy).toFixed(1)}" r="${R}" fill="${fills[s.k]}">${t}</circle>`
@@ -102,7 +102,8 @@ export const statusPie = function (c, admin = false) {
           m.side > 0 ? Math.min(444, m.ex + 34) : Math.max(116, m.ex - 34),
         tx = hx + m.side * 8,
         anchor = m.side > 0 ? 'start' : 'end'
-      return `<path d="M${m.ax} ${m.ay} L${m.ex} ${m.ey.toFixed(1)} H${hx.toFixed(1)}" fill="none" stroke="${lead[m.k]}" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${(m.ey - 4).toFixed(1)}" text-anchor="${anchor}" fill="${strong[m.k]}" font-size="14.5" font-weight="700">${nm[m.k]} ${c[m.k]}건</text><text x="${tx.toFixed(1)}" y="${(m.ey + 14).toFixed(1)}" text-anchor="${anchor}" fill="${weak[m.k]}" font-size="12.5">${(m.fr * 100).toFixed(1)}%</text>`
+      // 11-09: 조각에 마우스를 올리면 같은 상태의 수치 글자도 커지도록 묶음(class pie-tag)
+      return `<g class="pie-tag pie-${m.k}"><path d="M${m.ax} ${m.ay} L${m.ex} ${m.ey.toFixed(1)} H${hx.toFixed(1)}" fill="none" stroke="${lead[m.k]}" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${(m.ey - 4).toFixed(1)}" text-anchor="${anchor}" fill="${strong[m.k]}" font-size="14.5" font-weight="700">${nm[m.k]} ${c[m.k]}건</text><text x="${tx.toFixed(1)}" y="${(m.ey + 14).toFixed(1)}" text-anchor="${anchor}" fill="${weak[m.k]}" font-size="12.5">${(m.fr * 100).toFixed(1)}%</text></g>`
     })
     .join('')
   return `<svg class="admin-pie" viewBox="0 0 560 ${viewHeight}" role="img" aria-label="전체 ${c.total}건: 정상 ${c.ok}건, 결함 ${c.ng}건, 판단 보류 ${c.hold}건"><desc>판정 현황 원그래프. 결함 조각을 살짝 띄워 강조했습니다.</desc>${wedges}${tags}${foot}</svg>`

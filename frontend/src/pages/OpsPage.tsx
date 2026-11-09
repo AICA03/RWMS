@@ -5,6 +5,7 @@
 //   - 저장·API 오류 / 사용 기록: 서버에 감사 로그 API 가 없다 → 안내만 [확인 필요]. 원본도 "실제 API 오류는 서버 연결 후 수집" 이라 적었다
 //   - 대응 담당·알림 범위: 원본과 같은 고정 표 (시연용 가정 · 팀 확정 필요)
 // 원본의 '검증 도구와 시연 범위'(다음 저장 1회 실패시키기)는 로컬 시연 전용이라 옮기지 않았다.
+import { sideOfProcess } from './side'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
@@ -99,7 +100,7 @@ export default function OpsPage() {
   }, [data])
   const placeOf = (processId: number) => {
     const p = look.processes[processId]
-    return p ? `${p.line_code}라인 ${p.process_no}공정` : `공정 ${processId}`
+    return p ? sideOfProcess(p) : `공정 ${processId}`
   }
   const nameOf = (userId: number) => look.users[userId] ?? `#${userId}`
 
@@ -502,7 +503,7 @@ function NoticeEditor() {
         value={text}
         maxLength={500}
         rows={3}
-        placeholder="예) 10/23 A라인 2공정 와이어 교체 예정 — 오전 작업 전 토치 점검 바랍니다."
+        placeholder="예) 10/23 RH 공정 와이어 교체 예정 — 오전 작업 전 토치 점검 바랍니다."
         onChange={(e) => setText(e.target.value)}
         disabled={busy || list === undefined}
       />
