@@ -883,3 +883,136 @@
 .v82-app #auth .auth-top .brand svg rect {
   fill: transparent;
 }
+
+/* ============================================================
+   화면 진입 등장 모션 — 분석 결과(.rs)와 같은 방식으로 다른 화면의 상자들도 순서대로 올라온다 (11-09)
+   대상: 판정 이력(.hs) · 통계(#viewDashboard, 관리자·작업자) · 현장 지식(#viewKnowledge) · 보고서(#viewReports)
+         · 운영 관리(#viewOperations) · 근무자 관리(#ovWorkers .wm-page-body) · 3차 문서(.stage3)
+   ============================================================ */
+.v82-app
+  :is(
+    .hs,
+    #viewDashboard,
+    #viewKnowledge,
+    #viewReports,
+    #viewOperations,
+    #ovWorkers .wm-page-body,
+    .stage3
+  )
+  > *,
+.v82-app .dash-body > *,
+.v82-app .summary-rail > * {
+  animation: rs-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.v82-app
+  :is(
+    .hs,
+    #viewDashboard,
+    #viewKnowledge,
+    #viewReports,
+    #viewOperations,
+    #ovWorkers .wm-page-body,
+    .stage3,
+    .dash-body,
+    .summary-rail
+  )
+  > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.v82-app
+  :is(
+    .hs,
+    #viewDashboard,
+    #viewKnowledge,
+    #viewReports,
+    #viewOperations,
+    #ovWorkers .wm-page-body,
+    .stage3,
+    .dash-body,
+    .summary-rail
+  )
+  > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.v82-app
+  :is(
+    .hs,
+    #viewDashboard,
+    #viewKnowledge,
+    #viewReports,
+    #viewOperations,
+    #ovWorkers .wm-page-body,
+    .stage3,
+    .dash-body,
+    .summary-rail
+  )
+  > :nth-child(4) {
+  animation-delay: 0.18s;
+}
+.v82-app
+  :is(
+    .hs,
+    #viewDashboard,
+    #viewKnowledge,
+    #viewReports,
+    #viewOperations,
+    #ovWorkers .wm-page-body,
+    .stage3,
+    .dash-body,
+    .summary-rail
+  )
+  > :nth-child(n + 5) {
+  animation-delay: 0.24s;
+}
+/* 상자 안에서 고정(sticky)되는 표 머리글 등은 transform 의 영향을 받지 않도록 등장이 끝나면 변환을 푼다 */
+@media (prefers-reduced-motion: reduce) {
+  .v82-app
+    :is(
+      .hs,
+      #viewDashboard,
+      #viewKnowledge,
+      #viewReports,
+      #viewOperations,
+      #ovWorkers .wm-page-body,
+      .stage3
+    )
+    > *,
+  .v82-app .dash-body > *,
+  .v82-app .summary-rail > * {
+    animation: none;
+  }
+}
+
+/* ---- 확대 보기: 화면 거의 전체를 쓰게 (본문 사진보다 작아지던 문제, 11-09) ---- */
+.v82-app .rs-ov {
+  padding: 12px;
+}
+.v82-app .rs-ov-box {
+  width: 100%;
+  max-width: none;
+  height: calc(100vh / var(--pz, 1) - 24px);
+  max-height: none;
+  padding: 44px 12px 12px;
+}
+.v82-app .rs-ov-label {
+  top: 14px;
+  left: 16px;
+  font-size: 14px;
+}
+.v82-app .rs-ov-close {
+  top: 8px;
+  right: 10px;
+}
+/* 닫기 안내는 사진 아래 공간을 차지하지 않게 사진 위 왼쪽 아래에 겹쳐 둔다 */
+.v82-app .rs-ov-hint {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: var(--r);
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
