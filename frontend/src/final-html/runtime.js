@@ -575,10 +575,8 @@ var PAST = {
 
   // ---------- 알림 ----------
   // Resolve the operator from the shift covering this work's time and process.
-  // Live mode: filled from /api/shifts by the workers block below.
-  var apiShifts=[];
   function taskOrigin(r){
-    var shifts=[];if(environment.api)shifts=apiShifts;else try{shifts=JSON.parse(sessionStorage.getItem('wd82_shifts')||'[]');}catch{}
+    var shifts=[];try{shifts=JSON.parse(sessionStorage.getItem('wd82_shifts')||'[]');}catch{}
     if(!Array.isArray(shifts))shifts=[];
     var at=new Date(r.date+'T'+r.time).getTime();
     var matching=shifts.filter(function(s){
@@ -1741,8 +1739,7 @@ window.prototypeOpen=id=>{stack.length=0;show('result',id,false);};
  const scope=u=>u.role==='admin'?'전체':Object.entries(u.scope).map(([l,ps])=>l+'라인 '+ps.join('·')+'공정').join(' / ');
  const pending=u=>u.role==='admin'?[]:RECORDS.filter(r=>r.model!=='ok'&&!r.memo&&u.scope[r.line[0]]?.includes(r.proc));
  let selected=workers()[0].no,day=today(),month=day.slice(0,7),lastToday=day;
- let shifts,shiftsFailed=false;if(environment.api)shifts=[];else try{shifts=JSON.parse(sessionStorage.getItem(key));}catch{};
- if(environment.api)environment.api.listShifts().then(list=>{shifts=list;apiShifts=list;render();}).catch(()=>{shiftsFailed=true;$('wmStatus').textContent='근무 예정을 서버에서 불러오지 못했습니다.';});
+ let shifts;try{shifts=JSON.parse(sessionStorage.getItem(key));}catch{};
  if(!Array.isArray(shifts)){
    shifts=workers().flatMap((u,i)=>[0,1].map(delta=>({id:'example-'+i+'-'+delta,no:u.no,date:offset(day,delta),start:i%2?'10:00':'09:00',end:i%2?'19:00':'18:00',overnight:false,task:'용접 품질 확인',scope:JSON.parse(JSON.stringify(u.scope)),example:true})));
    try{sessionStorage.setItem(key,JSON.stringify(shifts));}catch{}
@@ -1792,18 +1789,13 @@ window.prototypeOpen=id=>{stack.length=0;show('result',id,false);};
  };
  function shiftForm(){if(!allowed())return;$('wmShiftWorker').innerHTML=workers().map(u=>'<option value="'+u.no+'">'+esc(u.name)+' · '+u.no+'</option>').join('');$('wmShiftWorker').value=selected;$('wmShiftDate').value=day;$('wmShiftError').textContent='';$('wmShiftForm').hidden=false;$('wmShiftForm').scrollIntoView({block:'nearest'});$('wmShiftDate').focus();}
  $('wmAddShift').onclick=shiftForm;$('wmCancelShift').onclick=()=>{$('wmShiftForm').hidden=true;};
- $('wmShiftForm').onsubmit=async e=>{
-   e.preventDefault();if(!allowed()||$('wmShiftForm').dataset.saving)return;const u=workers().find(u=>u.no===$('wmShiftWorker').value),date=$('wmShiftDate').value,start=$('wmShiftStart').value,end=$('wmShiftEnd').value,overnight=$('wmOvernight').checked,task=$('wmShiftTask').value.trim();
+ $('wmShiftForm').onsubmit=e=>{
+   e.preventDefault();if(!allowed())return;const u=workers().find(u=>u.no===$('wmShiftWorker').value),date=$('wmShiftDate').value,start=$('wmShiftStart').value,end=$('wmShiftEnd').value,overnight=$('wmOvernight').checked,task=$('wmShiftTask').value.trim();
    if(!u||!date||!start||!end||!task||(!overnight&&end<=start)||(overnight&&end>start)){$('wmShiftError').textContent='근무일·업무와 시간을 확인해 주세요. 야간 근무는 야간을 선택해 주세요.';return;}
    const range=s=>[Date.parse(s.date+'T'+s.start+':00+09:00'),Date.parse((s.overnight?offset(s.date,1):s.date)+'T'+s.end+':00+09:00')];
    const item={id:'shift-'+Date.now(),no:u.no,date,start,end,overnight,task,scope:JSON.parse(JSON.stringify(u.scope)),example:false},[from,to]=range(item);
    if(shifts.some(s=>{const [a,b]=range(s);return s.no===u.no&&from<b&&a<to;})){$('wmShiftError').textContent='해당 근무자의 기존 일정과 시간이 겹칩니다.';return;}
-   if(environment.api){
-     if(shiftsFailed){$('wmShiftError').textContent='근무 예정을 불러오지 못해 저장할 수 없습니다. 새로고침해 주세요.';return;}
-     const form=$('wmShiftForm'),button=form.querySelector('button[type=submit]');form.dataset.saving='true';button.disabled=true;
-     try{shifts.push(await environment.api.createShift({no:u.no,date,start,end,overnight,task}))}catch(error){$('wmShiftError').textContent=error.message||'근무 예정을 저장하지 못했습니다.';return}finally{delete form.dataset.saving;button.disabled=false}
-   }else{if(!save(key,[...shifts,item],'wmShiftError'))return;shifts.push(item);}
-   selected=u.no;day=date;month=date.slice(0,7);$('wmShiftForm').reset();$('wmShiftForm').hidden=true;$('wmStatus').textContent='근무 예정을 저장했습니다.';render();$('wmMonthTitle').scrollIntoView({block:'nearest'});
+   if(!save(key,[...shifts,item],'wmShiftError'))return;shifts.push(item);selected=u.no;day=date;month=date.slice(0,7);$('wmShiftForm').reset();$('wmShiftForm').hidden=true;$('wmStatus').textContent='근무 예정을 저장했습니다.';render();$('wmMonthTitle').scrollIntoView({block:'nearest'});
  };
  $('ovWorkers').addEventListener('click',e=>{
    if(!allowed())return;const user=e.target.closest('[data-wm-user],[data-wm-tasks]'),date=e.target.closest('[data-wm-date]'),event=e.target.closest('[data-wm-event]'),go=e.target.closest('[data-wm-go]');
@@ -1826,12 +1818,11 @@ window.prototypeOpen=id=>{stack.length=0;show('result',id,false);};
  function prepare(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!context){
-   context=new AC();buffer=context.createBuffer(1,context.sampleRate*3,context.sampleRate);
-   // 관리자 호출음 D8: 튜블러벨 상승 4음, 2.76배 부분음은 더 빨리 사라진다.
-   const samples=buffer.getChannelData(0),notes=[[0,587,1.1],[.22,740,1.1],[.44,880,1.1],[.66,1175,1.6]];
+   context=new AC();buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
+   const samples=buffer.getChannelData(0),notes=[[0,740,.18],[.24,988,.18],[.48,1175,.38]];
    for(let i=0;i<samples.length;i++){
     const t=i/context.sampleRate;let value=0;
-    notes.forEach(([start,f,d])=>{const u=t-start;if(u>=0&&u<d){const env=Math.min(u/.015,1)*Math.exp(-3*u/d)*Math.min((d-u)/.045,1),partial=Math.exp(-3*u/(d*.35));value+=.2*env*(Math.sin(2*Math.PI*f*u)+.15*partial*Math.sin(2*Math.PI*f*2.76*u));}});
+    notes.forEach(([start,f,d])=>{const u=t-start;if(u>=0&&u<d){const env=Math.min(u/.015,1)*Math.exp(-3*u/d)*Math.min((d-u)/.045,1);value+=.27*env*(Math.sin(2*Math.PI*f*u)+.16*Math.sin(2*Math.PI*f*2*u));}});
     samples[i]=value;
    }
   }

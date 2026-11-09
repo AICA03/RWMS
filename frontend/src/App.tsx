@@ -21,6 +21,9 @@ import { DocumentsPage } from './v82/StageThree'
 import ReportsPage from './pages/ReportsPage'
 import KnowhowPage from './pages/KnowhowPage'
 import OpsPage from './pages/OpsPage'
+// 분석 결과 재설계 덮어쓰기 (2026-11-09) — 롤백: 이 두 줄 + src/design/result.css 삭제
+import './design/result.css'
+import './design/reveal'
 import { isPreview } from './v82/data'
 const FinalHtmlScreen = lazy(() => import('./final-html/FinalHtmlScreen'))
 

@@ -22,6 +22,7 @@ import { useSession } from '../auth/session'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { VoiceInput } from '../components/VoiceInput'
 import { useNotice } from '../components/feedback/useNotice'
+import { FadeImage } from '../design/FadeImage'
 import {
   confirmDiscard,
   useUnsavedGuard,
@@ -146,7 +147,8 @@ export default function ResultPage() {
           `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
           'info',
           {
-            onClick: () => leave('/result?inspection_id=' + latest),
+            // 11-09: 팝업에서 들어오면 판정 폼으로 내려가지 않고 맨 위(배너 도착 강조)에 머문다
+            onClick: () => go(latest),
             hint: list.length > 1 ? `눌러서 W-${latest} 보기` : '눌러서 보기',
           },
         )
@@ -340,7 +342,8 @@ export default function ResultPage() {
   }
 
   // 1) 원래 판정 배너가 화면 밖으로 나가면 상단에 한 줄 띠로 따라온다 (IntersectionObserver 로 가시성만 감시)
-  const bannerRef = useRef<HTMLDivElement>(null)
+  // 11-09: ref 대신 상태 — key 로 배너가 다시 그려져도 감시(IO)가 새 요소를 따라가게
+  const [bannerEl, setBannerEl] = useState<HTMLDivElement | null>(null)
   const [stuck, setStuck] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
   // 비드 5개 세트 중 지금 보고 있는 비드 (1-based). 다른 판정으로 넘어가면 처음 결함·보류 비드부터
@@ -353,12 +356,12 @@ export default function ResultPage() {
       : (record?.beads.find((b) => b.model !== 'ok')?.no ?? 1)
   const setBeadNo = (no: number) => record && setBeadPick({ id: record.id, no })
   useEffect(() => {
-    const el = bannerRef.current
+    const el = bannerEl
     if (!el || typeof IntersectionObserver === 'undefined') return
     const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting))
     io.observe(el)
     return () => io.disconnect()
-  }, [record?.id])
+  }, [bannerEl])
   // 4) TASK 패널·판정 이력·호출에서 ?inspection_id= 로 들어오면 판정 폼으로 맞춘다
   //    단, 화면 안 이동(go)으로 온 경우는 건너뛴다
   const keepTop = Boolean(
@@ -525,7 +528,8 @@ export default function ResultPage() {
       </div>
 
       {multi && (
-        <div className={'rs-set ' + headModel} ref={bannerRef}>
+        // 11-09: key — 작업이 바뀌면 다시 그려 도착 강조 모션(result.css rs-arrive)을 재생
+        <div className={'rs-set ' + headModel} ref={setBannerEl} key={r.id}>
           <div>
             <span className="rs-card-dot" />
             <div>
@@ -675,7 +679,8 @@ export default function ResultPage() {
         <div className="rs-image">
           <div className="rs-stage">
             {bead.image ? (
-              <img
+              // 11-09: 사진 교체 크로스페이드 (design/FadeImage) — 원래 <img src alt />
+              <FadeImage
                 src={bead.image}
                 alt={`${r.code} 비드 ${bead.no} 용접부 이미지`}
               />
@@ -737,7 +742,8 @@ export default function ResultPage() {
         <div className="rs-card">
           <div
             className={'rs-card-head ' + (multi ? bead.model : headModel)}
-            ref={multi ? undefined : bannerRef}
+            ref={multi ? undefined : setBannerEl}
+            key={r.id}
           >
             <div>
               <span className="rs-card-dot" />
@@ -1087,7 +1093,11 @@ export default function ResultPage() {
             >
               ×
             </button>
-            <img src={bead.image} alt={`${r.code} 용접부 이미지 확대`} />
+            {/* 11-09: 확대 보기에도 돋보기 렌즈 (design/FadeImage) — 원래 <img src alt /> */}
+            <FadeImage
+              src={bead.image ?? ''}
+              alt={`${r.code} 용접부 이미지 확대`}
+            />
             <span className="rs-ov-hint">ESC 또는 바깥을 눌러 닫습니다</span>
           </div>
         </div>
