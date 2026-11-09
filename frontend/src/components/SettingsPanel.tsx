@@ -32,7 +32,7 @@ export function SettingsPanel({
   loggingOut,
 }: {
   user: SessionUser
-  /** '관리자 · 전체' 또는 'A라인 1·2공정' */
+  /** '관리자 · 전체' 또는 'RH' / 'LH' */
   scopeText: string
   onLogout: () => void
   loggingOut: boolean
@@ -249,10 +249,7 @@ export function SettingsPanel({
               <dt>역할</dt>
               <dd>{manager ? '관리자' : '작업자'}</dd>
               <dt>담당</dt>
-              <dd>
-                {scopeText ||
-                  (manager ? '전체 라인 · 전체 공정' : '담당 공정 없음')}
-              </dd>
+              <dd>{scopeText || (manager ? '전체 공정' : '담당 공정 없음')}</dd>
             </dl>
           </section>
 

@@ -1,4 +1,5 @@
 import { WeldIcon } from '../components/WeldIcon'
+import { LoginVideo } from '../design/LoginVideo'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { homePath, login, useSession } from '../auth/session'
@@ -41,6 +42,8 @@ export default function LoginPage() {
         <div className="stage">
           {/* 11-05: 사용자 시안 — 현장 사진 패널(public/login-bg.webp) 왼쪽에 로그인 카드 */}
           <div className="auth-panel">
+            {/* 11-09: 배경 영상(소리 없음, 이음새 없는 루프). 못 뜨면 패널의 정지 사진 그대로 */}
+            <LoginVideo src="/videos/robot-welding-seamless-loop.webm" />
             <form
               className="card"
               id="loginCard"

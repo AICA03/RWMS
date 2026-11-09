@@ -1,4 +1,5 @@
 // 분석 결과 화면의 표시용 변환. API 응답을 화면 단위 레코드로 바꾸고 판정·조치 문구를 만든다.
+import { sideOfRecord, type Side } from './side'
 import type {
   ActionOut,
   BeadOut,
@@ -78,6 +79,8 @@ export type Record_ = {
   processId: number
   line: string
   proc: string
+  /** 공정 RH/LH (11-09, 부품표 우선 · side.ts) */
+  side: Side
   where: string
   date: string
   time: string
@@ -156,6 +159,7 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
   const pr = look.processes[x.process_id]
   const line = pr ? pr.line_code : '?'
   const proc = pr ? String(pr.process_no) : '?'
+  const side = sideOfRecord(x.sample_id, line)
   const [date, time] = kst(x.inspected_at)
   const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
   const probs = probsOf(x.defects)
@@ -194,7 +198,8 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
     processId: x.process_id,
     line,
     proc,
-    where: `${line}라인 ${proc}공정`,
+    side,
+    where: side,
     date,
     time,
     model,

@@ -27,6 +27,7 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import { BeadQuality, Defects, Spark, TrendBadge } from '../v82/Charts'
 import { SweepPie } from '../design/SweepPie'
+import { lineOfSide, SIDES, sideOfLine, sideOfProcess } from './side'
 import './DashboardPage.css'
 import {
   callPending,
@@ -155,7 +156,8 @@ export default function DashboardPage() {
 
   // ── 조회 조건 ──
   const [line, setLine] = useState('all'),
-    [proc, setProc] = useState('all'),
+    // 11-09: 공정 번호(1~3) 선택은 RH/LH 전환으로 없앰 — 집계 조건은 '전체' 고정
+    [proc] = useState('all'),
     [worker, setWorker] = useState('all'),
     [period, setPeriod] = useState('today'),
     [from, setFrom] = useState(''),
@@ -290,7 +292,7 @@ export default function DashboardPage() {
           ? x.normal + x.defect + x.hold
           : month.filter((r) => r.date === d).length
       }),
-      note: '전체 라인 · 전체 공정',
+      note: '전체 공정',
     },
     {
       name: '불량률',
@@ -447,8 +449,7 @@ export default function DashboardPage() {
             <p>
               관리자 ·{' '}
               <span id="adminScope">
-                {line === 'all' ? '전체 라인' : line + '라인'} ·{' '}
-                {proc === 'all' ? '전체 공정' : proc + '공정'}
+                {line === 'all' ? '전체 공정' : sideOfLine(line)}
                 {selectedWorker ? ` · ${selectedWorker.name} 담당 범위` : ''}
               </span>
             </p>
@@ -459,7 +460,7 @@ export default function DashboardPage() {
           <aside
             ref={railRef}
             className={'summary-rail' + (railTall ? ' is-tall' : '')}
-            aria-label="전체 라인 지난 30일 작업 요약"
+            aria-label="전체 공정 지난 30일 작업 요약"
           >
             {metrics.map((m) => (
               <section className={`summary-item tone-${m.tone}`} key={m.name}>
@@ -486,7 +487,7 @@ export default function DashboardPage() {
               </section>
             ))}
             <p className="summary-footnote">
-              전체 라인 기준 · 조회 선택과 무관
+              전체 공정 기준 · 조회 선택과 무관
               <br />
               {monthStart} — {base}
               <br />
@@ -506,7 +507,6 @@ export default function DashboardPage() {
                   onChange={(e) => {
                     setWorker(e.target.value)
                     setLine('all')
-                    setProc('all')
                   }}
                 >
                   <option value="all">전체 작업자</option>
@@ -517,21 +517,14 @@ export default function DashboardPage() {
                   ))}
                 </select>
               </label>
-              <label>
-                라인
-                <select value={line} onChange={(e) => setLine(e.target.value)}>
-                  <option value="all">전체 라인</option>
-                  <option value="A">A라인</option>
-                  <option value="B">B라인</option>
-                </select>
-              </label>
+              {/* 11-09: 공정 = RH/LH 하나 (side.ts 임시 A=RH·B=LH). 내부 상태 line 은 A/B 그대로 */}
               <label>
                 공정
-                <select value={proc} onChange={(e) => setProc(e.target.value)}>
+                <select value={line} onChange={(e) => setLine(e.target.value)}>
                   <option value="all">전체 공정</option>
-                  {['1', '2', '3'].map((p) => (
-                    <option key={p} value={p}>
-                      {p}공정
+                  {SIDES.map((s) => (
+                    <option key={s} value={lineOfSide(s)}>
+                      {s}
                     </option>
                   ))}
                 </select>
@@ -584,12 +577,12 @@ export default function DashboardPage() {
                 <div className="admin-status-body">
                   <div
                     className="shift-picker admin-status-pick"
-                    aria-label="판정 현황 라인 선택"
+                    aria-label="판정 현황 공정 선택"
                   >
                     {[
                       ['all', '전체 통계'],
-                      ['A', 'A라인'],
-                      ['B', 'B라인'],
+                      ['A', 'RH'],
+                      ['B', 'LH'],
                     ].map(([l, label]) => (
                       <button
                         key={l}
@@ -667,7 +660,7 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="admin-sub">
-                  기준일 {base} · 전체 라인·공정
+                  기준일 {base} · 전체 공정
                   {beforeTotal ? (
                     <>
                       <br />
@@ -697,8 +690,8 @@ export default function DashboardPage() {
                   <span className="admin-sub">작업자의 요청</span>
                 </div>
                 <p>
-                  선택한 작업자·라인·공정의 호출 이력입니다. 조회 기간과
-                  관계없이 표시합니다.
+                  선택한 작업자·공정의 호출 이력입니다. 조회 기간과 관계없이
+                  표시합니다.
                 </p>
                 <div className="admin-list">
                   {calls.length ? (
@@ -718,11 +711,7 @@ export default function DashboardPage() {
                             <strong className="mono">
                               {r ? r.code : `호출 #${c.call_id}`}
                             </strong>
-                            <span>
-                              {pr
-                                ? `${pr.line_code}라인 ${pr.process_no}공정`
-                                : ''}
-                            </span>
+                            <span>{pr ? sideOfProcess(pr) : ''}</span>
                             {r && (
                               <span
                                 style={{

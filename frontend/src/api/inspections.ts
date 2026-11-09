@@ -97,6 +97,8 @@ export type InspectionQuery = {
   date_from?: string
   date_to?: string
   process_id?: number
+  /** A|B — 11-09 임시: RH=A, LH=B (side.ts). 백엔드가 공정 code 를 주면 process_id 로 바꾼다 */
+  line_code?: string
   status?: 'NORMAL' | 'DEFECT' | 'HOLD'
   final_judge?: 'NORMAL' | 'DEFECT' | 'HOLD' | 'NONE'
   action_status?: 'wait' | 'auto' | 'more' | 'done'
