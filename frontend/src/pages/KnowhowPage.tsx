@@ -519,7 +519,7 @@ export default function KnowhowPage() {
           <dd>
             {r.date} {r.time}
           </dd>
-          <dt>라인·공정</dt>
+          <dt>공정</dt>
           <dd>{r.where}</dd>
           <dt>판정</dt>
           <dd>{r.memo ? `최종 ${r.memo.judge}` : MODEL_LABEL[r.model]}</dd>
@@ -586,7 +586,7 @@ export default function KnowhowPage() {
           </select>
         </label>
         <label>
-          라인·공정
+          공정
           <select value={place} onChange={(e) => setPlace(e.target.value)}>
             {places.map((p) => (
               <option key={p}>{p}</option>
@@ -996,7 +996,7 @@ export default function KnowhowPage() {
                           <dd>현장 환경 지식</dd>
                           <dt>일시</dt>
                           <dd>{kst(k.created_at).join(' ')}</dd>
-                          <dt>라인·공정</dt>
+                          <dt>공정</dt>
                           <dd>{placeOf(k)}</dd>
                           <dt>결함</dt>
                           <dd>{defectsOf(k).join(', ') || '미지정'}</dd>

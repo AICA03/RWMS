@@ -1,5 +1,6 @@
 // S-05 판정 이력(FR-14). reference-v43.html 의 #viewHistory 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
 // 11-06: 필터·페이지는 서버 검색(GET /api/inspections 의 date_from·process_id·status·final_judge·action_status·defect_code·code·limit/offset)으로.
+import { lineOfSide, SIDES, type Side } from './side'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
@@ -143,19 +144,14 @@ export default function HistoryPage() {
   const [sel, setSel] = useState<Set<number>>(() => new Set())
   const [page, setPage] = useState(1)
 
-  const whereOf = (p: ProcessOut) => `${p.line_code}라인 ${p.process_no}공정`
-  const lineOptions = useMemo(
-    () => ['전체', ...(processes ?? []).map(whereOf).sort()],
-    [processes],
-  )
+  // 11-09: 공정은 RH/LH (side.ts, 임시 A=RH·B=LH). 서버에는 line_code(A/B) 로 보낸다
+  const lineOptions = useMemo(() => ['전체', ...SIDES], [])
   /** 화면 필터 → 서버 쿼리 (값 뜻은 backend/README 「11-06 추가」 표) */
   const baseQuery: InspectionQuery = {
     date_from: filter.from || undefined,
     date_to: filter.to || undefined,
-    process_id:
-      filter.line === '전체'
-        ? undefined
-        : (processes ?? []).find((p) => whereOf(p) === filter.line)?.process_id,
+    line_code:
+      filter.line === '전체' ? undefined : lineOfSide(filter.line as Side),
     status: MODEL_STATUS[filter.model],
     final_judge: JUDGE_PARAM[filter.judge],
     action_status: ACT_PARAM[filter.act],
@@ -290,7 +286,7 @@ export default function HistoryPage() {
     last = n
   }
   const selects: [keyof Filter, string, string, string[], number][] = [
-    ['line', 'hsLine', '라인', lineOptions, 150],
+    ['line', 'hsLine', '공정', lineOptions, 150],
     ['model', 'hsModel', '모델 판정', MODELS, 96],
     ['judge', 'hsJudge', '확정 판정', JUDGES, 110],
     ['defect', 'hsDefect', '결함 종류', ['전체', ...DEFECT_ORDER], 112],
@@ -434,7 +430,7 @@ export default function HistoryPage() {
               </th>
               <th className="c-id">작업 ID</th>
               <th className="c-time">판정 시각</th>
-              <th className="c-line">라인</th>
+              <th className="c-line">공정</th>
               <th className="c-model">모델 판정</th>
               <th className="c-judge">확정 판정</th>
               <th>

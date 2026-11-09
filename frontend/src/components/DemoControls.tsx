@@ -16,6 +16,9 @@ import {
   type StreamStatusOut,
 } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
+import type { ProcessOut } from '../api/inspections'
+import { sideOf } from '../pages/partSide'
+import { sideOfProcess } from '../pages/side'
 import './DemoControls.css'
 
 const STATUS_POLL_MS = 2000
@@ -57,18 +60,20 @@ export function DemoControls({ user }: { user: SessionUser }) {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const pids = useRef<number[]>(user.process_ids)
+  // 11-09: 공정의 좌우(RH/LH)에 맞는 부품만 도착시키려고 공정 목록을 들고 있는다
+  const procs = useRef<ProcessOut[]>([])
   const wrap = useRef<HTMLDivElement>(null)
   const noteTimer = useRef(0)
   const menuId = useId()
   const manager = user.role === 'MANAGER'
 
-  // 관리자는 전 공정 중에서 돌린다 — 공정 목록을 한 번 읽는다
+  // 공정 목록을 한 번 읽는다 — 관리자는 전 공정 중에서 돌리고, 작업자도 공정의 좌우를 알아야 한다
   useEffect(() => {
-    if (!manager) return
     const c = new AbortController()
     listProcesses(c.signal)
       .then((ps) => {
-        pids.current = ps.map((p) => p.process_id)
+        procs.current = ps
+        if (manager) pids.current = ps.map((p) => p.process_id)
       })
       .catch(() => {})
     return () => c.abort()
@@ -130,13 +135,19 @@ export function DemoControls({ user }: { user: SessionUser }) {
     setBusy(true)
     try {
       if (value === 'arrive_ok' || value === 'arrive_ng') {
-        const list = value === 'arrive_ok' ? DEMO_OK : DEMO_NG
+        const all = value === 'arrive_ok' ? DEMO_OK : DEMO_NG
         const n = nextIndex('wd_demo_' + value)
         const ids = pids.current.length ? pids.current : user.process_ids
+        const processId = ids[n % ids.length]
+        // 11-09: 공정의 좌우(RH/LH)와 같은 부품만 고른다 (부품표 기준). 맞는 게 없으면 전체 목록
+        const proc = procs.current.find((p) => p.process_id === processId)
+        const side = proc ? sideOfProcess(proc) : null
+        const matched = side ? all.filter((s) => sideOf(s) === side) : []
+        const list = matched.length ? matched : all
         // 판정은 세트 단위(비드 5장). image_no 는 보내지 않는다 (서버 10-30)
         const insp = await createInspection({
           sample_id: list[n % list.length],
-          process_id: ids[n % ids.length],
+          process_id: processId,
         })
         // 폴링(5초)을 기다리지 않고 taskFeed 가 바로 반영·알림음을 내게 한다
         window.dispatchEvent(new CustomEvent('wd:inspection', { detail: insp }))
