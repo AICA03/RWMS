@@ -371,7 +371,7 @@ $('el2').innerHTML = options('', '추가 결함 1 (없으면 비움)');
 $('el3').innerHTML = options('', '추가 결함 2 (없으면 비움)');
 
 function openEditor(it) {
-  const list = mine();
+  const list = viewItems();   // 이전·다음은 보기 필터가 추린 목록 순서를 따른다 (11/9 팀원 요청, v3.4)
   ed = {list, idx: list.findIndex(x => x.id === it.id), it, img: null, mode: 'box', sel: -1, drag: null};
   $('editor').hidden = false;
   setMode('box');
