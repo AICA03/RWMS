@@ -776,3 +776,110 @@
 .v82-app #viewHistory table {
   min-width: 100%;
 }
+
+/* ============================================================
+   로그인 화면 배치 (11-09 사용자 시안) — 사진 전면, 로고는 왼쪽 위 작은 상자, 카드는 왼쪽. 애니메이션 없음.
+   ============================================================ */
+.v82-app #auth {
+  position: fixed;
+  inset: 0;
+}
+.v82-app #auth .stage {
+  padding: 0;
+}
+.v82-app #auth .auth-panel {
+  width: 100%;
+  min-height: 100%;
+  border-radius: 0;
+  padding: 0 clamp(40px, 10vw, 150px);
+  justify-content: flex-start;
+  box-shadow: none;
+  background-position: center;
+}
+/* 로고: 왼쪽 위, 반투명 흰 상자 */
+.v82-app #auth .auth-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  height: auto;
+  padding: 8px 16px 8px 12px;
+  background: transparent !important;
+}
+.v82-app #auth .auth-top .brand span {
+  font-size: 22px;
+}
+/* 카드: 왼쪽, 반투명 흰 면, 각진 모서리 */
+.v82-app #auth .card,
+:root[data-theme='light'] .v82-app #auth .card,
+:root[data-theme='dark'] .v82-app #auth .card {
+  flex: 0 0 528px;
+  max-width: 100%;
+  padding: 40px 44px 40px;
+  border-radius: 4px;
+  border: 0;
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 48px rgb(20 40 70 / 0.16);
+}
+:root[data-theme='dark'] .v82-app #auth .card {
+  background: rgb(13 20 30 / 0.6);
+}
+.v82-app #auth .card h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.v82-app #auth .card .sub {
+  font-size: 16px;
+  margin-bottom: 28px;
+}
+.v82-app #auth .theme-toggle {
+  top: 40px;
+  right: 44px;
+}
+.v82-app #auth .field label {
+  font-size: 15px;
+}
+.v82-app #auth .field input,
+:root[data-theme='light'] .v82-app #auth .field input,
+:root[data-theme='dark'] .v82-app #auth .field input {
+  height: 56px;
+  font-size: 16px;
+  border-radius: 4px;
+}
+.v82-app #auth .btn.primary,
+:root[data-theme='light'] .v82-app #auth .btn.primary,
+:root[data-theme='dark'] .v82-app #auth .btn.primary {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 8px;
+  border-radius: 4px;
+  font-size: 17px !important;
+}
+@media (max-width: 760px) {
+  .v82-app #auth .auth-panel {
+    padding: 96px 16px 24px;
+    align-items: flex-start;
+  }
+  .v82-app #auth .card {
+    flex: 1 1 auto;
+    padding: 36px 24px 28px;
+  }
+}
+.v82-app #auth .field {
+  margin-bottom: 22px;
+}
+.v82-app #auth .field label {
+  margin-bottom: 10px;
+}
+/* 로그인 카드: 세로 가운데보다 조금 아래 (11-09) */
+.v82-app #auth .card {
+  margin-top: 12vh;
+}
+
+/* 로그인 로고 아이콘: 머리 부분이 바탕색(--bg)으로 채워져 사진 위에서 흰 네모로 보임 → 사진 위에서는 채우지 않음 (11-09) */
+.v82-app #auth .auth-top .brand svg rect {
+  fill: transparent;
+}
