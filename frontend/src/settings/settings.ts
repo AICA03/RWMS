@@ -71,7 +71,8 @@ function read(): Settings {
     if (!raw) return { ...DEFAULT_SETTINGS, fontSize: readFont() }
     const v = JSON.parse(raw) as Partial<Settings> & { v?: number }
     return {
-      theme: v.v === SETTINGS_VERSION && v.theme === 'dark' ? 'dark' : 'light',
+      // 11-09: 저장값이 다크여도 켤 때는 항상 라이트
+      theme: 'light',
       language: LANGUAGES.includes(v.language as Language)
         ? (v.language as Language)
         : 'ko',
@@ -112,8 +113,16 @@ export function updateSettings(patch: Partial<Settings>) {
   listeners.forEach((fn) => fn())
 }
 /** <html data-theme> 로 테마를 건다. index.html 의 인라인 스크립트가 첫 그리기 전에 같은 일을 한다 */
+// 11-09: 바꿀 때만 0.7초 페이드(index.css ::view-transition). 첫 로딩·같은 값은 즉시, 로그인 화면(#auth)은 기존 0.35초 배경 전환 그대로
 export function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme
+  const root = document.documentElement
+  if (root.dataset.theme === theme) return
+  const set = () => {
+    root.dataset.theme = theme
+  }
+  if (document.startViewTransition && !document.getElementById('auth'))
+    document.startViewTransition(set)
+  else set()
 }
 // 보통 100% · 크게 115% (11-05: 종전 작게 87.5/보통/크게 112.5 세 단계에서 두 단계로).
 // px 로 박힌 글자도 같이 커지도록 <html> 전체를 zoom 한다.
