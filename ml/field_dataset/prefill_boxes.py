@@ -24,6 +24,8 @@
   화면과 좌표계가 같아 휴대폰 회전 문제가 없다. 좌표는 0~1 비율 [x,y,w,h].
 - 사람이 손대지 않은 행은 CSV 내보내기에서 labeler 가 모델 이름으로 남는다
   → 병합 후 미검수 사진을 기계적으로 골라낼 수 있다.
+- cropAuto=1 을 함께 기록한다(v3.5 도구와 짝) — 프리필 자르기는 박스에서 기계 유도한 것이라
+  라벨러가 프리필 박스를 수정하면 자르기가 자동으로 따라간다. 자르기를 직접 만지면 해제된다.
 """
 from __future__ import annotations
 import argparse
@@ -93,12 +95,12 @@ def main():
         crop = derive_crop_n(pool[k][0], it["w"], it["h"])
         dist[len(boxes)] = dist.get(len(boxes), 0) + 1
         n_box += len(boxes)
-        rows.append([it["id"], it["file"], "", "", "", json.dumps(boxes), json.dumps(crop), labeler])
+        rows.append([it["id"], it["file"], "", "", "", json.dumps(boxes), json.dumps(crop), labeler, 1])
 
     out = os.path.join(pkg, "labels_model_%s.csv" % tag)
     with open(out, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, quoting=csv.QUOTE_ALL)
-        w.writerow(["id", "file", "label", "label2", "memo", "boxes", "crop", "labeler"])
+        w.writerow(["id", "file", "label", "label2", "memo", "boxes", "crop", "labeler", "cropAuto"])
         w.writerows(rows)
     print("%d장 중 %d장에 박스 %d개 (이미지당 분포 %s)" % (
         len(items), len(rows), n_box, dict(sorted(dist.items()))))

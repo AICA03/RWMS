@@ -303,12 +303,13 @@ $('save').onclick = () => {
   if (!state.who) { alert('맨 위에 이름을 적어 주세요.'); $('who').focus(); return; }
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
   // boxes·crop 좌표는 [x,y,w,h], 회전 적용된 원본 기준 0~1 비율
-  const lines = ['id,file,label,label2,label3,memo,boxes,crop,labeler'];
+  const lines = ['id,file,label,label2,label3,memo,boxes,crop,labeler,cropAuto'];
   for (const it of ITEMS) {
     const l = state.labels[it.id];
     if (!l) continue;
     lines.push([it.id, q(it.file), q(l.label), q(l.label2), q(l.label3), q(l.memo),
-      q(JSON.stringify(l.boxes || [])), q(l.crop ? JSON.stringify(l.crop) : ''), q(l.who || state.who)].join(','));
+      q(JSON.stringify(l.boxes || [])), q(l.crop ? JSON.stringify(l.crop) : ''), q(l.who || state.who),
+      q(l.crop && l.cropAuto ? 1 : 0)].join(','));
   }
   if (lines.length === 1) { alert('아직 작업한 내용이 없습니다.'); return; }
   const a = document.createElement('a');
@@ -353,7 +354,9 @@ $('loadFile').addEventListener('change', async ev => {
       let boxes = [], crop = null;
       try { boxes = g('boxes') ? JSON.parse(g('boxes')) : []; } catch (e2) {}
       try { crop = g('crop') ? JSON.parse(g('crop')) : null; } catch (e2) {}
-      const en = {label: g('label'), label2: g('label2'), label3: g('label3'), memo: g('memo'), boxes, crop, who: g('labeler')};
+      // v3.5: cropAuto(자동 자르기 추종) 복원 — 열이 없는 구버전 CSV 는 false (현행 동작 유지)
+      const en = {label: g('label'), label2: g('label2'), label3: g('label3'), memo: g('memo'), boxes, crop,
+                  cropAuto: !!crop && g('cropAuto') === '1', who: g('labeler')};
       if (en.label || en.label2 || en.label3 || en.memo || boxes.length || crop) { state.labels[id] = en; applied++; }
     }
   }
