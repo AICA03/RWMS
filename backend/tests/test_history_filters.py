@@ -1,6 +1,6 @@
 """판정 이력 서버 검색 (FR-14 · 11-06, 소민 요청 A2) — GET /api/inspections 의 새 필터.
 
-`line_code` · `final_judge` · `action_status` · `code`. 값의 뜻은 화면(result-model.ts actOf ·
+`final_judge` · `action_status` · `code` (`line_code` 는 11-10 RH/LH 전환으로 삭제). 값의 뜻은 화면(result-model.ts actOf ·
 HistoryPage 판정 필터)과 같아야 한다. 더미 모델은 HOLD 만 내므로 정상 자동 건은 status 를 직접 바꾼다.
 """
 
@@ -97,13 +97,15 @@ def test_code_matches_digits_only(five):
     assert _ids(w, "code=abc")[0] == set(), "숫자가 아닌 검색어는 0건"
 
 
-def test_line_code_filters_by_process_line(people):
+def test_line_code_filter_is_gone_and_process_id_is_the_side(people):
+    """11-10 소민 14절 R7 — `line_code` 삭제, 공정(RH·LH) 필터는 `process_id`."""
     w = login_as(people, "worker")
     iid = _inspection(people, w)
-    with SessionLocal() as s:
-        line = s.scalar(select(Process.line_code).where(Process.process_id == people["p_mine"]))
-    other = "B" if line == "A" else "A"
 
-    assert iid in _ids(w, f"line_code={line}")[0]
-    assert iid not in _ids(w, f"line_code={other}")[0]
-    assert w.get("/api/inspections?line_code=C").status_code == 422
+    assert iid in _ids(w, f"process_id={people['p_mine']}")[0]
+    assert iid not in _ids(w, f"process_id={people['p_other']}")[0]
+    with SessionLocal() as s:
+        code = s.scalar(select(Process.code).where(Process.process_id == people["p_mine"]))
+    assert all(i["side"] == code for i in w.get("/api/inspections?limit=50").json())
+    # 모르는 쿼리 파라미터는 무시된다 — line_code 를 보내도 거르지 않는다
+    assert iid in _ids(w, "line_code=B")[0]

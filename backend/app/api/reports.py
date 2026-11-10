@@ -49,7 +49,7 @@ def _place_of(db: DbDep, process_id: int | None) -> str:
     p = db.get(Process, process_id)
     if p is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "없는 공정입니다")
-    return f"{p.line_code}라인 {p.process_no}공정"
+    return p.code  # "RH" | "LH" (11-10, 소민 14절 R8)
 
 
 def _rows_by_ids(

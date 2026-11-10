@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.config import SESSION_TTL_HOURS
 from app.db.access import Principal
-from app.db.models import AppUser, Process, UserSession
+from app.db.models import AppUser, UserSession
 
 
 def _now() -> dt.datetime:
@@ -66,10 +66,7 @@ def revoke_session(db: Session, session_id: str) -> None:
 
 
 def principal_of(db: Session, session: UserSession, user: AppUser) -> Principal:
-    """세션에 실린 담당 공정으로 접근 제어 주체를 만든다. 라인은 공정에서 유도한다."""
-    pids = tuple(session.process_ids or [])
-    lines: tuple[str, ...] = ()
-    if pids:
-        rows = db.scalars(select(Process.line_code).where(Process.process_id.in_(pids))).all()
-        lines = tuple(sorted(set(rows)))
-    return Principal(user_id=user.user_id, role=user.role, process_ids=pids, line_codes=lines)
+    """세션에 실린 담당 공정(RH·LH)으로 접근 제어 주체를 만든다."""
+    return Principal(
+        user_id=user.user_id, role=user.role, process_ids=tuple(session.process_ids or [])
+    )

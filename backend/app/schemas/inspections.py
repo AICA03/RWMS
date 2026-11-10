@@ -26,7 +26,9 @@ class BeadOut(BaseModel):
 
 class InspectionCreate(BaseModel):
     sample_id: str
-    process_id: int
+    # 11-10 (소민 14절 R2): 현장 샘플(`field/<part_no>`)은 서버가 부품 side 로 공정(RH·LH)을 정하므로
+    # 생략 가능하고 주어도 무시한다. side 가 없는 Intel 샘플만 이 값을 쓴다 (없으면 422)
+    process_id: int | None = None
     # 10-30 부터 판정 1건 = 샘플의 사진 전부(세트, API_REQUESTS.md 11절). 이 값은 받기만 하고 쓰지 않는다 —
     # 「시연 ▾」 가 n % 5 를 보내던 옛 빌드와의 호환용. 단일 사진 판정은 스트림(Intel)만 서비스 함수로 한다
     image_no: int | None = Field(default=None, ge=0, le=4)
@@ -50,6 +52,8 @@ class InspectionOut(BaseModel):
     inspection_id: int
     sample_id: str
     process_id: int
+    # 공정 code = 부품 좌우 "RH" | "LH" (11-10, R3). 공정 표의 code 와 같다
+    side: str
     status: str
     threshold: float | None
     is_conflict: bool

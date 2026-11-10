@@ -34,7 +34,7 @@ class Row:
     inspection_id: int
     status: str
     inspected_at: dt.datetime
-    place: str  # "A라인 1공정"
+    place: str  # 공정 code "RH" | "LH" (11-10 까지는 "A라인 1공정")
     defects: list[str] = field(default_factory=list)  # 임계값을 넘은 결함 코드
     action: str | None = None  # 가장 최근 조치 내용
 
@@ -52,7 +52,7 @@ def local_day(column):
 
 
 def _place(p: Process) -> str:
-    return f"{p.line_code}라인 {p.process_no}공정"
+    return p.code
 
 
 def load_rows(db: Session, stmt: Select, language: str) -> list[Row]:
@@ -255,7 +255,7 @@ def build_sections(
             {
                 "title": "04 주요 변화 및 검토 의견",
                 "text": (
-                    f"{td[0][0]} 발생이 가장 많이 확인되어 해당 결함이 집중된 라인·공정과 작업 조건을 우선 검토하는 것이 필요합니다."
+                    f"{td[0][0]} 발생이 가장 많이 확인되어 해당 결함이 집중된 공정과 작업 조건을 우선 검토하는 것이 필요합니다."
                     if td
                     else "특이 결함 증가는 확인되지 않았습니다."
                 )
@@ -330,7 +330,7 @@ def build_sections(
         elif diff > 0:
             opinion = f"변경 후 불량률이 {diff:.1f}%p 높아졌습니다. 이번 변경과 결함 증가의 관련성을 담당자가 확인해야 합니다. 시스템은 원인을 확정하지 않습니다."
         else:
-            opinion = f"변경 후 불량률이 {-diff:.1f}%p 낮아졌습니다. 같은 변경을 다른 라인·공정에 적용할지 검토할 수 있습니다."
+            opinion = f"변경 후 불량률이 {-diff:.1f}%p 낮아졌습니다. 같은 변경을 다른 공정에 적용할지 검토할 수 있습니다."
         return [
             {
                 "title": "01 변동 내용",

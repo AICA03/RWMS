@@ -97,7 +97,7 @@ def client() -> TestClient:
 
 @pytest.fixture()
 def worker():
-    """담당 공정이 두 개인 작업자 계정. 비밀번호는 무작위다."""
+    """담당 공정이 하나(RH)인 작업자 계정. 비밀번호는 무작위다."""
     login_id = "test_" + secrets.token_hex(4)
     password = secrets.token_urlsafe(9)
     pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
@@ -109,7 +109,7 @@ def worker():
             password_hash=pw_hash,
             name="테스트 작업자",
             role="WORKER",
-            process_ids=procs[:2],
+            process_ids=procs[:1],
         )
         s.add(user)
         s.commit()
@@ -117,7 +117,7 @@ def worker():
             "login_id": login_id,
             "password": password,
             "user_id": user.user_id,
-            "process_ids": procs[:2],
+            "process_ids": procs[:1],
         }
     yield info
     with SessionLocal() as s:
@@ -128,15 +128,16 @@ def worker():
 
 @pytest.fixture()
 def people():
-    """담당 작업자(공정 0) · 타공정 작업자(공정 3) · 관리자. 끝나면 만든 행 전부 삭제.
+    """담당 작업자(RH) · 타공정 작업자(LH) · 관리자. 끝나면 만든 행 전부 삭제.
 
     `people["inspections"]` 에 테스트가 만든 판정 id 를 넣어 두면 같이 지운다.
+    `people["sample_id"]` 는 Intel 샘플(side 없음)이라 판정 생성 때 `process_id` 를 그대로 쓴다.
     """
     pw = secrets.token_urlsafe(9)
     pw_hash = bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
     with SessionLocal() as s:
         procs = list(s.scalars(select(Process.process_id).order_by(Process.process_id)))
-        assert len(procs) >= 4, "시드가 없다. scripts/seed.py 를 먼저 돌린다"
+        assert len(procs) >= 2, "시드가 없다. scripts/seed.py 를 먼저 돌린다"
         users = {
             "worker": AppUser(
                 login_id="ta_w_" + secrets.token_hex(3),
@@ -150,7 +151,7 @@ def people():
                 password_hash=pw_hash,
                 name="타공정",
                 role="WORKER",
-                process_ids=[procs[3]],
+                process_ids=[procs[1]],
             ),
             "manager": AppUser(
                 login_id="ta_m_" + secrets.token_hex(3),
@@ -168,7 +169,7 @@ def people():
             "ids": {k: u.user_id for k, u in users.items()},
             "logins": {k: u.login_id for k, u in users.items()},
             "p_mine": procs[0],
-            "p_other": procs[3],
+            "p_other": procs[1],
             "sample_id": sample_id,
             "inspections": [],
             "reports": [],

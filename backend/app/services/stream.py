@@ -27,7 +27,7 @@ from sqlalchemy import select
 from app.config import is_field_sample
 from app.db.models import Process, WeldSample
 from app.db.session import SessionLocal
-from app.services import ml_bridge
+from app.services import ml_bridge, part_side
 from app.services.inspections import judge_sample
 
 K = TypeVar("K")
@@ -141,14 +141,32 @@ class StreamRunner:
                 )
             if not units:
                 raise RuntimeError("사진이 있는 샘플이 없다")
+            # 공정은 부품 side(RH·LH)로 정한다 (11-10, 소민 14절 R2). side 가 없는 샘플(Intel)만 무작위 배정.
+            # `process_ids` 를 주면 그 공정(=좌우)의 부품만 흘린다. 표에 없는 현장 부품은 흘리지 않는다
+            with SessionLocal() as db:
+                by_side = {code: pid for pid, code in part_side.process_codes(db).items()}
+
+            def process_of(sample_id: str, rng: random.Random) -> int | None:
+                side = part_side.side_of(sample_id)
+                if side is not None:
+                    pid = by_side.get(side)
+                elif part_side.part_no_of(sample_id) is not None:
+                    pid = None
+                else:
+                    pid = rng.choice(procs)
+                return pid if pid in procs else None
+
             proc_rng = random.Random(SHUFFLE_SEED + 1)
+            assigned = [(u, process_of(u[0], proc_rng)) for u in units]
+            units = [(u, pid) for u, pid in assigned if pid is not None]
+            if not units:
+                raise RuntimeError("흘릴 샘플이 없다 — 고른 공정(RH·LH)에 해당하는 부품이 없다")
 
             i = 0
             while not self._stop.is_set():
                 if self.status.limit is not None and self.status.judged >= self.status.limit:
                     break
-                sample_id, image_no = units[i % len(units)]
-                process_id = proc_rng.choice(procs)
+                (sample_id, image_no), process_id = units[i % len(units)]
                 i += 1
                 with SessionLocal() as db:
                     sample = db.get(WeldSample, sample_id)

@@ -22,7 +22,6 @@ from sqlalchemy import (
     String,
     Text,
     Time,
-    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -86,18 +85,18 @@ class WeldSample(Base):
 
 
 class Process(Base):
-    """A·B라인 × 1~3공정, 총 6행. 접근 제어의 최소 단위다 (설계서 3.9)."""
+    """공정 = RH · LH, 2행 (v1.17, 11-10 · 소민 14절). 접근 제어의 최소 단위다 (설계서 3.9).
+
+    v1.16 까지는 A·B라인 × 1~3공정 6행이었다. 실제 공장의 공정은 좌우 둘뿐이고 판정의 공정은 부품
+    side 로 정해지므로(services/part_side.py) 「라인」은 없앴다. process_id 는 1 = RH · 2 = LH 로 고정한다
+    (seed.py · scripts/migrate_rhlh.py). 프론트가 이 값을 그대로 쓴다.
+    """
 
     __tablename__ = "process"
-    __table_args__ = (
-        UniqueConstraint("line_code", "process_no", name="uq_process_line_no"),
-        # line 테이블을 없앤 자리를 CHECK로 대신한다.
-        CheckConstraint("line_code IN ('A','B')", name="ck_process_line_code"),
-    )
+    __table_args__ = (CheckConstraint("code IN ('RH','LH')", name="ck_process_code"),)
 
     process_id: Mapped[int] = _pk()
-    line_code: Mapped[str] = mapped_column(String(10), nullable=False)
-    process_no: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    code: Mapped[str] = mapped_column(String(2), nullable=False, unique=True)
     name: Mapped[str | None] = mapped_column(String(50))
 
 

@@ -114,7 +114,7 @@ def test_issue_reports_need_targets_in_scope(people):
     m = _client(people, "manager")
     ncr = _keep(people, m.post("/api/reports/nonconformance", json={"inspection_ids": [a, b]}))
     assert ncr["report_type"] == "NONCONFORMANCE" and len(ncr["sections"]) == 6
-    assert f"W-{a}" in ncr["sections"][0]["text"] and "A라인" in ncr["sections"][0]["text"]
+    assert f"W-{a}" in ncr["sections"][0]["text"] and "RH" in ncr["sections"][0]["text"]
     assert "조치 기록이 없는 건은 2건" in ncr["sections"][5]["text"]
     assert ncr["params"] == {"inspection_ids": [a, b]}
 

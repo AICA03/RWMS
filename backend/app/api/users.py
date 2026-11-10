@@ -80,7 +80,7 @@ def _hash(password: str) -> str:
 
 @router.get("/api/processes", response_model=list[ProcessOut])
 def list_processes(db: DbDep, _who: Annotated[CurrentUser, Depends(current_user)]) -> list[Process]:
-    return list(db.scalars(select(Process).order_by(Process.line_code, Process.process_no)))
+    return list(db.scalars(select(Process).order_by(Process.process_id)))
 
 
 @router.get("/api/users", response_model=list[UserOut])
@@ -129,9 +129,18 @@ def change_my_password(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-def _checked_process_ids(db: DbDep, process_ids: list[int]) -> list[int]:
-    """배열이라 FK 가 없다. 원소가 실제 공정인지 여기서 검증한다 (설계서 7장)."""
+def _checked_process_ids(db: DbDep, process_ids: list[int], role: str = "WORKER") -> list[int]:
+    """배열이라 FK 가 없다. 원소가 실제 공정인지 여기서 검증한다 (설계서 7장).
+    작업자는 정확히 하나(RH 또는 LH), 관리자는 빈 배열(전체) — 11-10 소민 14절 R4."""
     wanted = sorted(set(process_ids))
+    if role == "WORKER" and len(wanted) != 1:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "작업자는 담당 공정(RH 또는 LH)을 하나만 가집니다"
+        )
+    if role != "WORKER" and wanted:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "관리자는 담당 공정이 없습니다(전체)"
+        )
     known = set(db.scalars(select(Process.process_id).where(Process.process_id.in_(wanted))))
     unknown = [p for p in wanted if p not in known]
     if unknown:
@@ -179,7 +188,7 @@ def update_user(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "근무자를 찾을 수 없습니다")
 
     if body.process_ids is not None:
-        user.process_ids = _checked_process_ids(db, body.process_ids)
+        user.process_ids = _checked_process_ids(db, body.process_ids, user.role)
     language = body.language if body.language is not None else user.language
     allowed = body.allowed_languages
     if allowed is None:

@@ -53,11 +53,13 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 
 def main() -> int:
     with SessionLocal() as s:
-        procs = {(p.line_code, p.process_no): p.process_id for p in s.scalars(select(Process))}
-        if len(procs) < 6:
-            print("공정 시드가 없다. scripts/seed.py 를 먼저 돌린다.")
+        procs = {p.code: p.process_id for p in s.scalars(select(Process))}
+        if {"RH", "LH"} - set(procs):
+            print("공정 시드(RH·LH)가 없다. scripts/seed.py 를 먼저 돌린다.")
             return 1
-        a1, a3, b1 = procs[("A", 1)], procs[("A", 3)], procs[("B", 1)]
+        # 11-10 RH/LH 전환: 담당 = RH, 타공정 = LH. (옛 A1·A3·B1 자리 — a3 는 '같은 라인 다른 공정' 이었으나
+        # 라인이 없어져 담당 공정과 같은 것으로 둔다)
+        a1, a3, b1 = procs["RH"], procs["RH"], procs["LH"]
 
         sample = s.scalar(select(WeldSample).limit(1))
         if sample is None:
@@ -68,7 +70,7 @@ def main() -> int:
         manager = s.scalar(select(AppUser).where(AppUser.login_id == "20150031"))
 
         # 로그인 시점에 확정되는 값 (설계서 3.10)
-        worker = Principal(kildong.user_id, "WORKER", tuple(kildong.process_ids or ()), ("A",))
+        worker = Principal(kildong.user_id, "WORKER", tuple(kildong.process_ids or ()))
         admin = Principal(manager.user_id, "MANAGER")
 
         print("\n=== 판정 3건 생성 (A1 · A3 · B1) ===")
@@ -100,8 +102,8 @@ def main() -> int:
             )
         )
         check(
-            "작업자는 담당 공정(A1)만 본다",
-            seen == {made[0].inspection_id},
+            "작업자는 담당 공정(RH)만 본다 (LH 판정은 안 보인다)",
+            seen == {made[0].inspection_id, made[1].inspection_id},
             f"실제 {seen}",
         )
 
@@ -115,7 +117,7 @@ def main() -> int:
         )
         check("관리자는 전부 본다", seen_m == ids, f"실제 {seen_m}")
 
-        nobody = Principal(kildong.user_id, "WORKER", (), ())
+        nobody = Principal(kildong.user_id, "WORKER", ())
         seen_n = set(
             s.scalars(
                 scope_inspections(
@@ -137,19 +139,10 @@ def main() -> int:
         except AccessDenied as e:
             check("담당 안 쓰기는 통과한다", False, str(e))
 
-        # 통계는 라인 범위 — 공정 범위와 다르다
-        stat = (
-            select(Inspection.inspection_id)
-            .join(Process, Process.process_id == Inspection.process_id)
-            .where(Inspection.inspection_id.in_(ids))
-        )
+        # 통계 범위 = 공정 범위 (11-10 RH/LH 전환 — 라인 범위 없음)
+        stat = select(Inspection.inspection_id).where(Inspection.inspection_id.in_(ids))
         seen_s = set(s.scalars(scope_statistics(stat, worker)))
-        check(
-            "통계는 라인(A) 단위라 A1·A3 둘 다 잡힌다",
-            seen_s == {made[0].inspection_id, made[1].inspection_id},
-            f"실제 {seen_s}",
-        )
-        check("라인 범위 != 공정 범위", seen_s != seen)
+        check("통계 범위 = 담당 공정 범위 (RH)", seen_s == seen, f"실제 {seen_s}")
 
         # ── 제약 ───────────────────────────────────────────────────
         print("\n=== CHECK 제약 ===")
@@ -177,13 +170,13 @@ def main() -> int:
 
         sp = s.begin_nested()
         try:
-            s.add(Process(line_code="C", process_no=1))
+            s.add(Process(code="XX", name="x"))
             s.flush()
             sp.rollback()
-            check("라인 코드 C 거부 (line 테이블 대신 CHECK)", False, "들어가 버렸다")
+            check("공정 코드 XX 거부 (RH·LH CHECK)", False, "들어가 버렸다")
         except (IntegrityError, DBAPIError):
             sp.rollback()
-            check("라인 코드 C 거부 (line 테이블 대신 CHECK)", True)
+            check("공정 코드 XX 거부 (RH·LH CHECK)", True)
 
         # FR-06 의 재검사 상태. 다른 코드 컬럼은 제약이 있는데 여기만 없었다.
         sp = s.begin_nested()

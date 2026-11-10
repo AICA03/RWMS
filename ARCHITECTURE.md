@@ -206,7 +206,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | 환경조건 | 작업환경, 그에 따른 결과 | 1 샘플 — 0/1 환경조건 |
 | 보고서·인수인계 | 자동생성 초안(RAG), 인용 근거, 확정자 | N 샘플 — 1 보고서 / 인수인계 요약 |
 | 사용자 | `user_id`, **사번(로그인 ID)**, 비밀번호 해시, 이름, **역할(작업자/관리자)** | 1 사용자 — N 심각도·조치·노하우·확정 |
-| **공정** | `line`(A·B), `process_no`(1~3) | 1 공정 — N 근무 담당 / N TASK |
+| **공정** | `code`(RH·LH) 2행, id 1·2 고정 (11-10 라인 폐지) | 1 공정 — N 근무 담당 / N TASK |
 | **근무 담당** | `user_id`, `line`, `process_no` | N 사용자 — N 공정 (한 작업자가 여러 공정 담당 가능) |
 | **TASK** | `task_id`, `sample_id`, 공정, 판정 상태(결함/보류), 확인 상태, 확인자·확인 시각 | 1 판정 — 0/1 TASK (정상은 생성 없음) / 공정 단위로 공유 |
 | **관리자 호출** | `call_id`, 요청자, 대상 작업, 라인·공정, 요청 시각, 확인 여부 | N 호출 — 1 관리자 화면 |
@@ -250,16 +250,16 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 |---|---|---|---|
 | `POST /api/auth/login` · `logout` · `GET /api/auth/me` | 사번 로그인, 세션 쿠키, 내 정보와 담당 공정 | 누구나 / 로그인 | 1차 · 완료 |
 | `GET /api/samples` | 원본 샘플 목록 | 로그인 | 1차 · 완료 |
-| `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회. 목록은 기간·상태·결함 코드·공정 필터와 페이지, `X-Total-Count` (FR-14) | 로그인 · 담당 공정 | 1차 · 완료 |
+| `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회. 공정은 부품 side(RH·LH)로 서버가 정하고(11-10) 응답에 `side`. 목록은 기간·상태·결함 코드·공정 필터와 페이지, `X-Total-Count` (FR-14) | 로그인 · 담당 공정 | 1차 · 완료 |
 | `PATCH /api/inspections/{id}/severity` · `POST …/actions` | 심각도 입력 · 조치·재검사 기록 | 담당 공정 | 1차 · 완료 |
 | `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
 | `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
 | `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈. 시연 조작이라 역할을 안 가른다 | 로그인 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
-| `GET /api/inspections?line_code=&final_judge=&action_status=&code=` | 이력 서버 검색 (FR-14, 11-06 소민 요청 A2) — 라인 · 확정 판정(NORMAL/DEFECT/HOLD/NONE) · 처리 상태(wait/auto/more/done) · 작업 ID 부분 일치. 기존 기간·상태·결함·공정 필터와 조합, `X-Total-Count` | 담당 공정 | 11-06 · 완료 |
-| `GET /api/stats?date_from&date_to&line_code&process_id&user_id&basis` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 공정별 집계 · 확인 필요 TASK. 기본 오늘. `basis=final`(10-28)은 확정 판정(마지막 조치의 `[판정:…]`, 없으면 모델) 기준 | **라인** 범위 / 관리자 | 1차 · 완료 |
-| `GET /api/users` · `POST` · `PATCH /api/users/{id}` · `GET /api/processes` · `GET /api/users/names` | 근무자 관리 (S-11·FR-26). 계정 발급, 담당 공정·계정 언어·허용 언어(`allowed_languages`, 10-28) 편집. 살아 있는 세션엔 담당 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
+| `GET /api/inspections?process_id=&final_judge=&action_status=&code=` | 이력 서버 검색 (FR-14, 11-06 소민 요청 A2 · 11-10 `line_code` 삭제) — 공정(RH·LH) · 확정 판정(NORMAL/DEFECT/HOLD/NONE) · 처리 상태(wait/auto/more/done) · 작업 ID 부분 일치. 기존 기간·상태·결함·공정 필터와 조합, `X-Total-Count` | 담당 공정 | 11-06 · 완료 |
+| `GET /api/stats?date_from&date_to&process_id&user_id&basis` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 공정별 집계(`code`) · 공정×비드별 집계 `by_bead`(11-10) · 확인 필요 TASK. 기본 오늘. `basis=final`(10-28)은 확정 판정(마지막 조치의 `[판정:…]`, 없으면 모델) 기준 | 담당 공정 / 관리자 | 1차 · 완료 (11-10 라인 폐지) |
+| `GET /api/users` · `POST` · `PATCH /api/users/{id}` · `GET /api/processes` · `GET /api/users/names` | 근무자 관리 (S-11·FR-26). 계정 발급, 담당 공정(작업자는 RH·LH 하나, 11-10)·계정 언어·허용 언어(`allowed_languages`, 10-28) 편집. `/api/processes` 는 2행. 살아 있는 세션엔 담당 반영 안 됨(재로그인) | 관리자 / 로그인 | 1차 · 완료 |
 | `PATCH /api/users/me` · `POST /api/users/me/password` | 본인 화면 언어(허용 언어 안에서만, 아니면 422) · 비밀번호 변경(204, 현재 비밀번호 틀리면 400) | 로그인 | 10-28 · 완료 |
 | `GET /api/notices/current` · `GET /api/notices` · `POST` · `PATCH …/{id}/close` | 전체 공지 (10-28). 게시 중은 하나(새로 올리면 이전 것은 내려감), 게시 종료 일시·내림. `translations` 는 저장 때 외부 번역 API 로 만든 언어별 번역(실패·키 없음이면 빈 값) | 로그인 / 관리자 | 10-28 · 완료 |
 | `POST /api/knowhow` · `GET` · `PATCH /{id}` · `DELETE /{id}` | 현장 지식(FR-07). 수정·삭제는 본인 글 또는 관리자. 응답 `source_lang`(작성자 계정 언어)·`translations`(10-29): 저장 때 제목·본문·조건 글 4칸을 나머지 5개 언어로 외부 번역 API 로 번역, 실패한 칸은 없음 | 로그인 | 10-21 · 완료 (번역 10-29) |

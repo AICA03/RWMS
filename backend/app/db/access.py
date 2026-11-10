@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import Select
 
-from app.db.models import Inspection, Process
+from app.db.models import Inspection
 
 ROLE_WORKER = "WORKER"
 ROLE_MANAGER = "MANAGER"
@@ -31,7 +31,6 @@ class Principal:
     user_id: int
     role: str
     process_ids: tuple[int, ...] = ()
-    line_codes: tuple[str, ...] = ()
 
     @property
     def is_manager(self) -> bool:
@@ -63,17 +62,12 @@ def scope_inspections(stmt: Select, who: Principal) -> Select:
 
 
 def scope_statistics(stmt: Select, who: Principal) -> Select:
-    """통계 조회에 라인 조건을 건다.
+    """통계 조회의 범위. 공정이 RH·LH 둘뿐이라(11-10) 통계 범위 = 담당 공정 범위다.
 
-    **라인 범위와 공정 범위는 다르다.** 라인 통계를 볼 수 있다고 그 라인의
-    모든 공정 상세를 열 수 있는 것이 아니다. stmt는 Process를 조인해 두어야
-    한다.
+    v1.16 까지는 「라인」 범위(담당 공정이 속한 라인 전체)였다. 함수는 호출하는 쪽이 통계인지
+    드러내려고 남겨 둔다.
     """
-    if who.is_manager:
-        return stmt
-    if not who.line_codes:
-        return stmt.where(Process.line_code.in_([]))
-    return stmt.where(Process.line_code.in_(who.line_codes))
+    return scope_by_process(stmt, Inspection.process_id, who)
 
 
 def require_process(who: Principal, process_id: int) -> None:

@@ -149,7 +149,7 @@ def gather(
     if process_id is not None:
         p = db.get(Process, process_id)
         if p is not None:
-            place = f"{p.line_code}라인 {p.process_no}공정"
+            place = p.code  # "RH" | "LH" (11-10, R8)
     return HandoverData(
         period_from, period_to, process_id, place, rows, actions, open_tasks, knowhow, defect_counts
     )
