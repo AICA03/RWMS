@@ -72,7 +72,7 @@
 .mvp3-record-card {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  gap: 16px;
+  gap: 28px; /* 11-11 사진과 정보 사이를 넓힘 */
   margin: 18px 0;
   padding: 14px;
   background: var(--bg);
@@ -97,10 +97,10 @@
 }
 .mvp3-record-card dl {
   display: grid;
-  grid-template-columns: minmax(72px, max-content) 1fr; /* 번역 라벨이 길면 칸을 늘림 — 언어 QA 10-28 */
-  gap: 7px 10px;
+  grid-template-columns: minmax(88px, max-content) 1fr; /* 번역 라벨이 길면 칸을 늘림 — 언어 QA 10-28 */
+  gap: 6px 20px;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px; /* 11-11 13px → 14px */
 }
 .mvp3-record-card dt {
   color: var(--muted);
@@ -196,6 +196,7 @@
 }
 .mvp3-record-card > div:last-child > dl {
   flex: 1;
+  align-self: center; /* 11-11 정보는 사진 높이 가운데, 버튼만 아래 */
 }
 .mvp3-record-card > div:last-child > .mvp3-row {
   margin-top: 0 !important;
