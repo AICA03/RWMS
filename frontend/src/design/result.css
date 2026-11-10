@@ -336,6 +336,13 @@
   border-top: 1px solid var(--hair);
   background: var(--surface-soft);
 }
+.v82-app .rs .rs-jfoot > .rs-btn {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.v82-app .rs .rs-jfoot > .rs-btn:hover {
+  filter: brightness(1.15);
+}
 
 /* ---- 관리자 호출 ---- */
 .v82-app .rs-call {
