@@ -725,8 +725,36 @@ export const R: Record<string, string> = {
 "알림 받는 사람":"Who gets alerts|Penerima notifikasi|ผู้รับการแจ้งเตือน|អ្នកទទួលការជូនដំណឹង|දැනුම්දීම් ලබන්නා",
 "관리자만":"Managers only|Hanya manajer|เฉพาะผู้จัดการ|តែអ្នកគ្រប់គ្រង|කළමනාකරුවන් පමණි",
 "대응 담당은 시연용 가정입니다 — 팀 확정 필요.":"Owners are demo assumptions — team to confirm.|Penanggung jawab adalah asumsi demo — perlu dikonfirmasi tim.|ผู้รับผิดชอบเป็นสมมติฐานสำหรับสาธิต — ทีมต้องยืนยัน|អ្នកទទួលខុសត្រូវជាការសន្មតសម្រាប់សាកល្បង — ក្រុមត្រូវបញ្ជាក់|වගකිවයුත්තන් ආදර්ශන උපකල්පන — කණ්ඩායම තහවුරු කළ යුතුයි.",
+// 근무 시작 전 요약 팝업 · 자동 표시 설정
+"1종":"1 type|1 jenis|1 ประเภท|1 ប្រភេទ|වර්ග 1",
+"근무 시작 전 확인":"Before starting your shift|Periksa sebelum mulai bekerja|ตรวจสอบก่อนเริ่มกะ|ពិនិត្យមុនចាប់ផ្តើមវេន|මුරය ඇරඹීමට පෙර පරීක්ෂා කරන්න",
+"담당 공정의 미완료 작업과 최근 결함을 확인하세요.":"Review unfinished work and recent defects in your assigned processes.|Periksa pekerjaan yang belum selesai dan cacat terbaru pada proses yang menjadi tanggung jawab Anda.|ตรวจสอบงานที่ยังไม่เสร็จและข้อบกพร่องล่าสุดในกระบวนการที่คุณรับผิดชอบ|ពិនិត្យការងារមិនទាន់បញ្ចប់ និងកំហូចថ្មីៗនៅក្នុងដំណើរការដែលអ្នកទទួលខុសត្រូវ។|ඔබට පවරා ඇති ක්‍රියාවලිවල නොනිමි වැඩ සහ මෑත දෝෂ පරීක්ෂා කරන්න.",
+"전체 미완료 기준":"All unfinished work|Semua pekerjaan yang belum selesai|งานที่ยังไม่เสร็จทั้งหมด|ការងារមិនទាន់បញ្ចប់ទាំងអស់|සියලු නොනිමි වැඩ",
+"반복된 결함 유형":"Repeated defect types|Jenis cacat berulang|ประเภทข้อบกพร่องที่เกิดซ้ำ|ប្រភេទកំហូចដែលកើតឡើងដដែល|නැවත ඇති වූ දෝෂ වර්ග",
+"최근 기록일 기준 · 같은 유형 2건 이상":"Latest recorded day · 2+ cases of the same type|Hari tercatat terakhir · jenis yang sama minimal 2 kasus|วันที่บันทึกล่าสุด · ประเภทเดียวกันอย่างน้อย 2 รายการ|ថ្ងៃកត់ត្រាចុងក្រោយ · ប្រភេទដូចគ្នា 2 ករណីឡើងទៅ|අවසන් වාර්තා දිනය · එකම වර්ගයේ අවස්ථා 2ක් හෝ වැඩි",
+"반복된 유형 없음":"No repeated types|Tidak ada jenis berulang|ไม่มีประเภทที่เกิดซ้ำ|គ្មានប្រភេទកើតឡើងដដែល|නැවත ඇති වූ වර්ග නැත",
+"오래된 작업부터 표시합니다.":"Oldest work is shown first.|Pekerjaan terlama ditampilkan lebih dulu.|แสดงงานเก่าที่สุดก่อน|បង្ហាញការងារចាស់ជាងគេមុន។|පැරණිතම වැඩ මුලින් පෙන්වයි.",
+"목록 접기":"Collapse list|Tutup daftar|ย่อรายการ|បង្រួមបញ្ជី|ලැයිස්තුව හකුළන්න",
+"최근 기록일에 2건 이상 반복된 결함 유형이 없습니다.":"No defect type occurred twice or more on the latest recorded day.|Tidak ada jenis cacat yang terjadi dua kali atau lebih pada hari tercatat terakhir.|ไม่มีข้อบกพร่องประเภทใดเกิดซ้ำตั้งแต่ 2 รายการขึ้นไปในวันที่บันทึกล่าสุด|គ្មានប្រភេទកំហូចដែលកើតឡើង 2 ដងឡើងទៅនៅថ្ងៃកត់ត្រាចុងក្រោយទេ។|අවසන් වාර්තා දිනයේ දෙවරක් හෝ වැඩි වාර ගණනක් ඇති වූ දෝෂ වර්ග නැත.",
+"아직 판정 기록이 없습니다.":"No judgment records yet.|Belum ada catatan penilaian.|ยังไม่มีบันทึกการตัดสิน|មិនទាន់មានកំណត់ត្រាវិនិច្ឆ័យទេ។|තවම තීරණ වාර්තා නැත.",
+"근무 요약 자동 표시":"Show shift summary automatically|Tampilkan ringkasan kerja otomatis|แสดงสรุปกะโดยอัตโนมัติ|បង្ហាញសេចក្តីសង្ខេបវេនដោយស្វ័យប្រវត្តិ|මුර සාරාංශය ස්වයංක්‍රීයව පෙන්වන්න",
+"로그인할 때 표시합니다. 오늘 하루 숨겨도 다시 열 수 있습니다.":"Shown at login. You can reopen it even when hidden for today.|Ditampilkan saat masuk. Anda tetap dapat membukanya kembali meski disembunyikan untuk hari ini.|แสดงเมื่อเข้าสู่ระบบ แม้ซ่อนสำหรับวันนี้ก็สามารถเปิดอีกครั้งได้|បង្ហាញពេលចូលគណនី។ អ្នកអាចបើកម្តងទៀតបាន ទោះបីបានលាក់សម្រាប់ថ្ងៃនេះក៏ដោយ។|පිවිසෙන විට පෙන්වයි. අද දිනට සඟවා තිබුණත් නැවත විවෘත කළ හැක.",
+"근무 요약 다시 보기":"Reopen shift summary|Buka kembali ringkasan kerja|เปิดสรุปกะอีกครั้ง|បើកសេចក្តីសង្ខេបវេនម្តងទៀត|මුර සාරාංශය නැවත බලන්න",
 }
 export const P: [RegExp, string][] = [
+  [/^(\d+)종$/, '$1 types|$1 jenis|$1 ประเภท|$1 ប្រភេទ|වර්ග $1'],
+  [
+    /^전체 (\d+)건$/,
+    'Total $1|Total $1|ทั้งหมด $1 รายการ|សរុប $1 ករណី|මුළු ගණන $1',
+  ],
+  [
+    /^전체 (\d+)건 보기$/,
+    'View all $1 items|Lihat semua $1 item|ดูทั้งหมด $1 รายการ|មើលទាំងអស់ $1 ករណី|අයිතම $1ම බලන්න',
+  ],
+  [
+    /^최근 기록일 (.+) 기준$/,
+    'Latest recorded day: $1|Hari tercatat terakhir: $1|วันที่บันทึกล่าสุด: $1|ថ្ងៃកត់ត្រាចុងក្រោយ៖ $1|අවසන් වාර්තා දිනය: $1',
+  ],
   [
     /^(.+) 담당 범위$/,
     '$1 assigned scope|Cakupan tugas $1|ขอบเขตที่รับผิดชอบของ $1|វិសាលភាពទទួលខុសត្រូវរបស់ $1|$1ගේ වගකීම් පරාසය',

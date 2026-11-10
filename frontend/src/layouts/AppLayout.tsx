@@ -23,6 +23,7 @@ export default function AppLayout() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notifying, setNotifying] = useState(false)
+  const [handoffOpen, setHandoffOpen] = useState(false)
   const manager = user?.role === 'MANAGER'
   // 일반 모드의 TASK·호출 알림은 실제 API(useTaskFeed), 미리보기 모드는 기존 고정 데이터를 쓴다
   const feed = useTaskFeed(isPreview() ? null : user)
@@ -251,6 +252,11 @@ export default function AppLayout() {
                   scopeText={manager ? '' : scopeText}
                   onLogout={signOut}
                   loggingOut={busy}
+                  onOpenHandoff={
+                    !isPreview() && !manager
+                      ? () => setHandoffOpen(true)
+                      : undefined
+                  }
                 />
               )}
             </div>
@@ -270,6 +276,8 @@ export default function AppLayout() {
               records={feed.records}
               scopeText={scopeText}
               ready={!!feed.scopeText || !!feed.error}
+              manualOpen={handoffOpen}
+              onClose={() => setHandoffOpen(false)}
             />
           )}
           {notifying &&
