@@ -392,7 +392,7 @@ def similar_cases_of(
             )
             for h in actions
         ],
-        recommendation=similar_cases.recommendation_of(knowhow, actions),
+        recommendation=similar_cases.recommendation_of(knowhow, actions, codes, language),
     )
 
 

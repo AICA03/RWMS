@@ -178,21 +178,24 @@ def top_processes(rows: list[Row], limit: int = 4) -> list[tuple[str, float]]:
 
 def relevant_knowhow(db: Session, rows: list[Row], limit: int = 5) -> list[Knowhow]:
     """보고서 근거로 붙일 현장 지식 — 결함 코드 1차 필터 뒤 임베딩 유사도 순 (11-03, RAG).
-    임베딩 모델이 없으면 코드 필터 + 최신순(similar_cases.find_knowhow 가 알아서 내려간다)."""
+    임베딩 모델이 없으면 코드 필터 + 최신순(similar_cases.find_knowhow 가 알아서 내려간다).
+    코드가 겹치는 글만 — 다른 결함의 글로 채우지 않는다 (성우 리뷰 5)."""
     codes = sorted({code for r in rows for code in r.defects})
     if not codes:
         return []
     query = " ".join(similar_cases.defect_name(c) for c in codes)
-    return [h.knowhow for h in similar_cases.find_knowhow(db, query, codes, limit)]
+    return [h.knowhow for h in similar_cases.find_knowhow(db, query, codes, limit, fill=False)]
 
 
 def _kst(t: dt.datetime) -> str:
     return t.astimezone(KST).strftime("%Y-%m-%d %H:%M")
 
 
-def _knowhow_action(k: Knowhow) -> str:
-    cond = k.conditions or {}
-    return cond.get("caution") or k.content
+def _knowhow_action(k: Knowhow, language: str | None = None) -> str:
+    """재발방지 대책 문구 — 보는 사람 언어 번역이 있으면 그것 (성우 리뷰 11)."""
+    return similar_cases.localized(k, "caution", language) or similar_cases.localized(
+        k, "content", language
+    )
 
 
 def build_sections(
@@ -209,15 +212,18 @@ def build_sections(
     before: list[Row] | None = None,
     after: list[Row] | None = None,
     writer: str = "관리자",
+    language: str | None = None,
+    knowhow: list[Knowhow] | None = None,
 ) -> list[dict]:
-    """최종 HTML 의 buildSections 와 같은 구역 목록. 문장도 같게 둔다."""
+    """최종 HTML 의 buildSections 와 같은 구역 목록. 문장도 같게 둔다.
+    `knowhow` 를 주면 다시 검색하지 않는다 — 인용(citations)과 한 번만 검색 (성우 리뷰 14)."""
     c = counts(rows)
     rate = rate_of(c)
     td = top_defects(rows)
     tp = top_processes(rows)
     issues = [r for r in rows if r.status != "NORMAL"]
     actions = [r for r in rows if r.action]
-    ks = relevant_knowhow(db, rows)
+    ks = relevant_knowhow(db, rows) if knowhow is None else knowhow
     base = [r.inspection_id for r in rows[:8]]
     issue_ids = [r.inspection_id for r in issues[:8]]
 
@@ -392,7 +398,11 @@ def build_sections(
             },
             {
                 "title": "05 재발방지 대책",
-                "text": "\n".join(f"{k.title or '(제목없음)'}: {_knowhow_action(k)}" for k in ks)
+                "text": "\n".join(
+                    f"{similar_cases.localized(k, 'title', language) or '(제목없음)'}: "
+                    f"{_knowhow_action(k, language)}"
+                    for k in ks
+                )
                 if ks
                 else "연결된 현장 지식이 부족합니다. 이번 작업에서 확인된 조건과 조치 경험을 현장 지식으로 축적하는 것을 권장합니다.",
                 "evidence": issue_ids,

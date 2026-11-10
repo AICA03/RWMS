@@ -22,7 +22,13 @@ OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
 OPENAI_DEFAULT_MODEL = "gpt-4.1-mini"
 ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-4-5"
 TEMPERATURE = 0.2
-TIMEOUT = 60.0
+TIMEOUT = 120.0
+# 인수인계 초안이 한국어 3천 자를 넘기도 한다(11-06 실측 3,014자). 잘린 글은 쓰지 않으므로(아래) 넉넉히 둔다
+DEFAULT_MAX_TOKENS = 8000
+
+
+class Truncated(RuntimeError):
+    """응답이 max_tokens 에서 잘렸다 — 뒷부분(미처리 작업 등)이 빠진 글은 초안으로 쓰지 않는다 (성우 리뷰 3, 11-10)."""
 
 
 def provider() -> str | None:
@@ -44,8 +50,10 @@ def model_name(which: str) -> str:
     return env("LLM_MODEL") or OPENAI_DEFAULT_MODEL
 
 
-def complete(prompt: str, *, system: str | None = None, max_tokens: int = 2000) -> str | None:
-    """프롬프트 하나 → 글 하나. 키가 없거나 호출이 실패하면 None (예외를 밖으로 내지 않는다)."""
+def complete(
+    prompt: str, *, system: str | None = None, max_tokens: int = DEFAULT_MAX_TOKENS
+) -> str | None:
+    """프롬프트 하나 → 글 하나. 키가 없거나 호출이 실패하거나 응답이 잘리면 None (예외를 밖으로 내지 않는다)."""
     which = provider()
     if which is None:
         return None
@@ -75,7 +83,10 @@ def _openai(prompt: str, system: str | None, max_tokens: int) -> str:
         timeout=TIMEOUT,
     )
     response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"].strip()
+    choice = response.json()["choices"][0]
+    if choice.get("finish_reason") == "length":
+        raise Truncated(f"max_tokens={max_tokens} 에서 잘림")
+    return choice["message"]["content"].strip()
 
 
 def _anthropic(prompt: str, system: str | None, max_tokens: int) -> str:
@@ -90,4 +101,6 @@ def _anthropic(prompt: str, system: str | None, max_tokens: int) -> str:
         messages=[{"role": "user", "content": prompt}],
         **kwargs,
     )
+    if getattr(response, "stop_reason", None) == "max_tokens":
+        raise Truncated(f"max_tokens={max_tokens} 에서 잘림")
     return "".join(block.text for block in response.content if block.type == "text").strip()

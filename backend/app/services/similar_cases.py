@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import nullslast, select
 from sqlalchemy.orm import Session
 
 from app.db.models import ActionRecord, AppUser, Inspection, InspectionDefect, Knowhow
@@ -89,9 +89,14 @@ class ActionHit:
 
 
 def find_knowhow(
-    db: Session, query_text: str, defect_codes: list[str], limit: int = 3
+    db: Session, query_text: str, defect_codes: list[str], limit: int = 3, *, fill: bool = True
 ) -> list[KnowhowHit]:
-    """코드가 겹치는 글 → 유사도 순, 모자라면 나머지 글 → 유사도 순."""
+    """코드가 겹치는 글 → 유사도 순. `fill` 이면 모자랄 때 나머지 글 → 유사도 순으로 채운다.
+
+    화면의 「유사 사례 Top 3」는 채우고(코드가 보이므로 사용자가 구분한다), 인수인계 주의사항·보고서
+    재발방지처럼 "관련 지식"으로 쓰는 곳은 `fill=False` — 다른 결함의 글이 1위가 되면 안 된다 (성우 리뷰 5).
+    임베딩이 비어 있는 글(모델 없을 때 등록된 것)도 코드가 맞으면 뒤에 붙는다(유사도 None, 성우 리뷰 6a).
+    """
     if not defect_codes and not query_text.strip():
         return []
     vec = embeddings.embed_query(query_text) if query_text.strip() else None
@@ -112,12 +117,12 @@ def find_knowhow(
             distance = Knowhow.embedding.cosine_distance(vec)
             rows = db.execute(
                 stmt.add_columns(distance)
-                .where(Knowhow.embedding.is_not(None))
-                .order_by(distance)
+                .order_by(nullslast(distance), Knowhow.created_at.desc())
                 .limit(limit - len(hits))
             ).all()
             for k, name, dist in rows:
-                hits.append(KnowhowHit(k, name, round(max(0.0, 1.0 - float(dist)), 4)))
+                sim = None if dist is None else round(max(0.0, 1.0 - float(dist)), 4)
+                hits.append(KnowhowHit(k, name, sim))
                 picked.add(k.knowhow_id)
         else:
             rows = db.execute(
@@ -128,8 +133,17 @@ def find_knowhow(
                 picked.add(k.knowhow_id)
 
     take(with_codes=True)
-    take(with_codes=False)
+    if fill:
+        take(with_codes=False)
     return hits
+
+
+def localized(k: Knowhow, field: str, language: str | None) -> str | None:
+    """보는 사람 언어의 번역이 있으면 그것, 없으면 원문 (title · content · caution)."""
+    tr = ((k.translations or {}).get(language) or {}) if language else {}
+    if field == "caution":
+        return tr.get("caution") or (k.conditions or {}).get("caution")
+    return tr.get(field) or getattr(k, field)
 
 
 def past_actions(
@@ -140,7 +154,8 @@ def past_actions(
     exclude_inspection_id: int | None = None,
     limit: int = 3,
 ) -> list[ActionHit]:
-    """같은 결함(기준 초과)을 가진 다른 판정의 조치 기록, 최신순."""
+    """같은 결함(기준 초과)을 가진 다른 판정의 **마지막** 조치 기록, 판정 하나에 한 건씩 최신순
+    (한 판정의 조치 여러 건이 Top 3 를 다 차지하지 않게 — 성우 리뷰 10)."""
     if not defect_codes:
         return []
     matched = (
@@ -151,15 +166,25 @@ def past_actions(
         )
         .distinct()
     )
+    latest = (
+        select(ActionRecord.action_id)
+        .distinct(ActionRecord.inspection_id)
+        .where(ActionRecord.inspection_id.in_(matched))
+        .order_by(
+            ActionRecord.inspection_id,
+            ActionRecord.performed_at.desc(),
+            ActionRecord.action_id.desc(),
+        )
+    )
+    if exclude_inspection_id is not None:
+        latest = latest.where(ActionRecord.inspection_id != exclude_inspection_id)
     stmt = (
         select(ActionRecord)
         .join(Inspection, Inspection.inspection_id == ActionRecord.inspection_id)
-        .where(ActionRecord.inspection_id.in_(matched))
+        .where(ActionRecord.action_id.in_(latest))
         .order_by(ActionRecord.performed_at.desc())
         .limit(limit)
     )
-    if exclude_inspection_id is not None:
-        stmt = stmt.where(ActionRecord.inspection_id != exclude_inspection_id)
     actions = list(db.scalars(stmt))
     if not actions:
         return []
@@ -190,10 +215,18 @@ def query_text_for(defect_codes: list[str], latest_memo: str | None) -> str:
     return " ".join(p for p in parts if p)
 
 
-def recommendation_of(knowhow: list[KnowhowHit], actions: list[ActionHit]) -> str | None:
-    """추천 조치 후보 — 가장 가까운 현장 지식의 실제 조치, 없으면 효과 있었던 최근 조치. LLM 없음."""
-    if knowhow:
-        return knowhow[0].knowhow.content
+def recommendation_of(
+    knowhow: list[KnowhowHit],
+    actions: list[ActionHit],
+    defect_codes: list[str] | None = None,
+    language: str | None = None,
+) -> str | None:
+    """추천 조치 후보 — 결함 코드가 겹치는 가장 가까운 현장 지식의 실제 조치(보는 사람 언어), 없으면
+    효과 있었던 최근 조치. 다른 결함의 글로 채운 자리는 추천하지 않는다 (성우 리뷰 5·7). LLM 없음."""
+    for hit in knowhow:
+        codes = set(hit.knowhow.defect_codes or [])
+        if defect_codes is None or codes & set(defect_codes):
+            return localized(hit.knowhow, "content", language)
     for hit in actions:
         text = memo_text(hit.content)
         if hit.effective and text:  # 「(메모 없음)」만 있는 판정 기록은 추천이 못 된다

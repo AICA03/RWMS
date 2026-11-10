@@ -134,16 +134,31 @@ def test_handover_uses_llm_text_when_grounded(people, monkeypatch):
     seen = {}
 
     def fake(prompt, **kw):
+        # LLM 글은 구역 제목·작업 ID·표시를 다 지켜야 채택된다 (11-10 강화) — 자료 전문 앞에 한 문장을 얹는다
         seen["prompt"] = prompt
-        return f"다음 근무자는 W-{iid} 부터 확인하세요."
+        body = prompt.split("<자료>\n", 1)[1].rsplit("\n</자료>", 1)[0]
+        return f"다음 근무자는 W-{iid} 부터 확인하세요.\n\n{body}"
 
     monkeypatch.setattr(llm, "complete", fake)
 
     out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
 
-    assert out["draft_content"] == f"다음 근무자는 W-{iid} 부터 확인하세요."
+    assert out["draft_content"].startswith(f"다음 근무자는 W-{iid} 부터 확인하세요.")
+    assert out["params"]["draft_source"] == "llm"
     assert "07 미처리 작업" in seen["prompt"], "구역 전문이 프롬프트에 들어간다"
     assert [s["title"] for s in out["sections"]] == TITLES, "구역은 LLM 과 무관하게 남는다"
+
+
+def test_handover_rejects_llm_text_that_drops_a_section_or_task(people, monkeypatch):
+    """성우 리뷰 1 — 구역이 빠지거나 미처리 작업 ID 가 빠진 글은 못 쓴다."""
+    w = login_as(people, "worker")
+    iid = _inspection(people, w, ["C01"])
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: f"W-{iid} 만 보면 됩니다. 나머지는 생략.")
+
+    out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
+
+    assert out["draft_content"].startswith("01 기간·범위\n")
+    assert out["params"]["draft_source"] == "sections"
 
 
 def test_handover_rejects_llm_text_with_unknown_ids(people, monkeypatch):
@@ -161,6 +176,19 @@ def test_handover_is_manager_only(people):
 
 
 def test_grounded_accepts_only_known_ids():
-    assert report_agent.grounded("W-12 와 #7 을 보라", {12, 7}) is True
+    assert report_agent.grounded("W-12 와 W-7 을 보라", {12, 7}) is True
     assert report_agent.grounded("W-12 와 W-13", {12}) is False
     assert report_agent.grounded("ID 없는 글", set()) is True
+    # 성우 리뷰 2 — 보통 글의 '#2' 나 'SW-300' 은 작업 ID 가 아니다
+    assert report_agent.grounded("토치 #2 교체, 와이어 SW-300 사용", {12}) is True
+    assert report_agent.ids_in("W-12, SW-300, #2, W 77, 작업 6795") == {12}
+    # 구역을 주면 제목·ID·표시가 다 남아야 한다
+    sections = [
+        {"title": "01 기간", "text": "W-5 [확인 필요]"},
+        {"title": "07 미처리 작업", "text": "W-6 · 새 알림"},
+    ]
+    good = "01 기간\nW-5 [확인 필요]\n07 미처리 작업\nW-6 확인 바람"
+    assert report_agent.grounded(good, {5, 6}, sections) is True
+    assert report_agent.grounded(good.replace("07 미처리 작업\n", ""), {5, 6}, sections) is False
+    assert report_agent.grounded(good.replace("W-6", "W-5"), {5, 6}, sections) is False
+    assert report_agent.grounded(good.replace("[확인 필요]", ""), {5, 6}, sections) is False

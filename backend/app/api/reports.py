@@ -33,7 +33,7 @@ from app.schemas.reports import (
     ReportOut,
 )
 from app.services import report_sections as rs
-from app.services.report_agent import draft_handover, write_draft
+from app.services.report_agent import draft_handover, draft_source, write_draft
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -50,6 +50,24 @@ def _place_of(db: DbDep, process_id: int | None) -> str:
     if p is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "없는 공정입니다")
     return p.code  # "RH" | "LH" (11-10, 소민 14절 R8)
+
+
+# 기간 상한 — 1년 넘는 기간은 판정 전체 조회·번역·LLM 입력이 커진다 (성우 리뷰 9)
+MAX_PERIOD_DAYS = 366
+
+
+def _check_period(period_from: dt.date | None, period_to: dt.date | None) -> None:
+    """from > to 는 0건 보고서가 조용히 저장되므로 422. 둘 다 있을 때만 본다."""
+    if period_from is None or period_to is None:
+        return
+    if period_from > period_to:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "period_from 이 period_to 보다 늦습니다"
+        )
+    if (period_to - period_from).days > MAX_PERIOD_DAYS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, f"기간은 {MAX_PERIOD_DAYS}일을 넘을 수 없습니다"
+        )
 
 
 def _rows_by_ids(
@@ -74,19 +92,22 @@ def _save(
     period_to: dt.date | None = None,
     process_id: int | None = None,
     params: dict | None = None,
+    knowhow: list | None = None,
 ) -> Report:
     text = rs.sections_text(sections)
-    # LLM 이 다듬은 글. 근거 밖 작업 ID 가 섞이면 전문 그대로 (report_agent.grounded)
-    draft = write_draft(report_type, sections, {r.inspection_id for r in rows}) or text
+    # LLM 이 다듬은 글. 근거 검증(report_agent.grounded)에 걸리면 전문 그대로. 출처는 params 에 남긴다
+    llm_text = write_draft(report_type, sections, {r.inspection_id for r in rows})
     report = Report(
         report_type=report_type,
         period_from=period_from,
         period_to=period_to,
         process_id=process_id,
-        params=params,
-        draft_content=draft,
+        params={**(params or {}), "draft_source": draft_source(llm_text)},
+        draft_content=llm_text or text,
         sections=sections,
-        citations=rs.citations_of(rows, rs.relevant_knowhow(db, rows)),
+        citations=rs.citations_of(
+            rows, knowhow if knowhow is not None else rs.relevant_knowhow(db, rows)
+        ),
     )
     db.add(report)
     db.commit()
@@ -102,6 +123,7 @@ def create_quality_report(
 ) -> Report:
     """품질 현황 (정기). 대표 불량 사례(inspection_ids, 최대 5건)는 params 에 남긴다."""
     _require_manager(who.principal)
+    _check_period(payload.period_from, payload.period_to)
     place = _place_of(db, payload.process_id)
     rows = rs.load_rows(
         db,
@@ -113,6 +135,7 @@ def create_quality_report(
         if payload.inspection_ids
         else []
     )
+    ks = rs.relevant_knowhow(db, rows)
     sections = rs.build_sections(
         "QUALITY",
         rows,
@@ -120,6 +143,8 @@ def create_quality_report(
         period_from=payload.period_from,
         period_to=payload.period_to,
         place=place,
+        language=who.user.language,
+        knowhow=ks,
     )
     return _save(
         db,
@@ -130,6 +155,7 @@ def create_quality_report(
         period_to=payload.period_to,
         process_id=payload.process_id,
         params={"inspection_ids": [r.inspection_id for r in reps]} if reps else None,
+        knowhow=ks,
     )
 
 
@@ -141,6 +167,7 @@ def create_performance_report(
 ) -> Report:
     """품질 목표 대비 실적 (정기)."""
     _require_manager(who.principal)
+    _check_period(payload.period_from, payload.period_to)
     place = _place_of(db, payload.process_id)
     rows = rs.load_rows(
         db,
@@ -152,6 +179,7 @@ def create_performance_report(
         if payload.inspection_ids
         else []
     )
+    ks = rs.relevant_knowhow(db, rows)
     sections = rs.build_sections(
         "PERFORMANCE",
         rows,
@@ -160,6 +188,8 @@ def create_performance_report(
         period_to=payload.period_to,
         place=place,
         target_rate=payload.params.target_rate,
+        language=who.user.language,
+        knowhow=ks,
     )
     params = {"target_rate": payload.params.target_rate}
     if reps:
@@ -173,6 +203,7 @@ def create_performance_report(
         period_to=payload.period_to,
         process_id=payload.process_id,
         params=params,
+        knowhow=ks,
     )
 
 
@@ -192,6 +223,7 @@ def create_change_report(
         db, who.principal, change_at, payload.process_id, who.user.language
     )
     rows = before + after
+    ks = rs.relevant_knowhow(db, rows)
     sections = rs.build_sections(
         "CHANGE",
         rows,
@@ -201,6 +233,8 @@ def create_change_report(
         change_note=payload.params.change_note,
         before=before,
         after=after,
+        language=who.user.language,
+        knowhow=ks,
     )
     days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
     return _save(
@@ -212,13 +246,17 @@ def create_change_report(
         period_to=max(days) if days else None,
         process_id=payload.process_id,
         params={"change_at": change_at.isoformat(), "change_note": payload.params.change_note},
+        knowhow=ks,
     )
 
 
 def _issue_report(report_type: str, payload: IssueCreate, db: DbDep, who: CurrentUser) -> Report:
     _require_manager(who.principal)
     rows = _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
-    sections = rs.build_sections(report_type, rows, db, writer=who.user.name)
+    ks = rs.relevant_knowhow(db, rows)
+    sections = rs.build_sections(
+        report_type, rows, db, writer=who.user.name, language=who.user.language, knowhow=ks
+    )
     days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
     return _save(
         db,
@@ -228,6 +266,7 @@ def _issue_report(report_type: str, payload: IssueCreate, db: DbDep, who: Curren
         period_from=min(days),
         period_to=max(days),
         params={"inspection_ids": [r.inspection_id for r in rows]},
+        knowhow=ks,
     )
 
 
@@ -260,6 +299,7 @@ def create_handover_report(
     """교대 인수인계 (FR-25 · S-08, 11-03). 구역 8개 + 초안 + 인용. 본문 없이 보내면 어제~오늘·전체."""
     _require_manager(who.principal)
     payload = payload or HandoverCreate()
+    _check_period(payload.period_from, payload.period_to)
     place = _place_of(db, payload.process_id)  # 없는 공정이면 422
     sections, draft, citations, params = draft_handover(
         db,
@@ -340,8 +380,11 @@ def confirm_report(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
+    """확정. 이미 확정된 보고서를 다시 확정하면 409 — 확정본·확정자가 덮어써지지 않게 (성우 리뷰 16)."""
     _require_manager(who.principal)
     report = _get(db, report_id)
+    if report.confirmed_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "이미 확정된 보고서입니다")
 
     report.final_content = payload.final_content
     report.confirmed_by = who.user.user_id
