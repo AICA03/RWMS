@@ -31,6 +31,8 @@
   padding: 20px 0 0;
   margin: 0 0 20px;
   align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 .v82-app .rs-title {
   font-size: 32px;
@@ -285,6 +287,14 @@
   border-radius: var(--r);
   box-shadow: none;
   overflow: hidden;
+  scroll-margin-top: 56px;
+}
+.v82-app .rs-judge:focus-visible {
+  outline: 2px solid var(--arc);
+  outline-offset: 3px;
+}
+.v82-app .rs-judge h2.rs-jlabel {
+  margin: 0;
 }
 .v82-app .rs-judge-in {
   padding: 20px 24px;
@@ -413,7 +423,7 @@
   font-size: 14px;
 }
 
-/* ---- 등장 모션: 머리말 → 배너 → 사진/카드 → 아래 순, 0.5초 안 ---- */
+/* 핵심 작업·판정은 즉시 읽을 수 있게 두고, 보조 영역에만 등장 효과를 쓴다. */
 @keyframes rs-up {
   from {
     opacity: 0;
@@ -432,7 +442,7 @@
     transform: scaleX(1);
   }
 }
-.v82-app .rs > :not(.rs-sticky) {
+.v82-app .rs > :not(.rs-sticky, .rs-heading, .rs-set, .rs-layout) {
   animation: rs-up 0.5s var(--ease) both;
 }
 .v82-app .rs > :nth-child(3) {
