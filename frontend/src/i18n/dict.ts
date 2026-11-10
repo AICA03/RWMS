@@ -342,6 +342,12 @@ export const R: Record<string, string> = {
 "현재 판정 상태":"Current judgement status|Status keputusan saat ini|สถานะผลตัดสินปัจจุบัน|ស្ថានភាពវិនិច្ឆ័យបច្ចុប្បន្ន|වත්මන් තීරණ තත්ත්වය",
 "저장된 최종 판정":"Saved final judgement|Keputusan akhir tersimpan|ผลตัดสินสุดท้ายที่บันทึกไว้|ការវិនិច្ឆ័យចុងក្រោយដែលបានរក្សាទុក|සුරැකි අවසාන තීරණය",
 "최종 판정 입력":"Enter final judgement|Masukkan keputusan akhir|กรอกผลตัดสินสุดท้าย|បញ្ចូលការវិនិច្ឆ័យចុងក្រោយ|අවසාන තීරණය ඇතුළත් කරන්න",
+"전체 운영 요약":"Overall operations|Ringkasan operasional|ภาพรวมการดำเนินงาน|សង្ខេបប្រតិបត្តិការទាំងមូល|සමස්ත මෙහෙයුම් සාරාංශය",
+"전체 공정 · 최근 30일":"All processes · Last 30 days|Semua proses · 30 hari terakhir|ทุกกระบวนการ · 30 วันล่าสุด|ដំណើរការទាំងអស់ · 30 ថ្ងៃចុងក្រោយ|සියලු ක්‍රියාවලි · පසුගිය දින 30",
+"선택 조건 분석":"Filtered analysis|Analisis sesuai filter|การวิเคราะห์ตามตัวกรอง|ការវិភាគតាមលក្ខខណ្ឌដែលបានជ្រើស|තෝරාගත් කොන්දේසි විශ්ලේෂණය",
+"판정 현황·주요 결함 유형·비드 품질에 적용":"Applies to judgement status, defect types and bead quality|Berlaku untuk status keputusan, jenis cacat dan kualitas bead|ใช้กับสถานะผลตัดสิน ประเภทข้อบกพร่อง และคุณภาพแนวเชื่อม|អនុវត្តលើស្ថានភាពវិនិច្ឆ័យ ប្រភេទពិការភាព និងគុណភាពខ្សែផ្សារ|තීරණ තත්ත්වය, දෝෂ වර්ග සහ වෙල්ඩින් පටි ගුණාත්මකභාවයට අදාළයි",
+"조회 조건 미적용":"Filters do not apply|Filter tidak diterapkan|ไม่ใช้ตัวกรอง|មិនអនុវត្តតម្រង|පෙරහන් අදාළ නොවේ",
+"조회 기간 미적용":"Date filter does not apply|Filter tanggal tidak diterapkan|ไม่ใช้ตัวกรองวันที่|មិនអនុវត្តតម្រងកាលបរិច្ឆេទ|දින පෙරහන අදාළ නොවේ",
 "오늘 불량률":"Today's defect rate|Tingkat cacat hari ini|อัตราของเสียวันนี้|អត្រាខូចថ្ងៃនេះ|අද දෝෂ අනුපාතය",
 "판정 미완료":"Not yet judged|Belum dinilai|ยังไม่ตัดสิน|មិនទាន់វិនិច្ឆ័យ|තීරණය නොකළ",
 "기록 보유":"With records|Ada catatan|มีบันทึก|មានកំណត់ត្រា|වාර්තා ඇත",
@@ -718,6 +724,10 @@ export const R: Record<string, string> = {
 "대응 담당은 시연용 가정입니다 — 팀 확정 필요.":"Owners are demo assumptions — team to confirm.|Penanggung jawab adalah asumsi demo — perlu dikonfirmasi tim.|ผู้รับผิดชอบเป็นสมมติฐานสำหรับสาธิต — ทีมต้องยืนยัน|អ្នកទទួលខុសត្រូវជាការសន្មតសម្រាប់សាកល្បង — ក្រុមត្រូវបញ្ជាក់|වගකිවයුත්තන් ආදර්ශන උපකල්පන — කණ්ඩායම තහවුරු කළ යුතුයි.",
 }
 export const P: [RegExp, string][] = [
+  [
+    /^(.+) 담당 범위$/,
+    '$1 assigned scope|Cakupan tugas $1|ขอบเขตที่รับผิดชอบของ $1|វិសាលភាពទទួលខុសត្រូវរបស់ $1|$1ගේ වගකීම් පරාසය',
+  ],
   [
     /^기준 초과 (\d+)건$/,
     '$1 over threshold|$1 lewat batas|เกินเกณฑ์ $1|លើសកម្រិត $1|සීමාව ඉක්මවූ $1',
