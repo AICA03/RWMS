@@ -146,3 +146,20 @@
   border-color: var(--ng-border);
   background: var(--ng-bg);
 }
+
+/* Native dialog의 기본 여백·폭을 지워 기존 전체 화면 배경 배치를 보존한다. */
+dialog.mvp3-dialog-backdrop {
+  width: calc(100vw / var(--pz, 1));
+  height: calc(100vh / var(--pz, 1));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+dialog.mvp3-dialog-backdrop::backdrop {
+  background: transparent;
+}
+dialog.mvp3-dialog-backdrop:not([open]) {
+  display: none;
+}

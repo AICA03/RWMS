@@ -446,13 +446,7 @@ export default function DashboardPage() {
         <header className="dash-heading">
           <div>
             <h1>작업 현황</h1>
-            <p>
-              관리자 ·{' '}
-              <span id="adminScope">
-                {line === 'all' ? '전체 공정' : sideOfLine(line)}
-                {selectedWorker ? ` · ${selectedWorker.name} 담당 범위` : ''}
-              </span>
-            </p>
+            <p>관리자</p>
           </div>
           <p>기준일 {base}</p>
         </header>
@@ -460,8 +454,15 @@ export default function DashboardPage() {
           <aside
             ref={railRef}
             className={'summary-rail' + (railTall ? ' is-tall' : '')}
-            aria-label="전체 공정 지난 30일 작업 요약"
+            aria-labelledby="adminOverviewTitle"
           >
+            <header className="dash-scope-heading">
+              <h2 id="adminOverviewTitle">전체 운영 요약</h2>
+              <p>전체 공정 · 최근 30일</p>
+              <p className="dash-scope-dates">
+                {monthStart} — {base}
+              </p>
+            </header>
             {metrics.map((m) => (
               <section className={`summary-item tone-${m.tone}`} key={m.name}>
                 <h2>{m.name}</h2>
@@ -481,16 +482,11 @@ export default function DashboardPage() {
                     />
                   )}
                 </div>
-                <p className="summary-interval">지난 30일</p>
                 <Spark values={m.daily} start={monthStart} unit={m.unit} />
                 <p>{m.note}</p>
               </section>
             ))}
             <p className="summary-footnote">
-              전체 공정 기준 · 조회 선택과 무관
-              <br />
-              {monthStart} — {base}
-              <br />
               기록 없는 날짜는 0건으로 표시
               <br />
               {hasPrevious
@@ -499,6 +495,23 @@ export default function DashboardPage() {
             </p>
           </aside>
           <div className="dash-main">
+            <header className="dash-scope-heading dash-analysis-heading">
+              <h2 id="adminAnalysisTitle">선택 조건 분석</h2>
+              <p id="adminScope" className="dash-applied-scope">
+                <strong>
+                  {line === 'all' ? '전체 공정' : sideOfLine(line)}
+                </strong>
+                <span>
+                  {selectedWorker
+                    ? `${selectedWorker.name} 담당 범위`
+                    : '전체 작업자'}
+                </span>
+                <span className="dash-scope-dates">
+                  {start} — {end}
+                </span>
+              </p>
+              <p>판정 현황·주요 결함 유형·비드 품질에 적용</p>
+            </header>
             <form className="period-form admin-filter" onSubmit={submit}>
               <label>
                 작업자
@@ -612,15 +625,18 @@ export default function DashboardPage() {
               </section>
               <section className="admin-section admin-daily-brief">
                 <h2>오늘의 브리핑</h2>
-                <p>오늘 전체 기준 · 조회 조건과 무관</p>
+                <div className="admin-card-scope">
+                  <strong>전체 공정</strong>
+                  <span>기준일 {base}</span>
+                  <span>조회 조건 미적용</span>
+                </div>
                 <div id="adminDailyBrief">
                   {todayRows.length || todayNg ? (
                     <>
                       <p>
+                        {/* 11-10: 브리핑 핵심 수치·대상 강조 (design/result.css .bf) */}
                         오늘 결함은{' '}
-                        <strong style={{ color: 'var(--ng)' }}>
-                          {todayNg}건
-                        </strong>{' '}
+                        <strong className="bf bf-ng">{todayNg}건</strong>{' '}
                         탐지되었습니다.
                         {beforeTotal
                           ? ` 이전 30일 일평균 ${average.toFixed(1)}건 대비 `
@@ -630,17 +646,31 @@ export default function DashboardPage() {
                             '비슷한 수준입니다.'
                           ) : (
                             <>
-                              {Math.abs(delta).toFixed(1)}건{' '}
-                              {delta > 0 ? '더 많이' : '더 적게'} 발생했습니다.
+                              <strong
+                                className={
+                                  'bf ' + (delta > 0 ? 'bf-ng' : 'bf-ok')
+                                }
+                              >
+                                {Math.abs(delta).toFixed(1)}건{' '}
+                                {delta > 0 ? '더 많이' : '더 적게'}
+                              </strong>{' '}
+                              발생했습니다.
                             </>
                           )
                         ) : null}
                       </p>
                       {topCount ? (
                         <p>
-                          가장 많이 탐지된 유형은 {short(topTypes, '종')}입니다.{' '}
-                          {short(leaders, '곳')}의 결함 작업을 우선 확인하고
-                          설비·용접 조건을 점검해 주세요.
+                          가장 많이 탐지된 유형은{' '}
+                          <strong className="bf bf-key">
+                            {short(topTypes, '종')}
+                          </strong>
+                          입니다.{' '}
+                          <strong className="bf bf-key">
+                            {short(leaders, '곳')}
+                          </strong>
+                          의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해
+                          주세요.
                         </p>
                       ) : (
                         <p>
@@ -648,8 +678,10 @@ export default function DashboardPage() {
                           {todayHold ? (
                             <>
                               {' '}
-                              판단 보류 {todayHold}건의 분석 근거를 확인해
-                              주세요.
+                              <strong className="bf bf-hold">
+                                판단 보류 {todayHold}건
+                              </strong>
+                              의 분석 근거를 확인해 주세요.
                             </>
                           ) : null}
                         </p>
@@ -660,14 +692,12 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="admin-sub">
-                  기준일 {base} · 전체 공정
                   {beforeTotal ? (
                     <>
-                      <br />
                       비교: 이전 30일 · 기록 없는 날은 0건
+                      <br />
                     </>
                   ) : null}
-                  <br />
                   원인은 추가 확인 필요
                 </p>
               </section>
@@ -687,12 +717,19 @@ export default function DashboardPage() {
                     관리자 호출{' '}
                     <span className="admin-badge">{calls.length}건</span>
                   </h2>
-                  <span className="admin-sub">작업자의 요청</span>
+                  <span className="admin-sub">전체 기간</span>
                 </div>
-                <p>
-                  선택한 작업자·공정의 호출 이력입니다. 조회 기간과 관계없이
-                  표시합니다.
-                </p>
+                <div className="admin-card-scope admin-call-scope">
+                  <strong>
+                    {line === 'all' ? '전체 공정' : sideOfLine(line)}
+                  </strong>
+                  <span>
+                    {selectedWorker
+                      ? `${selectedWorker.name} 담당 범위`
+                      : '전체 작업자'}
+                  </span>
+                  <span>조회 기간 미적용</span>
+                </div>
                 <div className="admin-list">
                   {calls.length ? (
                     calls.map((c) => {

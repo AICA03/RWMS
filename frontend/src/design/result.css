@@ -31,6 +31,8 @@
   padding: 20px 0 0;
   margin: 0 0 20px;
   align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 .v82-app .rs-title {
   font-size: 32px;
@@ -285,6 +287,14 @@
   border-radius: var(--r);
   box-shadow: none;
   overflow: hidden;
+  scroll-margin-top: 56px;
+}
+.v82-app .rs-judge:focus-visible {
+  outline: 2px solid var(--arc);
+  outline-offset: 3px;
+}
+.v82-app .rs-judge h2.rs-jlabel {
+  margin: 0;
 }
 .v82-app .rs-judge-in {
   padding: 20px 24px;
@@ -382,9 +392,18 @@
   filter: brightness(1.03);
 }
 .v82-app .rs-card-recent.on {
-  /* 안쪽으로 그려 다른 카드·본문 폭 밖으로 튀어나오지 않게 (11-09) */
-  outline: 2px solid var(--arc);
+  /* 안쪽으로 그려 다른 카드·본문 폭 밖으로 튀어나오지 않게 (11-09). 색은 파랑 대신 그 카드의 상태색 (11-09 저녁 요청) */
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
+}
+.v82-app .rs-card-recent.on.ok {
+  outline-color: var(--ok);
+}
+.v82-app .rs-card-recent.on.ng {
+  outline-color: var(--ng);
+}
+.v82-app .rs-card-recent.on.hold {
+  outline-color: var(--hold);
 }
 .v82-app .rs-card-recent .id {
   font-size: 16px;
@@ -404,7 +423,7 @@
   font-size: 14px;
 }
 
-/* ---- 등장 모션: 머리말 → 배너 → 사진/카드 → 아래 순, 0.5초 안 ---- */
+/* 핵심 작업·판정은 즉시 읽을 수 있게 두고, 보조 영역에만 등장 효과를 쓴다. */
 @keyframes rs-up {
   from {
     opacity: 0;
@@ -423,7 +442,7 @@
     transform: scaleX(1);
   }
 }
-.v82-app .rs > :not(.rs-sticky) {
+.v82-app .rs > :not(.rs-sticky, .rs-heading, .rs-set, .rs-layout) {
   animation: rs-up 0.5s var(--ease) both;
 }
 .v82-app .rs > :nth-child(3) {
@@ -475,12 +494,15 @@
   height: 18px;
 }
 
-/* ---- 3번: 원그래프 펼침 중에는 라벨·인출선·하단 합계를 숨기고, 끝나면 살짝 나타난다 ---- */
+/* ---- 3번: 원그래프 펼침 중에는 라벨·인출선·하단 합계를 숨기고, 끝나면 살짝 나타난다 ----
+   11-09: 라벨·인출선이 <g class="pie-tag"> 로 묶이면서 `> text` 선택자가 빗나가 펼치는 동안 소수점 건수가 그대로 보였다 → .pie-tag 도 숨긴다 */
 .v82-app .is-sweeping .admin-pie > text,
+.v82-app .is-sweeping .admin-pie > .pie-tag,
 .v82-app .is-sweeping .admin-pie > path[fill='none'] {
   opacity: 0;
 }
 .v82-app .admin-pie > text,
+.v82-app .admin-pie > .pie-tag,
 .v82-app .admin-pie > path[fill='none'] {
   transition: opacity 0.35s ease-out;
 }
@@ -1092,5 +1114,131 @@
 .v82-app #auth .auth-panel > .card,
 .v82-app #auth .auth-panel > form {
   position: relative;
+  z-index: 1;
+}
+
+/* ---- 로그인 다크 테마 손질 (11-09 사용자 지적 "다크 로그인이 이상하다") ----
+   원인: 15:47 에 넣은 낮 장면 배경 영상(.lv)이 z-index 0 으로 밤 사진(::before, z-index -1)을 항상 덮어,
+   다크에서도 밝은 낮 화면 위에 어두운 카드와 보이지 않는 로고가 놓였다.
+   → 11-09 에는 다크에서 영상을 끄고 밤 사진을 썼다.
+   11-10: 다크용 밤 장면 영상(.lv-dark)이 생겨 라이트(.lv-light)·다크 두 겹을 두고 테마에 맞는 쪽만 재생·표시한다
+   (안 보이는 쪽은 멈춘 채 같은 위치의 프레임만 맞춰 둔다 — LoginVideo active).
+   전환은 .lv 의 0.6초 opacity 페이드가 영상→영상으로 이어 주어, 사진으로 되돌아가는 덜컹거림이 없다.
+   영상이 못 뜬 쪽(lv-ready 없음)은 그대로 투명이라 밤/낮 사진이 보인다. */
+:root[data-theme='dark'] .v82-app #auth .auth-panel .lv.lv-light,
+:root:not([data-theme='dark']) .v82-app #auth .auth-panel .lv.lv-dark {
+  opacity: 0;
+}
+/* 왼쪽 위 로고: 밤 사진 위에서 밝은 글자 + 은은한 그림자로 윤곽 확보 */
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand,
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand span {
+  color: #f2f5f9;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.55);
+}
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand svg {
+  color: #f2f5f9 !important;
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.55));
+}
+/* 로그인 카드: 조금 더 불투명한 남색 면 + 1px 밝은 테두리, 입력칸·보조 글자도 밤 사진 위 대비에 맞춤 */
+:root[data-theme='dark'] .v82-app #auth .card {
+  background: rgb(15 22 32 / 0.74);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+:root[data-theme='dark'] .v82-app #auth .card .sub,
+:root[data-theme='dark'] .v82-app #auth .card .help {
+  color: #b7c0cc;
+}
+:root[data-theme='dark'] .v82-app #auth .field input {
+  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.2);
+}
+:root[data-theme='dark'] .v82-app #auth .field input::placeholder {
+  color: #8d98a6;
+}
+
+/* ============================================================
+   사진 칸 4:3 고정 (11-10 결정) — 현장 사진 원본이 1493×1120(짧은 변 1120 기준 4:3)이라 모든 사진 칸을 4:3 으로 맞춰
+   잘림·여백 없이 들어가게 한다. 이미 4:3 인 곳: 분석 결과 사진(.rs-stage)·비드 썸네일(.rs-thumb)·이력 미리보기(.hs-peek-bead).
+   ============================================================ */
+/* 확대 보기: 고정 1220×864 상자(안쪽 1.48) → 사진 영역을 4:3 으로. 폭은 1172px·화면 폭·화면 높이(×4/3) 중 가장 작은 값이라
+   좁은 화면에서도 비율이 깨지지 않는다 (11-10 수정: 높이만 기준이면 폭이 잘려 4:3 이 아니게 됐다) */
+.v82-app .rs-ov-box {
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 32px);
+}
+.v82-app .rs-ov-box .rs-fade {
+  flex: none;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  width: min(
+    1172px,
+    calc(100vw / var(--pz, 1) - 80px),
+    calc((100vh / var(--pz, 1) - 120px) * 4 / 3)
+  );
+}
+/* 상세 보기 분석 이미지: 높이 260 고정 → 칸 폭에 맞춘 4:3 */
+.v82-app .rs-dt-img {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.v82-app .rs-dt-img img {
+  width: 100%;
+  height: 100%;
+}
+/* 현장 지식 카드 사진 220×130 → 220×165, 썸네일 100×72 → 96×72 */
+.v82-app .mvp3-record-card .mvp3-image-placeholder {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.v82-app .kh-photo-thumbs button {
+  width: 96px;
+  height: 72px;
+}
+
+/* ============================================================
+   오늘의 브리핑 강조 (11-10 요청) — 관리자(#adminDailyBrief)·작업자(.briefing) 공통. 핵심 수치는 상태색, 대상(유형·공정)은 진한 글자.
+   배경 칠·알약 없이 색과 굵기만 쓴다.
+   ============================================================ */
+.v82-app .bf {
+  font-weight: 700;
+}
+.v82-app .bf-ng {
+  color: var(--ng-text);
+}
+.v82-app .bf-ok {
+  color: var(--ok-text);
+}
+.v82-app .bf-hold {
+  color: var(--hold-text);
+}
+.v82-app .bf-key {
+  /* 11-10: 밑줄은 "별로"라는 피드백으로 뺌 — 진한 글자만 */
+  color: var(--ink-strong);
+}
+.v82-app .briefing strong.bf-ng,
+.v82-app #adminDailyBrief strong.bf-ng {
+  color: var(--ng-text);
+}
+
+/* ---- 작업자 통계 「날짜별 탐지 건수」 hover 덜컹거림 (11-10 보고) ----
+   원인: 원본 CSS 가 #trendChart 안의 .trend-tooltip 만 absolute 로 띄우는데, React 화면의 감싸개는 id 없이 .trend-chart 라
+   말풍선이 보통 블록으로 들어가 그래프마다 25px 씩 밀어냈다(커서를 올렸다 내릴 때마다 아래 그래프·각주가 오르내림).
+   → .trend-chart 에도 같은 규칙을 적용해 말풍선이 자리를 차지하지 않게 한다 */
+.v82-app .trend-chart .result-series {
+  position: relative;
+}
+.v82-app .trend-chart .trend-tooltip {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  padding: 7px 10px;
+  background: var(--surface-deep);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+  pointer-events: none;
   z-index: 1;
 }

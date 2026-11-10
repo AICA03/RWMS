@@ -23,6 +23,10 @@ import {
   type Record_,
 } from './result-model'
 import './HistoryPage.css'
+// 11-10: 표 손질 + 모션 시안 D(새 행 도착·hover 비드 미리보기). 롤백: 아래 세 import 와 '11-10' 표시 줄 원복
+import '../design/history.css'
+import { useHistoryArrival } from '../design/useHistoryArrival'
+import { BeadPeek, useBeadPeek } from '../design/BeadPeek'
 
 const PAGE = 10
 const MODELS = ['전체', '정상', '결함', '판단 보류']
@@ -165,6 +169,18 @@ export default function HistoryPage() {
     total: number
     counts: { ok: number; ng: number; hold: number; wait: number }
   } | null>(null)
+  // 11-10: 새 판정이 오면 version 이 올라 다시 조회하고, 이전에 없던 행이 isNew → 끼어들기 모션
+  const arrival = useHistoryArrival(result?.rows.map((r) => r.id) ?? [])
+  const peek = useBeadPeek()
+  // 11-10: 기본 기간(최신일 기준 3일)을 쓰고 있을 때 새 판정이 오면 기간 끝만 오늘로 넓혀 새 행이 기존 행들 사이에 끼어들게 한다.
+  // 시작일은 그대로 두고, 사용자가 직접 고친 필터는 건드리지 않는다
+  const usingDefaults = !filterState || filterState.key !== key
+  useEffect(() => {
+    if (!arrival.version || !usingDefaults) return
+    const today = kst(new Date().toISOString())[0]
+    if (defaults.to && defaults.to < today) setFilter({ to: today })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version 이 오를 때만
+  }, [arrival.version])
   useEffect(() => {
     if (latest === null || !processes) return
     const c = new AbortController()
@@ -227,7 +243,7 @@ export default function HistoryPage() {
       clearTimeout(t)
       c.abort()
     }
-  }, [queryKey, latest, processes, look, setNotice])
+  }, [queryKey, latest, processes, look, setNotice, arrival.version]) // 11-10: arrival.version
   const searching = !result || result.key !== queryKey
   const list = result?.rows ?? []
   const total = result?.total ?? 0
@@ -411,7 +427,9 @@ export default function HistoryPage() {
         <div className="hint">행을 누르면 분석 결과로 이동합니다</div>
       </div>
 
-      <div className="hs-table-wrap">
+      <div
+        className={'hs-table-wrap' + (arrival.incoming ? ' hs-incoming' : '')} // 11-10
+      >
         <table>
           <thead>
             <tr>
@@ -446,9 +464,15 @@ export default function HistoryPage() {
               return (
                 <tr
                   key={r.id}
-                  className="hs-row"
+                  className={
+                    'hs-row' +
+                    (arrival.isNew(r.id) ? ' hs-row-new ' + r.model : '') // 11-10
+                  }
                   tabIndex={0}
                   onClick={() => go(r)}
+                  onMouseEnter={peek.enter(r)} // 11-10
+                  onMouseMove={peek.move} // 11-10
+                  onMouseLeave={peek.leave}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
@@ -503,6 +527,7 @@ export default function HistoryPage() {
             })}
           </tbody>
         </table>
+        <BeadPeek peek={peek.peek} /> {/* 11-10 */}
         {!list.length && (
           <div className="hs-empty">
             <div>조건에 맞는 건이 없습니다</div>
