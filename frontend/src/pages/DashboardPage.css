@@ -73,3 +73,95 @@
     flex-direction: column;
   }
 }
+
+/* 11-10 관리자 호출(시안 기준): 패널 --surface, 카드는 라이트·다크 모두 --bg(한 단계 들어간 면), 외곽선 --border */
+.v82-app #viewDashboard .admin-list {
+  gap: 10px;
+}
+.v82-app #viewDashboard .admin-call-card {
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px;
+}
+.v82-app #viewDashboard .admin-call-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: var(--ink);
+  font-size: 14px;
+}
+.v82-app #viewDashboard .admin-call-main:not(:disabled):hover {
+  background: transparent; /* 11-10 호버 배경 없음 */
+}
+.v82-app #viewDashboard .admin-call-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.v82-app #viewDashboard .admin-call-row.is-bottom {
+  align-items: flex-end;
+}
+.v82-app #viewDashboard .admin-call-verdict.is-ok {
+  color: var(--ok-text);
+}
+.v82-app #viewDashboard .admin-call-verdict.is-ng {
+  color: var(--ng-text);
+}
+.v82-app #viewDashboard .admin-call-verdict.is-hold {
+  color: var(--hold-text);
+}
+/* 호출자·시각(또는 처리자·완료 시각)을 왼쪽에 두 줄로: 1칸 라벨, 2칸 값 */
+.v82-app #viewDashboard .admin-call-who {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 8px;
+  row-gap: 2px;
+  color: var(--secondary);
+}
+.v82-app #viewDashboard .admin-call-who > :nth-child(3) {
+  grid-column: 2;
+}
+.v82-app #viewDashboard .admin-call-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--secondary);
+}
+.v82-app #viewDashboard .admin-call-main .admin-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  font-size: 14px;
+}
+.v82-app #viewDashboard .admin-call-foot {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--divider);
+  font-size: 14px;
+  color: var(--secondary);
+}
+.v82-app #viewDashboard .admin-call-state {
+  color: var(--ink);
+}
+.v82-app #viewDashboard .admin-call-foot .admin-inline {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  font-size: 14px;
+}
+/* 다크는 --divider 가 표면색과 같아 안 보여서 --border */
+:root:not([data-theme='light']) .v82-app #viewDashboard .admin-call-foot {
+  border-top-color: var(--border);
+}

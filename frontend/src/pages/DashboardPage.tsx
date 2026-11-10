@@ -379,7 +379,16 @@ export default function DashboardPage() {
         allows(l, p)
       )
     })
-    .sort((a, b) => (a.requested_at < b.requested_at ? 1 : -1))
+    // 11-10 미완료 호출을 위로, 그 안에서는 최근 호출부터
+    .sort((a, b) =>
+      !a.completed_at !== !b.completed_at
+        ? a.completed_at
+          ? 1
+          : -1
+        : a.requested_at < b.requested_at
+          ? 1
+          : -1,
+    )
   const recordOf = (id: number | null) =>
     id === null ? undefined : records.find((r) => r.id === id)
 
@@ -738,54 +747,70 @@ export default function DashboardPage() {
                       const by =
                         look.users[c.requested_by] || `#${c.requested_by}`
                       return (
-                        <div key={c.call_id}>
+                        <div key={c.call_id} className="admin-call-card">
                           <button
                             type="button"
-                            className="admin-work"
+                            className="admin-work admin-call-main"
                             disabled={!r}
                             onClick={() => r && open(r)}
                           >
-                            <strong className="mono">
-                              {r ? r.code : `호출 #${c.call_id}`}
-                            </strong>
-                            <span>{pr ? sideOfProcess(pr) : ''}</span>
-                            {r && (
-                              <span
-                                style={{
-                                  color: {
-                                    ok: 'var(--ok)',
-                                    ng: 'var(--ng)',
-                                    hold: 'var(--hold)',
-                                  }[r.st],
-                                }}
-                              >
-                                {MODEL_LABEL[r.st]}
+                            <span className="admin-call-row">
+                              <span>
+                                <strong className="mono">
+                                  {r ? r.code : `호출 #${c.call_id}`}
+                                </strong>
+                                {pr ? ` · ${sideOfProcess(pr)}` : ''}
                               </span>
-                            )}
-                            <span className="admin-sub">
-                              {by} · {kst(c.requested_at).join(' ')}
-                              {c.seen_at ? ' · 확인됨' : ''}
+                              {r && (
+                                <strong
+                                  className={`admin-call-verdict is-${r.st}`}
+                                >
+                                  {MODEL_LABEL[r.st]}
+                                </strong>
+                              )}
                             </span>
-                            <span className="admin-arrow">
-                              {r ? '분석 결과' : '연결된 판정 없음'}
+                            <span className="admin-call-row is-bottom">
+                              <span className="admin-call-who">
+                                <span className="admin-call-label">호출</span>
+                                <span>{by}</span>
+                                <span>{kst(c.requested_at).join(' ')}</span>
+                              </span>
+                              <span className="admin-arrow">
+                                {r ? '분석 결과' : '연결된 판정 없음'}
+                                {r && <ChevronRightIcon />}
+                              </span>
                             </span>
                           </button>
-                          {c.completed_at ? (
-                            <p className="admin-sub">
-                              완료 ·{' '}
-                              {(c.completed_by && look.users[c.completed_by]) ||
-                                '관리자'}{' '}
-                              · {kst(c.completed_at).join(' ')}
-                            </p>
-                          ) : (
-                            <button
-                              type="button"
-                              className="admin-inline"
-                              onClick={() => completeCall(c)}
-                            >
-                              완료
-                            </button>
-                          )}
+                          {/* 11-10 완료 정보·완료 버튼을 카드 안 구분선 아래로 */}
+                          <div className="admin-call-foot">
+                            {c.completed_at ? (
+                              <span className="admin-call-who is-done">
+                                <span className="admin-call-label">
+                                  <TaskAltIcon />
+                                  완료
+                                </span>
+                                <span>
+                                  {(c.completed_by &&
+                                    look.users[c.completed_by]) ||
+                                    '관리자'}
+                                </span>
+                                <span>{kst(c.completed_at).join(' ')}</span>
+                              </span>
+                            ) : (
+                              <>
+                                <strong className="admin-call-state">
+                                  {c.seen_at ? '확인됨' : '미확인'}
+                                </strong>
+                                <button
+                                  type="button"
+                                  className="admin-inline"
+                                  onClick={() => completeCall(c)}
+                                >
+                                  완료 처리
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
                       )
                     })
@@ -807,5 +832,27 @@ export default function DashboardPage() {
       </div>
       <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </div>
+  )
+}
+
+// 11-10 MUI 아이콘(ChevronRight·TaskAlt) 모양만 옮겨 둔 16px SVG. 패키지는 추가하지 않는다.
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
+      />
+    </svg>
+  )
+}
+function TaskAltIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M22 5.18 10.59 16.6l-4.24-4.24 1.41-1.41 2.83 2.83 10-10L22 5.18zm-2.21 5.04c.13.57.21 1.17.21 1.78 0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8c1.58 0 3.04.46 4.28 1.25l1.44-1.44C16.1 2.67 14.13 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-1.19-.22-2.33-.6-3.39l-1.61 1.61z"
+      />
+    </svg>
   )
 }
