@@ -8,6 +8,59 @@
 .v82-app .summary-rail.is-tall {
   position: static;
 }
+
+.v82-app #adminPane .dash-scope-heading {
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.v82-app #adminPane .dash-scope-heading h2 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.v82-app #adminPane .dash-scope-heading p {
+  margin: 6px 0 0;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.v82-app #adminPane .dash-analysis-heading {
+  margin-bottom: 14px;
+}
+.v82-app #adminPane .dash-applied-scope {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.v82-app #adminPane .dash-applied-scope strong {
+  color: var(--ink);
+}
+.v82-app #adminPane .dash-scope-dates {
+  font-variant-numeric: tabular-nums;
+}
+.v82-app #adminPane .admin-card-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 10px 0 14px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.v82-app #adminPane .admin-card-scope strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.v82-app #adminPane .admin-daily-brief .admin-card-scope {
+  flex-shrink: 0;
+}
+.v82-app #adminPane .admin-daily-brief .admin-card-scope span:last-child {
+  flex-basis: 100%;
+}
+.v82-app #adminPane .admin-call-scope {
+  margin-top: -6px;
+}
 /* v82.css 는 950px 이하에서 레일을 본문 위 가로 카드 줄로 바꾸는데, 그러면 sticky 레일이 본문을 가린다.
    통계 화면(관리자·작업자)은 폭과 상관없이 카드를 세로 한 줄(좌측 레일)로 둔다. 선택자는 v82.css 를 이기려고 한 단계 더 구체적으로. */
 @media (max-width: 950px) {

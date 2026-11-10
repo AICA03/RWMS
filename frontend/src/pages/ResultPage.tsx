@@ -87,6 +87,7 @@ export default function ResultPage() {
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useNotice()
   const maxId = useRef(0)
+  const judgePanel = useRef<HTMLDivElement>(null)
 
   // ── 초기 읽기: 공정·사용자·TASK·호출·판정 ──
   useEffect(() => {
@@ -372,9 +373,9 @@ export default function ResultPage() {
   const arriving = useArrival(record?.id, !keepTop)
   useEffect(() => {
     if (!wanted || keepTop) return
-    document
-      .querySelector<HTMLElement>('.rs-final')
-      ?.scrollIntoView({ block: 'start' })
+    const target =
+      judgePanel.current ?? document.querySelector<HTMLElement>('.rs-final')
+    target?.scrollIntoView({ block: 'start' })
   }, [wanted, keepTop, record?.id])
 
   if (loadError)
@@ -513,14 +514,6 @@ export default function ResultPage() {
           </span>
         </div>
         <div>
-          {!manager &&
-            (call ? (
-              <span className="rs-hcall">관리자 호출 · {callState}</span>
-            ) : (
-              <button type="button" className="rs-ghost" onClick={requestCall}>
-                관리자 호출
-              </button>
-            ))}
           <button
             type="button"
             className="rs-know"
@@ -542,11 +535,11 @@ export default function ResultPage() {
               <span className="rs-set-sub">{setSub}</span>
             </div>
           </div>
-          <div className="rs-set-nav" aria-label="세트 이동">
-            <span>다음 작업</span>
+          <div className="rs-set-nav" aria-label="전체 작업 탐색">
+            <span>전체 작업</span>
             <button
               type="button"
-              aria-label="이전 세트"
+              aria-label="이전 작업"
               title={prevSet ? prevSet.code : undefined}
               disabled={!prevSet}
               onClick={() => prevSet && go(prevSet.id)}
@@ -555,7 +548,7 @@ export default function ResultPage() {
             </button>
             <button
               type="button"
-              aria-label="다음 세트"
+              aria-label="다음 작업"
               title={nextSet ? nextSet.code : undefined}
               disabled={!nextSet}
               onClick={() => nextSet && go(nextSet.id)}
@@ -590,7 +583,7 @@ export default function ResultPage() {
             )}
           </span>
           <span className="ng">
-            대기 <b>{queue.length}</b>건
+            처리 대기 <b>{queue.length}</b>건
           </span>
           <span className="sp" />
           <button
@@ -601,7 +594,7 @@ export default function ResultPage() {
               if (prev) go(prev.id)
             }}
           >
-            ← 이전
+            ← 이전 대기
           </button>
           <span className="sep">|</span>
           <button
@@ -612,7 +605,7 @@ export default function ResultPage() {
               if (next) go(next.id)
             }}
           >
-            다음 →
+            다음 대기 →
           </button>
         </div>
       )}
@@ -806,7 +799,7 @@ export default function ResultPage() {
           </div>
           {/* 11-05: 사용자 배치 요청 — 작업자 최종 판정을 오른쪽 열 안내문 아래로 */}
           <section className="rs-final">
-            <h2>작업자 최종 판정</h2>
+            <h2>현재 판정 상태</h2>
             <p>
               AI 분석: <strong>{AI_LABEL[r.model]}</strong>　 /　최종 판정:{' '}
               <strong>{r.memo ? r.memo.judge : '작업자 미판정'}</strong>
@@ -831,10 +824,19 @@ export default function ResultPage() {
       </div>
 
       {!autoOk && (
-        <div className={'rs-judge' + (readOnly ? ' ro' : '')}>
+        <div
+          ref={judgePanel}
+          id="result-judgement"
+          className={'rs-judge' + (readOnly ? ' ro' : '')}
+          tabIndex={-1}
+          role="region"
+          aria-labelledby="result-judgement-title"
+        >
           <div className="rs-judge-in">
             <div className="rs-jgrp">
-              <div className="rs-jlabel">작업자 최종 판정</div>
+              <h2 id="result-judgement-title" className="rs-jlabel">
+                {readOnly ? '저장된 최종 판정' : '최종 판정 입력'}
+              </h2>
               <div
                 className="rs-picks"
                 role="group"
