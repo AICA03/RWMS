@@ -48,9 +48,10 @@
   font-size: 13px;
   line-height: 1.5;
 }
+/* 11-10 세 조건은 급이 같아 공정 이름만 굵게 하지 않는다 */
 .v82-app #adminPane .admin-card-scope strong {
-  color: var(--ink);
-  font-weight: 600;
+  color: inherit;
+  font-weight: inherit;
 }
 .v82-app #adminPane .admin-daily-brief .admin-card-scope {
   flex-shrink: 0;
@@ -72,6 +73,18 @@
     display: flex;
     flex-direction: column;
   }
+}
+
+/* 11-10 조회 버튼을 옆 선택칸·날짜칸과 같은 높이·모서리로 맞춘다 */
+.v82-app .period-form button[type='submit'] {
+  height: 44px;
+  padding: 0 26px;
+  border-radius: 6px;
+}
+
+/* 11-10 불량률 설명 문단이 낱말 중간에서 끊기지 않게 낱말 단위로 줄바꿈 */
+.v82-app .admin-section > p {
+  word-break: keep-all;
 }
 
 /* 11-10 관리자 호출(시안 기준): 패널 --surface, 카드는 라이트·다크 모두 --bg(한 단계 들어간 면), 외곽선 --border */
