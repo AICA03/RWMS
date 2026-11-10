@@ -617,10 +617,9 @@ export default function DashboardPage() {
                   {todayRows.length || todayNg ? (
                     <>
                       <p>
+                        {/* 11-10: 브리핑 핵심 수치·대상 강조 (design/result.css .bf) */}
                         오늘 결함은{' '}
-                        <strong style={{ color: 'var(--ng)' }}>
-                          {todayNg}건
-                        </strong>{' '}
+                        <strong className="bf bf-ng">{todayNg}건</strong>{' '}
                         탐지되었습니다.
                         {beforeTotal
                           ? ` 이전 30일 일평균 ${average.toFixed(1)}건 대비 `
@@ -630,17 +629,31 @@ export default function DashboardPage() {
                             '비슷한 수준입니다.'
                           ) : (
                             <>
-                              {Math.abs(delta).toFixed(1)}건{' '}
-                              {delta > 0 ? '더 많이' : '더 적게'} 발생했습니다.
+                              <strong
+                                className={
+                                  'bf ' + (delta > 0 ? 'bf-ng' : 'bf-ok')
+                                }
+                              >
+                                {Math.abs(delta).toFixed(1)}건{' '}
+                                {delta > 0 ? '더 많이' : '더 적게'}
+                              </strong>{' '}
+                              발생했습니다.
                             </>
                           )
                         ) : null}
                       </p>
                       {topCount ? (
                         <p>
-                          가장 많이 탐지된 유형은 {short(topTypes, '종')}입니다.{' '}
-                          {short(leaders, '곳')}의 결함 작업을 우선 확인하고
-                          설비·용접 조건을 점검해 주세요.
+                          가장 많이 탐지된 유형은{' '}
+                          <strong className="bf bf-key">
+                            {short(topTypes, '종')}
+                          </strong>
+                          입니다.{' '}
+                          <strong className="bf bf-key">
+                            {short(leaders, '곳')}
+                          </strong>
+                          의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해
+                          주세요.
                         </p>
                       ) : (
                         <p>
@@ -648,8 +661,10 @@ export default function DashboardPage() {
                           {todayHold ? (
                             <>
                               {' '}
-                              판단 보류 {todayHold}건의 분석 근거를 확인해
-                              주세요.
+                              <strong className="bf bf-hold">
+                                판단 보류 {todayHold}건
+                              </strong>
+                              의 분석 근거를 확인해 주세요.
                             </>
                           ) : null}
                         </p>
