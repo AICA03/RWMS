@@ -16,11 +16,14 @@ export function useHistoryArrival(rowIds: number[]) {
   const [fresh, setFresh] = useState<Set<number>>(() => new Set())
   const known = useRef<Set<number> | null>(null)
   const latest = useRef<number>(0)
+  // 도착 신호(bump) 뒤 첫 목록 변화만 "새 행"으로 본다. 첫 로딩·필터·페이지 변경은 목록이 통째로 바뀌므로 여기서 걸러진다 (11-10 수정)
+  const pending = useRef(false)
   const reduced =
     typeof matchMedia !== 'undefined' &&
     matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const bump = useCallback(() => {
+    pending.current = true
     setIncoming(true)
     setVersion((v) => v + 1)
   }, [])
@@ -59,17 +62,15 @@ export function useHistoryArrival(rowIds: number[]) {
     }
   }, [bump])
 
-  // 행 목록이 바뀌면 새 id 를 찾는다 (처음 받은 목록은 기준으로만 삼는다)
+  // 행 목록이 바뀌면, 도착 신호 뒤일 때만 새 id 를 찾는다. 그 밖의 변화(첫 로딩·필터·페이지)는 기준만 갱신한다
   const key = rowIds.join(',')
   useEffect(() => {
     const ids = key ? key.split(',').map(Number) : []
-    if (!known.current) {
-      known.current = new Set(ids)
-      return
-    }
     const prev = known.current
-    const added = ids.filter((id) => !prev.has(id))
     known.current = new Set(ids)
+    if (!pending.current || !prev) return
+    pending.current = false
+    const added = ids.filter((id) => !prev.has(id))
     setIncoming(false)
     if (!added.length || reduced) return
     setFresh((s) => new Set([...s, ...added]))
@@ -85,10 +86,13 @@ export function useHistoryArrival(rowIds: number[]) {
     return () => window.clearTimeout(t)
   }, [key, reduced])
 
-  // 선이 그어진 채 조회가 오래 걸리거나 새 행이 이 페이지에 없으면 선을 거둔다
+  // 선이 그어진 채 조회가 오래 걸리거나 새 행이 이 페이지에 없으면 선을 거두고, 다음 목록 변화를 새 행으로 오판하지 않게 신호도 지운다
   useEffect(() => {
     if (!incoming) return
-    const t = window.setTimeout(() => setIncoming(false), 4000)
+    const t = window.setTimeout(() => {
+      setIncoming(false)
+      pending.current = false
+    }, 4000)
     return () => window.clearTimeout(t)
   }, [incoming])
 

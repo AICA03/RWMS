@@ -43,12 +43,12 @@
   font-size: 14.5px;
 }
 
-/* 표 */
+/* 표. overflow 는 건드리지 않는다 — hidden 을 주면 머리글 sticky 의 기준이 표 상자가 되어 스크롤 고정이 깨지고(10-26 기능),
+   1200px 이하의 가로 스크롤(원본 규칙)도 막힌다 (11-10 수정). 행 배경이 페이지 배경과 같아 모서리를 자를 필요가 없다 */
 .v82-app .hs-table-wrap {
   position: relative;
   border: 1px solid var(--border);
   border-radius: var(--r);
-  overflow: hidden; /* 모서리 안으로 행 배경을 자른다 */
 }
 .v82-app .hs th {
   padding: 11px 12px;

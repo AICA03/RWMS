@@ -25,16 +25,27 @@ export function useBeadPeek() {
       DELAY,
     )
   }
-  // 커서를 따라간다 (뜨기 전엔 마지막 위치만 기억)
+  // 커서를 따라간다 (뜨기 전엔 마지막 위치만 기억). 11-10: 프레임당 한 번만 상태를 바꿔 표 전체가 mousemove 마다 다시 그려지지 않게
+  const raf = useRef(0)
   const move = (e: React.MouseEvent<HTMLElement>) => {
     pos.current = { x: e.clientX, y: e.clientY }
-    setPeek((p) => (p ? { ...p, x: e.clientX, y: e.clientY } : p))
+    if (raf.current) return
+    raf.current = requestAnimationFrame(() => {
+      raf.current = 0
+      setPeek((p) => (p ? { ...p, ...pos.current } : p))
+    })
   }
   const leave = () => {
     window.clearTimeout(timer.current)
     setPeek(null)
   }
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current)
+      cancelAnimationFrame(raf.current)
+    },
+    [],
+  )
   // 스크롤하면 위치가 어긋나므로 닫는다
   useEffect(() => {
     if (!peek) return
