@@ -12,6 +12,10 @@
   gap: 10px;
   margin-bottom: 18px;
 }
+#viewKnowledge .mvp3-filter input,
+#viewKnowledge .mvp3-filter select {
+  height: 42px;
+}
 .mvp3-k-list {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,229 @@
+/* RWMS 워드마크 (design/BrandMark) — Pretendard Bold 글자의 획을 용접봉이 따라 쓰면 불꽃이 튀고 그 글자가 빨갛게 달아올랐다 식는다.
+   글자 색은 .brand 의 color(result.css 「제품명 RWMS」 절, 다크는 밝은 색)를 그대로 받는다. */
+.v82-app .wm {
+  position: relative;
+}
+.v82-app .wm-svg {
+  display: block;
+  align-self: flex-start; /* 세로 flex(.brand-text) 안에서 늘어나며 가운데 정렬되던 것 → 왼쪽, 아이콘 옆에 붙인다 (11-10) */
+  height: 26px; /* 상단바 (대문자 높이 ≈ 20px, 글꼴 24px 글자와 비슷) */
+  width: auto;
+  overflow: visible;
+  color: inherit;
+}
+.v82-app #auth .wm-svg {
+  height: 36px; /* (로그인에 쓸 때) 크게 */
+}
+/* 상단바: v82.css 의 `#frame .brand svg { width/height: 44px }` 가 아이콘용인데 워드마크 svg 에도 걸려 44px 정사각형이 되므로 되돌린다 */
+.v82-app #frame .brand .wm-svg,
+.v82-app .topbar .brand .wm-svg {
+  width: auto;
+  height: 26px;
+}
+/* 상단바 아이콘·RWMS 색 = 메뉴 글자색(--ink-2, v82.css `.topnav .navitem`) — 11-10 요청 "메뉴 색과 통일".
+   `.v82-app .brand svg { color: var(--focus) !important }`(파랑) 를 이긴다 */
+.v82-app #frame .brand > svg,
+.v82-app .topbar .brand > svg,
+.v82-app #frame .brand .wm-svg,
+.v82-app .topbar .brand .wm-svg {
+  color: var(--ink-2) !important;
+}
+/* 글자 속(글꼴 윤곽 채움). 정지 상태 = 글꼴로 쓴 로고 */
+.v82-app .wm-fill {
+  fill: currentColor;
+}
+/* 용접봉: 정지 상태에선 숨김 */
+.v82-app .wm-torch {
+  opacity: 0;
+  offset-rotate: 0deg;
+}
+.v82-app .wm-rod {
+  stroke: #46505d;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+:root[data-theme='dark'] .v82-app .wm-rod {
+  stroke: #e6ebf1;
+}
+.v82-app .wm-tip {
+  fill: #fff;
+  filter: drop-shadow(0 0 1.4px #fff)
+    drop-shadow(0 0 3.5px rgb(255 150 50 / 0.95));
+}
+/* 불티: 노랑·주황에 빛 번짐, 끝점에서 사방으로 튀어 포물선을 그리며 꺼진다 (11-10: 더 티 나게 — 크기·거리·빛 키움) */
+.v82-app .wm-sp {
+  fill: #ffe08a;
+  opacity: 0;
+  filter: drop-shadow(0 0 1.2px rgb(255 200 90 / 0.95));
+}
+.v82-app .wm-sp:nth-of-type(3n) {
+  fill: #ff8a3c;
+  filter: drop-shadow(0 0 1.4px rgb(255 120 40 / 0.95));
+}
+.v82-app .wm-sp:nth-of-type(4n) {
+  fill: #fff6d6;
+}
+/* 연기: 정지 상태엔 없다. 다 쓴 뒤 S 끝에서 피어오른다 */
+.v82-app .wm-puff {
+  fill: #5f6a78;
+  opacity: 0;
+  filter: blur(1.2px);
+}
+/* SVG 원에 scale 을 걸면 기본 기준점이 svg 원점(왼쪽 위)이라 엉뚱한 곳으로 날아간다 → 각 원의 중심 기준 */
+.v82-app .wm-sp,
+.v82-app .wm-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+:root[data-theme='dark'] .v82-app .wm-puff {
+  fill: #c3cbd4;
+}
+
+/* ---- 재생: 글자마다 --t(봉이 닿는 시각)·--d(획을 쓰는 시간)·--hold(빨갛게 머무는 비율) ---- */
+/* 글자: 봉이 닿는 순간 빨갛게 나타나 획을 쓰는 동안 달아 있다가, 봉이 떠나면 식어 원래 색으로. 그 전엔 보이지 않는다 */
+.v82-app .wm-play .wm-fill {
+  opacity: 0;
+  animation: wm-heat calc(var(--d) + var(--cool)) linear var(--t) both;
+}
+@keyframes wm-heat {
+  0% {
+    opacity: 0;
+    fill: #d9452a;
+  }
+  5% {
+    opacity: 1;
+    fill: #d9452a; /* 달궈진 바탕 — 밝은 열은 봉 끝의 그라데이션(.wm-heat)이 맡는다 */
+  }
+  /* 획을 쓰는 동안(R·W·M·S 평균 ≈35%) 달궈진 채 두고, 봉이 떠나면 식는다 */
+  35% {
+    opacity: 1;
+    fill: #c9412a;
+  }
+  65% {
+    fill: #8a3a30;
+  }
+  100% {
+    opacity: 1;
+    fill: currentColor; /* 식어서 원래 글씨색 */
+  }
+}
+/* 봉 끝의 열 그라데이션: 봉과 같은 시간에 글자 안을 따라 움직이며 지나간 자리는 바탕(wm-heat)이 식는다 */
+.v82-app .wm-heat {
+  mix-blend-mode: screen;
+}
+:root[data-theme='dark'] .v82-app .wm-heat {
+  mix-blend-mode: normal;
+  opacity: 0.9;
+}
+/* 봉: --t 부터 --d 동안 자기 글자의 획을 따라간다. 그 동안만 보인다 */
+.v82-app .wm-play .wm-torch {
+  animation:
+    wm-move var(--d) linear var(--t) both,
+    wm-show var(--d) linear var(--t);
+}
+@keyframes wm-move {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes wm-show {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+/* 불티 10개: 각각 다른 방향·속도로 반복 (봉이 숨으면 함께 숨는다). 멀리·크게 튀고 떨어지며 작아진다 */
+.v82-app .wm-play .wm-sp {
+  --dx: calc((var(--i) - 4.5) * 3.2px);
+  --dy: calc(-11px + var(--i) * 0.8px);
+  animation: wm-sp calc(0.42s + var(--i) * 0.05s) ease-out
+    calc(var(--t) + var(--i) * 0.05s) infinite;
+}
+@keyframes wm-sp {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.7), var(--dy)) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) * 0.1)) scale(0.3);
+  }
+}
+/* 연기 4알갱이: --end 에 S 끝에서 올라가며 커지고 옅어진다 (약 3초) */
+.v82-app .wm-play .wm-puff {
+  animation: wm-puff 2.6s ease-out calc(var(--end) - 0.2s + var(--i) * 0.35s)
+    both;
+}
+@keyframes wm-puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  12% {
+    opacity: 0.8;
+  }
+  55% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    /* 왼쪽 위로 흘러 M·S 사이 빈자리와 위쪽으로 빠진다 (S 를 덜 가리게) */
+    transform: translate(calc(-2px - var(--i) * 1.6px), -22px) scale(2.8);
+  }
+}
+/* 풀네임은 봉이 지나간 뒤 떠오른다 */
+.v82-app .wm-play .brand-full {
+  animation: wm-full 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--end) both;
+}
+@keyframes wm-full {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- 아이콘 불꽃 획 (> svg 는 WeldIcon, 워드마크 svg 는 .brand-text 안이라 안 걸린다): 봉이 쓰는 동안 깜빡인다 ---- */
+.v82-app .brand:has(.wm-play) > svg g {
+  animation: wm-flicker var(--end) steps(7, end) 0.3s 1;
+}
+@keyframes wm-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgb(255 190 90 / 0.9));
+  }
+  80% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .wm *,
+  .v82-app .brand > svg g {
+    animation: none !important;
+  }
+  .v82-app .wm-play .wm-fill {
+    opacity: 1;
+  }
+  .v82-app .wm-torch,
+  .v82-app .wm-smoke {
+    display: none;
+  }
+}

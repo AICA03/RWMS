@@ -336,6 +336,13 @@
   border-top: 1px solid var(--hair);
   background: var(--surface-soft);
 }
+.v82-app .rs .rs-jfoot > .rs-btn {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.v82-app .rs .rs-jfoot > .rs-btn:hover {
+  filter: brightness(1.15);
+}
 
 /* ---- 관리자 호출 ---- */
 .v82-app .rs-call {
@@ -1241,4 +1248,74 @@
   font-size: 13px;
   pointer-events: none;
   z-index: 1;
+}
+
+/* ============================================================
+   제품명 RWMS (11-10 결정) — 「용접 품질 관리」를 약어 RWMS + 작은 풀네임 "Robot Welding Monitoring System" 으로.
+   영문 약어는 한글용 음수 자간이 붙어 보여 자간을 벌리고 한 단계 키운다.
+   ============================================================ */
+/* 상단바: 아이콘(44px) 옆에 두 줄 — RWMS 24px 위, 풀네임 12px 아래. 아이콘과 세로 가운데 정렬 (11-10 피드백: 글자가 작고 줄이 어긋남) */
+.v82-app .topbar .brand {
+  align-items: center;
+  letter-spacing: 0.04em;
+}
+.v82-app .brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.v82-app #auth .auth-top .brand span {
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em !important; /* v82.css 의 `.v82-app span { letter-spacing: 0 !important }` 를 이긴다 */
+}
+/* 로그인 아이콘의 노란 불꽃 획 점멸 (11-10 요청) — 3.2초마다 앞 1초쯤 깜빡이고 나머지는 켜져 있다 */
+.v82-app #auth .auth-top .brand > svg g {
+  animation: brand-spark 3.2s steps(8, end) infinite;
+}
+@keyframes brand-spark {
+  0%,
+  30%,
+  100% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.3;
+  }
+  12% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgb(255 190 90 / 0.9));
+  }
+  18% {
+    opacity: 0.45;
+  }
+  24% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app #auth .auth-top .brand > svg g {
+    animation: none;
+  }
+}
+.v82-app .brand-full {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .v82-app .topbar .brand-full {
+    display: none;
+  }
+}
+/* 로그인: 두 줄 — RWMS 아래 풀네임 */
+.v82-app #auth .auth-top .brand {
+  letter-spacing: 0.04em;
+}
+:root[data-theme='dark'] .v82-app #auth .auth-top .brand-full {
+  color: rgb(242 245 249 / 0.75);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.55);
 }

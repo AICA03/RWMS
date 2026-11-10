@@ -253,6 +253,7 @@ export const R: Record<string, string> = {
 "품질 목표 대비 실적 보고서":"Quality target vs. actual report|Laporan target mutu vs. realisasi|รายงานผลเทียบเป้าหมายคุณภาพ|របាយការណ៍លទ្ធផលធៀបគោលដៅគុណភាព|ගුණත්ව ඉලක්කය හා සසඳන ප්‍රතිඵල වාර්තාව",
 "변동점 관리 보고서":"Change-point management report|Laporan manajemen titik perubahan|รายงานการจัดการจุดเปลี่ยนแปลง|របាយការណ៍គ្រប់គ្រងចំណុចផ្លាស់ប្តូរ|වෙනස්වීම් ලක්ෂ්‍ය කළමනාකරණ වාර්තාව",
 "추가 검사":"Additional inspection|Inspeksi tambahan|ตรวจเพิ่มเติม|ការពិនិត្យបន្ថែម|අමතර පරීක්ෂාව",
+"로봇 용접 모니터링 시스템(RWMS)에 접속합니다.":"Sign in to the Robot Welding Monitoring System (RWMS).|Masuk ke Sistem Pemantauan Las Robot (RWMS).|เข้าสู่ระบบตรวจสอบงานเชื่อมหุ่นยนต์ (RWMS)|ចូលទៅប្រព័ន្ធត្រួតពិនិត្យការផ្សារដោយរ៉ូបូត (RWMS)។|රොබෝ වෑල්ඩින් අධීක්ෂණ පද්ධතියට (RWMS) පිවිසෙන්න.",
 "용접 품질 관리 시스템에 접속합니다.":"Sign in to the weld quality management system.|Masuk ke sistem manajemen mutu las.|เข้าสู่ระบบจัดการคุณภาพงานเชื่อม|ចូលប្រព័ន្ធគ្រប់គ្រងគុណភាពផ្សារ។|වෑල්ඩ් ගුණත්ව කළමනාකරණ පද්ධතියට පිවිසෙන්න.",
 "기준 초과":"Over threshold|Melewati batas|เกินเกณฑ์|លើសកម្រិត|සීමාව ඉක්මවූ",
 "판정 이력 전체 보기":"View all judgment history|Lihat semua riwayat penilaian|ดูประวัติการตัดสินทั้งหมด|មើលប្រវត្តិវិនិច្ឆ័យទាំងអស់|සියලු තීරණ ඉතිහාසය බලන්න",
