@@ -37,8 +37,14 @@ export default function LoginPage() {
       <main id="auth" aria-label="로그인">
         <div className="auth-top">
           <div className="brand">
-            <WeldIcon size={36} />
-            <span>용접 품질 관리</span>
+            {/* 11-10: 제품명 RWMS + 작은 풀네임(정지). 아이콘 48px, 노란 불꽃 획은 점멸(result.css). 용접 애니메이션은 로그인 후 상단바에만 */}
+            <WeldIcon size={48} />
+            <div className="brand-text">
+              <span>RWMS</span>
+              <small className="brand-full">
+                Robot Welding Monitoring System
+              </small>
+            </div>
           </div>
         </div>
         <div className="stage">
@@ -105,7 +111,9 @@ export default function LoginPage() {
                   </svg>
                 </span>
               </button>
-              <p className="sub">용접 품질 관리 시스템에 접속합니다.</p>
+              <p className="sub">
+                로봇 용접 모니터링 시스템(RWMS)에 접속합니다.
+              </p>
               {(error || message) && (
                 <div className="banner err show" role="alert">
                   <span className="shape sq" />
