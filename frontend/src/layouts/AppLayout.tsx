@@ -256,23 +256,6 @@ export default function AppLayout() {
           <main className="workspace" style={{ position: 'relative' }}>
             <ScrollTop />
             {user && !isPreview() && !manager && <NoticeBanner />}
-            <div className="back-row">
-              <button
-                className="back-button"
-                onClick={() => navigate(-1)}
-                aria-label="이전 화면으로 돌아가기"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                >
-                  <path d="m12 5-7 7 7 7M5 12h15" />
-                </svg>
-                돌아가기
-              </button>
-            </div>
             <StageThreeProvider key={user?.login_id}>
               <Outlet />
             </StageThreeProvider>
