@@ -22,8 +22,8 @@ def _set_language(people, who: str, language: str) -> None:
         s.commit()
 
 
-def _make_inspection(people, client) -> int:
-    r = client.post(
+def _make_inspection(people) -> int:
+    r = login_as(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -92,7 +92,7 @@ def test_new_account_language_defaults_to_korean(people):
 def test_action_is_stored_as_written_and_translated_only_for_other_languages(people, monkeypatch):
     _set_language(people, "worker", "th")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
 
     calls = []
     real = translate.translate
@@ -121,7 +121,7 @@ def test_action_is_stored_as_written_and_translated_only_for_other_languages(peo
 def test_english_viewer_sees_translation_from_original(people):
     _set_language(people, "manager", "en")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
 
     shown = login_as(people, "manager").get(f"/api/inspections/{iid}").json()["actions"][0]
@@ -133,7 +133,7 @@ def test_english_viewer_sees_translation_from_original(people):
 def test_translations_are_made_once_and_reused(people, monkeypatch):
     _set_language(people, "manager", "id")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     action_id = w.post(
         f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"}
     ).json()["action_id"]
@@ -161,7 +161,7 @@ def test_translations_are_made_once_and_reused(people, monkeypatch):
 def test_list_shows_actions_in_viewer_language(people):
     _set_language(people, "manager", "id")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
 
     rows = login_as(people, "manager").get("/api/inspections", params={"limit": 200}).json()
@@ -174,7 +174,7 @@ def test_save_works_without_translation(people, monkeypatch):
     """키가 없거나 OpenAI 가 죽어도 저장은 된다 (11-02) — 번역은 볼 때 일이다."""
     monkeypatch.setattr(translate, "translate", lambda *a: None)
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
 
     r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
 
@@ -185,7 +185,7 @@ def test_save_works_without_translation(people, monkeypatch):
 def test_view_falls_back_to_original_when_translation_fails(people, monkeypatch):
     _set_language(people, "manager", "th")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 재용접"})
 
     def broken(*a):
@@ -200,7 +200,7 @@ def test_view_falls_back_to_original_when_translation_fails(people, monkeypatch)
 
 def test_record_before_multilingual_is_shown_as_is(people):
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     with SessionLocal() as s:  # 시연 데이터처럼 언어 없이 한국어로 들어간 기록
         s.add(
             ActionRecord(
@@ -220,7 +220,7 @@ def test_record_before_multilingual_is_shown_as_is(people):
 def test_record_stored_in_english_before_1102_is_translated_from_english(people):
     """11-02 이전 기록은 영어로 저장돼 있다 — 따라잡기 SQL 이 content_language='en' 을 채우면 영어에서 번역한다."""
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     with SessionLocal() as s:
         s.add(
             ActionRecord(
@@ -277,7 +277,7 @@ def test_handover_draft_uses_memo_in_managers_language(people, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)  # LLM 없이 목록만 나오는 초안
     _set_language(people, "worker", "th")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)  # 더미 모델이 HOLD → 열린 TASK 가 생긴다
+    iid = _make_inspection(people)  # 더미 모델이 HOLD → 열린 TASK 가 생긴다
     w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] รูไม่ใหญ่"})
 
     r = login_as(people, "manager").post("/api/reports/handover")
@@ -294,7 +294,7 @@ def test_report_sections_show_memo_in_managers_language(people, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     _set_language(people, "worker", "th")
     w = login_as(people, "worker")
-    iid = _make_inspection(people, w)
+    iid = _make_inspection(people)
     w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] รูไม่ใหญ่"})
 
     r = login_as(people, "manager").post(

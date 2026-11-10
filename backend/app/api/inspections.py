@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import String, cast, exists, false, func, select
 
-from app.api.deps import CurrentUser, DbDep, current_user
+from app.api.deps import CurrentUser, DbDep, current_user, require_demo_manager
 from app.api.samples import image_urls
 from app.api.stats import _final_status, local_date
 from app.db.access import require_process, scope_inspections
@@ -135,7 +135,7 @@ def _actions_out(db: DbDep, actions: list[ActionRecord], language: str) -> list[
 def create_inspection(
     payload: InspectionCreate,
     db: DbDep,
-    who: Annotated[CurrentUser, Depends(current_user)],
+    who: Annotated[CurrentUser, Depends(require_demo_manager)],
 ) -> InspectionOut:
     require_process(who.principal, payload.process_id)
 

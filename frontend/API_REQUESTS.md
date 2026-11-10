@@ -14,7 +14,8 @@
 | `DELETE /api/knowhow/{knowhow_id}` | 본인 글 또는 관리자만. 204                                                                                     |
 
 - `KnowhowOut`에 `author_name: str`(작성자 이름)을 넣어 주면 좋겠다. 지금은 `/api/users`가 관리자 전용이라 작업자 화면에서는 다른 작성자가 `#id`로 보인다. 같은 이유로 `ActionOut.performed_by`, `CallOut.requested_by`도 이름이 없다 → 대안: 모든 사용자가 읽을 수 있는 `GET /api/users/names` → `[{user_id, login_id, name}]`.
-- 현장 지식 등록 작성자: `KnowhowCreate`/수정에 `author_id?: int`를 받아 주면 좋겠다. 프론트는 로그인한 본인과 관리자만 고르게 한다 → 서버도 그 밖의 값은 막아 주면 좋겠다. 이를 위해 `GET /api/users/names`에 `role`(MANAGER/WORKER)도 넣어 달라.
+- 현장 지식 등록 작성자 (2026-11-10 구현): `KnowhowCreate`/수정에 선택한 `author_id?: int`(양의 정수)를 보낸다. 새로 지정할 작성자는 로그인한 본인 또는 관리자만 허용하며 서버도 검사한다(다른 작업자 403, 없는 계정·잘못된 ID 422). 생략·`null`이면 등록은 본인, 수정은 기존 작성자를 유지한다. 관리자가 작업자 글을 수정할 때 기존 작성자 유지도 허용한다. 이름·역할은 `GET /api/users/names`에서 읽는다.
+- 글·사진 수정과 삭제 권한은 기존대로 작성자 본인 또는 관리자다. 작업자가 사진과 함께 관리자를 작성자로 선택하면 본문·사진 저장을 먼저 끝내고 마지막에 작성자를 변경한다. 중간 실패 후 재시도는 이미 생성된 글·사진 ID를 유지한다. 작성자를 관리자로 바꾼 후에는 작업자가 그 글을 수정할 수 없다.
 - `conditions` 키는 프론트가 정했다: `source`(연결 작업 `W-…`), `material`, `thickness`, `current`, `voltage`, `gas`, `other`, `situation`, `judgment`, `result`(done/unchecked/needed/waiting), `caution`. 백엔드에서 검증하거나 컬럼으로 올려도 된다.
 
 ## 2. 보고서 종류 확장 (FR-08)
@@ -153,7 +154,7 @@
 | `GET /api/knowhow` · `POST /api/knowhow` · `PATCH /api/knowhow/{id}` 응답 `KnowhowOut` | `source_lang: "ko"\|"en"\|"id"\|"th"\|"km"\|"si"`(작성 언어, 없으면 `ko` 로 본다)와 `translations: {<lang>: {title?, content?, situation?, judgment?, caution?, other?}}` 추가. 작성 언어를 뺀 나머지 5개 언어. `situation·judgment·caution·other` 는 `conditions` 안의 같은 키 글을 번역한 것 |
 
 - 서버가 저장(등록·수정) 시점에 외부 번역 API 로 생성한다. 실패한 언어·칸은 비워 두면 화면이 원문을 보여 준다. 키·비용은 백엔드 관리(공지와 같음).
-- `source_lang` 은 서버가 정한다: 작성자 계정 언어(7절)가 있으면 그 값, 없으면 `ko`. 프론트는 등록 때 따로 보내지 않는다.
+- `source_lang` 은 서버가 정한다: 선택한 작성자 계정 언어(7절)가 있으면 그 값, 없으면 `ko`. 프론트는 등록 때 따로 보내지 않는다. 작성자를 변경할 때도 최종 작성자 계정 언어를 사용한다.
 - 번역 대상에서 뺄 것: `conditions` 의 `source`(작업 ID)·`material`·`thickness`·`current`·`voltage`·`gas`·`result`(코드값)·`photos`(사진 data URL).
 - 모의 구현: `preview/mock-api.cjs` 의 `fakeKnowhowTr()` — 번역 대신 `[언어코드] 원문` 을 돌려주는 표시 확인용.
 

@@ -680,6 +680,8 @@ export const R: Record<string, string> = {
 "선택한 범위의 관리자 호출이 없습니다.":"No manager calls in the selected range.|Tidak ada panggilan manajer pada rentang ini.|ไม่มีการเรียกผู้จัดการในช่วงที่เลือก|គ្មានការហៅអ្នកគ្រប់គ្រងក្នុងចន្លោះដែលបានជ្រើស|තෝරාගත් පරාසයේ කළමනාකරු ඇමතුම් නැත.",
 "확인 가능한 조건만 입력하세요.":"Enter only conditions you can verify.|Isi hanya kondisi yang bisa dipastikan.|กรอกเฉพาะเงื่อนไขที่ตรวจสอบได้|បញ្ចូលតែលក្ខខណ្ឌដែលអាចផ្ទៀងផ្ទាត់បាន|තහවුරු කළ හැකි කොන්දේසි පමණක් ඇතුළත් කරන්න.",
 "등록 작성자":"Author|Penulis|ผู้ลงทะเบียน|អ្នកចុះឈ្មោះ|ලියාපදිංචි කළ අය",
+"관리자를 작성자로 선택하면 저장 후 수정은 관리자만 할 수 있습니다.":"If you select a manager as the author, only managers can edit after saving.|Jika manajer dipilih sebagai penulis, hanya manajer yang dapat mengedit setelah disimpan.|หากเลือกผู้จัดการเป็นผู้เขียน หลังบันทึกแล้วเฉพาะผู้จัดการเท่านั้นที่แก้ไขได้|បើជ្រើសរើសអ្នកគ្រប់គ្រងជាអ្នកសរសេរ មានតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលអាចកែសម្រួលបន្ទាប់ពីរក្សាទុក។|කර්තෘ ලෙස කළමනාකරුවෙකු තෝරාගත් විට, සුරැකීමෙන් පසු සංස්කරණය කළ හැක්කේ කළමනාකරුවන්ට පමණි.",
+"선택한 작성자가 저장되지 않았습니다. 관리자에게 문의해 주세요.":"The selected author was not saved. Please contact a manager.|Penulis yang dipilih tidak tersimpan. Hubungi manajer.|ไม่สามารถบันทึกผู้เขียนที่เลือกได้ โปรดติดต่อผู้จัดการ|មិនបានរក្សាទុកអ្នកសរសេរដែលបានជ្រើសរើសទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។|තෝරාගත් කර්තෘ සුරැකී නැත. කරුණාකර කළමනාකරුවෙකු අමතන්න.",
 "(나)":"(me)|(saya)|(ฉัน)|(ខ្ញុំ)|(මම)",
 "현장 사진 (":"Site photos (|Foto lapangan (|รูปหน้างาน (|រូបថតកន្លែង (|ස්ථාන ඡායාරූප (",
 "+ 사진 올리기":"+ Upload photo|+ Unggah foto|+ อัปโหลดรูป|+ ផ្ទុករូបថត|+ ඡායාරූප උඩුගත කරන්න",

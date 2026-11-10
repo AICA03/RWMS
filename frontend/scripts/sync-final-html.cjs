@@ -101,7 +101,10 @@ patch(
 patch(
   'demo-options',
   "  $('demoArrive').addEventListener('change', function(){\n    var sel = this.value; this.value = ''; if (!sel) return;\n",
-  `  if (environment.api){
+  `  var demoAllowed = environment.demoEnabled === true;
+  $('demoArrive').hidden = !demoAllowed;
+  $('demoArrive').disabled = !demoAllowed;
+  if (demoAllowed && environment.api){
     $('demoArrive').innerHTML = '<option value="" hidden>시연 · 새 결과 도착 ▾</option>'
       + '<option value="arrive_ok">▶ 정상 1건 도착</option><option value="arrive_ng">▶ 결함 1건 도착</option>'
       + '<option value="start10">▶ 시작 — 10초마다 1건 (30건)</option><option value="start30">▶ 시작 — 30초마다 1건 (20건)</option>'
@@ -113,7 +116,7 @@ patch(
     refreshStatus(); setInterval(refreshStatus, 1000);
   }
   $('demoArrive').addEventListener('change', function(){
-    var sel = this.value; this.value = ''; if (!sel) return;
+    var sel = this.value; this.value = ''; if (!sel || !demoAllowed) return;
     if (environment.api){ environment.api.demoSelect(sel).catch(function(e){ alertLine(e.message); }); return; }
 `,
 )

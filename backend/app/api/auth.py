@@ -11,6 +11,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
+from app import config
 from app.api.deps import CurrentUser, DbDep, SessionCookie, current_user
 from app.config import COOKIE_NAME, COOKIE_SECURE, SESSION_TTL_HOURS
 from app.db.models import AppUser, UserSession
@@ -30,6 +31,7 @@ def _user_out(user: AppUser, session: UserSession) -> UserOut:
         name=user.name,
         org=user.org,
         role=user.role,
+        demo_enabled=config.DEMO_MODE and user.role == "MANAGER",
         process_ids=list(session.process_ids or []),
         language=user.language,
         allowed_languages=allowed_languages_of(user.role, user.allowed_languages),
