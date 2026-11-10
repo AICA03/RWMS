@@ -45,11 +45,25 @@
 }
 .mentor-table th,
 .mentor-table td {
-  padding: 13px 12px;
+  padding: 11px 12px;
   text-align: left;
   border-bottom: 1px solid var(--border);
-  vertical-align: top;
+  vertical-align: middle;
   white-space: normal;
+}
+/* 11-10 호출 표 정렬: 첫 칸은 버튼 아래 공정을 가운데로, 다른 칸은 위쪽 정렬 */
+.mentor-table td {
+  vertical-align: top;
+}
+.mentor-table .ops-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mentor-table td .ops-cell-sub {
+  font-size: 14px;
+  font-weight: 600;
 }
 .mentor-table th {
   color: var(--muted);
