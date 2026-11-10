@@ -7,6 +7,7 @@ from typing import Annotated, Iterator
 from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app import config
 from app.config import COOKIE_NAME
 from app.db.models import AppUser, UserSession
 from app.db.session import SessionLocal
@@ -43,3 +44,10 @@ def current_user(db: DbDep, session_id: SessionCookie = None) -> CurrentUser:
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "로그인이 필요합니다")
     return CurrentUser(db, session, user)
+
+
+def require_demo_manager(who: Annotated[CurrentUser, Depends(current_user)]) -> CurrentUser:
+    """시연 환경의 관리자만 판정 생성과 스트림을 조작할 수 있다."""
+    if not config.DEMO_MODE or not who.principal.is_manager:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "시연 환경의 관리자만 사용할 수 있습니다")
+    return who

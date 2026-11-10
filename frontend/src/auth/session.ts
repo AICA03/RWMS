@@ -17,6 +17,8 @@ export type SessionUser = {
   /** 계정 언어·허용 언어 (PR #55). 없으면 workerLanguages 시드 */
   language?: string
   allowed_languages?: string[]
+  /** 서버가 허용한 시연 권한. 구버전 서버에서 값이 없으면 사용하지 않는다. */
+  demo_enabled?: boolean
 }
 type Session = {
   phase: 'checking' | 'ready' | 'error'
@@ -45,6 +47,9 @@ export function useSession() {
 }
 export function homePath(user: SessionUser) {
   return user.role === 'MANAGER' ? '/dashboard' : '/result'
+}
+export function canUseDemo(user: SessionUser | null | undefined) {
+  return user?.role === 'MANAGER' && user.demo_enabled === true
 }
 function validateUser(user: SessionUser): SessionUser {
   if (user.role !== 'MANAGER' && user.role !== 'WORKER')

@@ -14,8 +14,8 @@ from conftest import login_as as _client
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
 
 
-def _make(people, client) -> int:
-    r = client.post(
+def _make(people) -> int:
+    r = _client(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -30,7 +30,7 @@ def _keep(people, r) -> dict:
 
 
 def test_quality_report_has_html_sections_and_citations(people):
-    iid = _make(people, _client(people, "worker"))
+    iid = _make(people)
     m = _client(people, "manager")
     out = _keep(
         people,
@@ -60,7 +60,7 @@ def test_quality_report_has_html_sections_and_citations(people):
 
 
 def test_performance_report_judges_against_target(people):
-    _make(people, _client(people, "worker"))
+    _make(people)
     m = _client(people, "manager")
     body = {"period_from": TODAY, "period_to": TODAY, "process_id": people["p_mine"]}
     with_target = _keep(
@@ -76,10 +76,9 @@ def test_performance_report_judges_against_target(people):
 
 
 def test_change_report_compares_before_and_after(people):
-    w = _client(people, "worker")
-    _make(people, w)
+    _make(people)
     at = dt.datetime.now(dt.timezone.utc).isoformat()
-    _make(people, w)
+    _make(people)
     m = _client(people, "manager")
     out = _keep(
         people,
@@ -110,7 +109,7 @@ def test_change_report_compares_before_and_after(people):
 
 def test_issue_reports_need_targets_in_scope(people):
     w = _client(people, "worker")
-    a, b = _make(people, w), _make(people, w)
+    a, b = _make(people), _make(people)
     m = _client(people, "manager")
     ncr = _keep(people, m.post("/api/reports/nonconformance", json={"inspection_ids": [a, b]}))
     assert ncr["report_type"] == "NONCONFORMANCE" and len(ncr["sections"]) == 6
@@ -129,7 +128,7 @@ def test_issue_reports_need_targets_in_scope(people):
 
 
 def test_draft_can_be_saved_until_confirmed(people):
-    _make(people, _client(people, "worker"))
+    _make(people)
     m = _client(people, "manager")
     out = _keep(
         people, m.post("/api/reports/quality", json={"period_from": TODAY, "period_to": TODAY})
@@ -161,8 +160,7 @@ def test_nonconformance_uses_closest_knowhow_first(people):
     from app.db.models import Knowhow
     from app.db.session import SessionLocal
 
-    w = _client(people, "worker")
-    iid = _make(people, w)
+    iid = _make(people)
     with SessionLocal() as s:
         from app.db.models import InspectionDefect
 

@@ -248,14 +248,14 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 
 | 메서드 · 경로 | 하는 일 | 접근 | 단계 · 상태 |
 |---|---|---|---|
-| `POST /api/auth/login` · `logout` · `GET /api/auth/me` | 사번 로그인, 세션 쿠키, 내 정보와 담당 공정 | 누구나 / 로그인 | 1차 · 완료 |
+| `POST /api/auth/login` · `logout` · `GET /api/auth/me` | 사번 로그인, 세션 쿠키, 내 정보와 담당 공정. 로그인·me의 `demo_enabled`는 서버 시연 설정과 관리자 역할로 계산(2026-11-10) | 누구나 / 로그인 | 1차 · 완료 |
 | `GET /api/samples` | 원본 샘플 목록 | 로그인 | 1차 · 완료 |
-| `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회. 목록은 기간·상태·결함 코드·공정 필터와 페이지, `X-Total-Count` (FR-14) | 로그인 · 담당 공정 | 1차 · 완료 |
+| `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회. 목록은 기간·상태·결함 코드·공정 필터와 페이지, `X-Total-Count` (FR-14) | 생성: `DEMO_MODE=1`의 관리자(기본 끔, 2026-11-10). 조회: 로그인 · 담당 공정 | 1차 · 완료 |
 | `PATCH /api/inspections/{id}/severity` · `POST …/actions` | 심각도 입력 · 조치·재검사 기록 | 담당 공정 | 1차 · 완료 |
 | `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
 | `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
-| `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정, 공정은 라운드로빈. 시연 조작이라 역할을 안 가른다 | 로그인 | 1차 · 완료 |
+| `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정 | `DEMO_MODE=1`의 관리자(기본 끔, 2026-11-10). 비로그인 401, 조건 불충족 403 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
 | `GET /api/inspections?line_code=&final_judge=&action_status=&code=` | 이력 서버 검색 (FR-14, 11-06 소민 요청 A2) — 라인 · 확정 판정(NORMAL/DEFECT/HOLD/NONE) · 처리 상태(wait/auto/more/done) · 작업 ID 부분 일치. 기존 기간·상태·결함·공정 필터와 조합, `X-Total-Count` | 담당 공정 | 11-06 · 완료 |
 | `GET /api/stats?date_from&date_to&line_code&process_id&user_id&basis` | 통계 (S-01·FR-10). 상태별 건수 · 결함별 빈도 · 일별 추세 · 공정별 집계 · 확인 필요 TASK. 기본 오늘. `basis=final`(10-28)은 확정 판정(마지막 조치의 `[판정:…]`, 없으면 모델) 기준 | **라인** 범위 / 관리자 | 1차 · 완료 |

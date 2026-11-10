@@ -28,8 +28,8 @@ TITLES = [
 ]
 
 
-def _inspection(people, client, codes: list[str]) -> int:
-    r = client.post(
+def _inspection(people, codes: list[str]) -> int:
+    r = login_as(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -69,8 +69,7 @@ def _keep(people, r) -> dict:
 
 
 def test_handover_without_body_covers_today_and_has_eight_sections(people):
-    w = login_as(people, "worker")
-    _inspection(people, w, ["C01"])
+    _inspection(people, ["C01"])
 
     out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
 
@@ -83,11 +82,11 @@ def test_handover_without_body_covers_today_and_has_eight_sections(people):
 
 def test_handover_sections_are_built_from_records(people):
     w = login_as(people, "worker")
-    a = _inspection(people, w, ["C01"])  # 조치 → 재검사 정상 = 효과 있음
+    a = _inspection(people, ["C01"])  # 조치 → 재검사 정상 = 효과 있음
     _action(w, a, "[판정:결함] 노즐 청소 후 재용접", "NORMAL")
-    b = _inspection(people, w, ["C01"])  # 조치했지만 재검사 결과 없음
+    b = _inspection(people, ["C01"])  # 조치했지만 재검사 결과 없음
     _action(w, b, "[판정:결함] 가스 유량 상향")
-    c = _inspection(people, w, ["C09"])  # 조치 없음 → 미처리
+    c = _inspection(people, ["C09"])  # 조치 없음 → 미처리
     _complete_task(a)
     m = login_as(people, "manager")
     assert (
@@ -129,8 +128,7 @@ def test_handover_sections_are_built_from_records(people):
 
 
 def test_handover_uses_llm_text_when_grounded(people, monkeypatch):
-    w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
     seen = {}
 
     def fake(prompt, **kw):
@@ -147,8 +145,7 @@ def test_handover_uses_llm_text_when_grounded(people, monkeypatch):
 
 
 def test_handover_rejects_llm_text_with_unknown_ids(people, monkeypatch):
-    w = login_as(people, "worker")
-    _inspection(people, w, ["C01"])
+    _inspection(people, ["C01"])
     monkeypatch.setattr(llm, "complete", lambda *a, **k: "W-999999 를 먼저 보세요.")
 
     out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))

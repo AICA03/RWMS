@@ -11,6 +11,9 @@ const path = require('node:path')
 const fixture = require('./v82-preview-data.json')
 
 const PORT = Number(process.env.MOCK_API_PORT || 8000)
+const DEMO_MODE = process.env.DEMO_MODE === '1'
+const canUseDemo = (user) => DEMO_MODE && user.role === 'MANAGER'
+const sessionUser = (user) => ({ ...user, demo_enabled: canUseDemo(user) })
 // 음성 전사만 실제 OpenAI 로 보낼 수 있다 — 저장소 루트 환경 파일의 OPENAI_API_KEY 를 읽는다 (없으면 고정 문장).
 // 백엔드 app/services/stt.py 와 같은 모델·용어 힌트. 키는 로그에 찍지 않는다.
 const openaiKey = (() => {
@@ -515,7 +518,7 @@ http
           'Set-Cookie',
           `fp_mock_session=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800`,
         )
-        return send(200, u)
+        return send(200, sessionUser(u))
       }
       if (p === '/api/auth/logout' && m === 'POST') {
         sessions.delete(token)
@@ -527,7 +530,17 @@ http
         return res.end()
       }
       if (!me) return send(401, { detail: '로그인이 필요합니다' })
-      if (p === '/api/auth/me') return send(200, me)
+      if (p === '/api/auth/me') return send(200, sessionUser(me))
+      if (
+        ((p === '/api/inspections' && m === 'POST') ||
+          p === '/api/stream/start' ||
+          p === '/api/stream/stop' ||
+          p === '/api/stream/status') &&
+        !canUseDemo(me)
+      )
+        return send(403, {
+          detail: '시연 환경의 관리자만 사용할 수 있습니다',
+        })
       if (p === '/api/processes') return send(200, processes)
       if (p === '/api/users' && m === 'GET') {
         if (me.role !== 'MANAGER')
