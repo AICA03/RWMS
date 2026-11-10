@@ -103,8 +103,10 @@
   padding: 16px 22px;
 }
 .v82-app .rs-set .rs-card-title {
-  font-size: 22px;
+  display: block;
+  font-size: 32px;
   font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 .v82-app .rs-set .rs-card-dot {
