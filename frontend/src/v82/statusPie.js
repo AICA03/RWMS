@@ -21,9 +21,9 @@ export const statusPie = function (c, admin = false) {
     footY +
     ' H544" stroke="var(--border)" stroke-opacity=".7"/><text x="16" y="' +
     textY +
-    '" fill="var(--muted)" font-size="13">전체 작업</text><text x="544" y="' +
+    '" fill="var(--muted)" font-size="16">전체 작업</text><text x="544" y="' +
     textY +
-    '" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">' +
+    '" text-anchor="end" fill="var(--ink)" font-size="16" font-weight="600">' +
     c.total +
     '건</text>'
   if (!c.total)
@@ -103,7 +103,7 @@ export const statusPie = function (c, admin = false) {
         tx = hx + m.side * 8,
         anchor = m.side > 0 ? 'start' : 'end'
       // 11-09: 조각에 마우스를 올리면 같은 상태의 수치 글자도 커지도록 묶음(class pie-tag)
-      return `<g class="pie-tag pie-${m.k}"><path d="M${m.ax} ${m.ay} L${m.ex} ${m.ey.toFixed(1)} H${hx.toFixed(1)}" fill="none" stroke="${lead[m.k]}" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${(m.ey - 4).toFixed(1)}" text-anchor="${anchor}" fill="${strong[m.k]}" font-size="14.5" font-weight="700">${nm[m.k]} ${c[m.k]}건</text><text x="${tx.toFixed(1)}" y="${(m.ey + 14).toFixed(1)}" text-anchor="${anchor}" fill="${weak[m.k]}" font-size="12.5">${(m.fr * 100).toFixed(1)}%</text></g>`
+      return `<g class="pie-tag pie-${m.k}"><path d="M${m.ax} ${m.ay} L${m.ex} ${m.ey.toFixed(1)} H${hx.toFixed(1)}" fill="none" stroke="${lead[m.k]}" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${(m.ey - 4).toFixed(1)}" text-anchor="${anchor}" fill="${strong[m.k]}" font-size="17" font-weight="700">${nm[m.k]} ${c[m.k]}건</text><text x="${tx.toFixed(1)}" y="${(m.ey + 14).toFixed(1)}" text-anchor="${anchor}" fill="${weak[m.k]}" font-size="16">${(m.fr * 100).toFixed(1)}%</text></g>`
     })
     .join('')
   return `<svg class="admin-pie" viewBox="0 0 560 ${viewHeight}" role="img" aria-label="전체 ${c.total}건: 정상 ${c.ok}건, 결함 ${c.ng}건, 판단 보류 ${c.hold}건"><desc>판정 현황 원그래프. 결함 조각을 살짝 띄워 강조했습니다.</desc>${wedges}${tags}${foot}</svg>`
