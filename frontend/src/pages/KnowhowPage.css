@@ -111,13 +111,13 @@
 }
 .mvp3-k-block h3 {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: 17px; /* 11-10 상세 글자 키움 */
 }
 .mvp3-k-block p {
   margin: 0;
   white-space: pre-wrap;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.8;
 }
 .mvp3-k-form-grid {

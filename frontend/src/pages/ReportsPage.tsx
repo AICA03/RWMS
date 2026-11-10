@@ -564,8 +564,43 @@ export default function ReportsPage() {
         <article className="mvp3-doc">
           {!current || !currentKind ? (
             <div className="mvp3-empty">
-              <strong>아직 생성된 초안이 없습니다.</strong>
-              위에서 작성 조건을 정하고 <b>AI 초안 생성</b>을 눌러 주세요.
+              <div className="mvp3-empty-icon" aria-hidden="true">
+                {/* MUI Material Icons: Description */}
+                <svg className="mvp3-empty-doc" viewBox="0 0 24 24">
+                  <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                </svg>
+              </div>
+              <strong>아직 생성된 초안이 없습니다</strong>
+              <span>
+                위에서 작성 조건을 정하고 <b>AI 초안 생성</b>을 눌러 주세요.
+              </span>
+              <ul className="mvp3-empty-steps">
+                {/* MUI Material Icons: AutoAwesome / Print / TaskAlt */}
+                <li className="active">
+                  <svg viewBox="0 0 24 24">
+                    <path d="m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z" />
+                  </svg>
+                  AI 초안 생성
+                </li>
+                <li className="sep" aria-hidden="true">
+                  →
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
+                  </svg>
+                  인쇄 · PDF 저장
+                </li>
+                <li className="sep" aria-hidden="true">
+                  →
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M22 5.18 10.59 16.6l-4.24-4.24 1.41-1.41 2.83 2.83 10-10L22 5.18zm-2.21 5.04c.13.57.21 1.17.21 1.78 0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8c1.58 0 3.04.46 4.28 1.25l1.44-1.44C16.1 2.67 14.13 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-1.19-.22-2.33-.6-3.39l-1.61 1.61z" />
+                  </svg>
+                  확정
+                </li>
+              </ul>
             </div>
           ) : (
             <>
@@ -654,6 +689,9 @@ export default function ReportsPage() {
                     className="mvp3-btn"
                     onClick={() => setEdit(null)}
                   >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+                    </svg>
                     되돌리기
                   </button>
                 )}
@@ -664,10 +702,16 @@ export default function ReportsPage() {
                     disabled={busy || !dirty}
                     onClick={saveDraft}
                   >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                    </svg>
                     초안 저장
                   </button>
                 )}
                 <button type="button" className="mvp3-btn" onClick={print}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
+                  </svg>
                   인쇄 · PDF 저장
                 </button>
                 {!confirmed && (
@@ -677,6 +721,9 @@ export default function ReportsPage() {
                     disabled={busy}
                     onClick={confirm}
                   >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    </svg>
                     확정
                   </button>
                 )}
@@ -703,48 +750,46 @@ export default function ReportsPage() {
           </div>
           <div className="mvp3-history-list">
             {history.length ? (
-              history.map((r) => (
-                <div key={r.report_id} className="mvp3-history-row">
-                  {editingList && (
+              [...history]
+                .sort(
+                  (a, b) => Number(!!b.confirmed_at) - Number(!!a.confirmed_at),
+                )
+                .map((r) => (
+                  <div key={r.report_id} className="mvp3-history-row">
+                    {editingList && (
+                      <button
+                        type="button"
+                        className="mvp3-history-minus"
+                        aria-label={`R-${r.report_id} 삭제`}
+                        title={
+                          r.confirmed_at
+                            ? '확정된 보고서는 삭제할 수 없습니다'
+                            : '삭제'
+                        }
+                        disabled={!!r.confirmed_at || busy}
+                        onClick={() => setPendingDelete(r)}
+                      >
+                        −
+                      </button>
+                    )}
                     <button
                       type="button"
-                      className="mvp3-history-minus"
-                      aria-label={`R-${r.report_id} 삭제`}
-                      title={
-                        r.confirmed_at
-                          ? '확정된 보고서는 삭제할 수 없습니다'
-                          : '삭제'
-                      }
-                      disabled={!!r.confirmed_at || busy}
-                      onClick={() => setPendingDelete(r)}
+                      className="mvp3-history-item"
+                      aria-pressed={current?.report_id === r.report_id}
+                      onClick={() => openReport(r.report_id)}
                     >
-                      −
+                      <strong>
+                        {TITLE[KIND_OF_TYPE[r.report_type] ?? 'quality']} ·{' '}
+                        {r.confirmed_at ? '확정' : '초안'}
+                      </strong>
+                      <span>
+                        R-{r.report_id}
+                        <br />
+                        {kst(r.created_at).join(' ')}
+                      </span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className="mvp3-history-item"
-                    aria-pressed={current?.report_id === r.report_id}
-                    onClick={() => openReport(r.report_id)}
-                  >
-                    <strong>
-                      {TITLE[KIND_OF_TYPE[r.report_type] ?? 'quality']} ·{' '}
-                      {r.confirmed_at ? '확정' : '초안'}
-                      {editingList && r.confirmed_at && (
-                        <em className="mvp3-history-lock">확정 · 삭제 불가</em>
-                      )}
-                    </strong>
-                    <span>
-                      R-{r.report_id}
-                      <br />
-                      {r.period_from
-                        ? `${r.period_from} — ${r.period_to} · `
-                        : ''}
-                      {kst(r.created_at).join(' ')}
-                    </span>
-                  </button>
-                </div>
-              ))
+                  </div>
+                ))
             ) : (
               <div className="mvp3-muted">저장된 보고서가 없습니다.</div>
             )}

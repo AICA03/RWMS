@@ -179,15 +179,16 @@ export default function OpsPage() {
         {pendingCalls.map((c) => (
           <tr key={c.call_id}>
             <td>
-              {c.inspection_id !== null ? (
-                <button type="button" onClick={() => open(c.inspection_id!)}>
-                  W-{c.inspection_id}
-                </button>
-              ) : (
-                '작업 없음'
-              )}
-              <br />
-              {placeOf(c.process_id)}
+              <div className="ops-cell">
+                {c.inspection_id !== null ? (
+                  <button type="button" onClick={() => open(c.inspection_id!)}>
+                    W-{c.inspection_id}
+                  </button>
+                ) : (
+                  '작업 없음'
+                )}
+                <span className="ops-cell-sub">{placeOf(c.process_id)}</span>
+              </div>
             </td>
             <td>
               {nameOf(c.requested_by)}
@@ -223,11 +224,12 @@ export default function OpsPage() {
               {nameOf(a.performed_by)}
             </td>
             <td>
-              <button type="button" onClick={() => open(x.inspection_id)}>
-                W-{x.inspection_id}
-              </button>
-              <br />
-              {placeOf(x.process_id)}
+              <div className="ops-cell">
+                <button type="button" onClick={() => open(x.inspection_id)}>
+                  W-{x.inspection_id}
+                </button>
+                <span className="ops-cell-sub">{placeOf(x.process_id)}</span>
+              </div>
             </td>
             <td>
               {MODEL_KO[x.status]} → {judge}
