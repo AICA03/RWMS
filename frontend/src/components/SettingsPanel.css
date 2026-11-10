@@ -179,6 +179,23 @@
 .sp-switch[aria-checked='true'] {
   color: var(--ink);
 }
+.sp-handoff {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.sp-handoff .sp-row {
+  border-bottom: 0;
+}
+.sp-handoff-open {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
 /* 로그아웃 확인 — 리포트 모달(.mvp3-dialog)과 같은 모양 */
 .sp-confirm-backdrop {
   position: fixed;
