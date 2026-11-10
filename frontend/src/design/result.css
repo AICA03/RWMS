@@ -103,8 +103,10 @@
   padding: 16px 22px;
 }
 .v82-app .rs-set .rs-card-title {
-  font-size: 22px;
+  display: block;
+  font-size: 32px;
   font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 .v82-app .rs-set .rs-card-dot {
@@ -380,6 +382,14 @@
 .v82-app .rs-call-actions button {
   border-radius: var(--r);
   border-color: var(--hair-2);
+}
+.v82-app .rs-call-actions .rs-call-request {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v82-app .rs-call-request svg {
+  flex: none;
 }
 
 /* ---- 최근 판정: 기존 색 면 유지, 모서리·글자만 정리 ---- */
