@@ -503,6 +503,9 @@ export const saveReportDraft = (id: number, draftContent: string) =>
     method: 'PATCH',
     body: JSON.stringify({ draft_content: draftContent }),
   })
+// 초안 삭제 (백엔드 요청 중, BACKEND_SHARE_2026-10-22.md). 확정본은 서버가 거절한다
+export const deleteReport = (id: number) =>
+  apiRequest<void>(`/api/reports/${id}`, { method: 'DELETE' })
 
 export type ShiftOut = {
   shift_id: number
