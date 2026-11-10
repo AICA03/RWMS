@@ -372,18 +372,38 @@ export default function WorkerDashboardPage() {
             <section className="briefing">
               <h2>오늘의 브리핑</h2>
               <div>
+                {/* 11-10: 브리핑 핵심 수치·대상 강조 (design/result.css .bf) */}
                 <p>
-                  오늘 결함은 <strong>{d.ng}건</strong> 탐지되었습니다.
-                  {hasPrev
-                    ? ` 이전 기간 일평균 ${avg.toFixed(1)}건 대비 ${Math.abs(diff).toFixed(1)}건 ${diff >= 0 ? '더 많이' : '더 적게'} 발생했습니다.`
-                    : ''}
+                  오늘 결함은 <strong className="bf bf-ng">{d.ng}건</strong>{' '}
+                  탐지되었습니다.
+                  {hasPrev ? (
+                    <>
+                      {' '}
+                      이전 기간 일평균 {avg.toFixed(1)}건 대비{' '}
+                      <strong
+                        className={'bf ' + (diff >= 0 ? 'bf-ng' : 'bf-ok')}
+                      >
+                        {Math.abs(diff).toFixed(1)}건{' '}
+                        {diff >= 0 ? '더 많이' : '더 적게'}
+                      </strong>{' '}
+                      발생했습니다.
+                    </>
+                  ) : null}
                 </p>
                 <p>
-                  가장 많이 탐지된 유형은 {topDefect ? topDefect[0] : '없음'}
+                  가장 많이 탐지된 유형은{' '}
+                  <strong className="bf bf-key">
+                    {topDefect ? topDefect[0] : '없음'}
+                  </strong>
                   입니다.{' '}
-                  {topPlace
-                    ? `${topPlace[0]}의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해 주세요.`
-                    : '현재 점검 권고 대상이 없습니다.'}
+                  {topPlace ? (
+                    <>
+                      <strong className="bf bf-key">{topPlace[0]}</strong>의
+                      결함 작업을 우선 확인하고 설비·용접 조건을 점검해 주세요.
+                    </>
+                  ) : (
+                    '현재 점검 권고 대상이 없습니다.'
+                  )}
                 </p>
                 <p className="brief-foot">
                   원인은 추가 확인 필요

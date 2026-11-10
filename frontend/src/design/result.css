@@ -1145,3 +1145,64 @@
 :root[data-theme='dark'] .v82-app #auth .field input::placeholder {
   color: #8d98a6;
 }
+
+/* ============================================================
+   사진 칸 4:3 고정 (11-10 결정) — 현장 사진 원본이 1493×1120(짧은 변 1120 기준 4:3)이라 모든 사진 칸을 4:3 으로 맞춰
+   잘림·여백 없이 들어가게 한다. 이미 4:3 인 곳: 분석 결과 사진(.rs-stage)·비드 썸네일(.rs-thumb)·이력 미리보기(.hs-peek-bead).
+   ============================================================ */
+/* 확대 보기: 고정 1220×864 상자(안쪽 1.48) → 사진 영역을 4:3 으로, 화면 높이에 맞춰 줄어든다 */
+.v82-app .rs-ov-box {
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 32px);
+}
+.v82-app .rs-ov-box .rs-fade {
+  flex: none;
+  aspect-ratio: 4 / 3;
+  width: auto;
+  height: min(792px, calc(100vh / var(--pz, 1) - 48px - 72px));
+  max-width: 100%;
+}
+/* 상세 보기 분석 이미지: 높이 260 고정 → 칸 폭에 맞춘 4:3 */
+.v82-app .rs-dt-img {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.v82-app .rs-dt-img img {
+  width: 100%;
+  height: 100%;
+}
+/* 현장 지식 카드 사진 220×130 → 220×165, 썸네일 100×72 → 96×72 */
+.v82-app .mvp3-record-card .mvp3-image-placeholder {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.v82-app .kh-photo-thumbs button {
+  width: 96px;
+  height: 72px;
+}
+
+/* ============================================================
+   오늘의 브리핑 강조 (11-10 요청) — 관리자(#adminDailyBrief)·작업자(.briefing) 공통. 핵심 수치는 상태색, 대상(유형·공정)은 진한 글자.
+   배경 칠·알약 없이 색과 굵기만 쓴다.
+   ============================================================ */
+.v82-app .bf {
+  font-weight: 700;
+}
+.v82-app .bf-ng {
+  color: var(--ng-text);
+}
+.v82-app .bf-ok {
+  color: var(--ok-text);
+}
+.v82-app .bf-hold {
+  color: var(--hold-text);
+}
+.v82-app .bf-key {
+  /* 11-10: 밑줄은 "별로"라는 피드백으로 뺌 — 진한 글자만 */
+  color: var(--ink-strong);
+}
+.v82-app .briefing strong.bf-ng,
+.v82-app #adminDailyBrief strong.bf-ng {
+  color: var(--ng-text);
+}

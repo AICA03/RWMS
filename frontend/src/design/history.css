@@ -1,0 +1,246 @@
+/* ============================================================
+   판정 이력 손질 (2026-11-10) — 분석 결과(.rs)와 같은 톤: 제목 32/600, 모서리 4px, 머리글 작게, 행 간격 정돈.
+   + 모션 시안 D: 새 행 도착(2px 선 → 끼어들기 → 상태색 식기) · 행 hover 비드 미리보기(.hs-peek)
+   롤백: 이 파일 삭제 + HistoryPage.tsx 의 11-10 표시 줄 원복. 원본 스타일(pages/HistoryPage.css)은 손대지 않았다.
+   ============================================================ */
+.v82-app .hs {
+  --r: 4px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v82-app .hs-heading {
+  padding: 20px 0 0;
+  margin: 0 0 18px;
+  align-items: flex-end;
+}
+.v82-app .hs-title {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.v82-app .hs-ghost,
+.v82-app .hs-btn,
+.v82-app .hs select,
+.v82-app .hs input[type='date'],
+.v82-app .hs input[type='text'],
+.v82-app .hs-pager button {
+  border-radius: var(--r);
+}
+.v82-app .hs-ghost,
+.v82-app .hs-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+.v82-app .hs-filters {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.v82-app .hs-summary {
+  margin: 14px 0 10px;
+  font-size: 14.5px;
+}
+
+/* 표 */
+.v82-app .hs-table-wrap {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden; /* 모서리 안으로 행 배경을 자른다 */
+}
+.v82-app .hs th {
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--secondary);
+  box-shadow: 0 1px 0 var(--border);
+}
+.v82-app .hs th span {
+  font-size: 12px;
+}
+.v82-app .hs td {
+  padding: 13px 12px;
+  font-size: 14.5px;
+  box-shadow: 0 1px 0 var(--divider);
+  transition: background 0.15s;
+}
+.v82-app .hs tbody tr:last-child td {
+  box-shadow: none;
+}
+.v82-app .hs td.id {
+  font-size: 15px;
+}
+.v82-app .hs-chip {
+  font-size: 13.5px;
+}
+.v82-app .hs-pill {
+  font-size: 14px;
+}
+
+/* ---- D-1. 도착 예고: 표 머리글 아래 2px 선이 왼쪽에서 그어진다 ---- */
+.v82-app .hs-table-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--accent-text);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.v82-app .hs-table-wrap.hs-incoming::after {
+  animation: hs-line 0.9s var(--ease) both;
+}
+@keyframes hs-line {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ---- D-2·3. 새 행: 높이 0 에서 끼어들며 아래 행을 밀고, 상태색으로 물들었다가 2초에 걸쳐 식는다 ---- */
+.v82-app .hs-row.hs-row-new td {
+  animation:
+    hs-row-in 0.45s var(--ease) both,
+    hs-row-cool 2.2s ease-out 0.35s both;
+  --tint: var(--surface);
+}
+.v82-app .hs-row.hs-row-new.ng td {
+  --tint: var(--ng-bg);
+}
+.v82-app .hs-row.hs-row-new.hold td {
+  --tint: var(--hold-bg);
+}
+.v82-app .hs-row.hs-row-new.ok td {
+  --tint: var(--ok-bg);
+}
+.v82-app .hs-row.hs-row-new td > * {
+  animation: hs-row-fade 0.3s ease-out 0.2s both;
+}
+@keyframes hs-row-in {
+  from {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 0;
+  }
+  to {
+    padding-top: 13px;
+    padding-bottom: 13px;
+    line-height: 1.5;
+  }
+}
+@keyframes hs-row-cool {
+  from {
+    background: var(--tint);
+  }
+  to {
+    background: var(--bg);
+  }
+}
+@keyframes hs-row-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- D-4. 행 hover 비드 미리보기 ---- */
+.v82-app .hs-row:hover td {
+  background: var(--surface);
+}
+.hs-peek {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  animation: hs-peek-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+@keyframes hs-peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* 썸네일 96×72 (BeadPeek.tsx THUMB 와 같게). 분석 결과의 비드 썸네일(.rs-thumb)과 같은 생김새 — 번호·글자 없이
+   모서리 8px, 상태색 테두리 2px, 사진 위 상태색 옅은 덮개(다크 35%·라이트 22%) */
+.hs-peek-bead {
+  position: relative;
+  margin: 0;
+  width: 96px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  border: 2px solid var(--ok);
+}
+.hs-peek-bead img,
+.hs-peek-none {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hs-peek-bead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ok) 35%, transparent);
+}
+.hs-peek-bead.ng {
+  border-color: var(--ng);
+}
+.hs-peek-bead.ng::after {
+  background: color-mix(in srgb, var(--ng) 35%, transparent);
+}
+.hs-peek-bead.hold {
+  border-color: var(--hold);
+}
+.hs-peek-bead.hold::after {
+  background: color-mix(in srgb, var(--hold) 35%, transparent);
+}
+:root[data-theme='light'] .hs-peek-bead::after {
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
+}
+:root[data-theme='light'] .hs-peek-bead.ng::after {
+  background: color-mix(in srgb, var(--ng) 22%, transparent);
+}
+:root[data-theme='light'] .hs-peek-bead.hold::after {
+  background: color-mix(in srgb, var(--hold) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .hs-table-wrap.hs-incoming::after,
+  .v82-app .hs-row.hs-row-new td,
+  .v82-app .hs-row.hs-row-new td > *,
+  .hs-peek {
+    animation: none;
+  }
+}
