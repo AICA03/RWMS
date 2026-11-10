@@ -12,7 +12,8 @@ UTC 날짜가 된다.
 `basis=final`(10-28, API_REQUESTS.md 4절)은 **확정 판정** 기준 — 마지막 조치의 `[판정:…]`
 (정상 → NORMAL · 결함 → DEFECT · 그 밖(추가 검사 필요) → HOLD), 표시가 없으면
 `result_status`(NORMAL 이면 NORMAL, 아니면 DEFECT), 조치가 없으면 모델 판정. 화면의
-`result-model.ts` (`toRecord` 의 `st`) 와 같은 규칙이라 서버·화면 숫자가 맞는다.
+`result-model.ts` (`toRecord` 의 `st`) 와 같은 규칙이라 서버·화면 숫자가 맞는다. 규칙은
+`services/final_status.py` 한 곳이고 보고서·인수인계도 같은 기준이다 (11-10 결정 C).
 결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다.
 """
 
@@ -22,12 +23,13 @@ import datetime as dt
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import Date, case, cast, func, select
+from sqlalchemy import Date, cast, func, select
 
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.db.access import scope_statistics
-from app.db.models import ActionRecord, AppUser, Inspection, InspectionDefect, Process, Task
+from app.db.models import AppUser, Inspection, InspectionDefect, Process, Task
 from app.schemas.stats import BeadCount, DailyCount, DefectCount, ProcessCount, StatsOut
+from app.services.final_status import final_status
 from app.services.judgement import DEFECT_NAMES
 
 router = APIRouter(prefix="/api/stats", tags=["stats"])
@@ -42,30 +44,6 @@ def local_date(column):
 
 def _today() -> dt.date:
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
-
-
-def _final_status():
-    """확정 판정 식과 그에 필요한 '마지막 조치' 서브쿼리. 조치 표시는 번역하지 않으므로 영어로
-    저장된 메모에도 `[판정:…]` 이 그대로 있다 (memo_translation.MARKER)."""
-    last = (
-        select(ActionRecord.inspection_id, ActionRecord.content, ActionRecord.result_status)
-        .distinct(ActionRecord.inspection_id)
-        .order_by(
-            ActionRecord.inspection_id,
-            ActionRecord.performed_at.desc(),
-            ActionRecord.action_id.desc(),
-        )
-        .subquery("last_action")
-    )
-    expr = case(
-        (last.c.content.is_(None), Inspection.status),
-        (last.c.content.like("[판정:정상]%"), "NORMAL"),
-        (last.c.content.like("[판정:결함]%"), "DEFECT"),
-        (last.c.content.like("[판정:%"), "HOLD"),
-        (last.c.result_status == "NORMAL", "NORMAL"),
-        else_="DEFECT",
-    )
-    return last, expr
 
 
 @router.get("", response_model=StatsOut)
@@ -98,7 +76,7 @@ def get_stats(
 
     day = local_date(Inspection.inspected_at)
     if basis == "final":
-        last_action, status_col = _final_status()
+        last_action, status_col = final_status()
     else:
         last_action, status_col = None, Inspection.status
 

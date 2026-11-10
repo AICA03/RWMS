@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from sqlalchemy import nullslast, select
 from sqlalchemy.orm import Session
 
+from app.db.access import Principal, scope_inspections
 from app.db.models import ActionRecord, AppUser, Inspection, InspectionDefect, Knowhow
 from app.services import embeddings, memo_translation
 from app.services.ml_bridge import DEFECT_NAMES
@@ -150,12 +151,17 @@ def past_actions(
     db: Session,
     defect_codes: list[str],
     language: str,
+    principal: Principal,
     *,
     exclude_inspection_id: int | None = None,
     limit: int = 3,
 ) -> list[ActionHit]:
     """같은 결함(기준 초과)을 가진 다른 판정의 **마지막** 조치 기록, 판정 하나에 한 건씩 최신순
-    (한 판정의 조치 여러 건이 Top 3 를 다 차지하지 않게 — 성우 리뷰 10)."""
+    (한 판정의 조치 여러 건이 Top 3 를 다 차지하지 않게 — 성우 리뷰 10).
+
+    범위는 판정 조회와 같다 — 작업자는 담당 공정의 조치만, 관리자는 전부 (11-10 결정 A: 조치 메모는
+    다른 공정의 상세 기록이라 NFR-13·US-17 로 막는다. 공유 현장 지식은 `find_knowhow` 가 전 공정에서 찾는다).
+    """
     if not defect_codes:
         return []
     matched = (
@@ -178,12 +184,13 @@ def past_actions(
     )
     if exclude_inspection_id is not None:
         latest = latest.where(ActionRecord.inspection_id != exclude_inspection_id)
-    stmt = (
+    stmt = scope_inspections(
         select(ActionRecord)
         .join(Inspection, Inspection.inspection_id == ActionRecord.inspection_id)
         .where(ActionRecord.action_id.in_(latest))
         .order_by(ActionRecord.performed_at.desc())
-        .limit(limit)
+        .limit(limit),
+        principal,
     )
     actions = list(db.scalars(stmt))
     if not actions:

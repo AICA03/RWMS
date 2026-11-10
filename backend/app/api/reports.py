@@ -7,8 +7,11 @@
 구역(sections)은 `services/report_sections.py` 가 HTML 과 같은 문장으로 만들고, 초안 전문은 그 구역을
 이은 것이다. LLM 키가 있으면 전문만 다듬는다 — 수치는 집계값 그대로다 (AIR-04).
 
-생성·조회는 관리자만 — HTML 도 작업자에게는 보고서 메뉴를 감춘다. `USER_SCENARIOS_v2.md`(US-15)의
+보고서 5종의 생성·조회는 관리자만 — HTML 도 작업자에게는 보고서 메뉴를 감춘다. `USER_SCENARIOS_v2.md`(US-15)의
 "보고서 기능이 허용된 사용자"는 아직 열린 질문이라 팀 결정이 나오면 `_require_manager` 만 바꾼다.
+**인수인계(HANDOVER)만 해당 공정 작업자도** 만들고 보고 확정한다 (US-16, 11-10 결정 B) — 작업자는 담당
+공정 하나로 고정되고(`_handover_process`), 목록·상세도 담당 공정의 인수인계만 보인다(`_check_access`).
+판정 기준은 통계 `basis=final` 과 같은 확정 판정이다 (11-10 결정 C, `services/final_status.py`).
 """
 
 from __future__ import annotations
@@ -41,6 +44,27 @@ router = APIRouter(prefix="/api/reports", tags=["reports"])
 def _require_manager(principal: Principal) -> None:
     if not principal.is_manager:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "보고서 생성·조회는 관리자만 가능합니다")
+
+
+def _handover_process(principal: Principal, process_id: int | None) -> int | None:
+    """인수인계 범위. 관리자는 요청대로(없으면 전체), 작업자는 담당 공정 하나로 고정 (US-16, 11-10 결정 B)."""
+    if principal.is_manager:
+        return process_id
+    if not principal.process_ids:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "담당 공정이 없습니다")
+    if process_id is not None and process_id not in principal.process_ids:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "담당 공정 밖 인수인계입니다")
+    return principal.process_ids[0]
+
+
+def _check_access(principal: Principal, report: Report) -> None:
+    """조회·초안·확정 권한. 관리자는 전부, 작업자는 담당 공정의 인수인계만 (다른 공정 것은 404 로 감춘다)."""
+    if principal.is_manager:
+        return
+    if report.report_type != "HANDOVER":
+        _require_manager(principal)
+    if report.process_id not in principal.process_ids:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "보고서를 찾을 수 없거나 담당 공정 밖입니다")
 
 
 def _place_of(db: DbDep, process_id: int | None) -> str:
@@ -102,7 +126,7 @@ def _save(
         period_from=period_from,
         period_to=period_to,
         process_id=process_id,
-        params={**(params or {}), "draft_source": draft_source(llm_text)},
+        params={**(params or {}), "draft_source": draft_source(llm_text), "basis": "final"},
         draft_content=llm_text or text,
         sections=sections,
         citations=rs.citations_of(
@@ -296,25 +320,26 @@ def create_handover_report(
     who: Annotated[CurrentUser, Depends(current_user)],
     payload: HandoverCreate | None = None,
 ) -> Report:
-    """교대 인수인계 (FR-25 · S-08, 11-03). 구역 8개 + 초안 + 인용. 본문 없이 보내면 어제~오늘·전체."""
-    _require_manager(who.principal)
+    """교대 인수인계 (FR-25 · S-08, 11-03). 구역 8개 + 초안 + 인용. 본문 없이 보내면 어제~오늘,
+    관리자는 전체·작업자는 담당 공정 (11-10 결정 B)."""
     payload = payload or HandoverCreate()
     _check_period(payload.period_from, payload.period_to)
-    place = _place_of(db, payload.process_id)  # 없는 공정이면 422
+    process_id = _handover_process(who.principal, payload.process_id)
+    place = _place_of(db, process_id)  # 없는 공정이면 422
     sections, draft, citations, params = draft_handover(
         db,
         who.principal,
         who.user.language,
         period_from=payload.period_from,
         period_to=payload.period_to,
-        process_id=payload.process_id,
+        process_id=process_id,
     )
     params["scope"] = place
     report = Report(
         report_type="HANDOVER",
         period_from=dt.date.fromisoformat(params["period_from"]),
         period_to=dt.date.fromisoformat(params["period_to"]),
-        process_id=payload.process_id,
+        process_id=process_id,
         params=params,
         draft_content=draft,
         sections=sections,
@@ -331,9 +356,14 @@ def list_reports(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> list[Report]:
-    _require_manager(who.principal)
-
-    return list(db.scalars(select(Report).order_by(Report.created_at.desc())))
+    """관리자는 전부, 작업자는 담당 공정의 인수인계만 (11-10 결정 B)."""
+    stmt = select(Report).order_by(Report.created_at.desc())
+    if not who.principal.is_manager:
+        stmt = stmt.where(
+            Report.report_type == "HANDOVER",
+            Report.process_id.in_(who.principal.process_ids),
+        )
+    return list(db.scalars(stmt))
 
 
 def _get(db: DbDep, report_id: int) -> Report:
@@ -349,8 +379,9 @@ def get_report(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
-    _require_manager(who.principal)
-    return _get(db, report_id)
+    report = _get(db, report_id)
+    _check_access(who.principal, report)
+    return report
 
 
 @router.patch("/{report_id}", response_model=ReportOut)
@@ -361,8 +392,8 @@ def update_draft(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
     """확정 전 초안 저장 (10-21). 확정된 보고서는 고칠 수 없다 (409)."""
-    _require_manager(who.principal)
     report = _get(db, report_id)
+    _check_access(who.principal, report)
     if report.confirmed_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "확정된 보고서의 초안은 고칠 수 없습니다")
     report.draft_content = payload.draft_content
@@ -381,8 +412,8 @@ def confirm_report(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
     """확정. 이미 확정된 보고서를 다시 확정하면 409 — 확정본·확정자가 덮어써지지 않게 (성우 리뷰 16)."""
-    _require_manager(who.principal)
     report = _get(db, report_id)
+    _check_access(who.principal, report)
     if report.confirmed_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "이미 확정된 보고서입니다")
 

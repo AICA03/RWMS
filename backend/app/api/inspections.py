@@ -15,7 +15,7 @@ from sqlalchemy import String, cast, exists, false, func, select
 
 from app.api.deps import CurrentUser, DbDep, current_user
 from app.api.samples import image_urls
-from app.api.stats import _final_status, local_date
+from app.api.stats import local_date
 from app.db.access import require_process, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, WeldSample
 from app.schemas.inspections import (
@@ -31,6 +31,7 @@ from app.schemas.inspections import (
     SimilarOut,
 )
 from app.services import memo_translation, part_side, similar_cases
+from app.services.final_status import final_status
 from app.services.inspections import judge_sample
 from app.services.ml_bridge import DEFECT_NAMES
 
@@ -210,7 +211,7 @@ def list_inspections(
             else:
                 stmt = stmt.where(cast(Inspection.inspection_id, String).like(f"%{digits}%"))
     if final_judge is not None or action_status is not None:
-        last, final = _final_status()  # 통계 `basis=final` 과 같은 규칙 (한 곳)
+        last, final = final_status()  # 통계 `basis=final` 과 같은 규칙 (한 곳)
         stmt = stmt.outerjoin(last, last.c.inspection_id == Inspection.inspection_id)
         has_action = last.c.inspection_id.is_not(None)
         if final_judge == "NONE":
@@ -324,7 +325,8 @@ def similar_cases_of(
     who: Annotated[CurrentUser, Depends(current_user)],
     limit: int = Query(default=3, ge=1, le=10),
 ) -> SimilarOut:
-    """유사 사례·과거 조치 (FR-09, 11-03). 담당 범위는 판정 조회와 같다; 검색 대상은 전 공정이다."""
+    """유사 사례·과거 조치 (FR-09, 11-03). 담당 범위는 판정 조회와 같다. 현장 지식(공유)은 전 공정에서
+    찾고, 과거 조치(다른 판정의 메모)는 담당 공정 안에서만 찾는다 (NFR-13 · US-17, 11-10 결정 A)."""
     stmt = scope_inspections(
         select(Inspection).where(Inspection.inspection_id == inspection_id), who.principal
     )
@@ -352,7 +354,12 @@ def similar_cases_of(
         else []
     )
     actions = similar_cases.past_actions(
-        db, codes, language, exclude_inspection_id=inspection_id, limit=limit
+        db,
+        codes,
+        language,
+        who.principal,
+        exclude_inspection_id=inspection_id,
+        limit=limit,
     )
 
     def localized(k, field: str) -> str | None:

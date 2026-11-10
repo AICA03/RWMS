@@ -14,10 +14,11 @@ from app.db.session import SessionLocal
 from app.services import embeddings
 
 
-def _inspection(people, client, defect_codes: list[str]) -> int:
+def _inspection(people, client, defect_codes: list[str], process_id: int | None = None) -> int:
     """더미 모델은 HOLD 뿐이라 기준 초과 결함을 직접 넣는다."""
     r = client.post(
-        "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
+        "/api/inspections",
+        json={"sample_id": people["sample_id"], "process_id": process_id or people["p_mine"]},
     )
     assert r.status_code == 201, r.text
     iid = r.json()["inspection_id"]
@@ -126,6 +127,24 @@ def test_similar_lists_past_actions_of_same_defect_with_effectiveness(people):
     assert acts[0]["content"] == "[판정:결함] 노즐 청소"
     assert acts[0]["result_status"] == "NORMAL" and acts[0]["effective"] is True
     assert acts[0]["defect_codes"] == ["C01"]
+
+
+def test_past_actions_stay_within_own_process(people):
+    """과거 조치는 담당 공정 안에서만, 관리자는 전부 — 공유 현장 지식과 달리 조치 메모는 다른 공정의
+    상세 기록이다 (NFR-13 · US-17, 11-10 결정 A)."""
+    w, o, m = login_as(people, "worker"), login_as(people, "other"), login_as(people, "manager")
+    mine = _inspection(people, w, ["C01"])
+    w.post(f"/api/inspections/{mine}/actions", json={"content": "[판정:결함] 노즐 청소"})
+    theirs = _inspection(people, o, ["C01"], people["p_other"])
+    o.post(f"/api/inspections/{theirs}/actions", json={"content": "[판정:결함] 가스 유량 상향"})
+    now = _inspection(people, w, ["C01"])
+
+    seen = {a["inspection_id"] for a in w.get(f"/api/inspections/{now}/similar").json()["actions"]}
+    assert mine in seen and theirs not in seen
+    seen_m = {
+        a["inspection_id"] for a in m.get(f"/api/inspections/{now}/similar").json()["actions"]
+    }
+    assert {mine, theirs} <= seen_m
 
 
 def test_recommendation_skips_actions_without_memo_text(people):

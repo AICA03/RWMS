@@ -125,5 +125,6 @@ def draft_handover(
         "open_tasks": len(data.open_tasks),
         "actions": len(data.actions),
         "draft_source": draft_source(llm_text),
+        "basis": "final",  # 판정 기준 — 통계 basis=final 과 같다 (11-10 결정 C)
     }
     return sections, llm_text or rs.sections_text(sections), handover.citations(data), params

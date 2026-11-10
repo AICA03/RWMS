@@ -254,7 +254,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 `[판정:정상]`→정상 · `[판정:결함]`→결함 · 그 밖(`추가 검사 필요`)→보류, 표시가 없으면
 `result_status`(NORMAL 이면 정상, 아니면 결함), 조치가 없으면 모델 판정. 화면(`result-model.ts`)과
 같은 규칙이라 서버·화면 숫자가 맞는다. 기본 `basis=model` 은 그대로 모델 판정(`status`).
-결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다.
+결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다. 규칙은 `services/final_status.py` 한 곳이고
+이력 필터 `final_judge`·보고서 5종·인수인계도 같은 기준이다 (11-10 결정 C).
 
 `GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
 로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더(필터 적용 뒤 건수).
@@ -355,17 +356,22 @@ python scripts/embed_knowhow.py --all    # EMBED_MODEL 을 바꿨을 때
 - `knowhow[]`: 결함 코드가 겹치는 현장 지식을 코사인 유사도 순(검색어 = 결함 이름 + 이 판정의 최근 메모), 모자라면 다른
   코드 글로 채움. `{knowhow_id, title, content, caution, defect_codes, author_name, created_at, similarity}` — 제목·본문·주의는
   보는 사람 언어 번역이 있으면 그것
-- `actions[]`: 같은 결함을 겪은 **다른** 판정의 조치 기록 최신순(전 공정 — B-9 "유사 사례 세부 권한" 미정이라 범위를 걸지 않음).
+- `actions[]`: 같은 결함을 겪은 **다른** 판정의 조치 기록 최신순, 판정당 마지막 1건. **범위는 판정 조회와 같다** — 작업자는
+  담당 공정의 조치만, 관리자는 전부 (11-10 결정 A: 조치 메모는 다른 공정의 상세 기록이라 NFR-13·US-17 로 막는다. 공유
+  현장 지식 `knowhow[]` 는 전 공정).
   `{action_id, inspection_id, content(보는 사람 언어), result_status, effective, performed_at, defect_codes}`.
   `effective` = 재검사 결과 정상·부분 개선
 - `recommendation`: 가장 가까운 현장 지식의 실제 조치, 없으면 효과 있던 최근 조치. **LLM 이 아니라 검색 결과 그대로**
 - 결함이 없는 판정(정상)은 세 목록 다 빈 값. 화면 「유사 사례 Top 3」·「추천 조치 후보」(`ResultDetail.tsx` 고정 문자열) 대체용
 
-**② 인수인계 — `POST /api/reports/handover`** 본문 `{period_from?, period_to?, process_id?}`(없으면 어제~오늘·전체, 10-21 호출과
-호환). `services/handover.py` 가 S-08 항목을 구역 8개로 만든다: 01 기간·범위 · 02 판정 요약 · 03 반복 결함(공정 표시, 2건 이상
+**② 인수인계 — `POST /api/reports/handover`** 본문 `{period_from?, period_to?, process_id?}`(없으면 어제~오늘, 관리자는 전체·
+작업자는 담당 공정, 10-21 호출과 호환). **해당 공정 작업자도 만든다**(US-16, 11-10 결정 B) — 작업자는 담당 공정으로 고정(다른
+공정 `process_id` 는 403), `GET /api/reports`·`GET /{id}`·`PATCH /{id}`·`PATCH /{id}/confirm` 도 담당 공정의 인수인계만(다른
+공정 것은 404). 보고서 5종은 여전히 관리자 전용(작업자 403). 판정은 **확정 판정** 기준(`services/final_status.py`, 통계
+`basis=final` 과 같은 규칙 — 11-10 결정 C. 전에는 모델 판정이라 통계와 숫자가 달랐다). `services/handover.py` 가 S-08 항목을 구역 8개로 만든다: 01 기간·범위 · 02 판정 요약 · 03 반복 결함(공정 표시, 2건 이상
 표기) · 04 조치 기록(재검사 결과 포함) · 05 효과 있었던 조치(결함별 효과/전체 = 성공률) · 06 주의사항(상위 결함으로 현장 지식
 검색) · 07 미처리 작업(기간 무관, 열린 TASK 전부 — 승계) · 08 데이터 부족 항목(재검사 결과 없는 조치·조치 없는 결함·현장 지식
-없는 결함). 응답은 다른 보고서와 같은 `ReportOut`(`sections`·`citations`·`params{scope, period_from, period_to, open_tasks, actions}`).
+없는 결함). 응답은 다른 보고서와 같은 `ReportOut`(`sections`·`citations`·`params{scope, period_from, period_to, open_tasks, actions, draft_source, basis}`).
 
 **③ 보고서 5종** — `report_sections.relevant_knowhow` 가 결함 코드 필터 뒤 임베딩 유사도 순으로 현장 지식을 붙인다(종전 최신순).
 초안 글은 `report_agent.write_draft`: 구역 전문을 LLM 에 보내 보고서 문체로 다듬되, **돌아온 글에 근거에 없는 작업 ID(W-n)가
@@ -390,8 +396,9 @@ python scripts/embed_knowhow.py --all    # EMBED_MODEL 을 바꿨을 때
 - **유사 사례**: 추천 조치는 결함 코드가 겹치는 글만, 보는 사람 언어. 과거 조치는 판정당 마지막 1건. 임베딩이 비어 있는 글도 코드가
   맞으면 뒤에 붙는다(유사도 null). 인코딩 실패는 500 이 아니라 벡터 없이 저장, 모델 로드 실패는 10분 뒤 재시도.
 - **기간**: `period_from > period_to` 422, 366일 초과 422, 한쪽만 주면 그 날짜 기준 하루. **재확정 409**(확정본 덮어쓰기 방지).
-- 팀 결정으로 남긴 것(A·B·C): 유사 사례 공정 범위(B-9), 인수인계 생성 권한(관리자 전용 vs 작업자), 인수인계(모델 판정)와
-  통계(`basis=final`) 기준 차이.
+- **A·B·C 결정(11-10, 사용자 위임)**: A 과거 조치는 담당 공정 범위(`past_actions(principal)`) · B 인수인계는 해당 공정
+  작업자도(`reports._handover_process`·`_check_access`) · C 보고서·인수인계는 확정 판정 기준(`report_sections.load_rows`
+  → `final_status`, `params.basis = "final"`). 위 ①②③ 에 반영. 팀이 뒤집으면 각각 그 한 곳만 바꾼다.
 
 
 ### 공정 RH / LH 전환 (11-10, 소민 14절 R1~R9 · 설계서 v1.17)

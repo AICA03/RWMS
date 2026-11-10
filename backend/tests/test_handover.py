@@ -11,7 +11,7 @@ import datetime as dt
 from conftest import login_as
 from sqlalchemy import select
 
-from app.db.models import InspectionDefect, Task
+from app.db.models import InspectionDefect, Process, Task
 from app.db.session import SessionLocal
 from app.services import llm, report_agent
 
@@ -112,7 +112,8 @@ def test_handover_sections_are_built_from_records(people):
     )
     text = {s["title"]: s["text"] for s in out["sections"]}
 
-    assert "판단 보류 3건" in text["02 근무 중 판정 요약"]  # 더미 모델은 HOLD
+    # 더미 모델은 HOLD. a·b 는 "[판정:결함]" 조치로 확정 결함 — 통계 basis=final 과 같은 기준 (결정 C)
+    assert "정상 0건, 결함 2건, 판단 보류 1건" in text["02 근무 중 판정 요약"]
     assert "기공 2건" in text["03 반복 결함"]
     assert f"W-{a}" in text["04 조치 기록"] and "노즐 청소 후 재용접" in text["04 조치 기록"]
     assert "재검사 정상" in text["04 조치 기록"]
@@ -171,8 +172,55 @@ def test_handover_rejects_llm_text_with_unknown_ids(people, monkeypatch):
     assert out["draft_content"].startswith("01 기간·범위\n"), "근거에 없는 ID → 구역 전문으로"
 
 
-def test_handover_is_manager_only(people):
-    assert login_as(people, "worker").post("/api/reports/handover").status_code == 403
+def test_handover_uses_final_judgement_like_stats(people):
+    """[판정:정상] 으로 확정된 건은 정상으로 세고 반복 결함에서 빠진다 — 통계 basis=final 과 같은 숫자 (11-10 결정 C)."""
+    w = login_as(people, "worker")
+    a = _inspection(people, w, ["C01"])
+    _action(w, a, "[판정:정상] 확인 결과 정상")
+    _inspection(people, w, ["C09"])
+    m = login_as(people, "manager")
+    body = {"period_from": TODAY, "period_to": TODAY, "process_id": people["p_mine"]}
+    out = _keep(people, m.post("/api/reports/handover", json=body))
+    text = {s["title"]: s["text"] for s in out["sections"]}
+
+    assert "정상 1건, 결함 0건, 판단 보류 1건" in text["02 근무 중 판정 요약"]
+    assert "기공" not in text["03 반복 결함"] and "크레이터 균열 1건" in text["03 반복 결함"]
+    assert out["params"]["basis"] == "final"
+    st = m.get("/api/stats", params={"basis": "final", "process_id": people["p_mine"]}).json()
+    assert (st["normal"], st["defect"], st["hold"]) == (1, 0, 1)
+
+
+def test_worker_makes_handover_for_own_process_only(people):
+    """US-16 "해당 공정 작업자 또는 관리자" — 작업자는 담당 공정으로 고정, 다른 공정·다른 보고서는 못 본다 (11-10 결정 B)."""
+    w = login_as(people, "worker")
+    _inspection(people, w, ["C01"])
+    with SessionLocal() as s:
+        code = s.get(Process, people["p_mine"]).code
+
+    out = _keep(people, w.post("/api/reports/handover"))
+    rid = out["report_id"]
+    assert out["process_id"] == people["p_mine"] and out["params"]["scope"] == code
+    assert (
+        w.post("/api/reports/handover", json={"process_id": people["p_other"]}).status_code == 403
+    )
+    listed = w.get("/api/reports").json()
+    assert rid in {r["report_id"] for r in listed}
+    assert all(
+        r["report_type"] == "HANDOVER" and r["process_id"] == people["p_mine"] for r in listed
+    )
+    assert w.get(f"/api/reports/{rid}").status_code == 200
+    assert w.patch(f"/api/reports/{rid}", json={"draft_content": "고침"}).status_code == 200
+    assert w.patch(f"/api/reports/{rid}/confirm", json={"final_content": "확정"}).status_code == 200
+
+    o = login_as(people, "other")
+    assert o.get(f"/api/reports/{rid}").status_code == 404
+    assert rid not in {r["report_id"] for r in o.get("/api/reports").json()}
+    m = login_as(people, "manager")
+    q = _keep(
+        people, m.post("/api/reports/quality", json={"period_from": TODAY, "period_to": TODAY})
+    )
+    assert w.get(f"/api/reports/{q['report_id']}").status_code == 403
+    assert m.get(f"/api/reports/{rid}").status_code == 200
 
 
 def test_grounded_accepts_only_known_ids():

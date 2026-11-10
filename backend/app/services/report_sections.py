@@ -2,7 +2,9 @@
 
 보고서 5종(품질 현황 · 목표 대비 실적 · 변동점 · 불량·부적합 · 부적합 통보서)의 구역 제목과 문장을
 HTML 과 같게 만든다. 수치는 전부 DB 집계이고 LLM 은 끼지 않는다 — 문안 다듬기는
-`report_agent.py` 가 한다. 판정 기준은 모델 판정(`status`)이다 (HTML 의 `r.st` 와 같다).
+`report_agent.py` 가 한다. 판정 기준은 **확정 판정**(`services/final_status.py` — 마지막 조치의
+`[판정:…]`·재검사 결과 반영, 없으면 모델 판정)이다. 통계 `basis=final`·화면 `r.st` 와 같은 규칙이라
+보고서·인수인계·통계 숫자가 맞는다 (11-10 결정 C — 전에는 모델 판정이라 통계와 달랐다).
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.db.access import Principal, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Knowhow, Process
 from app.services import memo_translation, similar_cases
+from app.services.final_status import final_status
 from app.services.ml_bridge import DEFECT_NAMES
 from app.services.similar_cases import DEFECT_KO
 
@@ -32,7 +35,7 @@ class Row:
     """구역 문장을 만들 때 필요한 판정 한 건."""
 
     inspection_id: int
-    status: str
+    status: str  # 확정 판정 (final_status — 조치 기록 반영, 없으면 모델 판정)
     inspected_at: dt.datetime
     place: str  # 공정 code "RH" | "LH" (11-10 까지는 "A라인 1공정")
     defects: list[str] = field(default_factory=list)  # 임계값을 넘은 결함 코드
@@ -60,17 +63,20 @@ def load_rows(db: Session, stmt: Select, language: str) -> list[Row]:
 
     조치 content 는 영어로 저장된다 (10-26 메모 다국어) — language(보고서를 만드는 사람 계정 언어)로 바꿔 붙인다.
     """
+    last, final = final_status()
     pairs = db.execute(
-        stmt.add_columns(Process).join(Process, Process.process_id == Inspection.process_id)
+        stmt.add_columns(Process, final)
+        .join(Process, Process.process_id == Inspection.process_id)
+        .outerjoin(last, last.c.inspection_id == Inspection.inspection_id)
     ).all()
     rows = [
         Row(
             inspection_id=i.inspection_id,
-            status=i.status,
+            status=s,
             inspected_at=i.inspected_at,
             place=_place(p),
         )
-        for i, p in pairs
+        for i, p, s in pairs
     ]
     ids = [r.inspection_id for r in rows]
     if not ids:

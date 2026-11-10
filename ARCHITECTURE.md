@@ -236,7 +236,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | ~~입력 소스 어댑터 구현 시점 (FR-12)~~ | **확정 (2026-09-17)** — MVP 이후. 지금은 스트림 시뮬레이션 직접 연결 |
 | 세션 만료 시간 (NFR-12) | 미정 — 방식은 `user_session` 테이블로 확정. 구현 기본값 8시간(`SESSION_TTL_HOURS`) |
 | ~~근무자 관리에서 관리자가 **편집**까지 하는지~~ | **확정 (2026-09-21)** — 편집 가능. `app_user.process_ids`를 고친다 |
-| 역할·담당 범위 상세 권한 표 (FR-22) | 판정·조치·TASK는 **확정**이고 `backend/app/db/access.py`에 구현돼 있다. 보고서·공유 노하우·유사 사례만 REQUIREMENTS_v2 B-9 대기 |
+| 역할·담당 범위 상세 권한 표 (FR-22) | 판정·조치·TASK는 **확정**이고 `backend/app/db/access.py`에 구현돼 있다. 11-10 결정: 유사 사례의 과거 조치는 담당 공정 범위(A), 인수인계는 해당 공정 작업자도 생성·조회·확정(B). 보고서 5종·공유 노하우 세부 권한은 REQUIREMENTS_v2 B-9 대기 |
 | ~~DB 구현 — ORM 모델·시드·적재 스크립트~~ | **완료 (2026-09-21)** — `backend/`. 11테이블 · 접근제어 · Intel 4,040행 적재 · `smoke_test.py` 23항목 통과. [backend/README.md](backend/README.md) |
 
 **공통 인터페이스·API 계약은 임의로 바꾸지 않는다.** 변경이 필요하면
@@ -265,7 +265,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `POST /api/knowhow` · `GET` · `PATCH /{id}` · `DELETE /{id}` | 현장 지식(FR-07). 수정·삭제는 본인 글 또는 관리자. 응답 `source_lang`(작성자 계정 언어)·`translations`(10-29): 저장 때 제목·본문·조건 글 4칸을 나머지 5개 언어로 외부 번역 API 로 번역, 실패한 칸은 없음 | 로그인 | 10-21 · 완료 (번역 10-29) |
 | `POST /api/knowhow/{id}/photos` · `GET /{photo_id}` · `DELETE /{photo_id}` | 현장 지식 사진 업로드 (FR-07, 11-06 소민 요청 A3). multipart jpg·png 5MB·5장, 파일은 `KNOWHOW_MEDIA_ROOT`, DB `knowhow_photo` 에 경로만. 응답 `KnowhowOut.photos[{photo_id,url}]` | 올리기·지우기는 본인·관리자, 보기는 로그인 | 11-06 · 완료 |
 | `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26) | 관리자 | 10-21 · 완료 |
-| `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26). 11-03: 인수인계는 S-08 구역 8개(`{period_from?, period_to?, process_id?}`), 현장 지식은 임베딩 유사도 순, LLM 글은 근거 ID 검증 | 관리자 | 10-21 · 완료 (RAG 11-03) |
+| `POST /api/reports/{quality · performance · change · nonconformance · notice · handover}` · `GET` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/confirm` | 보고서 5종 + 인수인계 — 구역별 초안(LLM)·초안 저장·확정. "최근 조치"는 만드는 관리자 계정 언어로 (10-26). 11-03: 인수인계는 S-08 구역 8개(`{period_from?, period_to?, process_id?}`), 현장 지식은 임베딩 유사도 순, LLM 글은 근거 ID 검증. 11-10: 판정은 확정 판정 기준(`services/final_status.py`, 통계 `basis=final` 과 같다) | 관리자 · 인수인계는 해당 공정 작업자도 (11-10) | 10-21 · 완료 (RAG 11-03) |
 | `GET /api/inspections/{id}/similar` | 유사 사례·과거 조치 (FR-09, 11-03). 현장 지식 임베딩 검색(코드 필터 → 코사인) + 같은 결함의 다른 판정 조치 기록(효과 표시) + 추천 조치 후보 | 담당 공정 | 11-03 · 완료 |
 | `GET /api/shifts` · `POST` · `DELETE /{id}` | 근무 예정 (근무자 관리 캘린더). 겹침 409 | 관리자 / 본인 | 10-21 · 완료 |
 | `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 계정 언어로 듣고, 텍스트만 돌려줌(저장 안 함). `OPENAI_API_KEY` 없으면 503 | 로그인 | 10-26 · 완료 |
