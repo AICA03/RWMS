@@ -2,7 +2,7 @@
 //   6종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
 //   10-21 PR #15 로 요청(frontend/API_REQUESTS.md 2절)이 서버에 들어왔다. 구버전 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
 import { SIDES, sideOfProcess } from './side'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
@@ -31,6 +31,7 @@ import {
   type Record_,
 } from './result-model'
 import { confirmDiscard } from '../components/feedback/useUnsavedGuard'
+import { trapPopupTab } from '../components/feedback/popupFocus'
 import './mvp3.css'
 import './ReportsPage.css'
 
@@ -714,6 +715,18 @@ function Picker({
   onClose: () => void
   onApply: (ids: number[]) => void
 }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const popup = dialog.current
+    if (!popup) return
+    const opener = document.activeElement
+    // Native modal은 배경의 포커스·클릭도 막는다. 닫을 때는 호출 버튼으로 돌려준다.
+    popup.showModal()
+    return () => {
+      popup.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [])
   const [from, setFrom] = useState(''),
     [to, setTo] = useState(''),
     [place, setPlace] = useState('전체'),
@@ -745,11 +758,16 @@ function Picker({
       return next
     })
   return (
-    <div
+    <dialog
+      ref={dialog}
       className="mvp3-dialog-backdrop"
-      role="dialog"
       aria-modal="true"
       aria-label={title}
+      onKeyDown={trapPopupTab}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
     >
       <div className="mvp3-dialog">
         <div className="mvp3-dialog-head">
@@ -881,6 +899,6 @@ function Picker({
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

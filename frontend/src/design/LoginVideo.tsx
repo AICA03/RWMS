@@ -52,7 +52,21 @@ export function LoginVideo({
     if (!vids[0] || !vids[1]) return
     if (!active) {
       vids.forEach((v) => v!.pause())
-      return
+      // 11-10: 멈춰 있는 동안에도 1초마다 공용 시계 위치의 프레임을 맞춰 둔다 (멈춘 영상의 seek 는 한 장만 디코딩해 가볍다).
+      // 그래야 테마를 바꿔 다시 보일 때 사진이 아니라 같은 자세의 영상 프레임에서 바로 페이드된다
+      if (!clock) return
+      const idle = vids[cur.current]!
+      const onSeeked = () => setReady(true)
+      idle.addEventListener('seeked', onSeeked)
+      const t = window.setInterval(() => {
+        if (!idle.duration) return
+        const end = loopEnd ? Math.min(loopEnd, idle.duration) : idle.duration
+        idle.currentTime = Math.min(clock.current, end - FADE * 2)
+      }, 1000)
+      return () => {
+        window.clearInterval(t)
+        idle.removeEventListener('seeked', onSeeked)
+      }
     }
     let swapping = false
     const fail = () => setDead(true)
