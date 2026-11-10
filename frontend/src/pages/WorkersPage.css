@@ -88,11 +88,15 @@
 .v82-app #ovWorkers .wm-table th:nth-child(6) {
   width: 19%;
 }
-/* 미처리 TASK 는 가운데 정렬은 두고 오른쪽 여백만 늘려 왼쪽(담당 열 쪽)으로 살짝 붙임 */
-.v82-app #ovWorkers .wm-table th:nth-child(5),
-.v82-app #ovWorkers .wm-table td:nth-child(5) {
-  padding-right: 82px;
-}
+/* 짧은 값 열(사번·이름·역할·담당 공정·미처리 TASK·상세)은 머리글·값 모두 가운데, 화면 언어만 왼쪽 */
+.v82-app #ovWorkers .wm-table th:nth-child(1),
+.v82-app #ovWorkers .wm-table td:nth-child(1),
+.v82-app #ovWorkers .wm-table th:nth-child(2),
+.v82-app #ovWorkers .wm-table td:nth-child(2),
+.v82-app #ovWorkers .wm-table th:nth-child(3),
+.v82-app #ovWorkers .wm-table td:nth-child(3),
+.v82-app #ovWorkers .wm-table th:nth-child(4),
+.v82-app #ovWorkers .wm-table td:nth-child(4),
 .v82-app #ovWorkers .wm-table th:nth-child(5),
 .v82-app #ovWorkers .wm-table td:nth-child(5),
 .v82-app #ovWorkers .wm-table th:nth-child(7),
@@ -156,29 +160,18 @@
   font-size: 20px;
 }
 .v82-app #ovWorkers .wm-table th {
-  padding-top: 13px;
-  padding-bottom: 13px;
+  padding-top: 18px;
+  padding-bottom: 18px;
   font-size: 15px;
 }
 .v82-app #ovWorkers .wm-table td {
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 /* 이름·역할은 안 꺾이게 — 좁은 창·긴 언어(si/km)에서 글자 단위로 세로로 쪼개짐. 넘치면 표 래퍼가 가로 스크롤 */
 .v82-app #ovWorkers .wm-table td:nth-child(2),
 .v82-app #ovWorkers .wm-table td:nth-child(3) {
   white-space: nowrap;
-}
-/* 사번·이름·역할 머리글은 아래 값 글자 가운데 위에 오게 살짝 안쪽으로 */
-.v82-app #ovWorkers .wm-table th:nth-child(1) {
-  padding-left: 34px;
-}
-.v82-app #ovWorkers .wm-table th:nth-child(2) {
-  padding-left: 24px;
-}
-/* 역할 머리글은 가운데가 아래 '작업자' 글자 가운데에 오게 */
-.v82-app #ovWorkers .wm-table th:nth-child(3) {
-  padding-left: 21px;
 }
 
 /* 계정 표 페이지 넘김(11-05) — 이력 화면 .hs-pager 와 같은 모양 */
