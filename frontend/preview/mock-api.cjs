@@ -423,7 +423,7 @@ const fakeKnowhowTr = (k) => {
     other: c.other,
   }
   return Object.fromEntries(
-    ['en', 'id', 'th', 'km', 'si'].map((l) => [
+    LANGS.filter((l) => l !== (k.source_lang || 'ko')).map((l) => [
       l,
       Object.fromEntries(
         Object.entries(src)
@@ -722,13 +722,26 @@ http
           await readBody()
         if (typeof content !== 'string' || !content.trim())
           return send(422, { detail: 'content' })
-        if (author_id != null && !users.some((u) => u.user_id === author_id))
-          return send(422, { detail: '없는 작성자입니다' })
+        if (
+          author_id != null &&
+          (!Number.isInteger(author_id) || author_id <= 0)
+        )
+          return send(422, { detail: '작성자 ID는 양의 정수여야 합니다' })
+        const author = users.find(
+          (u) => u.user_id === (author_id ?? me.user_id),
+        )
+        if (!author) return send(422, { detail: '없는 작성자입니다' })
+        if (author.user_id !== me.user_id && author.role !== 'MANAGER')
+          return send(403, {
+            detail: '작성자는 본인 또는 관리자만 선택할 수 있습니다',
+          })
         if ((defect_codes || []).some((c) => !ENAME[c]))
           return send(422, { detail: '결함 코드는 C01~C09 만 가능합니다' })
         const k = {
           knowhow_id: knowhow.length + 1,
-          author_id: author_id ?? me.user_id,
+          author_id: author.user_id,
+          author_name: author.name,
+          source_lang: author.language,
           title: title ?? null,
           content,
           conditions: conditions ?? null,
@@ -884,10 +897,27 @@ http
           await readBody()
         if (typeof content !== 'string' || !content.trim())
           return send(422, { detail: 'content' })
-        if (author_id != null && !users.some((u) => u.user_id === author_id))
-          return send(422, { detail: '없는 작성자입니다' })
-        if (author_id != null) k.author_id = author_id
+        if (
+          author_id != null &&
+          (!Number.isInteger(author_id) || author_id <= 0)
+        )
+          return send(422, { detail: '작성자 ID는 양의 정수여야 합니다' })
+        const author = users.find(
+          (u) => u.user_id === (author_id ?? k.author_id),
+        )
+        if (!author) return send(422, { detail: '없는 작성자입니다' })
+        if (
+          author.user_id !== k.author_id &&
+          author.user_id !== me.user_id &&
+          author.role !== 'MANAGER'
+        )
+          return send(403, {
+            detail: '작성자는 본인 또는 관리자만 선택할 수 있습니다',
+          })
         Object.assign(k, {
+          author_id: author.user_id,
+          author_name: author.name,
+          source_lang: author.language,
           title: title ?? null,
           content,
           conditions: conditions ?? null,

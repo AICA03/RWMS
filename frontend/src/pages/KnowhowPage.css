@@ -201,6 +201,12 @@
   margin-top: 0 !important;
   flex: none;
 }
+.kh-author {
+  margin-bottom: 14px;
+}
+#viewKnowledge .kh-author select {
+  height: 42px;
+}
 /* 직접 올린 현장 사진 */
 .kh-photo {
   display: flex;
