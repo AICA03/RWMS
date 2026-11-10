@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { sideOfLine } from '../pages/side'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { logout, useSession } from '../auth/session'
+import { canUseDemo, logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/previewState'
 import { DemoArrival } from '../v82/DemoArrival'
 import { DemoControls } from '../components/DemoControls'
@@ -13,6 +13,7 @@ import { TaskPanel } from '../pages/TaskPanel'
 import { useTaskFeed } from '../pages/taskFeed'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { HandoffSummary } from '../components/HandoffSummary'
+import { BrandMark } from '../design/BrandMark'
 import { NoticeBanner } from '../components/NoticeBanner'
 
 export default function AppLayout() {
@@ -22,6 +23,7 @@ export default function AppLayout() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notifying, setNotifying] = useState(false)
+  const [handoffOpen, setHandoffOpen] = useState(false)
   const manager = user?.role === 'MANAGER'
   // 일반 모드의 TASK·호출 알림은 실제 API(useTaskFeed), 미리보기 모드는 기존 고정 데이터를 쓴다
   const feed = useTaskFeed(isPreview() ? null : user)
@@ -91,7 +93,8 @@ export default function AppLayout() {
                   <path d="M23 18.5l1-1.5M24 21h2M22.5 23l1 1.5" />
                 </g>
               </svg>
-              <span>용접 품질 관리</span>
+              {/* 11-10: 제품명 RWMS — 약어 + 작은 풀네임, 마우스를 올리면 짧은 광택 (design/BrandMark) */}
+              <BrandMark variant="bar" />
             </div>
             <nav className="topnav" aria-label="주 메뉴">
               <NavLink className="navitem" to="/result">
@@ -159,11 +162,12 @@ export default function AppLayout() {
                 flexShrink: 0,
               }}
             >
-              {isPreview() ? (
-                <DemoArrival />
-              ) : (
-                user && <DemoControls user={user} />
-              )}
+              {canUseDemo(user) &&
+                (isPreview() ? (
+                  <DemoArrival />
+                ) : (
+                  user && <DemoControls user={user} />
+                ))}
               <span
                 id="userName"
                 style={{ display: 'flex', alignItems: 'center', gap: 8 }}
@@ -248,6 +252,11 @@ export default function AppLayout() {
                   scopeText={manager ? '' : scopeText}
                   onLogout={signOut}
                   loggingOut={busy}
+                  onOpenHandoff={
+                    !isPreview() && !manager
+                      ? () => setHandoffOpen(true)
+                      : undefined
+                  }
                 />
               )}
             </div>
@@ -256,23 +265,6 @@ export default function AppLayout() {
           <main className="workspace" style={{ position: 'relative' }}>
             <ScrollTop />
             {user && !isPreview() && !manager && <NoticeBanner />}
-            <div className="back-row">
-              <button
-                className="back-button"
-                onClick={() => navigate(-1)}
-                aria-label="이전 화면으로 돌아가기"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                >
-                  <path d="m12 5-7 7 7 7M5 12h15" />
-                </svg>
-                돌아가기
-              </button>
-            </div>
             <StageThreeProvider key={user?.login_id}>
               <Outlet />
             </StageThreeProvider>
@@ -284,6 +276,8 @@ export default function AppLayout() {
               records={feed.records}
               scopeText={scopeText}
               ready={!!feed.scopeText || !!feed.error}
+              manualOpen={handoffOpen}
+              onClose={() => setHandoffOpen(false)}
             />
           )}
           {notifying &&

@@ -12,6 +12,10 @@
   gap: 10px;
   margin-bottom: 18px;
 }
+#viewKnowledge .mvp3-filter input,
+#viewKnowledge .mvp3-filter select {
+  height: 42px;
+}
 .mvp3-k-list {
   display: flex;
   flex-direction: column;
@@ -196,6 +200,12 @@
 .mvp3-record-card > div:last-child > .mvp3-row {
   margin-top: 0 !important;
   flex: none;
+}
+.kh-author {
+  margin-bottom: 14px;
+}
+#viewKnowledge .kh-author select {
+  height: 42px;
 }
 /* 직접 올린 현장 사진 */
 .kh-photo {

@@ -5,6 +5,7 @@ const crypto = require('node:crypto')
 const root = path.resolve(__dirname, '../dist')
 const passwords = new Map()
 const sessions = new Map()
+const demoMode = process.env.DEMO_MODE === '1'
 const fixture = JSON.parse(
   fs.readFileSync(__dirname + '/v82-preview-data.json', 'utf8'),
 )
@@ -156,6 +157,7 @@ http
           name: account.name,
           org: '시연',
           role: account.role === 'admin' ? 'MANAGER' : 'WORKER',
+          demo_enabled: demoMode && account.role === 'admin',
           process_ids: account.scope
             ? Object.entries(account.scope).flatMap(([l, ps]) =>
                 ps.map((p) => Number(p) + (l === 'B' ? 3 : 0)),
@@ -180,6 +182,15 @@ http
         return res.end()
       }
       if (!sessions.has(token)) return send(401, {})
+      if (
+        (url.pathname === '/api/inspections' && req.method === 'POST') ||
+        url.pathname.startsWith('/api/stream/')
+      ) {
+        if (!demoMode || sessions.get(token).role !== 'MANAGER')
+          return send(403, {
+            detail: '시연 모드의 관리자만 사용할 수 있습니다.',
+          })
+      }
       if (url.pathname === '/api/stats') {
         const from = url.searchParams.get('date_from'),
           to = url.searchParams.get('date_to')

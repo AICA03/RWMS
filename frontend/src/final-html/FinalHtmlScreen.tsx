@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { logout, useSession } from '../auth/session'
+import { canUseDemo, logout, useSession } from '../auth/session'
 import { apiRequest } from '../api/client'
 import type { Worker } from '../v82/data'
 import { usePreview } from '../v82/previewState'
@@ -33,6 +33,7 @@ export default function FinalHtmlScreen() {
   }, [preview])
   // 실제 모드: 미리보기 고정 데이터 대신 백엔드 어댑터(api-bridge)가 판정·계정을 준다
   const live = !isPreview()
+  const demoEnabled = canUseDemo(user)
   // 어댑터는 로그인 계정에 묶인다 — 계정이 바뀌면 옛 어댑터를 쓰지 않도록 login_id 와 함께 둔다
   const [loaded, setLoaded] = useState<{
     login: string
@@ -104,12 +105,14 @@ export default function FinalHtmlScreen() {
     const extra = document.createElement('style')
     extra.textContent =
       ':host{display:block;min-height:calc(100vh / var(--pz, 1));color-scheme:light}.topbar .brand{display:flex;align-items:center;gap:12px;flex-shrink:0;letter-spacing:-.03em;white-space:nowrap}.topbar .brand svg{width:32px;height:32px;flex:none;color:#adc9df!important}.topbar .brand span{font-size:24px;font-weight:700;color:#fff}.concept-note{display:none!important}'
+    extra.textContent += `.v43-body #demoArrive,.v43-body.admin-mode #demoArrive{display:${demoEnabled ? 'inline-block' : 'none'}!important}`
     root.append(extra)
     try {
       const runtime = startFinalRuntime({
         ...env,
         account,
         accounts,
+        demoEnabled,
         api: live ? bridge : null,
         createAccount: async (input: {
           no: string
@@ -188,7 +191,7 @@ export default function FinalHtmlScreen() {
         ),
       )
     }
-  }, [user?.login_id, ready, live, bridge])
+  }, [user?.login_id, ready, live, bridge, demoEnabled])
   useEffect(() => {
     go.current?.(location.pathname, location.search)
   }, [location.pathname, location.search])

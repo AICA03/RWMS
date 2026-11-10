@@ -13,8 +13,8 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 
 
-def _make_inspection(people, client) -> dict:
-    r = client.post(
+def _make_inspection(people) -> dict:
+    r = _client(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -23,25 +23,27 @@ def _make_inspection(people, client) -> dict:
     return body
 
 
-def test_worker_cannot_create_inspection_outside_own_process(people):
+@pytest.mark.parametrize("process_key", ["p_mine", "p_other"])
+def test_worker_cannot_create_demo_inspection(people, process_key):
     w = _client(people, "worker")
     r = w.post(
-        "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_other"]}
+        "/api/inspections",
+        json={"sample_id": people["sample_id"], "process_id": people[process_key]},
     )
     assert r.status_code == 403
-    assert "담당 공정 밖" in r.json()["detail"]
+    assert "시연 환경의 관리자" in r.json()["detail"]
     assert str(people["ids"]["worker"]) not in r.json()["detail"], "응답에 ID 를 노출하지 않는다"
 
 
 def test_other_worker_gets_404_manager_gets_200(people):
-    insp = _make_inspection(people, _client(people, "worker"))
+    insp = _make_inspection(people)
     url = f"/api/inspections/{insp['inspection_id']}"
     assert _client(people, "other").get(url).status_code == 404
     assert _client(people, "manager").get(url).status_code == 200
 
 
 def test_task_list_is_scoped_to_own_process(people):
-    insp = _make_inspection(people, _client(people, "worker"))
+    insp = _make_inspection(people)
     tid = insp["inspection_id"]
     mine = [
         t for t in _client(people, "worker").get("/api/tasks").json() if t["inspection_id"] == tid
@@ -55,7 +57,7 @@ def test_task_list_is_scoped_to_own_process(people):
 
 def test_task_cannot_be_completed_before_acknowledged(people):
     w = _client(people, "worker")
-    insp = _make_inspection(people, w)
+    insp = _make_inspection(people)
     task = next(
         t for t in w.get("/api/tasks").json() if t["inspection_id"] == insp["inspection_id"]
     )
@@ -69,7 +71,7 @@ def test_task_cannot_be_completed_before_acknowledged(people):
 
 def test_saving_action_acknowledges_task(people):
     w = _client(people, "worker")
-    insp = _make_inspection(people, w)
+    insp = _make_inspection(people)
     r = w.post(f"/api/inspections/{insp['inspection_id']}/actions", json={"content": "재용접"})
     assert r.status_code == 201
     task = next(
@@ -79,7 +81,7 @@ def test_saving_action_acknowledges_task(people):
 
 
 def test_other_worker_cannot_write_severity_or_action(people):
-    insp = _make_inspection(people, _client(people, "worker"))
+    insp = _make_inspection(people)
     o = _client(people, "other")
     iid = insp["inspection_id"]
     assert (
@@ -136,7 +138,7 @@ def test_sample_image_is_served_as_jpeg(people, monkeypatch):
     monkeypatch.setattr(config, "WELD_DATA_ROOT", str(root))
 
     w = _client(people, "worker")
-    insp = _make_inspection(people, w)
+    insp = _make_inspection(people)
     assert insp["image_urls"] and insp["image_urls"][0].endswith("/images/0")
     r = w.get(insp["image_urls"][0])
     assert r.status_code == 200
@@ -148,8 +150,8 @@ def test_sample_image_is_served_as_jpeg(people, monkeypatch):
 
 def test_post_inspection_judges_whole_set(people):
     """POST /api/inspections 는 샘플 사진 전부를 세트로 판정한다 (10-28 결정, API_REQUESTS.md 11절)."""
-    w = _client(people, "worker")
-    body = _make_inspection(people, w)
+    m = _client(people, "manager")
+    body = _make_inspection(people)
     n = len(body["image_urls"])
     assert n >= 1 and body["image_no"] is None
     assert [b["bead_no"] for b in body["beads"]] == list(range(1, n + 1))
@@ -172,7 +174,7 @@ def test_post_inspection_judges_whole_set(people):
         ]
         assert d["probability"] == pytest.approx(max(per_bead), abs=1e-4)
     # image_no 를 보내도 세트 판정 (옛 「시연 ▾」 호환)
-    r = w.post(
+    r = m.post(
         "/api/inspections",
         json={"sample_id": people["sample_id"], "process_id": people["p_mine"], "image_no": 3},
     )

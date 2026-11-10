@@ -60,6 +60,11 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  /* 11-10 줄마다 버튼 폭이 달라 가운데가 어긋나던 것: 칸 폭을 고정하고 버튼을 그 폭에 맞춘다 */
+  min-width: 96px;
+}
+.mentor-table .ops-cell button {
+  width: 100%;
 }
 .mentor-table td .ops-cell-sub {
   font-size: 14px;

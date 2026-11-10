@@ -306,6 +306,8 @@ export type KnowhowCreate = {
   content: string
   conditions: Record<string, string>
   defect_codes: string[]
+  /** 본인 또는 관리자. 생략하면 등록은 본인, 수정은 기존 작성자를 유지한다. */
+  author_id?: number
 }
 export const listKnowhow = (signal: AbortSignal) =>
   apiRequest<KnowhowOut[]>('/api/knowhow', { signal })

@@ -1,4 +1,4 @@
-// 상단 바 톱니바퀴 → 설정 패널(관리자·작업자 공통). 내 정보(읽기 전용) · 테마 · 언어 · 글자 크기 · 알림 소리 · 이전 근무 요약 팝업(작업자) · 비밀번호 변경.
+// 상단 바 톱니바퀴 → 설정 패널(관리자·작업자 공통). 내 정보(읽기 전용) · 테마 · 언어 · 글자 크기 · 알림 소리 · 근무 요약(작업자) · 비밀번호 변경.
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { changePassword, isUnsupported, updateMe } from '../api/inspections'
@@ -21,12 +21,14 @@ export function SettingsPanel({
   scopeText,
   onLogout,
   loggingOut,
+  onOpenHandoff,
 }: {
   user: SessionUser
   /** '관리자 · 전체' 또는 'RH' / 'LH' */
   scopeText: string
   onLogout: () => void
   loggingOut: boolean
+  onOpenHandoff?: () => void
 }) {
   const settings = useSettings()
   const [open, setOpen] = useState(false)
@@ -287,16 +289,32 @@ export function SettingsPanel({
           </Row>
 
           {!manager && (
-            <Row
-              title="이전 근무 요약 팝업"
-              hint="로그인할 때 자동으로 띄웁니다. 팝업의 「오늘 하루 보지 않기」는 그날만 가립니다"
-            >
-              <Switch
-                checked={settings.handoffPopup}
-                label="이전 근무 요약 팝업"
-                onChange={(handoffPopup) => updateSettings({ handoffPopup })}
-              />
-            </Row>
+            <div className="sp-handoff">
+              <Row
+                title="근무 요약 자동 표시"
+                hint="로그인할 때 표시합니다. 오늘 하루 숨겨도 다시 열 수 있습니다."
+              >
+                <Switch
+                  checked={settings.handoffPopup}
+                  label="근무 요약 자동 표시"
+                  onChange={(handoffPopup) => updateSettings({ handoffPopup })}
+                />
+              </Row>
+              {onOpenHandoff && (
+                <button
+                  type="button"
+                  className="sp-handoff-open"
+                  onClick={() => {
+                    setOpen(false)
+                    // 요약을 닫으면 사라진 설정 항목 대신 톱니바퀴로 포커스를 돌린다.
+                    button.current?.focus()
+                    onOpenHandoff()
+                  }}
+                >
+                  근무 요약 다시 보기
+                </button>
+              )}
+            </div>
           )}
 
           <details className="sp-pw">

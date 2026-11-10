@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { playAlert } from '../settings/alertSound'
 import { useNavigate } from 'react-router'
-import { useSession } from '../auth/session'
+import { canUseDemo, useSession } from '../auth/session'
 import { usePreview } from './previewState'
 import { isPreview, type Row } from './data'
 import { ReferenceView } from './ReferenceView'
@@ -14,14 +14,14 @@ export function DemoArrival() {
     [message, setMessage] = useState(''),
     counter = useRef(0)
   const account = preview.data?.users.find((u) => u.no === user?.login_id)
-  if (!isPreview() || !preview.data || !account || account.role === 'admin')
+  if (!isPreview() || !canUseDemo(user) || !preview.data || !account)
     return null
-  const slots = Object.entries(account.scope ?? {}).flatMap(([line, ps]) =>
-      ps.map((p) => line + p),
-    ),
+  const slots = Object.entries(
+      account.scope ?? { A: ['1', '2', '3'], B: ['1', '2', '3'] },
+    ).flatMap(([line, ps]) => ps.map((p) => line + p)),
     other = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3'].find((s) => !slots.includes(s))
   function arrive(kind: string) {
-    if (!kind) return
+    if (!kind || !canUseDemo(user)) return
     const slot =
         kind === 'other' ? other! : slots[counter.current++ % slots.length],
       records = preview.data!.records,
@@ -73,7 +73,7 @@ export function DemoArrival() {
   return (
     <>
       <select
-        id="demoArrive"
+        id="previewDemoArrive"
         aria-label="새 결과 도착 미리보기"
         value=""
         onChange={(e) => arrive(e.target.value)}

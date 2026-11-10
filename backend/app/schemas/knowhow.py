@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import datetime as dt
+from typing import Annotated
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from app.services.judgement import DEFECT_NAMES
 
@@ -12,6 +13,7 @@ from app.services.judgement import DEFECT_NAMES
 class KnowhowCreate(BaseModel):
     title: str | None = None
     content: str
+    author_id: Annotated[int, Field(strict=True, gt=0)] | None = None
     # 키는 프론트가 정했다 (API_REQUESTS.md 1절): source · material · thickness · current ·
     # voltage · gas · other · situation · judgment · result · caution. 여기서는 검증하지 않는다.
     conditions: dict | None = None
@@ -28,7 +30,7 @@ class KnowhowCreate(BaseModel):
 
 
 class KnowhowUpdate(KnowhowCreate):
-    """수정(10-21). 본문은 KnowhowCreate 와 같다 — 작성자는 바뀌지 않는다."""
+    """등록과 같은 입력이며, author_id를 생략하면 기존 작성자를 유지한다."""
 
 
 class KnowhowPhotoOut(BaseModel):

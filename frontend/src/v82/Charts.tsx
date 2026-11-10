@@ -309,6 +309,8 @@ export function BeadQuality({
           viewBox="0 0 1000 365"
           role="group"
           aria-label={`선택 기간 ${side} 비드별 정상·판단 보류·결함 비율`}
+          // 11-10 막대 사이 빈틈에서 설명이 지워졌다 다시 뜨며 깜빡이던 것: 차트 전체를 벗어날 때만 지운다
+          onMouseLeave={() => setTooltip(null)}
         >
           {[0, 25, 50, 75, 100].map((n) => (
             <g key={n}>
@@ -346,7 +348,6 @@ export function BeadQuality({
                 onMouseEnter={() =>
                   setTooltip(available ? desc : '집계 연결 대기')
                 }
-                onMouseLeave={() => setTooltip(null)}
                 onFocus={() => setTooltip(available ? desc : '집계 연결 대기')}
                 onBlur={() => setTooltip(null)}
               >
