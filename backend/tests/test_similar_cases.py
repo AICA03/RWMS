@@ -14,9 +14,9 @@ from app.db.session import SessionLocal
 from app.services import embeddings
 
 
-def _inspection(people, client, defect_codes: list[str], process_id: int | None = None) -> int:
-    """더미 모델은 HOLD 뿐이라 기준 초과 결함을 직접 넣는다."""
-    r = client.post(
+def _inspection(people, defect_codes: list[str], process_id: int | None = None) -> int:
+    """더미 모델은 HOLD 뿐이라 기준 초과 결함을 직접 넣는다. 판정 생성은 시연 환경의 관리자만 (11-10)."""
+    r = login_as(people, "manager").post(
         "/api/inspections",
         json={"sample_id": people["sample_id"], "process_id": process_id or people["p_mine"]},
     )
@@ -74,7 +74,7 @@ def test_similar_ranks_knowhow_by_text_similarity(people):
     )
     far = _knowhow(m, "지그 점검", "지그 재고정과 루트 갭 재측정", ["C01"])
     w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
     w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:결함] 기공 확인, 노즐 청소"})
 
     r = w.get(f"/api/inspections/{iid}/similar")
@@ -95,7 +95,7 @@ def test_similar_prefers_same_defect_code_then_fills_from_others(people):
     other_code = _knowhow(m, "크랙 끝단", "끝단 되돌리기 용접", ["C09"])
     same_code = _knowhow(m, "지그 재고정", "루트 갭 재측정", ["C01"])
     w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
 
     out = w.get(f"/api/inspections/{iid}/similar").json()
 
@@ -106,14 +106,14 @@ def test_similar_prefers_same_defect_code_then_fills_from_others(people):
 
 def test_similar_lists_past_actions_of_same_defect_with_effectiveness(people):
     w = login_as(people, "worker")
-    old = _inspection(people, w, ["C01"])
+    old = _inspection(people, ["C01"])
     w.post(
         f"/api/inspections/{old}/actions",
         json={"content": "[판정:결함] 노즐 청소", "result_status": "NORMAL"},
     )
-    unrelated = _inspection(people, w, ["C09"])
+    unrelated = _inspection(people, ["C09"])
     w.post(f"/api/inspections/{unrelated}/actions", json={"content": "[판정:결함] 끝단 메움"})
-    now = _inspection(people, w, ["C01"])
+    now = _inspection(people, ["C01"])
     w.post(f"/api/inspections/{now}/actions", json={"content": "[판정:결함] 이번 건 메모"})
 
     out = w.get(f"/api/inspections/{now}/similar").json()
@@ -133,11 +133,11 @@ def test_past_actions_stay_within_own_process(people):
     """과거 조치는 담당 공정 안에서만, 관리자는 전부 — 공유 현장 지식과 달리 조치 메모는 다른 공정의
     상세 기록이다 (NFR-13 · US-17, 11-10 결정 A)."""
     w, o, m = login_as(people, "worker"), login_as(people, "other"), login_as(people, "manager")
-    mine = _inspection(people, w, ["C01"])
+    mine = _inspection(people, ["C01"])
     w.post(f"/api/inspections/{mine}/actions", json={"content": "[판정:결함] 노즐 청소"})
-    theirs = _inspection(people, o, ["C01"], people["p_other"])
+    theirs = _inspection(people, ["C01"], people["p_other"])
     o.post(f"/api/inspections/{theirs}/actions", json={"content": "[판정:결함] 가스 유량 상향"})
-    now = _inspection(people, w, ["C01"])
+    now = _inspection(people, ["C01"])
 
     seen = {a["inspection_id"] for a in w.get(f"/api/inspections/{now}/similar").json()["actions"]}
     assert mine in seen and theirs not in seen
@@ -150,12 +150,12 @@ def test_past_actions_stay_within_own_process(people):
 def test_recommendation_skips_actions_without_memo_text(people):
     """현장 지식이 없을 때 추천은 글이 있는 효과 있던 조치 — 「[판정:정상] (메모 없음)」 은 건너뛴다."""
     w = login_as(people, "worker")
-    empty = _inspection(people, w, ["C01"])
+    empty = _inspection(people, ["C01"])
     w.post(
         f"/api/inspections/{empty}/actions",
         json={"content": "[판정:정상] (메모 없음)", "result_status": "NORMAL"},
     )
-    now = _inspection(people, w, ["C01"])
+    now = _inspection(people, ["C01"])
 
     out = w.get(f"/api/inspections/{now}/similar").json()
 
@@ -169,7 +169,7 @@ def test_similar_works_without_embedding_model(people, monkeypatch):
     m = login_as(people, "manager")
     kid = _knowhow(m, "기공", "노즐 청소", ["C01"])
     w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
 
     out = w.get(f"/api/inspections/{iid}/similar").json()
 
@@ -178,15 +178,14 @@ def test_similar_works_without_embedding_model(people, monkeypatch):
 
 
 def test_similar_respects_process_scope(people):
-    w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
 
     assert login_as(people, "other").get(f"/api/inspections/{iid}/similar").status_code == 404
 
 
 def test_similar_without_defects_returns_empty_lists(people):
     w = login_as(people, "worker")
-    iid = _inspection(people, w, [])
+    iid = _inspection(people, [])
 
     out = w.get(f"/api/inspections/{iid}/similar").json()
 

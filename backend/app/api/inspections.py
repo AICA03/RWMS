@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import String, cast, exists, false, func, select
 
-from app.api.deps import CurrentUser, DbDep, current_user
+from app.api.deps import CurrentUser, DbDep, current_user, require_demo_manager
 from app.api.samples import image_urls
 from app.api.stats import local_date
 from app.db.access import require_process, scope_inspections
@@ -138,10 +138,10 @@ def _actions_out(db: DbDep, actions: list[ActionRecord], language: str) -> list[
 def create_inspection(
     payload: InspectionCreate,
     db: DbDep,
-    who: Annotated[CurrentUser, Depends(current_user)],
+    who: Annotated[CurrentUser, Depends(require_demo_manager)],
 ) -> InspectionOut:
     """판정 생성. 공정은 샘플의 부품 side(RH·LH)로 서버가 정한다 (11-10, 소민 14절 R2) — 현장 샘플은
-    `process_id` 를 무시하고, 표에 없는 부품은 422. 작업자는 자기 공정(side)의 샘플만 판정할 수 있다."""
+    `process_id` 를 무시하고, 표에 없는 부품은 422. 생성은 시연 환경의 관리자만이다(`require_demo_manager`)."""
     sample = db.get(WeldSample, payload.sample_id)
     if sample is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")

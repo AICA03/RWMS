@@ -13,8 +13,8 @@ from app.db.session import SessionLocal
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
 
 
-def _make(people, client):
-    r = client.post(
+def _make(people):
+    r = _client(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -25,7 +25,7 @@ def _make(people, client):
 def test_stats_default_is_today_and_counts_new_hold_with_pending_task(people):
     w = _client(people, "worker")
     before = w.get("/api/stats").json()
-    _make(people, w)
+    _make(people)
     after = w.get("/api/stats").json()
     assert after["date_from"] == after["date_to"] == TODAY
     assert after["total"] == before["total"] + 1
@@ -37,10 +37,9 @@ def test_stats_default_is_today_and_counts_new_hold_with_pending_task(people):
 
 def test_stats_are_line_scoped_and_manager_sees_all(people):
     """담당 작업자는 RH, 타공정 작업자는 LH — 같은 판정이 한쪽에만 잡힌다."""
-    w = _client(people, "worker")
     o_before = _client(people, "other").get("/api/stats").json()["total"]
     m_before = _client(people, "manager").get("/api/stats").json()["total"]
-    _make(people, w)
+    _make(people)
     assert _client(people, "other").get("/api/stats").json()["total"] == o_before
     # 스트림 테스트의 스레드가 아직 행을 남기고 있을 수 있어 "이상"으로 본다
     assert _client(people, "manager").get("/api/stats").json()["total"] >= m_before + 1
@@ -82,7 +81,7 @@ def test_list_filters_status_defect_period_and_total_header(people):
 
 def test_list_process_filter_respects_scope(people):
     w = _client(people, "worker")
-    insp = _make(people, w)
+    insp = _make(people)
     mine = w.get(f"/api/inspections?process_id={people['p_mine']}&limit=200").json()
     assert insp["inspection_id"] in {i["inspection_id"] for i in mine}
     # 남의 공정을 찍어도 담당 범위가 먼저 걸려 아무것도 안 나온다
@@ -100,7 +99,7 @@ def test_stats_filters_and_by_process(people):
         return next((p["hold"] for p in res["by_process"] if p["process_id"] == pid), 0)
 
     before = m.get("/api/stats").json()
-    _make(people, _client(people, "worker"))
+    _make(people)
     after = m.get("/api/stats").json()
     assert hold_of(after) == hold_of(before) + 1
 
@@ -125,7 +124,7 @@ def test_stats_basis_final_counts_last_action_judgement(people):
     assert w.get("/api/stats?basis=bogus").status_code == 422
     model0 = w.get("/api/stats").json()
     final0 = w.get("/api/stats?basis=final").json()
-    insp = _make(people, w)  # 더미 모델은 HOLD
+    insp = _make(people)  # 더미 모델은 HOLD
     iid = insp["inspection_id"]
 
     r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:정상] 재검사 정상"})

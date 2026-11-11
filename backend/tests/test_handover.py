@@ -28,8 +28,8 @@ TITLES = [
 ]
 
 
-def _inspection(people, client, codes: list[str]) -> int:
-    r = client.post(
+def _inspection(people, codes: list[str]) -> int:
+    r = login_as(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -69,8 +69,7 @@ def _keep(people, r) -> dict:
 
 
 def test_handover_without_body_covers_today_and_has_eight_sections(people):
-    w = login_as(people, "worker")
-    _inspection(people, w, ["C01"])
+    _inspection(people, ["C01"])
 
     out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
 
@@ -83,11 +82,11 @@ def test_handover_without_body_covers_today_and_has_eight_sections(people):
 
 def test_handover_sections_are_built_from_records(people):
     w = login_as(people, "worker")
-    a = _inspection(people, w, ["C01"])  # 조치 → 재검사 정상 = 효과 있음
+    a = _inspection(people, ["C01"])  # 조치 → 재검사 정상 = 효과 있음
     _action(w, a, "[판정:결함] 노즐 청소 후 재용접", "NORMAL")
-    b = _inspection(people, w, ["C01"])  # 조치했지만 재검사 결과 없음
+    b = _inspection(people, ["C01"])  # 조치했지만 재검사 결과 없음
     _action(w, b, "[판정:결함] 가스 유량 상향")
-    c = _inspection(people, w, ["C09"])  # 조치 없음 → 미처리
+    c = _inspection(people, ["C09"])  # 조치 없음 → 미처리
     _complete_task(a)
     m = login_as(people, "manager")
     assert (
@@ -130,8 +129,7 @@ def test_handover_sections_are_built_from_records(people):
 
 
 def test_handover_uses_llm_text_when_grounded(people, monkeypatch):
-    w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
     seen = {}
 
     def fake(prompt, **kw):
@@ -152,8 +150,7 @@ def test_handover_uses_llm_text_when_grounded(people, monkeypatch):
 
 def test_handover_rejects_llm_text_that_drops_a_section_or_task(people, monkeypatch):
     """성우 리뷰 1 — 구역이 빠지거나 미처리 작업 ID 가 빠진 글은 못 쓴다."""
-    w = login_as(people, "worker")
-    iid = _inspection(people, w, ["C01"])
+    iid = _inspection(people, ["C01"])
     monkeypatch.setattr(llm, "complete", lambda *a, **k: f"W-{iid} 만 보면 됩니다. 나머지는 생략.")
 
     out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
@@ -163,8 +160,7 @@ def test_handover_rejects_llm_text_that_drops_a_section_or_task(people, monkeypa
 
 
 def test_handover_rejects_llm_text_with_unknown_ids(people, monkeypatch):
-    w = login_as(people, "worker")
-    _inspection(people, w, ["C01"])
+    _inspection(people, ["C01"])
     monkeypatch.setattr(llm, "complete", lambda *a, **k: "W-999999 를 먼저 보세요.")
 
     out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
@@ -175,9 +171,9 @@ def test_handover_rejects_llm_text_with_unknown_ids(people, monkeypatch):
 def test_handover_uses_final_judgement_like_stats(people):
     """[판정:정상] 으로 확정된 건은 정상으로 세고 반복 결함에서 빠진다 — 통계 basis=final 과 같은 숫자 (11-10 결정 C)."""
     w = login_as(people, "worker")
-    a = _inspection(people, w, ["C01"])
+    a = _inspection(people, ["C01"])
     _action(w, a, "[판정:정상] 확인 결과 정상")
-    _inspection(people, w, ["C09"])
+    _inspection(people, ["C09"])
     m = login_as(people, "manager")
     body = {"period_from": TODAY, "period_to": TODAY, "process_id": people["p_mine"]}
     out = _keep(people, m.post("/api/reports/handover", json=body))
@@ -193,7 +189,7 @@ def test_handover_uses_final_judgement_like_stats(people):
 def test_worker_makes_handover_for_own_process_only(people):
     """US-16 "해당 공정 작업자 또는 관리자" — 작업자는 담당 공정으로 고정, 다른 공정·다른 보고서는 못 본다 (11-10 결정 B)."""
     w = login_as(people, "worker")
-    _inspection(people, w, ["C01"])
+    _inspection(people, ["C01"])
     with SessionLocal() as s:
         code = s.get(Process, people["p_mine"]).code
 

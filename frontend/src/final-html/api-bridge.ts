@@ -6,6 +6,7 @@
 import { ApiError, apiRequest } from '../api/client'
 import { DEMO_NG, DEMO_OK } from '../api/demoSamples'
 import type { ShiftOut } from '../api/inspections'
+import { canUseDemo, type SessionUser } from '../auth/session'
 
 // ── 백엔드 응답 모양 (backend/app/schemas) ──────────────────────────────
 type DefectOut = { defect_code: string; name: string; probability: number }
@@ -202,7 +203,7 @@ async function pageAll(): Promise<InspectionOut[]> {
 }
 
 /** 세션 사용자로 어댑터를 만든다. 공정·사용자·TASK·호출·판정을 한 번에 읽는다. */
-export async function createBridge(me: UserOut): Promise<Bridge> {
+export async function createBridge(me: SessionUser): Promise<Bridge> {
   const procs: { [id: number]: { line: string; no: string } } = {}
   const users: { [id: number]: string } = {}
   const taskBy: { [inspectionId: number]: TaskOut } = {}
@@ -464,6 +465,8 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
       }
     },
     async demoSelect(value) {
+      if (!canUseDemo(me))
+        throw new Error('시연 모드의 관리자만 사용할 수 있습니다.')
       const post = (path: string, body?: unknown) =>
         apiRequest(path, {
           method: 'POST',
@@ -512,6 +515,8 @@ export async function createBridge(me: UserOut): Promise<Bridge> {
       }
     },
     async streamStatus() {
+      if (!canUseDemo(me))
+        throw new Error('시연 모드의 관리자만 사용할 수 있습니다.')
       const st = await apiRequest<{
         running: boolean
         judged: number

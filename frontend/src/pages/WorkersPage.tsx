@@ -15,6 +15,7 @@ import { ApiError } from '../api/client'
 import {
   createShift,
   createUser,
+  deleteShift,
   isUnsupported,
   listInspections,
   listShifts,
@@ -30,6 +31,7 @@ import {
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import {
+  confirmAsk,
   confirmDiscard,
   useUnsavedGuard,
 } from '../components/feedback/useUnsavedGuard'
@@ -517,6 +519,34 @@ export default function WorkersPage() {
     setNotice('근무 예정을 저장했습니다.', 'success')
   }
 
+  // 11-10 근무 예정 삭제: 서버 모드는 DELETE /api/shifts/{id}, 아니면 브라우저 탭 보관분에서 뺀다
+  async function removeShift(s: Shift) {
+    if (
+      !(await confirmAsk(
+        `${nameOf(s.userId)} ${s.date} ${s.start}–${s.end}\n근무 예정을 삭제할까요?`,
+      ))
+    )
+      return
+    if (serverMode) {
+      const id = Number(s.id.slice(1))
+      try {
+        await deleteShift(id)
+      } catch (err) {
+        setNotice(
+          err instanceof Error
+            ? err.message
+            : '근무 예정을 삭제하지 못했습니다.',
+          'error',
+        )
+        return
+      }
+      setServer((v) =>
+        Array.isArray(v) ? v.filter((x) => x.shift_id !== id) : v,
+      )
+    } else if (!saveShifts(shiftList.filter((x) => x.id !== s.id))) return
+    setNotice('근무 예정을 삭제했습니다.', 'success')
+  }
+
   if (loadError)
     return (
       <section className="wm-state" role="alert">
@@ -546,14 +576,27 @@ export default function WorkersPage() {
   const moveMonth = (n: number) =>
     setMonth(new Date(Date.UTC(year, mon - 1 + n, 1)).toISOString().slice(0, 7))
   const shiftRow = (s: Shift) => (
-    <div key={s.id} className="wm-shift-row">
-      <strong>{nameOf(s.userId)}</strong> · {s.start}–
-      {s.overnight ? '다음 날 ' : ''}
-      {s.end}
-      <small>
-        {s.scopeText} · {s.task}
-        {s.example ? ' · 시연 예시' : ''}
-      </small>
+    <div
+      key={s.id}
+      className="wm-shift-row"
+      style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}
+    >
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <strong>{nameOf(s.userId)}</strong> · {s.start}–
+        {s.overnight ? '다음 날 ' : ''}
+        {s.end}
+        <small>
+          {s.scopeText} · {s.task}
+          {s.example ? ' · 시연 예시' : ''}
+        </small>
+      </div>
+      <button
+        type="button"
+        style={{ padding: '4px 10px', minHeight: 28, flexShrink: 0 }}
+        onClick={() => removeShift(s)}
+      >
+        삭제
+      </button>
     </div>
   )
 

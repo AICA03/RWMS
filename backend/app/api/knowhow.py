@@ -29,7 +29,7 @@ from app.api.deps import CurrentUser, DbDep, current_user
 from app.db.models import AppUser, Knowhow, KnowhowPhoto
 from app.schemas.knowhow import KnowhowCreate, KnowhowOut, KnowhowPhotoOut, KnowhowUpdate
 from app.services import similar_cases, translate
-from app.services.languages import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
+from app.services.languages import SUPPORTED_LANGUAGES
 
 router = APIRouter(prefix="/api/knowhow", tags=["knowhow"])
 
@@ -132,27 +132,45 @@ def _editable(db: DbDep, knowhow_id: int, who: CurrentUser) -> Knowhow:
     return knowhow
 
 
+def _selected_author(
+    db: DbDep, who: CurrentUser, author_id: int | None, existing_author_id: int | None = None
+) -> AppUser:
+    """본인 또는 관리자를 선택하며, 수정에서 기존 작성자 유지는 허용한다."""
+    selected_id = author_id if author_id is not None else existing_author_id
+    if selected_id is None or selected_id == who.user.user_id:
+        return who.user
+    author = db.get(AppUser, selected_id)
+    if author is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "없는 작성자입니다")
+    if author.role != "MANAGER" and selected_id != existing_author_id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "작성자는 본인 또는 관리자만 선택할 수 있습니다"
+        )
+    return author
+
+
 @router.post("", response_model=KnowhowOut, status_code=status.HTTP_201_CREATED)
 def create_knowhow(
     payload: KnowhowCreate,
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> KnowhowOut:
+    author = _selected_author(db, who, payload.author_id)
     knowhow = Knowhow(
-        author_id=who.user.user_id,
+        author_id=author.user_id,
         title=payload.title,
         content=payload.content,
         conditions=payload.conditions,
         defect_codes=payload.defect_codes,
-        source_language=who.user.language,
+        source_language=author.language,
     )
     # 번역은 DB 쓰기 전에 — 공지와 같다
-    knowhow.translations = _translations(knowhow, who.user.language)
+    knowhow.translations = _translations(knowhow, author.language)
     similar_cases.embed_knowhow(knowhow)
     db.add(knowhow)
     db.commit()
     db.refresh(knowhow)
-    return _to_out(knowhow, who.user.name)
+    return _to_out(knowhow, author.name)
 
 
 @router.get("", response_model=list[KnowhowOut])
@@ -181,19 +199,20 @@ def update_knowhow(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> KnowhowOut:
     knowhow = _editable(db, knowhow_id, who)
-    author = db.get(AppUser, knowhow.author_id)
+    author = _selected_author(db, who, payload.author_id, knowhow.author_id)
+    knowhow.author_id = author.user_id
     knowhow.title = payload.title
     knowhow.content = payload.content
     knowhow.conditions = payload.conditions
     knowhow.defect_codes = payload.defect_codes
-    # 관리자가 고쳐도 원문 언어는 작성자 계정 언어 그대로 — 글은 작성자 것이다 (12절)
-    knowhow.source_language = author.language if author else DEFAULT_LANGUAGE
+    # 원문 언어는 선택된 작성자 계정 기준을 유지한다 (API_REQUESTS.md 12절).
+    knowhow.source_language = author.language
     knowhow.translations = _translations(knowhow, knowhow.source_language)
     similar_cases.embed_knowhow(knowhow)
     db.commit()
     db.refresh(knowhow)
     photos = _photos_of(db, [knowhow.knowhow_id]).get(knowhow.knowhow_id, [])
-    return _to_out(knowhow, author.name if author else "", photos)
+    return _to_out(knowhow, author.name, photos)
 
 
 @router.delete("/{knowhow_id}", status_code=status.HTTP_204_NO_CONTENT)

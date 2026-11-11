@@ -379,7 +379,16 @@ export default function DashboardPage() {
         allows(l, p)
       )
     })
-    .sort((a, b) => (a.requested_at < b.requested_at ? 1 : -1))
+    // 11-10 미완료 호출을 위로, 그 안에서는 최근 호출부터
+    .sort((a, b) =>
+      !a.completed_at !== !b.completed_at
+        ? a.completed_at
+          ? 1
+          : -1
+        : a.requested_at < b.requested_at
+          ? 1
+          : -1,
+    )
   const recordOf = (id: number | null) =>
     id === null ? undefined : records.find((r) => r.id === id)
 
@@ -446,13 +455,7 @@ export default function DashboardPage() {
         <header className="dash-heading">
           <div>
             <h1>작업 현황</h1>
-            <p>
-              관리자 ·{' '}
-              <span id="adminScope">
-                {line === 'all' ? '전체 공정' : sideOfLine(line)}
-                {selectedWorker ? ` · ${selectedWorker.name} 담당 범위` : ''}
-              </span>
-            </p>
+            <p>관리자</p>
           </div>
           <p>기준일 {base}</p>
         </header>
@@ -460,8 +463,15 @@ export default function DashboardPage() {
           <aside
             ref={railRef}
             className={'summary-rail' + (railTall ? ' is-tall' : '')}
-            aria-label="전체 공정 지난 30일 작업 요약"
+            aria-labelledby="adminOverviewTitle"
           >
+            <header className="dash-scope-heading">
+              <h2 id="adminOverviewTitle">전체 운영 요약</h2>
+              <p>전체 공정 · 최근 30일</p>
+              <p className="dash-scope-dates">
+                {monthStart} — {base}
+              </p>
+            </header>
             {metrics.map((m) => (
               <section className={`summary-item tone-${m.tone}`} key={m.name}>
                 <h2>{m.name}</h2>
@@ -481,16 +491,11 @@ export default function DashboardPage() {
                     />
                   )}
                 </div>
-                <p className="summary-interval">지난 30일</p>
                 <Spark values={m.daily} start={monthStart} unit={m.unit} />
                 <p>{m.note}</p>
               </section>
             ))}
             <p className="summary-footnote">
-              전체 공정 기준 · 조회 선택과 무관
-              <br />
-              {monthStart} — {base}
-              <br />
               기록 없는 날짜는 0건으로 표시
               <br />
               {hasPrevious
@@ -499,6 +504,23 @@ export default function DashboardPage() {
             </p>
           </aside>
           <div className="dash-main">
+            <header className="dash-scope-heading dash-analysis-heading">
+              <h2 id="adminAnalysisTitle">선택 조건 분석</h2>
+              <p id="adminScope" className="dash-applied-scope">
+                <strong>
+                  {line === 'all' ? '전체 공정' : sideOfLine(line)}
+                </strong>
+                <span>
+                  {selectedWorker
+                    ? `${selectedWorker.name} 담당 범위`
+                    : '전체 작업자'}
+                </span>
+                <span className="dash-scope-dates">
+                  {start} — {end}
+                </span>
+              </p>
+              <p>판정 현황·주요 결함 유형·비드 품질에 적용</p>
+            </header>
             <form className="period-form admin-filter" onSubmit={submit}>
               <label>
                 작업자
@@ -612,15 +634,18 @@ export default function DashboardPage() {
               </section>
               <section className="admin-section admin-daily-brief">
                 <h2>오늘의 브리핑</h2>
-                <p>오늘 전체 기준 · 조회 조건과 무관</p>
+                <div className="admin-card-scope">
+                  <strong>전체 공정</strong>
+                  <span>기준일 {base}</span>
+                  <span>조회 조건 미적용</span>
+                </div>
                 <div id="adminDailyBrief">
                   {todayRows.length || todayNg ? (
                     <>
                       <p>
+                        {/* 11-10: 브리핑 핵심 수치·대상 강조 (design/result.css .bf) */}
                         오늘 결함은{' '}
-                        <strong style={{ color: 'var(--ng)' }}>
-                          {todayNg}건
-                        </strong>{' '}
+                        <strong className="bf bf-ng">{todayNg}건</strong>{' '}
                         탐지되었습니다.
                         {beforeTotal
                           ? ` 이전 30일 일평균 ${average.toFixed(1)}건 대비 `
@@ -630,17 +655,31 @@ export default function DashboardPage() {
                             '비슷한 수준입니다.'
                           ) : (
                             <>
-                              {Math.abs(delta).toFixed(1)}건{' '}
-                              {delta > 0 ? '더 많이' : '더 적게'} 발생했습니다.
+                              <strong
+                                className={
+                                  'bf ' + (delta > 0 ? 'bf-ng' : 'bf-ok')
+                                }
+                              >
+                                {/* 11-11: 번역 사전이 텍스트 노드 단위라 한 문자열로 (작업자 통계와 같은 패턴) */}
+                                {`${Math.abs(delta).toFixed(1)}건 ${delta > 0 ? '더 많이' : '더 적게'}`}
+                              </strong>
+                              {' 발생했습니다.'}
                             </>
                           )
                         ) : null}
                       </p>
                       {topCount ? (
                         <p>
-                          가장 많이 탐지된 유형은 {short(topTypes, '종')}입니다.{' '}
-                          {short(leaders, '곳')}의 결함 작업을 우선 확인하고
-                          설비·용접 조건을 점검해 주세요.
+                          가장 많이 탐지된 유형은{' '}
+                          <strong className="bf bf-key">
+                            {short(topTypes, '종')}
+                          </strong>
+                          입니다.{' '}
+                          <strong className="bf bf-key">
+                            {short(leaders, '곳')}
+                          </strong>
+                          의 결함 작업을 우선 확인하고 설비·용접 조건을 점검해
+                          주세요.
                         </p>
                       ) : (
                         <p>
@@ -648,8 +687,10 @@ export default function DashboardPage() {
                           {todayHold ? (
                             <>
                               {' '}
-                              판단 보류 {todayHold}건의 분석 근거를 확인해
-                              주세요.
+                              <strong className="bf bf-hold">
+                                판단 보류 {todayHold}건
+                              </strong>
+                              의 분석 근거를 확인해 주세요.
                             </>
                           ) : null}
                         </p>
@@ -660,14 +701,12 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="admin-sub">
-                  기준일 {base} · 전체 공정
                   {beforeTotal ? (
                     <>
-                      <br />
                       비교: 이전 30일 · 기록 없는 날은 0건
+                      <br />
                     </>
                   ) : null}
-                  <br />
                   원인은 추가 확인 필요
                 </p>
               </section>
@@ -687,12 +726,19 @@ export default function DashboardPage() {
                     관리자 호출{' '}
                     <span className="admin-badge">{calls.length}건</span>
                   </h2>
-                  <span className="admin-sub">작업자의 요청</span>
+                  <span className="admin-sub">전체 기간</span>
                 </div>
-                <p>
-                  선택한 작업자·공정의 호출 이력입니다. 조회 기간과 관계없이
-                  표시합니다.
-                </p>
+                <div className="admin-card-scope admin-call-scope">
+                  <strong>
+                    {line === 'all' ? '전체 공정' : sideOfLine(line)}
+                  </strong>
+                  <span>
+                    {selectedWorker
+                      ? `${selectedWorker.name} 담당 범위`
+                      : '전체 작업자'}
+                  </span>
+                  <span>조회 기간 미적용</span>
+                </div>
                 <div className="admin-list">
                   {calls.length ? (
                     calls.map((c) => {
@@ -701,54 +747,70 @@ export default function DashboardPage() {
                       const by =
                         look.users[c.requested_by] || `#${c.requested_by}`
                       return (
-                        <div key={c.call_id}>
+                        <div key={c.call_id} className="admin-call-card">
                           <button
                             type="button"
-                            className="admin-work"
+                            className="admin-work admin-call-main"
                             disabled={!r}
                             onClick={() => r && open(r)}
                           >
-                            <strong className="mono">
-                              {r ? r.code : `호출 #${c.call_id}`}
-                            </strong>
-                            <span>{pr ? sideOfProcess(pr) : ''}</span>
-                            {r && (
-                              <span
-                                style={{
-                                  color: {
-                                    ok: 'var(--ok)',
-                                    ng: 'var(--ng)',
-                                    hold: 'var(--hold)',
-                                  }[r.st],
-                                }}
-                              >
-                                {MODEL_LABEL[r.st]}
+                            <span className="admin-call-row">
+                              <span>
+                                <strong className="mono">
+                                  {r ? r.code : `호출 #${c.call_id}`}
+                                </strong>
+                                {pr ? ` · ${sideOfProcess(pr)}` : ''}
                               </span>
-                            )}
-                            <span className="admin-sub">
-                              {by} · {kst(c.requested_at).join(' ')}
-                              {c.seen_at ? ' · 확인됨' : ''}
+                              {r && (
+                                <strong
+                                  className={`admin-call-verdict is-${r.st}`}
+                                >
+                                  {MODEL_LABEL[r.st]}
+                                </strong>
+                              )}
                             </span>
-                            <span className="admin-arrow">
-                              {r ? '분석 결과' : '연결된 판정 없음'}
+                            <span className="admin-call-row is-bottom">
+                              <span className="admin-call-who">
+                                <span className="admin-call-label">호출</span>
+                                <span>{by}</span>
+                                <span>{kst(c.requested_at).join(' ')}</span>
+                              </span>
+                              <span className="admin-arrow">
+                                {r ? '분석 결과' : '연결된 판정 없음'}
+                                {r && <ChevronRightIcon />}
+                              </span>
                             </span>
                           </button>
-                          {c.completed_at ? (
-                            <p className="admin-sub">
-                              완료 ·{' '}
-                              {(c.completed_by && look.users[c.completed_by]) ||
-                                '관리자'}{' '}
-                              · {kst(c.completed_at).join(' ')}
-                            </p>
-                          ) : (
-                            <button
-                              type="button"
-                              className="admin-inline"
-                              onClick={() => completeCall(c)}
-                            >
-                              완료
-                            </button>
-                          )}
+                          {/* 11-10 완료 정보·완료 버튼을 카드 안 구분선 아래로 */}
+                          <div className="admin-call-foot">
+                            {c.completed_at ? (
+                              <span className="admin-call-who is-done">
+                                <span className="admin-call-label">
+                                  <TaskAltIcon />
+                                  완료
+                                </span>
+                                <span>
+                                  {(c.completed_by &&
+                                    look.users[c.completed_by]) ||
+                                    '관리자'}
+                                </span>
+                                <span>{kst(c.completed_at).join(' ')}</span>
+                              </span>
+                            ) : (
+                              <>
+                                <strong className="admin-call-state">
+                                  {c.seen_at ? '확인됨' : '미확인'}
+                                </strong>
+                                <button
+                                  type="button"
+                                  className="admin-inline"
+                                  onClick={() => completeCall(c)}
+                                >
+                                  완료 처리
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
                       )
                     })
@@ -770,5 +832,27 @@ export default function DashboardPage() {
       </div>
       <NoticeToast notice={notice} onClose={() => setNotice('')} />
     </div>
+  )
+}
+
+// 11-10 MUI 아이콘(ChevronRight·TaskAlt) 모양만 옮겨 둔 16px SVG. 패키지는 추가하지 않는다.
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
+      />
+    </svg>
+  )
+}
+function TaskAltIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M22 5.18 10.59 16.6l-4.24-4.24 1.41-1.41 2.83 2.83 10-10L22 5.18zm-2.21 5.04c.13.57.21 1.17.21 1.78 0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8c1.58 0 3.04.46 4.28 1.25l1.44-1.44C16.1 2.67 14.13 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-1.19-.22-2.33-.6-3.39l-1.61 1.61z"
+      />
+    </svg>
   )
 }

@@ -127,12 +127,16 @@ def worker():
 
 
 @pytest.fixture()
-def people():
+def people(monkeypatch):
     """담당 작업자(RH) · 타공정 작업자(LH) · 관리자. 끝나면 만든 행 전부 삭제.
 
     `people["inspections"]` 에 테스트가 만든 판정 id 를 넣어 두면 같이 지운다.
     `people["sample_id"]` 는 Intel 샘플(side 없음)이라 판정 생성 때 `process_id` 를 그대로 쓴다.
     """
+    from app import config
+
+    # 통합 테스트의 판정 준비는 시연 환경의 관리자 API로 한다. 조회·조치 역할은 각 테스트가 정한다.
+    monkeypatch.setattr(config, "DEMO_MODE", True)
     pw = secrets.token_urlsafe(9)
     pw_hash = bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
     with SessionLocal() as s:

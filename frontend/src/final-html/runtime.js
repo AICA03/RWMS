@@ -7,7 +7,7 @@ Object.defineProperties(window,{RECORDS:{get:()=>RECORDS},DEFECTS:{get:()=>DEFEC
 (function(){
  const frame=document.getElementById('frame');
  const top=frame.children[0];top.classList.add('topbar');
- top.children[0].outerHTML='<div class="brand"><span>용접 품질 관리</span></div>';
+ top.children[0].outerHTML='<div class="brand"><span>RWMS</span></div>';
  const workspace=frame.children[1];workspace.classList.add('workspace');
  const nav=workspace.children[0];nav.classList.add('topnav');top.insertBefore(nav,top.children[1]);
  const note=document.createElement('div');note.className='concept-note';note.innerHTML='<strong>디자인 시안 A · Carbon</strong><span>화면 검토용 예시 데이터 · 판정·호출 기록은 이 브라우저에 저장됩니다</span>';frame.insertBefore(note,workspace);
@@ -1125,7 +1125,10 @@ var PAST = {
     });
   }
   // 시연: 새 결과 도착 → 큐 뒤에 추가 + 알림음 + 배너. 보고 있는 화면은 바꾸지 않음
-  if (environment.api){
+  var demoAllowed = environment.demoEnabled === true;
+  $('demoArrive').hidden = !demoAllowed;
+  $('demoArrive').disabled = !demoAllowed;
+  if (demoAllowed && environment.api){
     $('demoArrive').innerHTML = '<option value="" hidden>시연 · 새 결과 도착 ▾</option>'
       + '<option value="arrive_ok">▶ 정상 1건 도착</option><option value="arrive_ng">▶ 결함 1건 도착</option>'
       + '<option value="start10">▶ 시작 — 10초마다 1건 (30건)</option><option value="start30">▶ 시작 — 30초마다 1건 (20건)</option>'
@@ -1137,7 +1140,7 @@ var PAST = {
     refreshStatus(); setInterval(refreshStatus, 1000);
   }
   $('demoArrive').addEventListener('change', function(){
-    var sel = this.value; this.value = ''; if (!sel) return;
+    var sel = this.value; this.value = ''; if (!sel || !demoAllowed) return;
     if (environment.api){ environment.api.demoSelect(sel).catch(function(e){ alertLine(e.message); }); return; }
     var u = window.AUTH_USER, admin = !u || u.role === 'admin';
     var opt = this.querySelector('option[value="'+sel+'"]');

@@ -69,7 +69,7 @@ def test_create_uses_part_side_and_ignores_given_process(people):
 
 
 def test_worker_cannot_judge_the_other_side(people):
-    """RH 작업자(p_mine = 1)가 LH 부품을 판정하면 403 — 공정 자동 결정 뒤에도 담당 검사는 남는다."""
+    """작업자는 판정을 만들 수 없다 — 생성은 시연 환경의 관리자만(11-10, PR 154). 반대쪽 부품도 403."""
     sid = _field_sample("LH")
     if sid is None:
         return
@@ -96,7 +96,7 @@ def test_unknown_field_part_is_422_and_intel_needs_process_id(people):
 
 def test_inspection_out_carries_side_everywhere(people):
     w = login_as(people, "worker")
-    r = w.post(
+    r = login_as(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text

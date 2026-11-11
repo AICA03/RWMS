@@ -1,8 +1,8 @@
 """스트림 시뮬레이션 조작 (FR-05).
 
-POST /api/stream/start   N초마다 다음 샘플을 판정. 로그인한 누구나 (시연 조작이라 역할을 안 가른다)
-POST /api/stream/stop    정지. 로그인한 누구나
-GET  /api/stream/status  진행 상황. 로그인
+POST /api/stream/start   N초마다 다음 샘플을 판정. 시연 환경의 관리자
+POST /api/stream/stop    정지. 시연 환경의 관리자
+GET  /api/stream/status  진행 상황. 시연 환경의 관리자
 
 새 판정을 받아 가는 쪽은 `GET /api/inspections?since_id=` 다.
 """
@@ -13,7 +13,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import CurrentUser, current_user
+from app.api.deps import CurrentUser, require_demo_manager
 from app.schemas.stream import StreamStart, StreamStatusOut
 from app.services.stream import StreamStatus, runner
 
@@ -35,7 +35,7 @@ def _out(s: StreamStatus) -> StreamStatusOut:
 
 @router.post("/start", response_model=StreamStatusOut)
 def start(
-    body: StreamStart, _who: Annotated[CurrentUser, Depends(current_user)]
+    body: StreamStart, _who: Annotated[CurrentUser, Depends(require_demo_manager)]
 ) -> StreamStatusOut:
     try:
         return _out(runner.start(body.interval_sec, body.limit, body.process_ids))
@@ -44,10 +44,10 @@ def start(
 
 
 @router.post("/stop", response_model=StreamStatusOut)
-def stop(_who: Annotated[CurrentUser, Depends(current_user)]) -> StreamStatusOut:
+def stop(_who: Annotated[CurrentUser, Depends(require_demo_manager)]) -> StreamStatusOut:
     return _out(runner.stop())
 
 
 @router.get("/status", response_model=StreamStatusOut)
-def get_status(_who: Annotated[CurrentUser, Depends(current_user)]) -> StreamStatusOut:
+def get_status(_who: Annotated[CurrentUser, Depends(require_demo_manager)]) -> StreamStatusOut:
     return _out(runner.status)

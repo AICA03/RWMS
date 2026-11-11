@@ -1,12 +1,12 @@
-// 이전 근무 요약 팝업(작업자). reference-v43.html 의 인수인계 요약 <dialog>(#handoffTitle)을 React 로 옮겼다.
-// 로그인 직후 한 번 띄운다. 설정 「이전 근무 요약 팝업」이 꺼져 있거나, 「오늘 하루 보지 않기」를 켠 날이면 띄우지 않는다.
+// 근무 시작 전 확인 팝업(작업자). 자동 표시를 꺼도 설정에서 다시 열 수 있다.
+// 로그인 직후 자동 표시는 설정과 「오늘 하루 다시 보지 않기」를 따른다.
 // 데이터는 상단 알림과 같은 useTaskFeed 의 판정 목록(담당 공정 범위)이다.
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentNotice, type NoticeOut } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import { NoticeText } from './NoticeText'
-import { kst } from '../pages/result-model'
+import { kst, queueOf } from '../pages/result-model'
 import { useSettings } from '../settings/settings'
 import type { Record_ } from '../pages/result-model'
 import './HandoffSummary.css'
@@ -29,11 +29,15 @@ export function HandoffSummary({
   records,
   scopeText,
   ready,
+  manualOpen,
+  onClose,
 }: {
   user: SessionUser
   records: Record_[]
   scopeText: string
   ready: boolean
+  manualOpen: boolean
+  onClose: () => void
 }) {
   const { handoffPopup } = useSettings()
   const navigate = useNavigate()
@@ -50,6 +54,7 @@ export function HandoffSummary({
     return justIn && handoffPopup && !hiddenToday
   })
   const [hide, setHide] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     try {
@@ -58,14 +63,16 @@ export function HandoffSummary({
       /* 무시 */
     }
   }, [])
-  const show = open && ready
+  const show = (open || manualOpen) && ready
   // 게시 중인 전체 공지(게시 기간 안의 것만). 서버에 없으면(404) 조용히 생략
   const [notice, setNotice] = useState<NoticeOut | null>(null)
   useEffect(() => {
     if (!show) return
     const c = new AbortController()
     getCurrentNotice(c.signal)
-      .then((n) => setNotice(n))
+      .then((n) => {
+        if (!c.signal.aborted) setNotice(n)
+      })
       .catch(() => {})
     return () => c.abort()
   }, [show])
@@ -85,7 +92,12 @@ export function HandoffSummary({
         /* 무시 */
       }
     }
+    dialog.current?.close()
     setOpen(false)
+    setHide(false)
+    setExpanded(false)
+    setNotice(null)
+    onClose()
   }
   if (!show) return null
 
@@ -94,13 +106,12 @@ export function HandoffSummary({
       .map((r) => r.date)
       .sort()
       .at(-1) ?? ''
-  const shift = records.filter((r) => r.date === last)
-  const remain = records
-    .filter((r) => r.model !== 'ok' && !r.memo)
-    .sort((a, b) => b.id - a.id)
+  const latestDay = records.filter((r) => r.date === last)
+  const remain = queueOf(records, false)
+  const visible = expanded ? remain : remain.slice(0, 3)
   const calls = records.filter((r) => r.call && !r.call.completed_at)
   const cnt: Record<string, number> = {}
-  shift
+  latestDay
     .filter((r) => r.st !== 'ok')
     .forEach((r) => (cnt[topName(r)] = (cnt[topName(r)] || 0) + 1))
   const rep = Object.entries(cnt)
@@ -133,11 +144,9 @@ export function HandoffSummary({
         )}
         <header className="ho-head">
           <div>
-            <h2 id="handoffTitle">이전 근무 요약</h2>
+            <h2 id="handoffTitle">근무 시작 전 확인</h2>
             <p>{scopeText || '담당 공정'}</p>
-            <p>
-              마지막 기록일 {last} 기준 · 이어서 확인할 작업을 정리했습니다.
-            </p>
+            <p>담당 공정의 미완료 작업과 최근 결함을 확인하세요.</p>
           </div>
           <button
             type="button"
@@ -160,24 +169,42 @@ export function HandoffSummary({
         </header>
         <div className="ho-metrics">
           <div className="ho-metric">
-            <h3>처리 필요 작업</h3>
-            <strong>{remain.length}건</strong>
-            <p>조치 기록이 없는 결함·판단 보류 작업입니다.</p>
+            <div className="ho-metric-top">
+              <h3>처리 필요 작업</h3>
+              <strong>{`${remain.length}건`}</strong>
+            </div>
+            <p>전체 미완료 기준</p>
           </div>
           <div className="ho-metric">
-            <h3>주요 이슈</h3>
-            <strong>{rep.length}건</strong>
-            <p>마지막 근무일에 2건 이상 반복된 결함 유형입니다.</p>
+            <div className="ho-metric-top">
+              <h3>반복된 결함 유형</h3>
+              <strong>{`${rep.length}종`}</strong>
+            </div>
+            <p>
+              {last ? `최근 기록일 ${last} 기준` : '아직 판정 기록이 없습니다.'}
+            </p>
+            <p>
+              {rep.length
+                ? rep.map(([name]) => (
+                    <span className="ho-type" key={name}>
+                      {name}
+                    </span>
+                  ))
+                : '반복된 유형 없음'}
+            </p>
           </div>
         </div>
         <section className="ho-section">
           <div className="ho-section-head">
-            <h3>처리 필요 작업</h3>
-            <span className="ho-count">전체 {remain.length}건</span>
+            <div>
+              <h3>처리 필요 작업</h3>
+              <p>오래된 작업부터 표시합니다.</p>
+            </div>
+            <span className="ho-count">{`전체 ${remain.length}건`}</span>
           </div>
-          <div className="ho-list">
+          <div className="ho-list" id="handoffTasks">
             {remain.length ? (
-              remain.map((r) => (
+              visible.map((r) => (
                 <div key={r.id} className="ho-row">
                   <div>
                     <strong>
@@ -219,18 +246,36 @@ export function HandoffSummary({
               </div>
             )}
           </div>
+          {remain.length > 3 && (
+            <button
+              type="button"
+              className="mvp3-btn ho-more"
+              aria-expanded={expanded}
+              aria-controls="handoffTasks"
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? '목록 접기' : `전체 ${remain.length}건 보기`}
+            </button>
+          )}
         </section>
         <section className="ho-section">
-          <h3>이전 근무 주요 이슈</h3>
+          <h3>반복된 결함 유형</h3>
           {rep.length ? (
-            rep.map(([name, n]) => (
-              <div key={name} className="ho-issue">
-                <strong>{`${name} 반복 발생`}</strong>
-                <p>{`${last}에 ${n}건 확인`}</p>
-              </div>
-            ))
+            <>
+              <p>최근 기록일 기준 · 같은 유형 2건 이상</p>
+              {rep.map(([name, n]) => (
+                <div key={name} className="ho-issue">
+                  <strong>{`${name} 반복 발생`}</strong>
+                  <p>{`${last}에 ${n}건 확인`}</p>
+                </div>
+              ))}
+            </>
           ) : (
-            <p>마지막 근무일에 2건 이상 반복된 결함 유형이 없습니다.</p>
+            <p>
+              {last
+                ? '최근 기록일에 2건 이상 반복된 결함 유형이 없습니다.'
+                : '아직 판정 기록이 없습니다.'}
+            </p>
           )}
         </section>
         <section className="ho-section">

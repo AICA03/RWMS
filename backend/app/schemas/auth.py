@@ -18,6 +18,8 @@ class UserOut(BaseModel):
     name: str
     org: str | None = None
     role: str
+    # 서버의 시연 환경 설정과 현재 계정 역할로 계산한다. 별도 사용자 설정이 아니다.
+    demo_enabled: bool
     # 세션에 실린 담당 공정. app_user 의 현재 값이 아니라 로그인 시점 값이다 (설계서 3.11)
     process_ids: list[int]
     # 계정 언어 (10-26). 화면 언어 기본값·음성 메모 언어·메모 표시 언어

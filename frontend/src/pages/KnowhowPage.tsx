@@ -100,6 +100,7 @@ const blankForm = () => ({
 type PhotoItem = { src: string; photo_id?: number; blob?: Blob }
 type Form = ReturnType<typeof blankForm> & {
   editId?: number
+  authorId?: number
 }
 // 올린 사진은 긴 변 1024px JPEG 로 줄여 conditions 에 담는다 (원본을 그대로 넣으면 글 한 건이 수 MB 가 된다)
 const PHOTO_MAX = 1024
@@ -270,6 +271,7 @@ export default function KnowhowPage() {
     const c = k.conditions ?? {}
     return {
       editId: k.knowhow_id,
+      authorId: k.author_id,
       linked: !!c.source,
       source: c.source ?? '',
       title: k.title ?? '',
@@ -351,10 +353,27 @@ export default function KnowhowPage() {
   })
   const selected =
     list.find((k) => k.knowhow_id === selectedId) ?? list[0] ?? null
+  const existingAuthor = items.find((k) => k.knowhow_id === form?.editId)
+  const authorChoices = Object.entries(data?.users ?? {})
+    .filter(
+      ([id, u]) =>
+        Number(id) === user?.user_id ||
+        u.role === 'MANAGER' ||
+        Number(id) === existingAuthor?.author_id,
+    )
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name, 'ko'))
+  if (
+    existingAuthor &&
+    !authorChoices.some(([id]) => Number(id) === existingAuthor.author_id)
+  )
+    authorChoices.push([
+      String(existingAuthor.author_id),
+      authorOf(existingAuthor),
+    ])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!form) return
+    if (!form || !user || busy) return
     if (form.linked && !form.source) {
       setNotice('연결할 작업을 선택해 주세요.', 'warning')
       return
@@ -377,6 +396,31 @@ export default function KnowhowPage() {
     put('judgment', form.judgment)
     put('result', form.result)
     put('caution', form.caution)
+    const authorId = form.authorId ?? user.user_id
+    const keep = new Set(
+      form.photos.map((x) => x.photo_id).filter((x) => x !== undefined),
+    )
+    const changesPhotos =
+      form.photos.some((x) => x.blob) ||
+      (existingAuthor?.photos ?? []).some((x) => !keep.has(x.photo_id))
+    // 작성자를 넘기면 작업자의 사진 수정 권한도 사라지므로 사진부터 저장한다.
+    const deferAuthor = !manager && authorId !== user.user_id && changesPhotos
+    const remember = (saved: KnowhowOut) => {
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              items: d.items.some((x) => x.knowhow_id === saved.knowhow_id)
+                ? d.items.map((x) =>
+                    x.knowhow_id === saved.knowhow_id ? saved : x,
+                  )
+                : [saved, ...d.items],
+            }
+          : d,
+      )
+      // 일부 단계만 성공해도 재시도는 같은 글에서 이어간다.
+      setForm((cur) => (cur ? { ...cur, editId: saved.knowhow_id } : cur))
+    }
     setBusy(true)
     try {
       const input = {
@@ -384,40 +428,49 @@ export default function KnowhowPage() {
         content: form.action.trim(),
         conditions,
         defect_codes: form.defects.map((d) => KO2CODE[d]).filter(Boolean),
+        ...(!deferAuthor && { author_id: authorId }),
       }
       let created = form.editId
         ? await updateKnowhow(form.editId, input)
         : await createKnowhow(input)
+      remember(created)
       // 사진: 새로 고른 것은 올리고, 빠진 서버 사진은 지운다 (옛 data URL 사진은 저장하면 빠진다)
-      const keep = new Set(
-        form.photos.map((x) => x.photo_id).filter((x) => x !== undefined),
-      )
       for (const old of created.photos ?? [])
-        if (!keep.has(old.photo_id))
+        if (!keep.has(old.photo_id)) {
           await deleteKnowhowPhoto(created.knowhow_id, old.photo_id)
-      const photos = (created.photos ?? []).filter((x) => keep.has(x.photo_id))
-      for (const [i, x] of form.photos.entries())
-        if (x.blob)
-          photos.push(
-            await uploadKnowhowPhoto(
-              created.knowhow_id,
-              x.blob,
-              `photo-${i + 1}.jpg`,
+          created = {
+            ...created,
+            photos: (created.photos ?? []).filter(
+              (x) => x.photo_id !== old.photo_id,
             ),
+          }
+          remember(created)
+        }
+      const photos = (created.photos ?? []).filter((x) => keep.has(x.photo_id))
+      const formPhotos = [...form.photos]
+      for (const [i, x] of form.photos.entries())
+        if (x.blob) {
+          const photo = await uploadKnowhowPhoto(
+            created.knowhow_id,
+            x.blob,
+            `photo-${i + 1}.jpg`,
           )
+          photos.push(photo)
+          formPhotos[i] = { src: photo.url, photo_id: photo.photo_id }
+          setForm((cur) => (cur ? { ...cur, photos: [...formPhotos] } : cur))
+          remember({ ...created, photos: [...photos] })
+        }
       created = { ...created, photos }
-      setData((d) =>
-        d
-          ? {
-              ...d,
-              items: form.editId
-                ? d.items.map((x) =>
-                    x.knowhow_id === created.knowhow_id ? created : x,
-                  )
-                : [created, ...d.items],
-            }
-          : d,
-      )
+      if (deferAuthor)
+        created = await updateKnowhow(created.knowhow_id, {
+          ...input,
+          author_id: authorId,
+        })
+      remember(created)
+      if (created.author_id !== authorId)
+        throw new Error(
+          '선택한 작성자가 저장되지 않았습니다. 관리자에게 문의해 주세요.',
+        )
       setQuery('')
       setDefect('전체')
       setPlace('전체')
@@ -560,6 +613,7 @@ export default function KnowhowPage() {
         <button
           type="button"
           className="mvp3-btn primary"
+          disabled={busy}
           onClick={async () => {
             if (await confirmDiscard(dirty)) openForm(blankForm())
           }}
@@ -658,6 +712,40 @@ export default function KnowhowPage() {
                 </div>
               </div>
               <form style={{ marginTop: 18 }} onSubmit={submit}>
+                <div className="kh-author">
+                  <label>
+                    등록 작성자
+                    <select
+                      value={form.authorId ?? user?.user_id ?? ''}
+                      disabled={busy}
+                      aria-describedby={
+                        !manager &&
+                        form.authorId &&
+                        form.authorId !== user?.user_id
+                          ? 'kh-author-help'
+                          : undefined
+                      }
+                      onChange={(e) =>
+                        setForm({ ...form, authorId: Number(e.target.value) })
+                      }
+                    >
+                      {authorChoices.map(([id, u]) => (
+                        <option key={id} value={id}>
+                          {u.name} · {u.no}
+                          {Number(id) === user?.user_id ? ' (나)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {!manager &&
+                    form.authorId !== undefined &&
+                    form.authorId !== user?.user_id && (
+                      <span id="kh-author-help" className="mvp3-muted">
+                        관리자를 작성자로 선택하면 저장 후 수정은 관리자만 할 수
+                        있습니다.
+                      </span>
+                    )}
+                </div>
                 <div className="mvp3-radio-row">
                   <label>
                     <input
@@ -729,6 +817,7 @@ export default function KnowhowPage() {
                           <button
                             type="button"
                             className="kh-photo-remove"
+                            disabled={busy}
                             aria-label={`사진 ${i + 1} 빼기`}
                             onClick={() =>
                               setForm({
@@ -749,6 +838,7 @@ export default function KnowhowPage() {
                         type="file"
                         accept="image/*"
                         multiple
+                        disabled={busy}
                         onChange={async (e) => {
                           const files = Array.from(e.target.files ?? [])
                           e.target.value = ''
@@ -908,6 +998,7 @@ export default function KnowhowPage() {
                   <button
                     type="button"
                     className="mvp3-btn"
+                    disabled={busy}
                     onClick={async () => {
                       if (await confirmDiscard(dirty)) setForm(null)
                     }}

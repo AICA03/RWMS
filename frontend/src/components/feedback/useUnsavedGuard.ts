@@ -8,18 +8,18 @@ import '../SettingsPanel.css'
 
 const MSG = '저장하지 않은 내용은 사라집니다. 진행하시겠습니까?'
 
-function ask(): Promise<boolean> {
+function ask(msg = MSG): Promise<boolean> {
   return new Promise((resolve) => {
     const back = document.createElement('div')
     back.className = 'sp-confirm-backdrop'
     back.innerHTML =
       '<div class="sp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="unsavedMsg">' +
-      '<h2 id="unsavedMsg" style="white-space:pre-line;font-weight:500;line-height:1.5"></h2>' +
+      '<h2 id="unsavedMsg" style="white-space:pre-line;word-break:keep-all;font-weight:500;line-height:1.5"></h2>' +
       '<div class="sp-confirm-foot">' +
       '<button type="button" data-ok="0"></button>' +
       '<button type="button" class="primary" data-ok="1"></button></div></div>'
     // 문장 끝에서 줄바꿈 → "사라집니다." / "진행하시겠습니까?" 두 줄 (정렬·버튼 위치는 로그아웃 팝업과 같음)
-    back.querySelector('h2')!.textContent = tr(MSG).replace(
+    back.querySelector('h2')!.textContent = tr(msg).replace(
       /([.。])\s+/,
       '$1\n',
     )
@@ -39,6 +39,11 @@ function ask(): Promise<boolean> {
     document.body.append(back)
     no.focus()
   })
+}
+
+/** 11-10 같은 모양 확인창에 문구만 바꿔 묻는다 (근무 예정 삭제 등). 확인이면 true */
+export function confirmAsk(msg: string) {
+  return ask(msg)
 }
 
 /** 확인을 누르거나 바뀐 게 없으면 true */

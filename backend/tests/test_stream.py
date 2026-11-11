@@ -41,11 +41,13 @@ def _wait_done(client, timeout=10.0):
     raise AssertionError("스트림이 제때 끝나지 않았다")
 
 
-def test_worker_can_start_and_stop_stream(people, fresh_runner):
-    """시연 조작이라 역할을 가르지 않는다. 로그인은 필요하다."""
+def test_worker_cannot_use_stream_even_in_demo_mode(people, fresh_runner):
+    """시연 환경이어도 작업자는 조작·상태 조회를 할 수 없다. 비로그인은 401이다."""
     w = _client(people, "worker")
-    assert w.post("/api/stream/start", json={"interval_sec": 30}).status_code == 200
-    assert w.post("/api/stream/stop").json()["running"] is False
+    assert w.post("/api/stream/start", json={"interval_sec": 30}).status_code == 403
+    assert w.post("/api/stream/stop").status_code == 403
+    assert w.get("/api/stream/status").status_code == 403
+    assert fresh_runner.status.running is False
     from fastapi.testclient import TestClient
 
     from app.main import create_app

@@ -1,6 +1,6 @@
 import { WeldIcon } from '../components/WeldIcon'
 import { LoginVideo } from '../design/LoginVideo'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { homePath, login, useSession } from '../auth/session'
 import { isPreview } from '../v82/data'
@@ -9,6 +9,8 @@ export default function LoginPage() {
   const navigate = useNavigate(),
     { user, message } = useSession(),
     { theme } = useSettings()
+  // 11-10: 라이트·다크 배경 영상의 공용 시계 (LoginVideo lead/follow)
+  const videoClock = useRef(0)
   const [id, setId] = useState(''),
     [password, setPassword] = useState(''),
     [error, setError] = useState(''),
@@ -35,15 +37,36 @@ export default function LoginPage() {
       <main id="auth" aria-label="로그인">
         <div className="auth-top">
           <div className="brand">
-            <WeldIcon size={36} />
-            <span>용접 품질 관리</span>
+            {/* 11-10: 제품명 RWMS + 작은 풀네임(정지). 아이콘 48px, 노란 불꽃 획은 점멸(result.css). 용접 애니메이션은 로그인 후 상단바에만 */}
+            <WeldIcon size={48} />
+            <div className="brand-text">
+              <span>RWMS</span>
+              <small className="brand-full">
+                Robot Welding Monitoring System
+              </small>
+            </div>
           </div>
         </div>
         <div className="stage">
           {/* 11-05: 사용자 시안 — 현장 사진 패널(public/login-bg.webp) 왼쪽에 로그인 카드 */}
           <div className="auth-panel">
-            {/* 11-09: 배경 영상(소리 없음, 이음새 없는 루프). 못 뜨면 패널의 정지 사진 그대로 */}
-            <LoginVideo src="/videos/robot-welding-seamless-loop.webm" />
+            {/* 11-09: 배경 영상(소리 없음, 이음새 없는 루프). 못 뜨면 패널의 정지 사진 그대로
+                11-10: 다크용 밤 장면 영상 추가(robot-welding-theme-pack). 테마에 맞는 쪽만 재생·표시하고, 바꿀 때 같은 위치에서 이어 간다 */}
+            <LoginVideo
+              className="lv-light"
+              src="/videos/robot-welding-seamless-loop.webm"
+              clock={videoClock}
+              active={theme !== 'dark'}
+            />
+            <LoginVideo
+              className="lv-dark"
+              src="/videos/robot-welding-dark-loop.webm"
+              clock={videoClock}
+              active={theme === 'dark'}
+              // 다크 영상은 마지막 18프레임(7.25~8초)이 첫 장면과 반투명으로 섞여 있어 그대로 돌리면 8초마다 겹쳐 보이다 튄다(11-10 덜컹 보고).
+              // 섞임 직전에서 끊고 라이트와 같은 0.25초 겹침으로 잇는다 (174/24초)
+              loopEnd={174 / 24}
+            />
             <form
               className="card"
               id="loginCard"
@@ -88,7 +111,9 @@ export default function LoginPage() {
                   </svg>
                 </span>
               </button>
-              <p className="sub">용접 품질 관리 시스템에 접속합니다.</p>
+              <p className="sub">
+                로봇 용접 모니터링 시스템(RWMS)에 접속합니다.
+              </p>
               {(error || message) && (
                 <div className="banner err show" role="alert">
                   <span className="shape sq" />

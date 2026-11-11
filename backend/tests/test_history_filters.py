@@ -14,8 +14,8 @@ from app.db.models import Inspection, Process
 from app.db.session import SessionLocal
 
 
-def _inspection(people, client, status: str = "HOLD") -> int:
-    r = client.post(
+def _inspection(people, status: str = "HOLD") -> int:
+    r = login_as(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
@@ -43,14 +43,14 @@ def _ids(client, query: str) -> tuple[set[int], int]:
 def five(people):
     """auto(정상·조치 없음) · wait(보류·조치 없음) · done 정상 · done 결함 · more(추가 검사)"""
     w = login_as(people, "worker")
-    auto = _inspection(people, w, "NORMAL")
-    wait = _inspection(people, w, "HOLD")
-    ok = _inspection(people, w, "DEFECT")
+    auto = _inspection(people, "NORMAL")
+    wait = _inspection(people, "HOLD")
+    ok = _inspection(people, "DEFECT")
     _action(w, ok, "[판정:정상] 재검사 정상")
-    ng = _inspection(people, w, "HOLD")
+    ng = _inspection(people, "HOLD")
     _action(w, ng, "[판정:결함] 기공 확인")
     _action(w, ng, "[판정:결함] 노즐 청소")  # 마지막 조치가 기준
-    more = _inspection(people, w, "DEFECT")
+    more = _inspection(people, "DEFECT")
     _action(w, more, "[판정:추가 검사 필요] 애매함")
     return w, {"auto": auto, "wait": wait, "ok": ok, "ng": ng, "more": more}
 
@@ -100,7 +100,7 @@ def test_code_matches_digits_only(five):
 def test_line_code_filter_is_gone_and_process_id_is_the_side(people):
     """11-10 소민 14절 R7 — `line_code` 삭제, 공정(RH·LH) 필터는 `process_id`."""
     w = login_as(people, "worker")
-    iid = _inspection(people, w)
+    iid = _inspection(people)
 
     assert iid in _ids(w, f"process_id={people['p_mine']}")[0]
     assert iid not in _ids(w, f"process_id={people['p_other']}")[0]

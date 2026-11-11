@@ -1,16 +1,10 @@
-// 상단 바 톱니바퀴 → 설정 패널(관리자·작업자 공통). 내 정보(읽기 전용) · 테마 · 언어 · 글자 크기 · 알림 소리 · 이전 근무 요약 팝업(작업자) · 비밀번호 변경.
+// 상단 바 톱니바퀴 → 설정 패널(관리자·작업자 공통). 내 정보(읽기 전용) · 테마 · 언어 · 글자 크기 · 알림 소리 · 근무 요약(작업자) · 비밀번호 변경.
 // 값은 settings.ts(localStorage)에 저장한다. 바깥 클릭·ESC 로 닫히고, Tab 은 패널 안에서 돈다.
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { changePassword, isUnsupported, updateMe } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import { getWorkerLanguage } from '../pages/workerLanguages'
+import { popupTabStops, trapPopupTab } from './feedback/popupFocus'
 import {
   LANGUAGES,
   languageName,
@@ -22,20 +16,19 @@ import {
 } from '../settings/settings'
 import './SettingsPanel.css'
 
-const FOCUSABLE =
-  'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
-
 export function SettingsPanel({
   user,
   scopeText,
   onLogout,
   loggingOut,
+  onOpenHandoff,
 }: {
   user: SessionUser
   /** '관리자 · 전체' 또는 'RH' / 'LH' */
   scopeText: string
   onLogout: () => void
   loggingOut: boolean
+  onOpenHandoff?: () => void
 }) {
   const settings = useSettings()
   const [open, setOpen] = useState(false)
@@ -54,7 +47,7 @@ export function SettingsPanel({
   // 바깥 클릭·ESC 로 닫기, 열릴 때 첫 조작 요소로 포커스
   useEffect(() => {
     if (!open) return
-    const first = panel.current?.querySelector<HTMLElement>(FOCUSABLE)
+    const first = panel.current ? popupTabStops(panel.current)[0] : undefined
     first?.focus()
     const onDown = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false)
@@ -72,24 +65,6 @@ export function SettingsPanel({
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
-
-  // Tab 이 패널 밖으로 나가지 않게 돌린다
-  function trapTab(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== 'Tab' || !panel.current) return
-    const items = Array.from(
-      panel.current.querySelectorAll<HTMLElement>(FOCUSABLE),
-    )
-    if (!items.length) return
-    const first = items[0],
-      last = items[items.length - 1]
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      first.focus()
-    }
-  }
 
   async function changeLanguage(language: Language) {
     updateSettings({ language })
@@ -227,7 +202,7 @@ export function SettingsPanel({
           className="sp-panel"
           role="dialog"
           aria-label="설정"
-          onKeyDown={trapTab}
+          onKeyDown={trapPopupTab}
         >
           <section className="sp-me" aria-label="내 정보">
             <button
@@ -314,16 +289,32 @@ export function SettingsPanel({
           </Row>
 
           {!manager && (
-            <Row
-              title="이전 근무 요약 팝업"
-              hint="로그인할 때 자동으로 띄웁니다. 팝업의 「오늘 하루 보지 않기」는 그날만 가립니다"
-            >
-              <Switch
-                checked={settings.handoffPopup}
-                label="이전 근무 요약 팝업"
-                onChange={(handoffPopup) => updateSettings({ handoffPopup })}
-              />
-            </Row>
+            <div className="sp-handoff">
+              <Row
+                title="근무 요약 자동 표시"
+                hint="로그인할 때 표시합니다. 오늘 하루 숨겨도 다시 열 수 있습니다."
+              >
+                <Switch
+                  checked={settings.handoffPopup}
+                  label="근무 요약 자동 표시"
+                  onChange={(handoffPopup) => updateSettings({ handoffPopup })}
+                />
+              </Row>
+              {onOpenHandoff && (
+                <button
+                  type="button"
+                  className="sp-handoff-open"
+                  onClick={() => {
+                    setOpen(false)
+                    // 요약을 닫으면 사라진 설정 항목 대신 톱니바퀴로 포커스를 돌린다.
+                    button.current?.focus()
+                    onOpenHandoff()
+                  }}
+                >
+                  근무 요약 다시 보기
+                </button>
+              )}
+            </div>
           )}
 
           <details className="sp-pw">

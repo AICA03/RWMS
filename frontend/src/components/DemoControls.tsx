@@ -1,5 +1,5 @@
 // 상단 바 「시연 ▾」 — 최종 HTML 런타임에만 있던 「시연 · 새 결과 도착」 조작판을 React 로 옮겼다 (10-28 가시연 촬영용).
-// 단건 도착은 POST /api/inspections(작업자는 자기 담당 공정 중 하나, 관리자는 전 공정), 연속은 /api/stream/start·stop.
+// 시연 환경의 관리자만 사용한다. 단건은 POST /api/inspections, 연속은 /api/stream/start·stop.
 // 도착 표시·TASK 배지·알림음은 기존 taskFeed 폴링이 하므로 여기서는 요청만 보낸다.
 // 서버에 스트림 API 가 없거나(404/405) 권한이 없으면(403) 항목을 비활성으로 두고 한 줄 안내한다.
 // 상단 바 폭(관리자 메뉴 7개 + 사용자 칩)에 맞추려고 버튼 + 펼침 메뉴로 만들고, 안내는 버튼 아래 말풍선으로 띄운다.
@@ -15,7 +15,7 @@ import {
   stopStream,
   type StreamStatusOut,
 } from '../api/inspections'
-import type { SessionUser } from '../auth/session'
+import { canUseDemo, type SessionUser } from '../auth/session'
 import type { ProcessOut } from '../api/inspections'
 import { sideOf } from '../pages/partSide'
 import { sideOfProcess } from '../pages/side'
@@ -54,6 +54,12 @@ const statusText = (st: StreamStatusOut | null) => {
 }
 
 export function DemoControls({ user }: { user: SessionUser }) {
+  // 숨겨진 조작판의 상태 조회·공정 조회도 실행하지 않는다.
+  if (!canUseDemo(user)) return null
+  return <EnabledDemoControls user={user} />
+}
+
+function EnabledDemoControls({ user }: { user: SessionUser }) {
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<StreamStatusOut | null>(null)
   const [blocked, setBlocked] = useState<'' | 'unsupported' | 'forbidden'>('')

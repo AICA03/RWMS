@@ -62,7 +62,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 24px;
-  align-items: start;
+  align-items: stretch; /* 11-10: 오른쪽 최근 보고서 패널 바닥을 초안 카드에 맞춤 */
   margin-top: 24px;
 }
 .mvp3-doc {
@@ -75,12 +75,80 @@
 .mvp3-doc:has(.mvp3-empty) {
   min-height: 0;
   padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+}
+/* 11-10: 초안이 없을 때 안내 상자는 고정 높이, 상단에 문서 아이콘과 기능 아이콘 줄 */
+.mvp3-doc:has(.mvp3-empty) {
+  min-height: 388px;
+}
+.mvp3-doc .mvp3-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+/* 11-10 빈 상태 재배치: 아이콘 타일 → 제목 → 안내 → 단계 흔름줄 */
+.mvp3-empty-icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+.mvp3-empty-doc {
+  width: 40px;
+  height: 40px;
+  fill: var(--accent-text);
 }
 .mvp3-doc .mvp3-empty strong {
   display: block;
-  color: var(--ink);
-  font-size: 17px;
-  margin-bottom: 8px;
+  color: var(--ink-strong);
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.mvp3-doc .mvp3-empty > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.mvp3-empty-steps {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mvp3-empty-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mvp3-empty-steps li.active {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.mvp3-empty-steps li.sep {
+  font-size: 16px;
+  padding-bottom: 22px;
+}
+.mvp3-empty-steps svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  opacity: 0.75;
+}
+.mvp3-empty-steps li.active svg {
+  opacity: 1;
 }
 .mvp3-doc-head {
   display: flex;
@@ -172,18 +240,19 @@
 .mvp3-history {
   position: sticky;
   top: 16px;
+  display: flex;
+  flex-direction: column;
+  /* 행 높이에 기여하지 않게 0으로 두고, 왼쪽 카드가 정한 행 높이만큼만 채움 */
+  height: 0;
+  min-height: 100%;
 }
 .mvp3-history-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 620px;
+  flex: 1; /* 패널 높이(=왼쪽 카드 높이) 안에서만 차지하고 나머지는 스크롤 */
+  min-height: 0;
   overflow: auto;
-}
-/* 11-09: 초안이 없을 때는 왼쪽 안내 상자가 낮아 목록만 길게 튀어나오므로 3건 높이까지만 보이고 나머지는 스크롤.
-   초안이 생기면 위 규칙(620px)대로 다시 길게 */
-.mvp3-report-work:has(.mvp3-empty) .mvp3-history-list {
-  max-height: 352px;
 }
 .v82-app .mvp3-history-item {
   width: 100%;
@@ -216,6 +285,8 @@
   }
   .mvp3-history {
     position: static;
+    height: auto;
+    min-height: 0;
   }
   .mvp3-config-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -331,4 +402,129 @@
 .mvp3-view .mvp3-picker-table input {
   width: 16px;
   height: 16px;
+}
+
+/* ── 최근 보고서 편집 모드 (행 왼쪽 − 버튼으로 초안 삭제) ───────────── */
+.mvp3-history-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.v82-app .mvp3-history-edit {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 9px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.v82-app .mvp3-history-edit.on {
+  border-color: var(--focus);
+  color: var(--focus);
+  font-weight: 700;
+}
+.mvp3-history-row {
+  position: relative; /* − 버튼을 카드 안 오른쪽 위에 겹쳐 배치 */
+}
+.mvp3-history-row .mvp3-history-item {
+  width: 100%;
+  min-width: 0;
+}
+.mvp3-history-row:has(.mvp3-history-minus) .mvp3-history-item {
+  padding-right: 48px; /* − 버튼 자리 */
+}
+.v82-app .mvp3-history-minus {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--ng);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ng);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.v82-app .mvp3-history-minus:disabled {
+  border-color: var(--muted);
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mvp3-history-lock {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+/* 삭제 확인 팝업 (아이콘 없이 문구만) */
+.mvp3-dialog.mvp3-dialog-confirm {
+  width: min(420px, calc(100vw / var(--pz, 1) - 40px));
+}
+.mvp3-dialog-confirm .mvp3-dialog-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.mvp3-dialog-confirm .mvp3-dialog-body .mvp3-confirm-target {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.v82-app .mvp3-btn.danger {
+  border-color: var(--ng);
+  background: var(--ng);
+  color: #fff;
+}
+.v82-app .mvp3-btn.danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* 11-10 하단 버튼 아이콘 (초안 저장·인쇄·확정) */
+.v82-app .mvp3-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+
+/* 11-10 좁은 폭에서 버튼 글자가 두 줄로 깨지던 것: 버튼 글자는 한 줄 유지, 자리가 모자라면 버튼이 다음 줄로 넘어간다 */
+.v82-app .mvp3-doc-actions {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.v82-app .mvp3-doc-actions > .mvp3-muted {
+  flex: 1 1 260px;
+  min-width: 0;
+  word-break: keep-all;
+}
+.v82-app .mvp3-doc-actions > .mvp3-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 11-10 최근 보고서: 패널이 왼쪽 문서 높이만큼 늘어나던 것을 내용 높이로. 기본 3건까지 보이고 그 이상은 목록 안에서 스크롤 */
+.v82-app .mvp3-history {
+  align-self: start;
+  height: auto;
+  min-height: 0;
+}
+.v82-app .mvp3-history-list {
+  flex: none;
+  max-height: calc(3 * 92px + 2 * 8px); /* 카드 3장 + 사이 간격 2개 */
+  overscroll-behavior: contain;
 }

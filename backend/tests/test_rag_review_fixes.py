@@ -22,7 +22,8 @@ TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
 
 
 def _inspection(people, client, codes: list[str]) -> int:
-    r = client.post(
+    """판정 생성은 시연 환경의 관리자만 (11-10) — `client` 는 조치를 남길 사람일 뿐이다."""
+    r = login_as(people, "manager").post(
         "/api/inspections", json={"sample_id": people["sample_id"], "process_id": people["p_mine"]}
     )
     assert r.status_code == 201, r.text
