@@ -13,9 +13,10 @@ LANGUAGE_PATTERN = "^(" + "|".join(SUPPORTED_LANGUAGES) + ")$"
 
 
 class ProcessOut(BaseModel):
+    """공정 = RH · LH 2행 (11-10, 소민 14절 R1). process_id 1 = RH · 2 = LH."""
+
     process_id: int
-    line_code: str
-    process_no: int
+    code: str  # "RH" | "LH"
     name: str | None
 
     model_config = {"from_attributes": True}
@@ -50,7 +51,8 @@ class UserUpdate(BaseModel):
     안 준 항목은 그대로 둔다 — 작업자 언어 설정 화면은 언어만 보낸다 (API_REQUESTS.md 10절).
     """
 
-    process_ids: list[int] | None = Field(default=None, max_length=6)
+    # 작업자는 RH 또는 LH 하나 — 길이 1 (11-10, R4). 관리자는 빈 배열(전체). 역할별 검사는 API 에서
+    process_ids: list[int] | None = Field(default=None, max_length=1)
     # 계정 언어 (10-26). allowed_languages 안에 있어야 한다 (아니면 422)
     language: str | None = Field(default=None, pattern=LANGUAGE_PATTERN)
     # 허용 언어 (10-28). 비울 수 없다
@@ -79,7 +81,8 @@ class UserCreate(BaseModel):
     login_id: str = Field(pattern=r"^\d{8}$")
     name: str = Field(min_length=1, max_length=50)
     password: str = Field(min_length=4, max_length=128)
-    process_ids: list[int] = Field(min_length=1, max_length=6)
+    # 담당 공정 정확히 하나 — RH 또는 LH (11-10, R4)
+    process_ids: list[int] = Field(min_length=1, max_length=1)
     # 계정 언어 (10-26). 음성 메모를 이 언어로 듣고, 메모를 이 언어로 보여 준다
     language: str = Field(default=DEFAULT_LANGUAGE, pattern=LANGUAGE_PATTERN)
     # 허용 언어 (10-28). 생략하면 [language]

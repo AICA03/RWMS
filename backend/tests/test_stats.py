@@ -1,4 +1,4 @@
-"""통계(S-01 · FR-10)와 이력 필터(FR-14). 라인 범위와 공정 범위가 다르게 걸리는지 본다."""
+"""통계(S-01 · FR-10)와 이력 필터(FR-14). 통계 범위 = 담당 공정(RH·LH) 범위 (11-10 전환)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def test_stats_default_is_today_and_counts_new_hold_with_pending_task(people):
 
 
 def test_stats_are_line_scoped_and_manager_sees_all(people):
-    """담당 작업자는 A라인, 타공정 작업자는 B라인 — 같은 판정이 한쪽에만 잡힌다."""
+    """담당 작업자는 RH, 타공정 작업자는 LH — 같은 판정이 한쪽에만 잡힌다."""
     o_before = _client(people, "other").get("/api/stats").json()["total"]
     m_before = _client(people, "manager").get("/api/stats").json()["total"]
     _make(people)
@@ -91,7 +91,7 @@ def test_list_process_filter_respects_scope(people):
 
 
 def test_stats_filters_and_by_process(people):
-    """10-21 · API_REQUESTS.md 4절 — line_code · process_id · user_id 필터와 공정별 집계."""
+    """10-21 · API_REQUESTS.md 4절 — process_id · user_id 필터와 공정별 집계 (line_code 는 11-10 삭제)."""
     m = _client(people, "manager")
     pid = people["p_mine"]
 
@@ -107,16 +107,15 @@ def test_stats_filters_and_by_process(people):
     assert [p["process_id"] for p in only["by_process"]] == [pid]
     assert only["total"] == sum(p["normal"] + p["defect"] + p["hold"] for p in only["by_process"])
 
-    line_a = m.get("/api/stats?line_code=A").json()
-    assert line_a["total"] >= only["total"]
-    assert m.get("/api/stats?line_code=C").status_code == 422
+    assert all(p["code"] in ("RH", "LH") for p in only["by_process"])
 
     by_user = m.get(f"/api/stats?user_id={people['ids']['worker']}").json()
     assert {p["process_id"] for p in by_user["by_process"]} <= {pid}
     assert m.get("/api/stats?user_id=999999").status_code == 404
 
-    # 필터로 담당 범위를 넓힐 수는 없다 — A라인 작업자가 B라인을 찍어도 0
-    assert _client(people, "worker").get("/api/stats?line_code=B").json()["total"] == 0
+    # 필터로 담당 범위를 넓힐 수는 없다 — RH 작업자가 LH 를 찍어도 0
+    other = people["p_other"]
+    assert _client(people, "worker").get(f"/api/stats?process_id={other}").json()["total"] == 0
 
 
 def test_stats_basis_final_counts_last_action_judgement(people):

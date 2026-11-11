@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 
 from app.env import env
 
@@ -21,27 +22,34 @@ EMBED_MODEL = env("EMBED_MODEL", "intfloat/multilingual-e5-base")
 EMBEDDING_DIM = 768
 
 _model = None
-_failed = False
+# 마지막 실패 시각. RETRY_SEC 뒤에 다시 시도한다 (성우 리뷰 6c, 11-10)
+_failed_at: float | None = None
 _lock = threading.Lock()
+RETRY_SEC = 600.0
 
 
 def _load():
-    """모델을 한 번만 읽는다. 실패하면 이 프로세스에서는 다시 시도하지 않는다."""
-    global _model, _failed
-    if _model is not None or _failed:
+    """모델을 한 번만 읽는다. 실패하면 RETRY_SEC 동안은 다시 시도하지 않는다(일시 장애면 그 뒤 회복)."""
+    global _model, _failed_at
+    if _model is not None:
         return _model
+    if _failed_at is not None and time.monotonic() - _failed_at < RETRY_SEC:
+        return None
     with _lock:
-        if _model is not None or _failed:
+        if _model is not None:
             return _model
+        if _failed_at is not None and time.monotonic() - _failed_at < RETRY_SEC:
+            return None
         try:
             from sentence_transformers import SentenceTransformer
 
             model = SentenceTransformer(EMBED_MODEL, device="cpu")
         except Exception as exc:  # 패키지 없음·내려받기 실패·메모리 — 전부 "검색 없이 간다"
             log.warning("임베딩 모델을 못 읽어 벡터 검색 없이 간다 (%s): %s", EMBED_MODEL, exc)
-            _failed = True
+            _failed_at = time.monotonic()
             return None
         _model = model
+        _failed_at = None
         return _model
 
 
@@ -53,7 +61,16 @@ def _encode(text: str) -> list[float] | None:
     model = _load()
     if model is None:
         return None
-    vec = model.encode(text, normalize_embeddings=True)
+    return _encode_with(model, text)
+
+
+def _encode_with(model, text: str) -> list[float] | None:
+    """모델 호출. 실패해도 예외를 내지 않는다 — 현장 지식 등록·수정이 500 이 되면 안 된다 (성우 리뷰 6d)."""
+    try:
+        vec = model.encode(text, normalize_embeddings=True)
+    except Exception as exc:
+        log.warning("임베딩 실패 — 이 글은 벡터 없이 저장한다: %s", exc)
+        return None
     return [float(x) for x in vec]
 
 

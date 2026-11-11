@@ -18,29 +18,27 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import bcrypt  # noqa: E402
-from sqlalchemy import func, select  # noqa: E402
+from sqlalchemy import func, select, text  # noqa: E402
 
 from app.db.models import AppUser, Process  # noqa: E402
 from app.db.session import SessionLocal, create_all  # noqa: E402
 
-# REQUIREMENTS_v2 A-7 시연 구성. A·B라인 각 3공정.
+# 공정 = RH · LH (11-10, 소민 14절 R1). process_id 1 = RH · 2 = LH 로 고정 — 프론트가 이 값을 쓴다.
+# (11-10 이전은 A·B라인 × 1~3공정 6행이었다. 기존 DB 는 scripts/migrate_rhlh.py 로 옮긴다.)
 PROCESSES = [
-    ("A", 1, "A라인 1공정"),
-    ("A", 2, "A라인 2공정"),
-    ("A", 3, "A라인 3공정"),
-    ("B", 1, "B라인 1공정"),
-    ("B", 2, "B라인 2공정"),
-    ("B", 3, "B라인 3공정"),
+    (1, "RH", "RH"),
+    (2, "LH", "LH"),
 ]
 
-# (사번, 이름, 역할, 담당 [(라인, 공정번호)...], 허용 언어 — 첫 값이 계정 언어)
+# (사번, 이름, 역할, 담당 공정 code, 허용 언어 — 첫 값이 계정 언어). 작업자는 RH 또는 LH 하나다 (R4)
 USERS = [
     # 사번은 UI 프로토타입(v80 로그인 안내)과 맞춘다 — 입사연도+순번 8자리 (2026-09-29)
     # 언어·관리자 이름은 프론트 시드(frontend/src/pages/workerLanguages.ts SEED · LoginPage 안내)와 같다 (10-30)
-    ("20240001", "김길동", "WORKER", [("A", 1), ("A", 2)], ["ko", "en"]),
-    ("20240002", "크리스티나", "WORKER", [("A", 3)], ["id", "ko", "en"]),
-    ("20240003", "박수진", "WORKER", [("B", 1)], ["th", "ko", "en"]),
-    ("20240004", "독고수진", "WORKER", [("B", 2), ("B", 3)], ["si", "ko", "en"]),
+    # 담당 배정은 11-06 사용자 확정 (R9): RH = 김길동·크리스티나, LH = 박수진·독고수진
+    ("20240001", "김길동", "WORKER", ["RH"], ["ko", "en"]),
+    ("20240002", "크리스티나", "WORKER", ["RH"], ["id", "ko", "en"]),
+    ("20240003", "박수진", "WORKER", ["LH"], ["th", "ko", "en"]),
+    ("20240004", "독고수진", "WORKER", ["LH"], ["si", "ko", "en"]),
     ("20150031", "김관리", "MANAGER", [], ["ko"]),
 ]
 
@@ -56,22 +54,27 @@ def seed(reset: bool, set_password: bool = False) -> None:
     pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
 
     with SessionLocal() as s:
-        # 공정 — 이미 있으면 건드리지 않는다.
-        by_key: dict[tuple[str, int], int] = {}
-        for line, no, name in PROCESSES:
-            row = s.scalar(
-                select(Process).where(Process.line_code == line, Process.process_no == no)
-            )
+        # 공정 — 이미 있으면 건드리지 않는다. id 를 고정해 넣는다 (1 = RH · 2 = LH)
+        by_code: dict[str, int] = {}
+        for pid, code, name in PROCESSES:
+            row = s.scalar(select(Process).where(Process.code == code))
             if row is None:
-                row = Process(line_code=line, process_no=no, name=name)
+                row = Process(process_id=pid, code=code, name=name)
                 s.add(row)
                 s.flush()
-            by_key[(line, no)] = row.process_id
+            by_code[code] = row.process_id
+        # 고정 id 를 직접 넣었으니 시퀀스를 그 뒤로 맞춘다 (다음 INSERT 가 1 을 다시 쓰지 않게)
+        s.execute(
+            text(
+                "SELECT setval(pg_get_serial_sequence('process', 'process_id'), "
+                "GREATEST((SELECT MAX(process_id) FROM process), 1))"
+            )
+        )
 
         # 사용자
         for login_id, name, role, assigned, langs in USERS:
             row = s.scalar(select(AppUser).where(AppUser.login_id == login_id))
-            pids = [by_key[k] for k in assigned]
+            pids = [by_code[k] for k in assigned]
             if row is None:
                 s.add(
                     AppUser(

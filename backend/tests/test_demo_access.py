@@ -16,6 +16,7 @@ from app import config
 from app.api import auth, deps, inspections, stream
 from app.db.access import Principal
 from app.main import create_app
+from app.services import part_side
 from app.services.stream import StreamRunner, StreamStatus
 
 
@@ -63,6 +64,8 @@ def isolated_api(monkeypatch):
     )
     judge = Mock(return_value=judged)
     monkeypatch.setattr(inspections, "judge_sample", judge)
+    # 응답의 `side` 는 공정 표(RH·LH, 11-10)에서 온다 — DB 대신 고정 대역
+    monkeypatch.setattr(part_side, "process_codes", lambda _db: {1: "RH", 2: "LH"})
     runner = Mock(spec=StreamRunner)
     runner.start.return_value = StreamStatus(running=True)
     runner.stop.return_value = StreamStatus(running=False)
