@@ -6,6 +6,8 @@
 # 동적 워커 4개(flock 워크리스트, queue_v8ab_ratio.sh 와 같은 방식): 4행 한 묶음 = 한 트랙·시드의 네 배수라
 # 첫 4런은 서로 다른 ds(train.cache 경합 방지) + 워커당 120초 시차. 완료 런 skip — 재시작 안전.
 # 아직 시작 안 한 런을 빼려면 .v8cocrep_worklist 에서 그 행만 지운다(도는 런은 건드리지 않는다).
+# 순서 = A 전부 → B 전부 (11/12 00:21 팀장 지시. 11/11 22:15 발사 때는 트랙 교대 순이었고, 서버에서는
+# 미시작 20행만 잠금을 잡고 재배열했다 — 가동 중인 서버 사본은 덮어쓰지 않는다).
 #
 #   (서버에서) cd /data/kdh/field_cls
 #   setsid nohup bash queue_v8c_ocrep.sh > queue_v8c_ocrep.log 2>&1 < /dev/null &
@@ -27,22 +29,22 @@ oc8 A 42
 oc6 A 42
 oc4 A 42
 oc2 A 42
-oc8 B 42
-oc6 B 42
-oc4 B 42
-oc2 B 42
 oc8 A 1337
 oc6 A 1337
 oc4 A 1337
 oc2 A 1337
-oc8 B 1337
-oc6 B 1337
-oc4 B 1337
-oc2 B 1337
 oc8 A 2026
 oc6 A 2026
 oc4 A 2026
 oc2 A 2026
+oc8 B 42
+oc6 B 42
+oc4 B 42
+oc2 B 42
+oc8 B 1337
+oc6 B 1337
+oc4 B 1337
+oc2 B 1337
 oc8 B 2026
 oc6 B 2026
 oc4 B 2026
