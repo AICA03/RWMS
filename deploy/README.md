@@ -10,6 +10,33 @@
 - 키·비밀번호는 서버의 `deploy/.env` 에만 둔다. 문서·노션·채팅에 적지 않는다.
 - 사진 주소(`/api/samples/…/images/…`)는 로그인한 사람만 받는다. 공개 URL 이 아니다.
 
+## 지금 떠 있는 서버 (11-11 생성)
+
+| 항목 | 값 |
+|---|---|
+| 주소 | <https://demo.example.com/> (HTTP 는 HTTPS 로 넘어간다) |
+| AWS | 계정 `aws-account-example` · 서울(ap-northeast-2) · 인스턴스 `rwms-demo` `i-0example0000000000` (t3.large · gp3 40GB) |
+| 고정 IP | `203.0.113.10` (탄력적 IP, 태그 `rwms-demo`) |
+| 방화벽 | 보안 그룹 `rwms-web` `sg-0example0000000000` — 22 는 광수 PC IP 만, 80·443 전체 |
+| SSH | 키 페어 `rwms-deploy` (개인 키는 광수 PC `~/.ssh/rwms_ec2`). `ssh -i ~/.ssh/rwms_ec2 ubuntu@203.0.113.10` |
+| 코드 | `~/FP` (깃 클론이 아니라 `git archive` 묶음 — 저장소가 비공개라 서버에 깃 인증을 두지 않았다). 올린 커밋은 `~/FP/REVISION` |
+| 설정 | `~/FP/deploy/.env` (권한 600). DB·시드 비밀번호는 서버에서 무작위 생성 — 문서·노션에 적지 않는다 |
+| 데이터 | `/srv/rwms/{field,knowhow,weights}`. **현장 사진은 아직 없다** — 원본 해상도 묶음(dataset_vN)이 필요하다 (광수 PC 의 `ds_v5/crop` 은 줄인 사본이라 `load_field.py` 가 거부) |
+
+시드 계정 비밀번호 보기 (서버 SSH · bash): `grep ^SEED_PASSWORD= ~/FP/deploy/.env`
+
+다른 PC 에서 SSH 하려면 보안 그룹 `rwms-web` 의 22 번 규칙에 그 PC 의 IP 를 더하고, 그 PC 의 공개 키를 서버
+`~/.ssh/authorized_keys` 에 넣는다. 개인 키 파일을 주고받지 않는다.
+
+**새 코드 올리기** (광수 PC · Git Bash, 저장소 루트):
+
+```bash
+git archive --format=tar.gz HEAD | ssh -i ~/.ssh/rwms_ec2 ubuntu@203.0.113.10 "tar -xzf - -C ~/FP && cd ~/FP/deploy && sudo docker compose up -d --build"
+```
+
+**비용을 멈추려면** AWS 콘솔 EC2 에서 `rwms-demo` 를 **중지**한다(종료가 아니다 — 종료하면 디스크가 지워진다).
+다시 시작하면 주소는 그대로다.
+
 ## 1. 서버 준비
 
 | 항목 | 값 |
