@@ -41,10 +41,11 @@ class InboxStatusOut(BaseModel):
     disabled_reason: str | None  # 꺼져 있는 이유 (설정이 덜 됐을 때)
     running: bool
     poll_sec: float
-    beads_per_photo: list[int]
+    photos_per_sample: int  # 샘플 1개를 이루는 사진 수
     last_poll_at: dt.datetime | None
     last_error: str | None
-    waiting: int  # 짝을 기다리는 사진 수 (마지막 훑기 기준)
+    waiting: int  # 묶이기를 기다리는 사진 수 (마지막 훑기 기준)
+    unsorted: int  # RH·LH 폴더 밖에 올라와 처리하지 않는 사진 수 (마지막 훑기 기준)
     counts: dict[str, int]  # 상태별 누적 파일 수
     recent: list[InboxFileOut]
 
@@ -71,10 +72,11 @@ def _status(db: DbDep) -> InboxStatusOut:
         disabled_reason=reason,
         running=st.running,
         poll_sec=drive_inbox.POLL_SEC,
-        beads_per_photo=list(drive_inbox.BEADS_PER_PHOTO),
+        photos_per_sample=drive_inbox.PHOTOS_PER_SAMPLE,
         last_poll_at=st.last_poll_at,
         last_error=st.last_error,
         waiting=st.last.waiting,
+        unsorted=st.last.unsorted,
         counts={k: counts.get(k, 0) for k in ("DONE", "HOLD", "ERROR")},
         recent=[InboxFileOut.model_validate(r) for r in recent],
     )

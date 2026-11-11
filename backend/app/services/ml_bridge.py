@@ -192,47 +192,14 @@ def select_bead_box(bb_model, im, device: str):
     )
 
 
-def _iou(a: Sequence[float], b: Sequence[float]) -> float:
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    if w <= 0 or h <= 0:
-        return 0.0
-    inter = w * h
-    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
-
-
-def distinct_boxes(
-    boxes: Sequence[Sequence[float]], confs: Sequence[float], max_iou: float = 0.3
-) -> list[list[float]]:
-    """겹치는 박스는 신뢰도 높은 것만 남긴다 — 같은 비드를 두 번 세지 않게."""
-    kept: list[list[float]] = []
-    for _, box in sorted(zip(confs, boxes), key=lambda cb: -cb[0]):
-        if all(_iou(box, k) < max_iou for k in kept):
-            kept.append(list(box))
-    return kept
-
-
-def order_boxes(boxes: Sequence[Sequence[float]]) -> list[list[float]]:
-    """비드가 늘어선 방향 순서로 — 가로로 더 퍼져 있으면 왼쪽부터, 세로면 위부터."""
-    if not boxes:
-        return []
-    cx = [(b[0] + b[2]) / 2 for b in boxes]
-    cy = [(b[1] + b[3]) / 2 for b in boxes]
-    horizontal = (max(cx) - min(cx)) >= (max(cy) - min(cy))
-    return [list(b) for _, b in sorted(zip(cx if horizontal else cy, boxes), key=lambda kb: kb[0])]
-
-
-def bead_boxes(im, conf: float) -> list[list[float]] | None:
-    """사진 한 장에 찍힌 비드 박스 전부(정규화 xyxy), 늘어선 순서. 바운딩 박스 모델이 없으면 None.
-
-    판정 경로(`select_bead_box`, 사진당 비드 1개)와 달리 한 사진에 비드가 여럿인 Drive 수신함용이다 (11-11).
-    """
+def bead_box(im) -> list[float] | None:
+    """사진 한 장의 비드 박스 1개(정규화 xyxy) — 판정 경로와 같은 채택 규칙(`select_bead_box`).
+    박스를 못 찾으면 None. 바운딩 박스 모델이 없으면 RuntimeError (Drive 수신함이 원본 사진을 자를 때 쓴다, 11-11)."""
     clf = _get_classifier()
     bb = getattr(clf, "_bb", None)
     if bb is None:
-        return None
-    r = bb.predict(im, imgsz=BBOX_IMGSZ, conf=conf, device=MODEL_DEVICE, verbose=False)[0]
-    return order_boxes(distinct_boxes(r.boxes.xyxyn.tolist(), r.boxes.conf.tolist()))
+        raise RuntimeError("바운딩 박스 모델이 없습니다 (BBOX_WEIGHTS)")
+    return select_bead_box(bb, im, MODEL_DEVICE)
 
 
 class FieldClassifier:

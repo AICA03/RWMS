@@ -1,7 +1,7 @@
-"""Drive 수신함 (11-11, services/drive_inbox.py) — 휴대폰 사진 2장 = 부품 1개(비드 3 + 2)로 묶어 판정한다.
+"""Drive 수신함 (11-11, services/drive_inbox.py) — 휴대폰 사진 5장 = 샘플 1개로 묶어 판정한다.
 
-Drive 와 바운딩 박스 모델은 대역이다. 사진의 **가로 픽셀 수**가 비드 수를 정한다(300 → 3개, 200 → 2개 …) —
-`ml_bridge.bead_boxes` 를 그 규칙으로 바꿔 끼운다. DB 는 실제 것을 쓰고 만든 행은 끝나면 지운다.
+Drive 와 바운딩 박스 모델은 대역이다. `ml_bridge.bead_box` 는 사진 가운데 박스를 돌려주고, **가로 50px 사진**은
+「비드를 못 찾은 사진」으로 친다. DB 는 실제 것을 쓰고 만든 행은 끝나면 지운다.
 """
 
 from __future__ import annotations
@@ -27,32 +27,36 @@ from app.db.session import SessionLocal, create_all
 from app.services import drive_inbox, ml_bridge, part_side
 
 T0 = dt.datetime(2026, 11, 11, 4, 5, 0, tzinfo=dt.timezone.utc)  # 현장 시각 13:05:00
-LATER = T0 + dt.timedelta(minutes=5)  # 보류를 확정할 만큼 지난 시각
-SOON = T0 + dt.timedelta(seconds=20)  # 갓 찍은 사진 — 아직 확정하지 않는다
+QUIET = T0 + dt.timedelta(minutes=3)  # 올리기가 끝나고 조용해진 뒤
+LATE = T0 + dt.timedelta(minutes=30)  # 기다릴 만큼 기다린 뒤
 
 
-def _jpeg(beads: int) -> bytes:
+def _jpeg(width: int = 400) -> bytes:
     buf = io.BytesIO()
-    Image.new("RGB", (beads * 100, 90), (120, 120, 120)).save(buf, "JPEG")
+    Image.new("RGB", (width, 300), (120, 120, 120)).save(buf, "JPEG")
     return buf.getvalue()
 
 
 class FakeDrive:
-    """폴더 → 파일 목록. `add` 로 사진을 올린다."""
+    """폴더 → 파일 목록. `add` 로 사진을 올린다. 올라온 시각은 촬영 10초 뒤로 둔다."""
 
     def __init__(self) -> None:
         self.folders = {"RH": "f-rh", "LH": "f-lh"}
-        self.files: dict[str, list[drive_inbox.DriveFile]] = {"f-rh": [], "f-lh": []}
+        self.files: dict[str, list[drive_inbox.DriveFile]] = {"f-rh": [], "f-lh": [], "root": []}
         self.data: dict[str, bytes] = {}
-        self.downloads = 0
 
-    def add(self, side: str, name: str, beads: int, sec: int) -> str:
+    def add(self, side: str, name: str, sec: int, width: int = 400) -> str:
         fid = f"t-drive-{name}"
-        self.files[self.folders[side]].append(
-            drive_inbox.DriveFile(fid, f"{name}.jpg", T0 + dt.timedelta(seconds=sec))
+        taken = T0 + dt.timedelta(seconds=sec)
+        folder = self.folders.get(side, "root")
+        self.files[folder].append(
+            drive_inbox.DriveFile(fid, f"{name}.jpg", taken, taken + dt.timedelta(seconds=10))
         )
-        self.data[fid] = _jpeg(beads)
+        self.data[fid] = _jpeg(width)
         return fid
+
+    def add_sample(self, side: str, tag: str, start: int) -> list[str]:
+        return [self.add(side, f"{tag}{n}", start + 5 * n) for n in range(1, 6)]
 
     def subfolders(self, folder_id):
         return dict(self.folders)
@@ -61,7 +65,6 @@ class FakeDrive:
         return list(self.files[folder_id])
 
     def download(self, file_id):
-        self.downloads += 1
         return self.data[file_id]
 
 
@@ -70,12 +73,9 @@ def inbox(tmp_path, monkeypatch):
     create_all()  # drive_inbox_file 표 (새 표라 create_all 이 만든다)
     monkeypatch.setattr(config, "FIELD_DATA_ROOT", str(tmp_path))
     monkeypatch.setattr(drive_inbox, "FOLDER_ID", "root")
-
-    def fake_boxes(im, conf):
-        n = im.size[0] // 100
-        return [[k / n + 0.02, 0.1, (k + 1) / n - 0.02, 0.9] for k in range(n)]
-
-    monkeypatch.setattr(ml_bridge, "bead_boxes", fake_boxes)
+    monkeypatch.setattr(
+        ml_bridge, "bead_box", lambda im: None if im.size[0] == 50 else [0.3, 0.2, 0.7, 0.8]
+    )
     drive = FakeDrive()
     yield drive, tmp_path
     with SessionLocal() as s:
@@ -100,131 +100,134 @@ def _rows() -> dict[str, DriveInboxFile]:
         return {r.file_id: r for r in rows}
 
 
-def _poll(drive, now=LATER, cache=None):
+def _poll(drive, now=QUIET):
     with SessionLocal() as s:
-        return drive_inbox.poll_once(s, drive, cache, now)
+        return drive_inbox.poll_once(s, drive, now)
 
 
-def test_two_photos_become_one_part_with_five_beads(inbox):
+def test_five_photos_become_one_sample(inbox):
     drive, root = inbox
-    a1 = drive.add("LH", "a1", 3, 0)
-    a2 = drive.add("LH", "a2", 2, 15)
+    ids = drive.add_sample("LH", "a", 0)
 
     r = _poll(drive)
 
     assert (r.judged, r.held, r.waiting, r.errors) == (1, 0, 0, 0)
     rows = _rows()
-    assert rows[a1].status == rows[a2].status == "DONE"
-    sample_id = rows[a1].sample_id
-    assert sample_id == rows[a2].sample_id == "field/up-lh-20261111-130500"
+    assert {rows[i].status for i in ids} == {"DONE"}
+    sample_id = rows[ids[0]].sample_id
+    assert sample_id == "field/up-lh-20261111-130505", (
+        "부품 번호 = 좌우 + 첫 사진 촬영 시각(현장 시각)"
+    )
+    assert {rows[i].sample_id for i in ids} == {sample_id}
     assert part_side.side_of(sample_id) == "LH"
     with SessionLocal() as s:
         sample = s.get(WeldSample, sample_id)
-        insp = s.get(Inspection, rows[a1].inspection_id)
+        insp = s.get(Inspection, rows[ids[0]].inspection_id)
         lh = {code: pid for pid, code in part_side.process_codes(s).items()}["LH"]
         assert sample.split == "UPLOAD" and len(sample.image_paths) == 5
         assert insp.process_id == lh, "올린 폴더가 공정을 정한다"
-        assert [b["bead_no"] for b in insp.beads] == [1, 2, 3, 4, 5]
-    folder = root / "uploads" / "up-lh-20261111-130500"
-    assert sorted(p.name for p in folder.iterdir()) == [
-        "bead_1.jpg",
-        "bead_2.jpg",
-        "bead_3.jpg",
-        "bead_4.jpg",
-        "bead_5.jpg",
-        "src_1.jpg",
-        "src_2.jpg",
-    ]
-    with Image.open(folder / "bead_1.jpg") as im:
-        assert im.size[0] < 300, "비드 하나만 잘라 낸 사진이다"
+        assert [b["bead_no"] for b in insp.beads] == [1, 2, 3, 4, 5], "찍은 순서가 비드 순번"
+    folder = root / "uploads" / "up-lh-20261111-130505"
+    assert sorted(p.name for p in folder.iterdir()) == sorted(
+        [f"bead_{n}.jpg" for n in range(1, 6)] + [f"src_{n}.jpg" for n in range(1, 6)]
+    )
+    with Image.open(folder / "bead_1.jpg") as crop, Image.open(folder / "src_1.jpg") as src:
+        assert crop.size[0] < src.size[0], "비드만 잘라 낸 사진이다"
 
     again = _poll(drive)
     assert (again.judged, again.held) == (0, 0), "처리한 파일은 다시 보지 않는다"
 
 
-def test_a_missing_photo_holds_only_that_part_and_the_rest_still_pair(inbox):
-    """A 의 둘째 장이 빠졌다 — A 의 첫 장만 보류하고 B 는 제대로 묶인다(다른 부품끼리 묶이지 않는다)."""
+def test_two_samples_are_split_by_capture_order_and_each_side_is_separate(inbox):
     drive, _ = inbox
-    a1 = drive.add("RH", "a1", 3, 0)
-    b1 = drive.add("RH", "b1", 3, 30)
-    b2 = drive.add("RH", "b2", 2, 45)
+    b = drive.add_sample("RH", "b", 60)  # 나중에 찍은 것을 먼저 올려도
+    a = drive.add_sample("RH", "a", 0)
+    lh = drive.add_sample("LH", "c", 30)
+
+    r = _poll(drive)
+
+    rows = _rows()
+    assert r.judged == 3
+    assert len({rows[i].sample_id for i in a}) == 1 and len({rows[i].sample_id for i in b}) == 1
+    assert rows[a[0]].sample_id != rows[b[0]].sample_id
+    assert part_side.side_of(rows[lh[0]].sample_id) == "LH"
+    assert part_side.side_of(rows[a[0]].sample_id) == "RH"
+
+
+def test_folder_must_be_quiet_before_grouping(inbox):
+    """한창 올라오는 중에는 묶지 않는다 — 업로드는 찍은 순서대로 도착하지 않는다."""
+    drive, _ = inbox
+    drive.add_sample("RH", "a", 0)  # 마지막 파일이 T0+35초에 올라왔다
+
+    r = _poll(drive, now=T0 + dt.timedelta(seconds=40))
+
+    assert (r.judged, r.waiting) == (0, 5) and _rows() == {}
+    assert _poll(drive, now=QUIET).judged == 1
+
+
+def test_incomplete_sample_waits_then_is_held(inbox):
+    drive, _ = inbox
+    ids = [drive.add("RH", f"a{n}", 5 * n) for n in range(1, 4)]  # 3장만
+
+    r = _poll(drive)
+    assert (r.judged, r.held, r.waiting) == (0, 0, 3) and _rows() == {}
+
+    r = _poll(drive, now=LATE)
+    rows = _rows()
+    assert r.held == 3 and all("채워지지 않았습니다" in rows[i].note for i in ids)
+    assert rows[ids[0]].inspection_id is None
+
+
+def test_photos_taken_far_apart_are_not_one_sample(inbox):
+    """오전에 한 장만 찍힌 사진이 오후 샘플과 묶이지 않는다 — 그 한 장만 보류하고 다시 묶는다."""
+    drive, _ = inbox
+    stray = drive.add("RH", "stray", -3600)
+    ids = drive.add_sample("RH", "a", 0)
 
     r = _poll(drive)
 
     rows = _rows()
     assert (r.judged, r.held) == (1, 1)
-    assert rows[a1].status == "HOLD" and "2개여야" in rows[a1].note
-    assert rows[b1].status == rows[b2].status == "DONE"
-    assert rows[b1].sample_id == rows[b2].sample_id
+    assert rows[stray].status == "HOLD" and "촬영 간격" in rows[stray].note
+    assert {rows[i].status for i in ids} == {"DONE"}
 
 
-def test_wrong_first_photo_is_held(inbox):
+def test_sample_with_a_photo_without_bead_is_held_whole(inbox):
     drive, _ = inbox
-    two = drive.add("RH", "two", 2, 0)
-    one = drive.add("RH", "one", 1, 10)
+    ids = [drive.add("RH", f"a{n}", 5 * n, width=50 if n == 3 else 400) for n in range(1, 6)]
 
     r = _poll(drive)
 
     rows = _rows()
-    assert (r.judged, r.held) == (0, 2)
-    assert "비드 2개 사진" in rows[two].note and "비드 1개 사진" in rows[one].note
-    assert rows[two].inspection_id is None
+    assert (r.judged, r.held) == (0, 5)
+    assert all(rows[i].status == "HOLD" and "3번째 사진" in rows[i].note for i in ids)
+    with SessionLocal() as s:
+        assert (
+            s.scalar(select(WeldSample).where(WeldSample.sample_id.like("field/up-rh-%"))) is None
+        )
 
 
-def test_fresh_photos_wait_for_a_late_upload_before_being_held(inbox):
-    """업로드는 찍은 순서대로 도착하지 않는다 — 갓 찍은 사진은 보류를 미루고 늦게 온 짝과 묶는다."""
+def test_broken_file_is_recorded_and_the_next_sample_still_runs(inbox):
     drive, _ = inbox
-    cache: dict = {}
-    a1 = drive.add("RH", "a1", 3, 0)
-    b1 = drive.add("RH", "b1", 3, 12)  # A 의 둘째 장(6초)이 아직 안 올라왔다
-
-    r = _poll(drive, now=SOON, cache=cache)
-    assert (r.judged, r.held, r.waiting) == (0, 0, 1) and _rows() == {}
-
-    a2 = drive.add("RH", "a2", 2, 6)  # 늦게 도착
-    b2 = drive.add("RH", "b2", 2, 18)
-    downloads = drive.downloads
-    r = _poll(drive, now=SOON, cache=cache)
-
-    rows = _rows()
-    assert (r.judged, r.held) == (2, 0)
-    assert rows[a1].sample_id == rows[a2].sample_id != rows[b1].sample_id == rows[b2].sample_id
-    assert drive.downloads == downloads + 2, "기다리던 사진은 다시 내려받지 않는다"
-
-
-def test_lone_first_photo_waits_then_is_held(inbox):
-    drive, _ = inbox
-    a1 = drive.add("LH", "a1", 3, 0)
-
-    assert _poll(drive, now=T0 + dt.timedelta(minutes=3)).waiting == 1
-    assert _rows() == {}
-
-    r = _poll(drive, now=T0 + dt.timedelta(minutes=11))
-    assert r.held == 1 and "올라오지 않았습니다" in _rows()[a1].note
-
-
-def test_broken_file_is_recorded_and_skipped(inbox):
-    drive, _ = inbox
-    bad = drive.add("RH", "bad", 3, 0)
-    drive.data[bad] = b"not an image"
-    a1 = drive.add("RH", "a1", 3, 10)
-    a2 = drive.add("RH", "a2", 2, 20)
+    bad = drive.add_sample("RH", "bad", 0)
+    drive.data[bad[1]] = b"not an image"
+    good = drive.add_sample("RH", "good", 60)
 
     r = _poll(drive)
 
     rows = _rows()
-    assert (r.judged, r.errors) == (1, 1)
-    assert rows[bad].status == "ERROR" and rows[a1].status == rows[a2].status == "DONE"
+    assert (r.judged, r.errors) == (1, 5)
+    assert {rows[i].status for i in bad} == {"ERROR"} and {rows[i].status for i in good} == {"DONE"}
 
 
-def test_box_helpers_order_along_the_bead_row_and_drop_duplicates():
-    row = [[0.7, 0.1, 0.9, 0.9], [0.1, 0.1, 0.3, 0.9], [0.4, 0.1, 0.6, 0.9]]
-    assert [b[0] for b in ml_bridge.order_boxes(row)] == [0.1, 0.4, 0.7]
-    column = [[0.1, 0.6, 0.9, 0.8], [0.1, 0.1, 0.9, 0.3]]
-    assert [b[1] for b in ml_bridge.order_boxes(column)] == [0.1, 0.6]
-    boxes = [[0.1, 0.1, 0.3, 0.9], [0.11, 0.1, 0.31, 0.9], [0.5, 0.1, 0.7, 0.9]]
-    kept = ml_bridge.distinct_boxes(boxes, [0.6, 0.9, 0.8])
-    assert kept == [[0.11, 0.1, 0.31, 0.9], [0.5, 0.1, 0.7, 0.9]], "겹치면 신뢰도 높은 것만"
+def test_photos_outside_rh_lh_are_counted_not_processed(inbox):
+    drive, _ = inbox
+    for n in range(5):
+        drive.add("root", f"x{n}", n)
+
+    r = _poll(drive)
+
+    assert (r.judged, r.unsorted) == (0, 5) and _rows() == {}
 
 
 def test_upload_parts_carry_their_side_in_the_name():
@@ -233,7 +236,7 @@ def test_upload_parts_carry_their_side_in_the_name():
     assert part_side.side_of("field/upgrade-part") is None
 
 
-def test_google_drive_client_reads_folders_and_capture_time():
+def test_google_drive_client_reads_folders_and_times():
     def handler(request: httpx.Request) -> httpx.Response:
         q = request.url.params.get("q", "")
         assert request.headers["Authorization"] == "Bearer tok"
@@ -262,16 +265,14 @@ def test_google_drive_client_reads_folders_and_capture_time():
     assert drive.subfolders("root") == {"RH": "f1"}
     p1, p2 = drive.images("f1")
     assert p1.taken_at == dt.datetime(2026, 11, 11, 13, 5, 23, tzinfo=drive_inbox.KST)
-    assert p2.taken_at == dt.datetime(2026, 11, 11, 5, 0, 1, tzinfo=dt.timezone.utc), (
-        "EXIF 없으면 올린 시각"
-    )
+    assert p1.uploaded_at == dt.datetime(2026, 11, 11, 5, 0, 0, tzinfo=dt.timezone.utc)
+    assert p2.taken_at == p2.uploaded_at, "EXIF 가 없으면 올라온 시각을 촬영 시각으로 쓴다"
     assert drive.download("p1") == b"bytes"
 
 
 def test_inbox_api_is_manager_only_and_reports_why_it_is_off(people, inbox):
     drive, _ = inbox
-    drive.add("RH", "a1", 3, 0)
-    drive.add("RH", "a2", 2, 10)
+    ids = drive.add_sample("RH", "a", 0)
     _poll(drive)
 
     assert login_as(people, "worker").get("/api/drive-inbox").status_code == 403
@@ -280,7 +281,7 @@ def test_inbox_api_is_manager_only_and_reports_why_it_is_off(people, inbox):
     assert out["enabled"] is False and out["disabled_reason"], (
         "테스트 환경에는 서비스 계정 키가 없다"
     )
-    assert out["beads_per_photo"] == [3, 2]
-    assert out["counts"]["DONE"] >= 2
-    assert {"t-drive-a1", "t-drive-a2"} <= {f["file_id"] for f in out["recent"]}
+    assert out["photos_per_sample"] == 5
+    assert out["counts"]["DONE"] >= 5
+    assert set(ids) <= {f["file_id"] for f in out["recent"]}
     assert m.post("/api/drive-inbox/poll").status_code == 409

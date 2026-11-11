@@ -473,29 +473,38 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 
 ### Drive 수신함 — 휴대폰 사진을 가져와 판정 (11-11, 입력 소스 어댑터 FR-12)
 
-휴대폰으로 찍어 Google Drive 폴더에 올리면 서버가 가져와 판정한다. `services/drive_inbox.py` 의 러너가 `DRIVE_POLL_SEC`(20초)마다
-수신 폴더를 훑는다. 판정은 이력·TASK·알림에 다른 판정과 똑같이 나온다 — 화면 쪽은 바꿀 것이 없다.
+휴대폰으로 찍어 Google Drive 의 `WeldingData` 폴더에 올리면 서버가 가져와 판정한다. `services/drive_inbox.py` 의 러너가
+`DRIVE_POLL_SEC`(20초)마다 수신 폴더를 훑는다. 판정은 이력·TASK·알림에 다른 판정과 똑같이 나온다 — 화면 쪽은 바꿀 것이 없다.
+(11-11 사용자 결정. 처음 만든 「사진 2장에 비드 3 + 2」 방식은 같은 날 「5장 = 샘플 1개」로 바꿨다.)
 
 | 규칙 | 내용 |
 |---|---|
-| 좌우 | 수신 폴더 아래 `RH` · `LH` 폴더. **올린 폴더가 공정을 정한다** — 새로 찍은 부품은 부품표에 없어 서버가 좌우를 알 수 없다. 부품 번호는 `up-rh-20261111-130501`(좌우 + 첫 사진 촬영 시각)로 짓고 `part_side.side_of` 가 이름에서 읽는다 |
-| 부품 1개 | **사진 2장, 「비드 3개 사진 → 비드 2개 사진」 순서** (`DRIVE_BEADS_PER_PHOTO=3,2`). 바운딩 박스 모델(`ml_bridge.bead_boxes`)이 사진마다 비드를 찾아 늘어선 순서로 자른다 → 비드 사진 5장 = 세트 판정 |
-| 순서를 엄격히 보는 이유 | 한 장이 빠졌을 때 뒤의 부품들이 한 칸씩 밀려 **다른 부품끼리 묶이는 것**을 막는다. 첫 장 자리에 비드 수가 안 맞는 사진이 오면 그 한 장만 보류하고 다음 사진부터 다시 맞춘다 |
-| 보류(HOLD) | 비드 수가 다르거나, 짝이 될 사진이 `DRIVE_PAIR_WAIT_MIN`(10분) 안에 안 온 사진. **판정하지 않는다** — 틀린 묶음으로 판정하는 것보다 사람이 보는 편이 낫다. 업로드는 찍은 순서대로 도착하지 않으므로 찍은 지 `DRIVE_SETTLE_SEC`(60초)가 안 된 사진은 보류를 미룬다 |
+| 샘플 1개 | **사진 5장, 사진 1장 = 비드 1개** (`DRIVE_PHOTOS_PER_SAMPLE=5`). 촬영 시각 순서가 비드 순번(1~5). 사진마다 바운딩 박스 모델이 비드를 잘라(판정 경로와 같은 채택 규칙 `select_bead_box`) 세트 판정한다 |
+| 좌우 | 수신 폴더 아래 `RH` · `LH` 폴더. **올린 폴더가 공정을 정한다** — 새로 찍은 부품은 부품표에 없어 서버가 좌우를 알 수 없다. 부품 번호는 `up-rh-20261111-130501`(좌우 + 첫 사진 촬영 시각)로 짓고 `part_side.side_of` 가 이름에서 읽는다. 수신 폴더 바로 아래에 올린 사진은 처리하지 않고 `unsorted` 로 센다 |
+| 묶는 시점 | 폴더가 조용해진 뒤 — 마지막 파일이 올라온 지 `DRIVE_SETTLE_SEC`(30초)가 지나야 묶는다. 휴대폰 업로드는 찍은 순서대로 도착하지 않아, 올라오는 중에 끊으면 다른 사진이 섞인다 |
+| 보류(HOLD) | **판정하지 않는다.** ① 5장이 안 채워진 채 `DRIVE_WAIT_MIN`(10분)이 지난 나머지 ② 한 묶음의 촬영 간격이 `DRIVE_SPAN_MIN`(10분)을 넘을 때 — 다른 부품이 섞였다고 보고 첫 장만 보류한 뒤 다음 사진부터 다시 묶는다 ③ 비드를 못 찾은 사진(태그 메모 등)이 낀 묶음 |
+| 한계 | **한 장이 빠지면 그 뒤가 한 칸씩 밀린다.** 사진 수만으로는 알 수 없다 — 부품 하나의 5장을 한 번에 골라 올리는 것이 원칙이다 |
 | Drive 권한 | **읽기 전용**(`drive.readonly`). 처리한 파일은 `drive_inbox_file` 표가 기억한다 — 폴더를 옮기거나 지우지 않는다. 서비스 계정에는 수신 폴더 「뷰어」 공유면 된다 |
-| 파일 | 원본 2장(`src_1` · `src_2`)과 자른 5장(`bead_1` ~ `bead_5`)을 `FIELD_DATA_ROOT/uploads/<부품>/` 에 둔다 (서버 로컬 — BR-01). 자른 사진은 판정 때 박스를 다시 찾지 않는다(`ml_bridge.CROPPED_DIR`) |
+| 파일 | 원본 5장(`src_1` ~ `src_5`)과 자른 5장(`bead_1` ~ `bead_5`)을 `FIELD_DATA_ROOT/uploads/<부품>/` 에 둔다 (서버 로컬 — BR-01). 자른 사진은 판정 때 박스를 다시 찾지 않는다(`ml_bridge.CROPPED_DIR`) |
 | 스트림 시연 | 올린 샘플(`weld_sample.split = 'UPLOAD'`)은 스트림 풀에서 뺀다 — 시드 고정 시연 순서가 바뀌지 않게 |
 
 **켜는 조건**: `DRIVE_INBOX_FOLDER_ID` · `GOOGLE_SERVICE_ACCOUNT_FILE`(파일이 있어야 함) · `FIELD_DATA_ROOT` · `BBOX_WEIGHTS` 가 다 있을 때만
 서버 시작과 함께 돈다. 하나라도 없으면 꺼져 있고 아래 API 가 이유를 알려 준다. 개발 PC 는 비워 둔다.
 
-- `GET /api/drive-inbox` (관리자) — `enabled` · `disabled_reason` · `running` · `last_poll_at` · `last_error` · `waiting`(짝을 기다리는 사진 수) ·
-  `counts{DONE, HOLD, ERROR}` · `recent[]`(최근 30개: `name` · `side` · `taken_at` · `status` · `note`(보류 사유) · `sample_id` · `inspection_id`)
+- `GET /api/drive-inbox` (관리자) — `enabled` · `disabled_reason` · `running` · `photos_per_sample` · `last_poll_at` · `last_error` ·
+  `waiting`(묶이기를 기다리는 사진 수) · `unsorted`(RH·LH 밖에 올라온 사진 수) · `counts{DONE, HOLD, ERROR}` ·
+  `recent[]`(최근 30개: `name` · `side` · `taken_at` · `status` · `note`(보류 사유) · `sample_id` · `inspection_id`)
 - `POST /api/drive-inbox/poll` (관리자) — 주기를 기다리지 않고 지금 한 번 훑는다. 꺼져 있으면 409, Drive 를 못 읽으면 502
 
-**아직 확인하지 못한 것**: 지금 박스 모델은 「사진 1장에 비드 1개」 사진으로 학습됐다. 한 사진에서 비드 3개·2개를 안정적으로 잡는지는
-실제 사진으로 확인이 필요하다 — 안 잡히면 사진이 전부 보류로 간다(틀린 판정이 나가지는 않는다). `DRIVE_BBOX_CONF`(기본 0.25)로 조정한다.
-테스트 `tests/test_drive_inbox.py` 10건은 Drive 와 박스 모델을 대역으로 바꿔 짝짓기·보류·재시도 규칙을 본다.
+**모델 (11-11 사용자 결정 「지금까지 올라온 최신 모델 중 A」)**: 분류 = `model/field_cls_rectS1120_1103/`(11-03 팀 게시, 단일 라벨 softmax,
+7클래스, 직사각 1493×1120 — `FIELD_INPUT=1493x1120` 필수) · 비드 박스 = `model/field_bbox_v9_1110/`(11-10 채택 v9).
+보고서 ⑮·⑯ 의 「트랙 A」(26s · v7/v8 데이터) 가중치는 학습 서버에만 있고 팀에 올라온 적이 없다 — 올라오면 `MODEL_WEIGHTS` 만 바꾼다
+(입력 규격이 같은 1493×1120 이고 클래스는 가중치의 이름표에서 읽는다).
+
+**실제 모델로 확인 (11-11, 광수 PC)**: 7차 수집 사진(라벨링 패키지의 1800px 축소본) 5장 → 박스 v9 로 자르기 → 직사각 1120 분류 →
+세트 판정 DEFECT(1번 비드 기공 0.98, 나머지 정상). 노란 태그 메모 사진이 낀 5장은 「비드를 찾지 못했습니다」로 묶음 보류.
+테스트 `tests/test_drive_inbox.py` 11건은 Drive 와 박스 모델을 대역으로 바꿔 묶기·보류 규칙을 본다. **Drive 에서 실제로 읽어 오는
+구간은 서비스 계정 키가 없어 아직 못 돌려 봤다.**
 
 ### 음성 메모 전사 — `POST /api/stt/transcribe` (조치 메모 받아쓰기, 10-21)
 

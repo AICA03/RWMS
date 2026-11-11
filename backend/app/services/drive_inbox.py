@@ -1,22 +1,24 @@
 """Drive 수신함 — 휴대폰으로 찍어 Google Drive 에 올린 사진을 가져와 판정한다 (11-11, 입력 소스 어댑터 FR-12).
 
-흐름: 수신 폴더의 `RH` · `LH` 하위 폴더를 N초마다 본다 → 새 사진을 촬영 시각 순으로 읽는다 →
-바운딩 박스 모델로 비드를 찾아 자른다 → 부품 1개(사진 2장 = 비드 3개 + 2개)를 샘플 한 행으로 만들고
-`judge_sample` 로 세트 판정한다. 판정은 화면의 이력·TASK·알림에 다른 판정과 똑같이 나타난다.
+흐름: 수신 폴더(`WeldingData`)의 `RH` · `LH` 하위 폴더를 N초마다 본다 → 새 사진을 촬영 시각 순으로
+**5장씩 묶어 샘플 1개**로 만든다 → 사진마다 바운딩 박스 모델로 비드를 잘라 `judge_sample` 로 세트 판정한다.
+판정은 화면의 이력·TASK·알림에 다른 판정과 똑같이 나타난다.
 
-규칙 (11-11 사용자 결정)
+규칙 (11-11 사용자 결정 — 처음 만든 「사진 2장에 비드 3 + 2」 방식에서 바꿈)
+- **샘플 1개 = 사진 5장, 사진 1장 = 비드 1개** (`DRIVE_PHOTOS_PER_SAMPLE=5`). 찍은 순서가 비드 순번(1~5)이다.
 - **좌우는 올린 폴더가 정한다.** 새로 찍은 부품은 부품표에 없다. 부품 번호를 `up-rh-…` · `up-lh-…` 로 지어
-  `part_side.side_of` 가 읽게 한다.
-- **부품 1개 = 사진 2장, 순서는 「비드 3개 사진 → 비드 2개 사진」.** (`DRIVE_BEADS_PER_PHOTO=3,2`)
-  순서를 엄격히 보는 이유: 한 장이 빠졌을 때 뒤의 부품들이 한 칸씩 밀려 **다른 부품끼리 묶이는 것**을 막는다.
-  첫 장 자리에 비드 수가 안 맞는 사진이 오면 그 한 장만 보류하고 다음 사진부터 다시 맞춘다.
-  휴대폰 업로드는 찍은 순서대로 도착하지 않으므로, 찍은 지 `DRIVE_SETTLE_SEC` 초가 안 된 사진은 보류를 미룬다.
-- **안 맞으면 판정하지 않고 보류(HOLD)** — 비드 수가 다르거나, 짝이 될 사진이 `DRIVE_PAIR_WAIT_MIN` 분 안에 안 온 사진.
-  틀린 묶음으로 판정하는 것보다 사람이 보는 편이 낫다.
+  `part_side.side_of` 가 읽게 한다. 수신 폴더 바로 아래(RH·LH 밖)에 올린 사진은 좌우를 몰라 처리하지 않고
+  `unsorted` 로 센다.
+- **폴더가 조용해진 뒤에 묶는다.** 휴대폰 업로드는 찍은 순서대로 도착하지 않는다 — 마지막 파일이 올라온 지
+  `DRIVE_SETTLE_SEC` 초가 지나야 그 폴더를 묶는다(한창 올라오는 중에 5장을 잘못 끊지 않게).
+- **안 맞으면 판정하지 않고 보류(HOLD)** — 5장이 안 채워진 채 `DRIVE_WAIT_MIN` 분이 지난 나머지, 한 묶음의
+  촬영 간격이 `DRIVE_SPAN_MIN` 분을 넘는 경우(다른 부품이 섞였다고 본다 — 첫 장만 보류하고 다음 사진부터 다시 묶는다),
+  비드를 못 찾은 사진이 낀 묶음. 틀린 묶음으로 판정하는 것보다 사람이 보는 편이 낫다.
+  **한 장이 빠지면 그 뒤가 한 칸씩 밀린다** — 사진 수만으로는 알 수 없으니 5장을 한 번에 올리는 것이 원칙이다.
 - **Drive 는 읽기만 한다.** 처리한 파일은 `drive_inbox_file` 표가 기억한다 — 폴더를 옮기거나 지우지 않는다.
   서비스 계정에는 폴더 「뷰어」 권한이면 된다.
-- 원본 2장과 자른 5장은 `FIELD_DATA_ROOT/uploads/<부품>/` 에 둔다 (서버 로컬 — BR-01). 자른 사진은 판정 때
-  박스를 다시 찾지 않는다(`ml_bridge.CROPPED_DIR`).
+- 원본 5장(`src_n`)과 자른 5장(`bead_n`)을 `FIELD_DATA_ROOT/uploads/<부품>/` 에 둔다 (서버 로컬 — BR-01).
+  자른 사진은 판정 때 박스를 다시 찾지 않는다(`ml_bridge.CROPPED_DIR`).
 
 켜는 조건: `DRIVE_INBOX_FOLDER_ID` · `GOOGLE_SERVICE_ACCOUNT_FILE` · `FIELD_DATA_ROOT` · `BBOX_WEIGHTS` 가 다 있을 때.
 하나라도 없으면 러너는 돌지 않고 `/api/drive-inbox` 가 이유를 알려 준다.
@@ -48,15 +50,13 @@ log = logging.getLogger(__name__)
 FOLDER_ID = env("DRIVE_INBOX_FOLDER_ID")
 KEY_FILE = env("GOOGLE_SERVICE_ACCOUNT_FILE")
 POLL_SEC = float(env("DRIVE_POLL_SEC", "20"))
-# 사진 순서대로의 비드 수. 합이 부품 1개의 비드 수다
-BEADS_PER_PHOTO = tuple(int(v) for v in env("DRIVE_BEADS_PER_PHOTO", "3,2").split(","))
-# 첫 장만 올라온 채 이 시간이 지나면 보류한다
-PAIR_WAIT_MIN = float(env("DRIVE_PAIR_WAIT_MIN", "10"))
-# 보류를 확정하기 전에 기다리는 시간. 휴대폰 업로드는 찍은 순서대로 도착하지 않는다 — 늦게 올라온 짝을
-# 놓치고 성급히 보류하지 않게, 찍은 지 이만큼 지난 사진만 보류한다
-SETTLE_SEC = float(env("DRIVE_SETTLE_SEC", "60"))
-# 비드로 치는 박스의 최소 신뢰도. 판정 경로(사진당 1개, conf 0.01 풀)와 달리 개수를 세므로 높게 둔다
-BBOX_CONF = float(env("DRIVE_BBOX_CONF", "0.25"))
+PHOTOS_PER_SAMPLE = int(env("DRIVE_PHOTOS_PER_SAMPLE", "5"))
+# 마지막 파일이 올라온 뒤 이만큼 조용해야 그 폴더를 묶는다 — 올라오는 중에 끊지 않게
+SETTLE_SEC = float(env("DRIVE_SETTLE_SEC", "30"))
+# 묶음이 안 채워진 채 이 시간이 지나면 남은 사진을 보류한다
+WAIT_MIN = float(env("DRIVE_WAIT_MIN", "10"))
+# 한 샘플의 사진들이 찍힌 시간 폭의 상한. 넘으면 다른 부품이 섞인 것으로 본다
+SPAN_MIN = float(env("DRIVE_SPAN_MIN", "10"))
 
 KST = dt.timezone(dt.timedelta(hours=9))
 UPLOAD_SPLIT = "UPLOAD"  # weld_sample.split — 스트림 시연 풀에서 빼는 표시 (services/stream.py)
@@ -69,7 +69,8 @@ API = "https://www.googleapis.com/drive/v3/files"
 class DriveFile:
     file_id: str
     name: str
-    taken_at: dt.datetime  # 촬영 시각(EXIF). 없으면 Drive 에 올라온 시각
+    taken_at: dt.datetime  # 촬영 시각(EXIF). 없으면 올라온 시각
+    uploaded_at: dt.datetime  # Drive 에 올라온 시각
 
 
 class Drive(Protocol):
@@ -78,15 +79,17 @@ class Drive(Protocol):
     def download(self, file_id: str) -> bytes: ...
 
 
-def taken_at_of(meta: dict) -> dt.datetime:
-    """Drive 파일 메타 → 촬영 시각. EXIF 시각(`2026:11:09 13:05:23`, 시간대 없음 — 현장 시각으로 본다)이 먼저다."""
+def times_of(meta: dict) -> tuple[dt.datetime, dt.datetime]:
+    """Drive 파일 메타 → (촬영 시각, 올라온 시각). 촬영 시각은 EXIF(`2026:11:09 13:05:23`, 시간대 없음 —
+    현장 시각으로 본다)가 먼저고, 없으면 올라온 시각이다."""
+    uploaded = dt.datetime.fromisoformat(meta["createdTime"].replace("Z", "+00:00"))
     exif = (meta.get("imageMediaMetadata") or {}).get("time")
     if exif:
         try:
-            return dt.datetime.strptime(exif, "%Y:%m:%d %H:%M:%S").replace(tzinfo=KST)
+            return dt.datetime.strptime(exif, "%Y:%m:%d %H:%M:%S").replace(tzinfo=KST), uploaded
         except ValueError:
             pass
-    return dt.datetime.fromisoformat(meta["createdTime"].replace("Z", "+00:00"))
+    return uploaded, uploaded
 
 
 class GoogleDrive:
@@ -143,7 +146,7 @@ class GoogleDrive:
             f"'{folder_id}' in parents and trashed = false and mimeType contains 'image/'",
             "id, name, createdTime, imageMediaMetadata(time)",
         )
-        return [DriveFile(r["id"], r["name"], taken_at_of(r)) for r in rows]
+        return [DriveFile(r["id"], r["name"], *times_of(r)) for r in rows]
 
     def download(self, file_id: str) -> bytes:
         r = self._http.get(
@@ -155,34 +158,16 @@ class GoogleDrive:
         return r.content
 
 
-# ── 사진 한 장 준비 ────────────────────────────────────────────────
-@dataclass
-class Photo:
-    file: DriveFile
-    data: bytes  # 원본 그대로
-    image: object  # EXIF 회전을 바로잡은 PIL 이미지
-    boxes: list[list[float]]  # 비드 박스(정규화 xyxy), 늘어선 순서
-
-
-def _prepare(drive: Drive, f: DriveFile) -> Photo:
-    from PIL import Image, ImageOps
-
-    data = drive.download(f.file_id)
-    with Image.open(io.BytesIO(data)) as raw:
-        im = ImageOps.exif_transpose(raw).convert("RGB")
-    boxes = ml_bridge.bead_boxes(im, BBOX_CONF)
-    if boxes is None:
-        raise RuntimeError("바운딩 박스 모델이 없습니다 (BBOX_WEIGHTS)")
-    return Photo(f, data, im, boxes)
-
-
 # ── 한 번 훑기 ─────────────────────────────────────────────────────
 @dataclass
 class PollResult:
-    judged: int = 0  # 판정으로 간 부품 수
+    judged: int = 0  # 판정으로 간 샘플 수
     held: int = 0  # 보류한 사진 수
-    waiting: int = 0  # 짝을 기다리는 사진 수
+    waiting: int = 0  # 묶이기를 기다리는 사진 수
     errors: int = 0
+    unsorted: int = (
+        0  # RH·LH 밖(수신 폴더 바로 아래)에 올라온 사진 수 — 좌우를 몰라 처리하지 않는다
+    )
 
 
 def _record(
@@ -211,23 +196,35 @@ def _part_no(db: Session, side: str, taken_at: dt.datetime) -> str:
     return part
 
 
-def _ingest(db: Session, side: str, process_id: int, photos: list[Photo]) -> int:
-    """사진 묶음 = 부품 1개 → 파일 저장 · 샘플 행 · 세트 판정. 판정 ID 를 돌려준다."""
-    part = _part_no(db, side, photos[0].file.taken_at)
+class NoBead(Exception):
+    """묶음 안의 사진에서 비드를 찾지 못했다 — 판정하지 않고 묶음을 보류한다."""
+
+
+def _ingest(db: Session, drive: Drive, side: str, process_id: int, files: list[DriveFile]) -> int:
+    """사진 묶음 = 샘플 1개 → 비드 자르기 · 파일 저장 · 샘플 행 · 세트 판정. 판정 ID 를 돌려준다."""
+    from PIL import Image, ImageOps
+
+    crops = []
+    for n, f in enumerate(files, start=1):
+        data = drive.download(f.file_id)
+        with Image.open(io.BytesIO(data)) as raw:
+            im = ImageOps.exif_transpose(raw).convert("RGB")
+        box = ml_bridge.bead_box(im)
+        if box is None:
+            raise NoBead(f"{n}번째 사진({f.name})에서 비드를 찾지 못했습니다")
+        crop = ml_bridge.crop_image(im, ml_bridge.derive_crop_n(box, *im.size))
+        crops.append((f, data, crop))
+
+    part = _part_no(db, side, files[0].taken_at)
     folder = Path(config.FIELD_DATA_ROOT) / ml_bridge.CROPPED_DIR / part
     folder.mkdir(parents=True, exist_ok=True)
     rel = f"{config.FIELD_PREFIX}{ml_bridge.CROPPED_DIR}/{part}"
     paths: list[str] = []
-    for n, photo in enumerate(photos, start=1):
-        suffix = Path(photo.file.name).suffix.lower() or ".jpg"
-        (folder / f"src_{n}{suffix}").write_bytes(photo.data)  # 원본 보존 — 다시 자를 수 있게
-        for box in photo.boxes:
-            crop = ml_bridge.crop_image(
-                photo.image, ml_bridge.derive_crop_n(box, *photo.image.size)
-            )
-            name = f"bead_{len(paths) + 1}.jpg"
-            crop.save(folder / name, "JPEG", quality=95)
-            paths.append(f"{rel}/{name}")
+    for n, (f, data, crop) in enumerate(crops, start=1):
+        suffix = Path(f.name).suffix.lower() or ".jpg"
+        (folder / f"src_{n}{suffix}").write_bytes(data)  # 원본 보존 — 다시 자를 수 있게
+        crop.save(folder / f"bead_{n}.jpg", "JPEG", quality=95)
+        paths.append(f"{rel}/bead_{n}.jpg")
 
     sample = WeldSample(
         sample_id=config.FIELD_PREFIX + part,
@@ -238,7 +235,7 @@ def _ingest(db: Session, side: str, process_id: int, photos: list[Photo]) -> int
     )
     db.add(sample)
     db.flush()  # 판정 행이 이 샘플을 참조한다 — 먼저 넣는다
-    rows = [_record(db, side, p.file, "DONE", sample_id=sample.sample_id) for p in photos]
+    rows = [_record(db, side, f, "DONE", sample_id=sample.sample_id) for f in files]
     judged = judge_sample(db, sample, process_id)  # 커밋한다
     for row in rows:
         row.inspection_id = judged.inspection.inspection_id
@@ -246,21 +243,16 @@ def _ingest(db: Session, side: str, process_id: int, photos: list[Photo]) -> int
     return judged.inspection.inspection_id
 
 
-def poll_once(
-    db: Session,
-    drive: Drive,
-    cache: dict[str, Photo] | None = None,
-    now: dt.datetime | None = None,
-) -> PollResult:
-    """수신함을 한 번 훑는다. `cache` 는 짝을 기다리는 사진을 다음 훑기까지 들고 있는다(다시 받지 않게)."""
-    cache = cache if cache is not None else {}
+def poll_once(db: Session, drive: Drive, now: dt.datetime | None = None) -> PollResult:
+    """수신함을 한 번 훑는다."""
     now = now or dt.datetime.now(dt.timezone.utc)
     result = PollResult()
     folders = {name.upper(): fid for name, fid in drive.subfolders(FOLDER_ID).items()}
     process_of = {code: pid for pid, code in part_side.process_codes(db).items()}
+    result.unsorted = len(drive.images(FOLDER_ID))
     for side in part_side.SIDES:
         if side in folders and side in process_of:
-            _poll_side(db, drive, side, folders[side], process_of[side], cache, now, result)
+            _poll_side(db, drive, side, folders[side], process_of[side], now, result)
     return result
 
 
@@ -270,102 +262,61 @@ def _poll_side(
     side: str,
     folder_id: str,
     process_id: int,
-    cache: dict[str, Photo],
     now: dt.datetime,
     result: PollResult,
 ) -> None:
-    """한쪽(RH 또는 LH) 폴더의 새 사진을 촬영 순으로 읽어 부품 단위로 묶는다."""
+    """한쪽(RH 또는 LH) 폴더의 새 사진을 촬영 순으로 N장씩 묶는다."""
     seen = set(db.scalars(select(DriveInboxFile.file_id).where(DriveInboxFile.side == side)))
     files = sorted(
         (f for f in drive.images(folder_id) if f.file_id not in seen),
         key=lambda f: (f.taken_at, f.name),
     )
+    if not files:
+        return
+    newest = max(f.uploaded_at for f in files)
+    if (now - newest).total_seconds() < SETTLE_SEC:
+        result.waiting += len(files)  # 아직 올라오는 중일 수 있다
+        return
 
-    def photo(f: DriveFile) -> Photo | None:
-        if f.file_id not in cache:
-            try:
-                cache[f.file_id] = _prepare(drive, f)
-            except Exception as exc:  # 깨진 파일·내려받기 실패 — 그 한 장만 기록하고 넘어간다
-                log.warning("Drive 사진 %s 준비 실패: %s", f.name, exc)
-                _record(db, side, f, "ERROR", str(exc)[:500])
-                db.commit()
-                result.errors += 1
-                return None
-        return cache[f.file_id]
-
-    def hold(f: DriveFile, note: str) -> bool:
-        """보류로 확정한다. 아직 갓 찍은 사진이면 확정을 미루고 False (다음 훑기에 다시 본다)."""
-        if (now - f.taken_at).total_seconds() < SETTLE_SEC:
-            result.waiting += 1
-            return False
-        _record(db, side, f, "HOLD", note)
+    def hold(fs: list[DriveFile], note: str) -> None:
+        for f in fs:
+            _record(db, side, f, "HOLD", note)
         db.commit()
-        cache.pop(f.file_id, None)
-        result.held += 1
-        return True
+        result.held += len(fs)
 
-    first_n = BEADS_PER_PHOTO[0]
+    n = PHOTOS_PER_SAMPLE
     i = 0
-    while i < len(files):
-        first = photo(files[i])
-        if first is None:
+    while i + n <= len(files):
+        group = files[i : i + n]
+        span_min = (group[-1].taken_at - group[0].taken_at).total_seconds() / 60
+        if span_min > SPAN_MIN:
+            hold(
+                group[:1],
+                f"같은 샘플의 {n}장으로 보기에는 촬영 간격이 깁니다 ({span_min:.0f}분) — 다음 사진부터 다시 묶습니다",
+            )
             i += 1
-            continue
-        if len(first.boxes) != first_n:
-            if not hold(
-                files[i],
-                f"첫 사진 자리에 비드 {len(first.boxes)}개 사진 — 비드 {first_n}개 사진이 먼저 와야 합니다",
-            ):
-                return  # 순서가 중요하다 — 이 사진이 정리될 때까지 뒤를 보지 않는다
-            i += 1
-            continue
-        # 뒤따르는 사진이 순서대로 맞는지 본다
-        group, problem = [first], None
-        for k, want in enumerate(BEADS_PER_PHOTO[1:], start=1):
-            if i + k >= len(files):
-                problem = "wait"
-                break
-            nxt = photo(files[i + k])
-            if nxt is None:
-                problem = "짝이 되는 사진을 읽지 못했습니다"
-                break
-            if len(nxt.boxes) != want:
-                problem = f"다음 사진의 비드가 {len(nxt.boxes)}개 — {want}개여야 짝이 됩니다"
-                break
-            group.append(nxt)
-        if problem == "wait":
-            if (now - files[i].taken_at).total_seconds() / 60 > PAIR_WAIT_MIN:
-                _record(
-                    db,
-                    side,
-                    files[i],
-                    "HOLD",
-                    f"짝이 되는 사진이 {PAIR_WAIT_MIN:g}분 안에 올라오지 않았습니다",
-                )
-                db.commit()
-                cache.pop(files[i].file_id, None)
-                result.held += 1
-            else:
-                result.waiting += 1
-            return  # 뒤에 사진이 없다
-        if problem:
-            if not hold(files[i], problem):
-                return
-            i += 1  # 다음 사진부터 다시 맞춘다
             continue
         try:
-            _ingest(db, side, process_id, group)
+            _ingest(db, drive, side, process_id, group)
             result.judged += 1
-        except Exception as exc:
+        except NoBead as exc:
             db.rollback()
-            log.exception("Drive 부품 판정 실패 (%s)", files[i].name)
-            for p in group:
-                _record(db, side, p.file, "ERROR", str(exc)[:500])
+            hold(group, str(exc))
+        except Exception as exc:  # 깨진 파일·내려받기 실패·모델 오류 — 이 묶음만 기록하고 넘어간다
+            db.rollback()
+            log.exception("Drive 샘플 판정 실패 (%s)", group[0].name)
+            for f in group:
+                _record(db, side, f, "ERROR", str(exc)[:500])
             db.commit()
-            result.errors += 1
-        for p in group:
-            cache.pop(p.file.file_id, None)
-        i += len(group)
+            result.errors += len(group)
+        i += n
+
+    rest = files[i:]
+    if rest:
+        if (now - newest).total_seconds() / 60 > WAIT_MIN:
+            hold(rest, f"{n}장이 채워지지 않았습니다 ({len(rest)}장만 올라옴, {WAIT_MIN:g}분 대기)")
+        else:
+            result.waiting += len(rest)
 
 
 # ── 러너 ───────────────────────────────────────────────────────────
@@ -398,7 +349,6 @@ class InboxRunner:
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._lock = threading.Lock()  # 주기 훑기와 「지금 훑기」가 겹치지 않게
-        self._cache: dict[str, Photo] = {}
         self._drive: Drive | None = None
 
     def start_if_enabled(self) -> None:
@@ -415,7 +365,7 @@ class InboxRunner:
                 self._drive = GoogleDrive(KEY_FILE)
             try:
                 with SessionLocal() as db:
-                    self.status.last = poll_once(db, self._drive, self._cache)
+                    self.status.last = poll_once(db, self._drive)
                 self.status.last_error = None
             except Exception as exc:
                 log.exception("Drive 수신함 훑기 실패")

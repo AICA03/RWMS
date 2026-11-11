@@ -15,9 +15,11 @@ ml
 *.ipynb
 yolo*.pt
 
-# 가중치는 깃에 있는 시연본만 넣는다
+# 가중치는 깃에 있는 것만 넣는다
 model/*
 !model/field_cls_demo_1030
+!model/field_cls_rectS1120_1103
+!model/field_bbox_v9_1110
 
 # 빌드 부산물·서버에 필요 없는 것
 **/node_modules
