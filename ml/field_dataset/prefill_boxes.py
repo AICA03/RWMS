@@ -35,9 +35,9 @@ import os
 import re
 import sys
 
-ROOT = r"C:\data\field_20261015"
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_WEIGHTS = os.path.join(ROOT, "bbox_weights", "s480_seed7_last.pt")
+# 프리필 모델 = BB v9(2~9차 재학습 · yolo11n · 480) — 팀장 결정 11/11. 10차 패키지까지는 v4 로 만들었다.
+DEFAULT_WEIGHTS = os.path.join(HERE, "..", "field_bbox", "weights", "v9_11n_s480_e30_seed2026_last.pt")
 # 자르기 세로 오프셋(박스 높이 배수). 측정 근거는 모듈 docstring — 바꾸려면 같은 방식으로
 # (사람이 프리필과 다르게 고친 자르기만, 수용행 제외) 다시 재서 갱신한다.
 BETA_PHONE = -0.02
