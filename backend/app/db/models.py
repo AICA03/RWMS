@@ -478,3 +478,28 @@ class Report(Base):
     confirmed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
     confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[dt.datetime] = _now()
+
+
+class DriveInboxFile(Base):
+    """Drive 수신함에서 본 사진 한 장 (11-11, services/drive_inbox.py). 한 번 처리한 파일은 다시 보지 않는다.
+
+    DONE = 판정까지 감 · HOLD = 사람이 봐야 함(짝 없음·비드 수 안 맞음) · ERROR = 처리 중 오류.
+    Drive 쪽 파일은 건드리지 않는다(읽기 전용) — 무엇을 처리했는지는 이 표가 기억한다.
+    """
+
+    __tablename__ = "drive_inbox_file"
+    __table_args__ = (
+        CheckConstraint("status IN ('DONE','HOLD','ERROR')", name="ck_drive_inbox_status"),
+        CheckConstraint("side IN ('RH','LH')", name="ck_drive_inbox_side"),
+    )
+
+    file_id: Mapped[str] = mapped_column(String(128), primary_key=True)  # Drive 파일 ID
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    side: Mapped[str] = mapped_column(String(2), nullable=False)  # 올린 폴더 = RH · LH
+    taken_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    # 판정으로 이어진 경우만. 판정을 지워도 이 기록은 남는다 — FK 를 걸지 않는다
+    sample_id: Mapped[str | None] = mapped_column(String(128))
+    inspection_id: Mapped[int | None] = mapped_column(BigInteger)
+    created_at: Mapped[dt.datetime] = _now()

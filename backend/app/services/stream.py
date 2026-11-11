@@ -117,9 +117,10 @@ class StreamRunner:
         try:
             with SessionLocal() as db:
                 rows = db.execute(
-                    select(
-                        WeldSample.sample_id, WeldSample.category, WeldSample.image_paths
-                    ).order_by(WeldSample.sample_id)
+                    select(WeldSample.sample_id, WeldSample.category, WeldSample.image_paths)
+                    # Drive 수신함으로 들어온 샘플은 흘리지 않는다 — 시연 순서(시드 고정)가 바뀐다
+                    .where(WeldSample.split.is_distinct_from("UPLOAD"))
+                    .order_by(WeldSample.sample_id)
                 ).all()
                 procs = list(db.scalars(select(Process.process_id).order_by(Process.process_id)))
             if self.status.process_ids:

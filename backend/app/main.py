@@ -26,7 +26,11 @@ from app.api import (
     tasks,
     users,
 )
+from app.api import (
+    drive_inbox as drive_inbox_api,
+)
 from app.db.access import AccessDenied
+from app.services import drive_inbox
 
 NO_CACHE = {"Cache-Control": "no-cache"}
 IMMUTABLE = "public, max-age=31536000, immutable"
@@ -57,6 +61,9 @@ def create_app() -> FastAPI:
     app.include_router(reports.router)
     app.include_router(stt.router)
     app.include_router(notices.router)
+    app.include_router(drive_inbox_api.router)
+    # Drive 수신함 — 설정이 다 갖춰진 서버에서만 돈다 (11-11). 테스트·개발 PC 에서는 아무것도 안 한다
+    drive_inbox.runner.start_if_enabled()
 
     # 시연용 단일 파일 UI (frontend/prototype). 같은 오리진이라 세션 쿠키가 그대로 먹는다.
     frontend_dir = Path(__file__).resolve().parents[2] / "frontend"

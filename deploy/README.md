@@ -111,7 +111,45 @@ docker compose exec -w /app/backend app python scripts/embed_knowhow.py   # 현�
 
 바운딩 박스 가중치를 쓰려면 `.env` 에 `BBOX_WEIGHTS=/data/weights/<파일>.pt` 를 적고 `docker compose up -d` 로 다시 띄운다.
 
-## 5. 고쳐 올리기 · 백업
+## 5. Drive 수신함 켜기 (휴대폰 사진 → 판정)
+
+휴대폰으로 찍어 Google Drive 에 올린 사진을 서버가 20초마다 가져와 판정한다. 규칙은 `backend/README.md` 「Drive 수신함」.
+필요한 것은 넷이다 — **수신 폴더 · 서비스 계정 키 · 바운딩 박스 가중치 · 설정 두 줄**.
+
+**① Drive 폴더** — 내 Drive 에 수신 폴더를 만들고(이름은 자유, 예 `RWMS 수신함`) 그 안에 `RH` · `LH` 폴더를 만든다.
+폴더 주소 `https://drive.google.com/drive/folders/<폴더 ID>` 의 ID 를 적어 둔다.
+
+**② 서비스 계정** — 서버가 사람 대신 Drive 를 읽는 계정이다 (Google Cloud 콘솔, 무료).
+
+1. <https://console.cloud.google.com/> 에서 프로젝트를 만든다.
+2. 「API 및 서비스 → 라이브러리」에서 **Google Drive API** 를 「사용」으로 켠다.
+3. 「IAM 및 관리자 → 서비스 계정 → 서비스 계정 만들기」. 역할은 주지 않아도 된다.
+4. 만든 계정의 「키 → 키 추가 → 새 키 만들기 → JSON」으로 키 파일을 내려받는다.
+5. Drive 에서 수신 폴더를 그 계정의 이메일(`…@….iam.gserviceaccount.com`)에 **뷰어**로 공유한다.
+
+키 파일은 비밀번호와 같다. 깃·노션·채팅에 올리지 않는다 (BR-04). 서버로만 옮긴다 (내 PC · Git Bash):
+
+```bash
+ssh -i ~/.ssh/rwms_ec2 ubuntu@203.0.113.10 "mkdir -p /srv/rwms/secrets && chmod 700 /srv/rwms/secrets"
+scp -i ~/.ssh/rwms_ec2 <내려받은 키>.json ubuntu@203.0.113.10:/srv/rwms/secrets/drive-sa.json
+```
+
+**③ 바운딩 박스 가중치** — `/srv/rwms/weights/` 에 올린다 (4절).
+
+**④ 설정** — 서버 `~/FP/deploy/.env` 에 아래를 채우고 다시 띄운다 (서버 SSH · bash, `FP/deploy`):
+
+```bash
+nano .env        # DRIVE_INBOX_FOLDER_ID=<폴더 ID> · BBOX_WEIGHTS=/data/weights/<파일>.pt
+docker compose up -d
+```
+
+**확인** — 관리자로 로그인한 브라우저에서 `https://<주소>/api/drive-inbox` 를 연다. `enabled: true` · `running: true` 면 돌고 있다.
+꺼져 있으면 `disabled_reason` 에 빠진 것이 나온다. 올린 사진이 판정으로 갔는지·왜 보류됐는지는 `recent` 에 있다.
+
+**찍는 법** — 부품 하나를 **비드 3개가 보이는 사진 → 비드 2개가 보이는 사진** 순서로 2장 찍어 그 부품 쪽(`RH`/`LH`) 폴더에 올린다.
+순서가 바뀌거나 한 장이 빠지면 그 사진은 판정하지 않고 보류한다.
+
+## 6. 고쳐 올리기 · 백업
 
 ```bash
 git pull && docker compose up -d --build                               # 새 코드 반영
@@ -121,7 +159,7 @@ docker compose down                                                    # 내리�
 
 스키마가 바뀐 릴리스는 `backend/README.md` 의 「따라잡기」 절을 본다 — 이 프로젝트는 마이그레이션 도구가 없다.
 
-## 6. 비용 (서울 리전 어림)
+## 7. 비용 (서울 리전 어림)
 
 | 항목 | 월 |
 |---|---|

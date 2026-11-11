@@ -20,6 +20,7 @@ from app.config import FIELD_PREFIX
 from app.db.models import Process
 
 SIDES = ("RH", "LH")
+UPLOAD_PREFIX = "up-"  # Drive 수신함으로 들어온 부품 번호의 머리 (`up-rh-20261111-130501`)
 TABLE = Path(__file__).resolve().parent / "part_side.csv"
 
 
@@ -37,9 +38,17 @@ def part_no_of(sample_id: str) -> str | None:
 
 
 def side_of(sample_id: str) -> str | None:
-    """샘플의 좌우. 현장 샘플이 아니거나 표에 없는 부품이면 None."""
+    """샘플의 좌우. 현장 샘플이 아니거나 표에 없는 부품이면 None.
+
+    Drive 수신함으로 들어온 부품(`up-rh-…` · `up-lh-…`, services/drive_inbox.py)은 부품표에 없다 —
+    올린 폴더(RH·LH)가 곧 좌우라 부품 이름에서 읽는다 (11-11)."""
     part = part_no_of(sample_id)
-    return table().get(part) if part else None
+    if not part:
+        return None
+    for side in SIDES:
+        if part.startswith(f"{UPLOAD_PREFIX}{side.lower()}-"):
+            return side
+    return table().get(part)
 
 
 def process_codes(db: Session) -> dict[int, str]:

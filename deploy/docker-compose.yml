@@ -43,6 +43,7 @@ services:
       - ${RWMS_DATA:-/srv/rwms}/field:/data/field
       - ${RWMS_DATA:-/srv/rwms}/knowhow:/data/knowhow
       - ${RWMS_DATA:-/srv/rwms}/weights:/data/weights:ro
+      - ${RWMS_DATA:-/srv/rwms}/secrets:/data/secrets:ro # Drive 서비스 계정 키 (BR-04 — 서버에만)
       - hf_cache:/var/cache/huggingface # 임베딩 모델(~1.1GB)을 재시작마다 다시 받지 않게
     # 포트를 밖으로 열지 않는다 — 접속은 Caddy 로만
 

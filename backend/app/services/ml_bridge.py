@@ -128,6 +128,8 @@ class YoloClassifier:
 FIELD_IMGSZ = 800  # 학습 해상도 — 고정
 BBOX_IMGSZ = 480  # 바운딩 박스 채택본 규칙 — 고정
 CROP_ALPHA, CROP_BETA = 1.047, -0.02  # 크롭 폭 배수 · 세로 오프셋(박스 높이 배수)
+# Drive 수신함(services/drive_inbox.py)이 비드별로 이미 잘라 둔 사진의 폴더. 이 아래 사진은 박스를 다시 찾지 않는다
+CROPPED_DIR = "uploads"
 
 
 def derive_crop_n(box_xyxyn: Sequence[float], width: int, height: int) -> list[float]:
@@ -172,6 +174,49 @@ def select_bead_box(bb_model, im, device: str):
     )
 
 
+def _iou(a: Sequence[float], b: Sequence[float]) -> float:
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    inter = w * h
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
+def distinct_boxes(
+    boxes: Sequence[Sequence[float]], confs: Sequence[float], max_iou: float = 0.3
+) -> list[list[float]]:
+    """겹치는 박스는 신뢰도 높은 것만 남긴다 — 같은 비드를 두 번 세지 않게."""
+    kept: list[list[float]] = []
+    for _, box in sorted(zip(confs, boxes), key=lambda cb: -cb[0]):
+        if all(_iou(box, k) < max_iou for k in kept):
+            kept.append(list(box))
+    return kept
+
+
+def order_boxes(boxes: Sequence[Sequence[float]]) -> list[list[float]]:
+    """비드가 늘어선 방향 순서로 — 가로로 더 퍼져 있으면 왼쪽부터, 세로면 위부터."""
+    if not boxes:
+        return []
+    cx = [(b[0] + b[2]) / 2 for b in boxes]
+    cy = [(b[1] + b[3]) / 2 for b in boxes]
+    horizontal = (max(cx) - min(cx)) >= (max(cy) - min(cy))
+    return [list(b) for _, b in sorted(zip(cx if horizontal else cy, boxes), key=lambda kb: kb[0])]
+
+
+def bead_boxes(im, conf: float) -> list[list[float]] | None:
+    """사진 한 장에 찍힌 비드 박스 전부(정규화 xyxy), 늘어선 순서. 바운딩 박스 모델이 없으면 None.
+
+    판정 경로(`select_bead_box`, 사진당 비드 1개)와 달리 한 사진에 비드가 여럿인 Drive 수신함용이다 (11-11).
+    """
+    clf = _get_classifier()
+    bb = getattr(clf, "_bb", None)
+    if bb is None:
+        return None
+    r = bb.predict(im, imgsz=BBOX_IMGSZ, conf=conf, device=MODEL_DEVICE, verbose=False)[0]
+    return order_boxes(distinct_boxes(r.boxes.xyxyn.tolist(), r.boxes.conf.tolist()))
+
+
 class FieldClassifier:
     """현장 비드 분류 모델(yolo11n-cls · 800² 왜곡). 분류는 ultralytics `predict` 로 — 입력이 정사각이라
     기본 전처리(CenterCrop)가 아무것도 자르지 않아 infer_field_demo.py 와 같은 결과다."""
@@ -191,7 +236,7 @@ class FieldClassifier:
         for p in paths:
             with Image.open(p) as f:
                 im = ImageOps.exif_transpose(f).convert("RGB")
-            if self._bb is not None:
+            if self._bb is not None and CROPPED_DIR not in Path(p).parts:
                 box = select_bead_box(self._bb, im, self._device)
                 if box is None:
                     rows.append(None)  # 사람이 박스를 그려야 하는 사진 — 여기서는 판단 보류

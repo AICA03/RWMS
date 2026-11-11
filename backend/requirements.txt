@@ -17,5 +17,7 @@ httpx>=0.27
 python-multipart>=0.0.9
 # 유사 사례 검색 임베딩 — 로컬 intfloat/multilingual-e5-base (11-03, 설계서 3.7). 첫 실행 때 ~1.1GB 내려받음
 sentence-transformers>=3.0
+# Drive 수신함 — 서비스 계정 토큰 (services/drive_inbox.py, 11-11). Drive 호출 자체는 httpx 다
+google-auth>=2.30
 # 테스트
 pytest>=8
