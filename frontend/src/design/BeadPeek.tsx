@@ -64,10 +64,18 @@ export function BeadPeek({
   if (!peek || !peek.r.beads.length) return null
   const { r, x, y } = peek
   // 커서 아래·오른쪽. 화면 밖으로 나가면 왼쪽/위쪽으로 뒤집는다
-  const W = r.beads.length * (THUMB + 8) + 12
-  const H = THUMB * 0.75 + 12
-  const left = x + 16 + W > window.innerWidth - 8 ? x - 16 - W : x + 16
-  const top = y + 20 + H > window.innerHeight - 8 ? y - 12 - H : y + 20
+  // 글자 크기 「크게」는 <html> 에 zoom 을 건다(settings.applyFontSize, --pz). 마우스 좌표·창 크기는 화면 픽셀인데
+  // fixed 요소의 left/top 은 zoom 이 한 번 더 곱해지므로 CSS 값으로 쓸 때 pz 로 나눈다 (11-11: 크게에서 커서와 어긋남)
+  const pz =
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--pz'),
+    ) || 1
+  const W = (r.beads.length * (THUMB + 8) + 12) * pz
+  const H = (THUMB * 0.75 + 12) * pz
+  const vx = x + 16 + W > window.innerWidth - 8 ? x - 16 - W : x + 16
+  const vy = y + 20 + H > window.innerHeight - 8 ? y - 12 - H : y + 20
+  const left = vx / pz
+  const top = vy / pz
   return createPortal(
     <div
       className="hs-peek"
