@@ -1,6 +1,6 @@
 """부품 → 좌우(RH/LH) 표 (11-10, 소민 14절 R2). 공정 = RH·LH 이고 판정의 공정은 부품 side 로 정한다.
 
-표는 `app/data/part_side.csv`(part_no, side) — 김대호 v8 데이터 패키지(노션 11/6 📦) `part_groups_v8.csv` 의
+표는 `app/services/part_side.csv`(이 파일 옆 — 루트 .gitignore 의 `data/` 에 안 걸리는 자리)(part_no, side) — 김대호 v8 데이터 패키지(노션 11/6 📦) `part_groups_v8.csv` 의
 `side` 열을 뽑은 것. RH = 대호 아이폰13(4차~) + 성우 13 Pro(2·3차), 나머지·폐기장 = LH. 새 차수가 그룹핑되면
 그 그룹표로 이 파일을 다시 뽑는다 (`scripts/update_part_side.py`).
 
@@ -20,7 +20,7 @@ from app.config import FIELD_PREFIX
 from app.db.models import Process
 
 SIDES = ("RH", "LH")
-TABLE = Path(__file__).resolve().parents[1] / "data" / "part_side.csv"
+TABLE = Path(__file__).resolve().parent / "part_side.csv"
 
 
 @lru_cache(maxsize=1)

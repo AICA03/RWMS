@@ -435,7 +435,7 @@ python scripts/embed_knowhow.py --all    # EMBED_MODEL 을 바꿨을 때
 | # | 바뀐 것 |
 |---|---|
 | R1 | `process` 2행 · `GET /api/processes` → `[{process_id: 1, code: "RH", name}, {process_id: 2, code: "LH", name}]`. **id 1 = RH · 2 = LH 고정** |
-| R2 | `POST /api/inspections {sample_id, process_id?}` — 현장 샘플(`field/<part_no>`)은 **서버가 부품 side 로 공정을 정한다**(`process_id` 는 무시). 표(`app/data/part_side.csv`)에 없는 부품은 422. side 가 없는 Intel 샘플만 `process_id` 필수. 작업자는 자기 공정 부품만(아니면 403). 스트림(`/api/stream/start`)도 같다 — `process_ids` 를 주면 그 좌우의 부품만 흘린다 |
+| R2 | `POST /api/inspections {sample_id, process_id?}` — 현장 샘플(`field/<part_no>`)은 **서버가 부품 side 로 공정을 정한다**(`process_id` 는 무시). 표(`app/services/part_side.csv`)에 없는 부품은 422. side 가 없는 Intel 샘플만 `process_id` 필수. 작업자는 자기 공정 부품만(아니면 403). 스트림(`/api/stream/start`)도 같다 — `process_ids` 를 주면 그 좌우의 부품만 흘린다 |
 | R3 | 판정 응답에 `side: "RH" \| "LH"` (= 공정 code) |
 | R4 | 작업자 담당은 정확히 하나 — `POST/PATCH /api/users` 의 `process_ids` 길이 1, 아니면 422. 관리자는 빈 배열 |
 | R5 | TASK·알림·호출은 판정의 공정을 그대로 따른다 |

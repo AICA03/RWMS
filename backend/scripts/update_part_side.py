@@ -2,7 +2,7 @@
 
   python scripts/update_part_side.py <part_groups_vN.csv>
 
-출력은 `app/data/part_side.csv`(part_no, side). 새 차수가 그룹핑돼 그룹표가 갱신될 때마다 돌린다 —
+출력은 `app/services/part_side.csv`(part_no, side). 새 차수가 그룹핑돼 그룹표가 갱신될 때마다 돌린다 —
 표에 없는 부품은 판정이 422 로 거부된다 (services/part_side.py).
 """
 
