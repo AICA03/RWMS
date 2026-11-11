@@ -4,6 +4,7 @@
   정기  POST /quality · /performance · /change     기간(또는 변경 시점) + 라인·공정 범위
   발생  POST /nonconformance · /notice            대상 판정 1건 이상
   초안  PATCH /{report_id}                        확정 전 초안 저장 (구역별 수정 내용 반영)
+        DELETE /{report_id}                       확정 전 초안 삭제 (11-11, 이슈 168). 확정본은 409
 구역(sections)은 `services/report_sections.py` 가 HTML 과 같은 문장으로 만들고, 초안 전문은 그 구역을
 이은 것이다. LLM 키가 있으면 전문만 다듬는다 — 수치는 집계값 그대로다 (AIR-04).
 
@@ -19,7 +20,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbDep, current_user
@@ -58,7 +59,7 @@ def _handover_process(principal: Principal, process_id: int | None) -> int | Non
 
 
 def _check_access(principal: Principal, report: Report) -> None:
-    """조회·초안·확정 권한. 관리자는 전부, 작업자는 담당 공정의 인수인계만 (다른 공정 것은 404 로 감춘다)."""
+    """조회·초안·확정·삭제 권한. 관리자는 전부, 작업자는 담당 공정의 인수인계만 (다른 공정 것은 404 로 감춘다)."""
     if principal.is_manager:
         return
     if report.report_type != "HANDOVER":
@@ -423,3 +424,20 @@ def confirm_report(
     db.commit()
     db.refresh(report)
     return report
+
+
+@router.delete("/{report_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_draft(
+    report_id: int,
+    db: DbDep,
+    who: Annotated[CurrentUser, Depends(current_user)],
+) -> Response:
+    """확정 전 초안 삭제 (11-11, 이슈 168 · BACKEND_SHARE 20절). 확정본은 409 — 초안 수정과 같은 규칙.
+    권한은 조회·확정과 같다(`_check_access`): 관리자는 전부, 작업자는 담당 공정의 인수인계 초안만."""
+    report = _get(db, report_id)
+    _check_access(who.principal, report)
+    if report.confirmed_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "확정된 보고서는 삭제할 수 없습니다")
+    db.delete(report)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
