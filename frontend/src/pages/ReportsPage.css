@@ -104,7 +104,7 @@
 .mvp3-empty-doc {
   width: 40px;
   height: 40px;
-  fill: var(--accent-text);
+  fill: var(--ink);
 }
 .mvp3-doc .mvp3-empty strong {
   display: block;
@@ -134,7 +134,7 @@
   gap: 8px;
 }
 .mvp3-empty-steps li.active {
-  color: var(--accent-text);
+  color: var(--ink);
   font-weight: 600;
 }
 .mvp3-empty-steps li.sep {
