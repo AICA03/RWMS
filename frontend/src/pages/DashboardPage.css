@@ -162,6 +162,9 @@
   min-height: 44px;
   padding: 8px 16px;
   border-top: 1px solid var(--divider);
+  /* 11-11 아래 줄만 요약 카드 색(--surface-2). 카드 모서리 안쪽에 맞춤 */
+  background: var(--surface-2);
+  border-radius: 0 0 3px 3px;
   font-size: 14px;
   color: var(--secondary);
 }
@@ -170,11 +173,21 @@
 }
 .v82-app #viewDashboard .admin-call-foot .admin-inline {
   margin-left: auto;
-  border: 1px solid var(--border);
+  /* 11-11 완료 처리 = 주 버튼 색 */
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--on-primary);
   padding: 4px 12px;
   font-size: 14px;
+}
+.v82-app #viewDashboard .admin-call-foot .admin-inline:hover {
+  border-color: var(--primary);
 }
 /* 다크는 --divider 가 표면색과 같아 안 보여서 --border */
 :root:not([data-theme='light']) .v82-app #viewDashboard .admin-call-foot {
   border-top-color: var(--border);
+}
+/* 11-11 다크 카드 윗부분: --bg 는 너무 검고 --surface-soft 는 패널과 구분이 안 돼서 둘의 중간. 라이트는 그대로 */
+:root:not([data-theme='light']) .v82-app #viewDashboard .admin-call-card {
+  background: color-mix(in srgb, var(--bg) 50%, var(--surface-soft));
 }
