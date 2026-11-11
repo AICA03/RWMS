@@ -192,3 +192,33 @@ def test_nonconformance_uses_closest_knowhow_first(people):
     prevention = out["sections"][4]["text"]
     assert prevention.startswith("기공 노즐 청소:"), prevention
     assert any(c["source_type"] == "KNOWHOW" for c in out["citations"])
+
+
+def test_draft_can_be_deleted_until_confirmed(people):
+    """DELETE /api/reports/{id} (11-11, 이슈 168) — 초안만, 확정본은 409. 권한은 조회·확정과 같다."""
+    _make(people)
+    m, w, o = _client(people, "manager"), _client(people, "worker"), _client(people, "other")
+    body = {"period_from": TODAY, "period_to": TODAY}
+    quality = _keep(people, m.post("/api/reports/quality", json=body))["report_id"]
+    kept = _keep(people, m.post("/api/reports/quality", json=body))["report_id"]
+    handover = _keep(people, w.post("/api/reports/handover"))["report_id"]
+
+    # 작업자: 보고서 5종은 403, 다른 공정 인수인계는 404, 자기 공정 인수인계 초안은 지운다
+    assert w.delete(f"/api/reports/{quality}").status_code == 403
+    assert o.delete(f"/api/reports/{handover}").status_code == 404
+    r = w.delete(f"/api/reports/{handover}")
+    assert r.status_code == 204 and r.content == b""
+    assert w.get(f"/api/reports/{handover}").status_code == 404
+
+    # 관리자: 초안 삭제 → 목록·상세에서 사라진다. 없는 것은 404
+    assert m.delete(f"/api/reports/{quality}").status_code == 204
+    assert m.get(f"/api/reports/{quality}").status_code == 404
+    assert quality not in {x["report_id"] for x in m.get("/api/reports").json()}
+    assert m.delete(f"/api/reports/{quality}").status_code == 404
+
+    # 확정본은 지울 수 없다
+    assert (
+        m.patch(f"/api/reports/{kept}/confirm", json={"final_content": "확정"}).status_code == 200
+    )
+    assert m.delete(f"/api/reports/{kept}").status_code == 409
+    assert m.get(f"/api/reports/{kept}").status_code == 200
