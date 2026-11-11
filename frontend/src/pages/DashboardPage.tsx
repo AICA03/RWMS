@@ -660,10 +660,10 @@ export default function DashboardPage() {
                                   'bf ' + (delta > 0 ? 'bf-ng' : 'bf-ok')
                                 }
                               >
-                                {Math.abs(delta).toFixed(1)}건{' '}
-                                {delta > 0 ? '더 많이' : '더 적게'}
-                              </strong>{' '}
-                              발생했습니다.
+                                {/* 11-11: 번역 사전이 텍스트 노드 단위라 한 문자열로 (작업자 통계와 같은 패턴) */}
+                                {`${Math.abs(delta).toFixed(1)}건 ${delta > 0 ? '더 많이' : '더 적게'}`}
+                              </strong>
+                              {' 발생했습니다.'}
                             </>
                           )
                         ) : null}

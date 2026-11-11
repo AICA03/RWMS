@@ -7,7 +7,7 @@ Object.defineProperties(window,{RECORDS:{get:()=>RECORDS},DEFECTS:{get:()=>DEFEC
 (function(){
  const frame=document.getElementById('frame');
  const top=frame.children[0];top.classList.add('topbar');
- top.children[0].outerHTML='<div class="brand"><span>용접 품질 관리</span></div>';
+ top.children[0].outerHTML='<div class="brand"><span>RWMS</span></div>';
  const workspace=frame.children[1];workspace.classList.add('workspace');
  const nav=workspace.children[0];nav.classList.add('topnav');top.insertBefore(nav,top.children[1]);
  const note=document.createElement('div');note.className='concept-note';note.innerHTML='<strong>디자인 시안 A · Carbon</strong><span>화면 검토용 예시 데이터 · 판정·호출 기록은 이 브라우저에 저장됩니다</span>';frame.insertBefore(note,workspace);
