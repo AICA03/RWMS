@@ -1,5 +1,5 @@
 // 분석 결과 화면의 표시용 변환. API 응답을 화면 단위 레코드로 바꾸고 판정·조치 문구를 만든다.
-import { sideOfRecord, type Side } from './side'
+import { asSide, sideOfProcess, type Side } from './side'
 import type {
   ActionOut,
   BeadOut,
@@ -157,9 +157,10 @@ function toBead(b: BeadOut, cut: number): Bead {
 }
 export function toRecord(x: InspectionOut, look: Lookup): Record_ {
   const pr = look.processes[x.process_id]
-  const line = pr ? pr.line_code : '?'
-  const proc = pr ? String(pr.process_no) : '?'
-  const side = sideOfRecord(x.sample_id, line)
+  // 11-11: 좌우는 서버가 준다(판정의 side, 없으면 공정 code). line·proc 은 옛 「라인·공정 번호」 자리라 같은 값으로 채운다
+  const side: Side = asSide(x.side) ?? (pr ? sideOfProcess(pr) : 'RH')
+  const line = side
+  const proc = side
   const [date, time] = kst(x.inspected_at)
   const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
   const probs = probsOf(x.defects)

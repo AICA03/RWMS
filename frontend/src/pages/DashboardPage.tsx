@@ -27,7 +27,7 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import { BeadQuality, Defects, Spark, TrendBadge } from '../v82/Charts'
 import { SweepPie } from '../design/SweepPie'
-import { lineOfSide, SIDES, sideOfLine, sideOfProcess } from './side'
+import { SIDES, sideOfProcess } from './side'
 import './DashboardPage.css'
 import {
   callPending,
@@ -177,24 +177,20 @@ export default function DashboardPage() {
     key: string
     message: string
   } | null>(null)
-  // 조회 범위 집계에만 라인·공정·작업자 조건을 서버로 넘긴다.
-  // 라인 없이 공정 번호만 고르면 process_id 하나로 못 정해 화면 집계로 남긴다.
+  // 조회 범위 집계에만 공정·작업자 조건을 서버로 넘긴다.
+  // 11-11: 상태 line 은 공정 code('RH'|'LH'|'all') — 서버에는 그 공정의 process_id 로 보낸다(line_code 는 없어짐)
   const processId =
-    line !== 'all' && proc !== 'all'
-      ? data?.processes.find(
-          (p) => p.line_code === line && String(p.process_no) === proc,
-        )?.process_id
+    line !== 'all'
+      ? data?.processes.find((p) => sideOfProcess(p) === line)?.process_id
       : undefined
   const clientOnly = proc !== 'all' && processId === undefined
-  const lineCode = line !== 'all' ? line : undefined,
-    userId = worker !== 'all' ? Number(worker) : undefined
-  const statsKey = `${start}|${end}|${base}|${lineCode}|${processId}|${userId}`
+  const userId = worker !== 'all' ? Number(worker) : undefined
+  const statsKey = `${start}|${end}|${base}|${processId}|${userId}`
   useEffect(() => {
     if (!data) return
     const c = new AbortController()
     Promise.all([
       getStats(start, end, c.signal, {
-        line_code: lineCode,
         process_id: processId,
         user_id: userId,
       }),
@@ -226,7 +222,6 @@ export default function DashboardPage() {
     previousStart,
     previousEnd,
     statsKey,
-    lineCode,
     processId,
     userId,
   ])
@@ -237,17 +232,17 @@ export default function DashboardPage() {
   // ── 화면 집계 (라인·공정·작업자 범위) ──
   const workers = data ? data.users.filter((u) => u.role === 'WORKER') : []
   const selectedWorker = workers.find((u) => String(u.user_id) === worker)
-  const allows = (l: string, p: string) =>
+  const allows = (l: string) =>
     worker === 'all' ||
     !!selectedWorker?.process_ids.some((id) => {
       const pr = look.processes[id]
-      return pr && pr.line_code === l && String(pr.process_no) === p
+      return pr && sideOfProcess(pr) === l
     })
   const scoped = records.filter(
     (r) =>
       (line === 'all' || r.line === line) &&
       (proc === 'all' || r.proc === proc) &&
-      allows(r.line, r.proc),
+      allows(r.line),
   )
   const rows = scoped.filter((r) => r.date >= start && r.date <= end)
   const month = records.filter((r) => r.date >= monthStart && r.date <= base)
@@ -371,13 +366,8 @@ export default function DashboardPage() {
     .filter((c) => {
       const pr = look.processes[c.process_id]
       if (!pr) return false
-      const l = pr.line_code,
-        p = String(pr.process_no)
-      return (
-        (line === 'all' || l === line) &&
-        (proc === 'all' || p === proc) &&
-        allows(l, p)
-      )
+      const l = sideOfProcess(pr)
+      return (line === 'all' || l === line) && allows(l)
     })
     // 11-10 미완료 호출을 위로, 그 안에서는 최근 호출부터
     .sort((a, b) =>
@@ -507,9 +497,7 @@ export default function DashboardPage() {
             <header className="dash-scope-heading dash-analysis-heading">
               <h2 id="adminAnalysisTitle">선택 조건 분석</h2>
               <p id="adminScope" className="dash-applied-scope">
-                <strong>
-                  {line === 'all' ? '전체 공정' : sideOfLine(line)}
-                </strong>
+                <strong>{line === 'all' ? '전체 공정' : line}</strong>
                 <span>
                   {selectedWorker
                     ? `${selectedWorker.name} 담당 범위`
@@ -539,13 +527,13 @@ export default function DashboardPage() {
                   ))}
                 </select>
               </label>
-              {/* 11-09: 공정 = RH/LH 하나 (side.ts 임시 A=RH·B=LH). 내부 상태 line 은 A/B 그대로 */}
+              {/* 공정 = RH/LH 하나. 내부 상태 line 은 공정 code 그대로 (11-11) */}
               <label>
                 공정
                 <select value={line} onChange={(e) => setLine(e.target.value)}>
                   <option value="all">전체 공정</option>
                   {SIDES.map((s) => (
-                    <option key={s} value={lineOfSide(s)}>
+                    <option key={s} value={s}>
                       {s}
                     </option>
                   ))}
@@ -729,9 +717,7 @@ export default function DashboardPage() {
                   <span className="admin-sub">전체 기간</span>
                 </div>
                 <div className="admin-card-scope admin-call-scope">
-                  <strong>
-                    {line === 'all' ? '전체 공정' : sideOfLine(line)}
-                  </strong>
+                  <strong>{line === 'all' ? '전체 공정' : line}</strong>
                   <span>
                     {selectedWorker
                       ? `${selectedWorker.name} 담당 범위`

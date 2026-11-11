@@ -29,8 +29,10 @@ export type BeadOut = {
 export type InspectionOut = {
   inspection_id: number
   process_id: number
-  /** 판정한 샘플 ID — 현장 세트는 `field/<part_no>` (RH/LH 는 part_no 로 찾는다) */
+  /** 판정한 샘플 ID — 현장 세트는 `field/<part_no>` */
   sample_id: string
+  /** 판정의 좌우 = 공정 code (11-10 백엔드, 14절 R3). 서버가 부품 side 로 정한다 */
+  side?: 'RH' | 'LH'
   /** 세트 판정 — 비드 하나라도 DEFECT 면 DEFECT, 아니면 하나라도 HOLD 면 HOLD */
   status: 'NORMAL' | 'DEFECT' | 'HOLD'
   threshold: number | null
@@ -62,10 +64,11 @@ export type CallOut = {
   completed_by?: number | null
   completed_at?: string | null
 }
+/** 공정 = RH · LH 2행 (11-10 백엔드, 14절 R1). process_id 1 = RH · 2 = LH */
 export type ProcessOut = {
   process_id: number
-  line_code: string
-  process_no: number
+  code: 'RH' | 'LH'
+  name: string | null
 }
 export type UserOut = {
   user_id: number
@@ -96,9 +99,8 @@ export async function listInspections(signal: AbortSignal) {
 export type InspectionQuery = {
   date_from?: string
   date_to?: string
+  /** 좌우 필터 — 1 = RH · 2 = LH (11-10, 14절 R7. line_code 는 없어졌다) */
   process_id?: number
-  /** A|B — 11-09 임시: RH=A, LH=B (side.ts). 백엔드가 공정 code 를 주면 process_id 로 바꾼다 */
-  line_code?: string
   status?: 'NORMAL' | 'DEFECT' | 'HOLD'
   final_judge?: 'NORMAL' | 'DEFECT' | 'HOLD' | 'NONE'
   action_status?: 'wait' | 'auto' | 'more' | 'done'
@@ -225,11 +227,10 @@ export type StatsOut = {
   daily: { date: string; normal: number; defect: number; hold: number }[]
 }
 export type StatsFilter = {
-  line_code?: string
   process_id?: number
   user_id?: number
 }
-/** 기간 통계. 사람 최종 판정(basis=final) 기준, 라인·공정·작업자(담당 공정)로 좁힐 수 있다. */
+/** 기간 통계. 사람 최종 판정(basis=final) 기준, 공정(RH·LH)·작업자(담당 공정)로 좁힐 수 있다. */
 export const getStats = (
   from: string,
   to: string,

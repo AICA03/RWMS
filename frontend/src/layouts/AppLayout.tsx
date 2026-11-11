@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { sideOfLine } from '../pages/side'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { canUseDemo, logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/previewState'
@@ -34,13 +33,18 @@ export default function AppLayout() {
         ? r.callAdmin && !r.callAdmin.completed && !preview.ack.includes(r.id)
         : r.model !== 'ok' &&
           !r.memo &&
+          // 미리보기 고정 데이터는 옛 「A/B라인 × 공정 번호」 그대로다
           account?.scope?.[r.line[0]]?.includes(r.proc),
     ) ?? []
   const badge = isPreview() ? calls.length : feed.badge
   const scopeText = manager
     ? '관리자 · 전체'
     : account?.scope
-      ? [...new Set(Object.keys(account.scope).map(sideOfLine))].join(' · ')
+      ? [
+          ...new Set(
+            Object.keys(account.scope).map((l) => (l === 'B' ? 'LH' : 'RH')),
+          ),
+        ].join(' · ')
       : feed.scopeText || '작업자'
   async function signOut() {
     setBusy(true)

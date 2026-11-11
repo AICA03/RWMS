@@ -45,7 +45,7 @@ type CallOut = {
   completed_by: number | null
   completed_at: string | null
 }
-type ProcessOut = { process_id: number; line_code: string; process_no: number }
+type ProcessOut = { process_id: number; code: 'RH' | 'LH'; name: string | null }
 type UserOut = {
   user_id: number
   login_id: string
@@ -311,7 +311,8 @@ export async function createBridge(me: SessionUser): Promise<Bridge> {
 
   // ── 초기 읽기 ──
   for (const p of await apiRequest<ProcessOut[]>('/api/processes'))
-    procs[p.process_id] = { line: p.line_code, no: String(p.process_no) }
+    // 11-11: 서버 공정은 RH·LH 2행(11-10 전환). 옛 HTML 화면은 「A/B라인 · 공정 번호」로 그리므로 RH → A·1, LH → B·1
+    procs[p.process_id] = { line: p.code === 'LH' ? 'B' : 'A', no: '1' }
   const account = accountOf(me)
   let accounts: Account[] = [account]
   users[me.user_id] = `${me.login_id} ${me.name}`
