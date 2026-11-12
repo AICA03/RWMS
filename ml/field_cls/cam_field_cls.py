@@ -21,6 +21,9 @@ Classify 헤드가 conv → 평균풀링 → 선형이라 클래스 로짓 = mea
       --rect 1493 1120 --models A=C:/data/weights_v8ab/v8A_s2026.pt B=C:/data/weights_v8ab/v8B_s2026.pt \
       --multilabel B --out C:/data/검수_20261111_CAM히트맵 --name cam_review_1111
   (패키지만 다시: 같은 --src·--labels-from·--out·--name 에 --package-only — 모델 재실행 없음)
+
+--show normal: 정상 라벨을 모델도 정상으로 본 사진의 열람용 패키지(판정 대상 아님 — 결함 사진의 지도와 견줘 보는 용도).
+지도 정의는 같다(결함 쪽으로 가장 기운 곳). 요약·지도 파일이 덮이지 않게 --out 은 판정 패키지와 다른 폴더로 준다.
 """
 from __future__ import annotations
 
@@ -121,7 +124,7 @@ def run_model(tag, weights, multilabel, rows, args, maps):
                     "ds_top": occ[j][0] if j in occ else None, "ds_rnd": occ[j][1] if j in occ else None,
                     "px": round((px + 0.5) / ww, 3), "py": round((py + 0.5) / hh, 3),
                 }
-                if j in occ:  # 지도 원본: 양의 근거만 정점 255 로 정규화
+                if j in occ or args.show == "normal":  # 지도 원본: 양의 근거만 정점 255 로 정규화
                     pos = m[j].clamp(min=0)
                     maps["%s/%s" % (tag, r["file"])] = (pos / pos.max().clamp(min=1e-6) * 255).byte().cpu().numpy()
             if (i // args.batch) % 25 == 0:
@@ -150,6 +153,9 @@ HELP_HTML = """<span class="help">사진을 클릭하면 큰 화면에서 봅니
     <b>적중</b>: 붉은 곳이 실제 결함 위 · <b>부분</b>: 결함과 다른 곳이 함께 · <b>빗나감</b>: 결함이 아닌 곳 · <b>판단불가</b>: 사진에서 결함 위치를 모르겠음.
     「과검(정상 라벨)」 사진은 붉은 곳에 실제 결함이 보이면 적중(라벨 오류 의심), 아니면 빗나감입니다.
     <b>⚠미검</b>은 모델이 정상으로 본 결함 사진입니다 — 근거가 약해도 가장 기운 곳을 같은 진하기로 그리니 위치만 보세요. 판정하면 카드가 초록색이 되고, 끝나면 「CSV 내려받기」.</span>"""
+HELP_NORMAL_HTML = """<span class="help">정상 라벨을 모델도 정상으로 본 사진입니다. 사진을 클릭하면 큰 화면에서 봅니다. <b style="color:#c62828">붉은 곳</b>은 그래도 "결함" 쪽으로 가장 기운 부분입니다(노랑이 가장 강함).
+    사진마다 가장 센 곳을 같은 진하기로 그리니 근거 자체는 약합니다 — 위치만 보세요.
+    판정은 안 해도 됩니다. 붉은 곳에 실제 결함이 보일 때만 <b>적중</b>(라벨 누락 의심)으로 표시해 두면 「CSV 내려받기」로 모을 수 있습니다.</span>"""
 EDITOR_BAR_HTML = """<button id="heatBtn">히트맵 켜기/끄기</button>
     <label>진하기 <input type="range" id="heatOp" min="0.2" max="1" step="0.1" value="0.7" style="flex:none;min-width:90px;width:90px"></label>
     <span class="hint">붉을수록 모델이 "결함"으로 기운 근거가 큰 곳 · 휠 = 확대/축소, 더블클릭 = 100%</span>"""
@@ -163,7 +169,7 @@ $('heatOp').onchange = ev => ev.target.blur();   // 슬라이더에 포커스가
 """
 
 
-def review_html():
+def review_html(normal=False):
     """라벨 도구 템플릿 → CAM 판정판. 패치 대상이 기대 횟수만큼 없으면 멈춘다(템플릿 개정 감지)."""
     with open(TEMPLATE, encoding="utf-8") as f:
         html = f.read()
@@ -195,7 +201,7 @@ def review_html():
         " ['Shift+라벨키', '보조 라벨 (추가1→추가2)']];",
         "const FIXED_KEYS = [['Esc', '닫기'], ['← / →', '이전·다음 사진'], ['휠', '확대/축소'], ['더블클릭', '100%로']];")
     # 목록 화면
-    resub(r'<span class="help">.*?</span>', HELP_HTML)
+    resub(r'<span class="help">.*?</span>', HELP_NORMAL_HTML if normal else HELP_HTML)
     sub('    <option value="bead">비드만 (정상+결함)</option>\n    <option value="tagpair">라벨+다음 장</option>\n', "")
     sub('<option value="todo">라벨 안 한 것만</option>', '<option value="todo">판정 안 한 것만</option>')
     sub('<label>라벨 <select id="labf"></select></label>',
@@ -301,9 +307,10 @@ def build_package(name, tag, shown, recs, maps, args):
         label = r["label"].strip()
         labels = "+".join(x for x in (label, (r.get("label2") or "").strip(), (r.get("label3") or "").strip()) if x)
         pred = CLASS_TO_LABEL.get(d["pred"], d["pred"])
-        # 지도는 사진마다 정점 기준으로 정규화돼 있어, 모델이 놓친 사진도 같은 진하기로 보인다 — 표시해 둔다
-        missed = " · ⚠미검(근거 약함)" if label != "정상" and float(d["ds"]) < 0.5 else ""
-        items.append({"id": i, "file": r["file"], "w": w0, "h": h0, "gt": OVER if label == "정상" else label,
+        # 지도는 사진마다 정점 기준으로 정규화돼 있어, 모델이 정상으로 본 사진도 같은 진하기로 보인다 — 표시해 둔다
+        over = label == "정상" and float(d["ds"]) >= 0.5
+        missed = "" if float(d["ds"]) >= 0.5 else " · 근거 약함" if label == "정상" else " · ⚠미검(근거 약함)"
+        items.append({"id": i, "file": r["file"], "w": w0, "h": h0, "gt": OVER if over else label,
                       "info": "기존 라벨 %s · 모델 %s (결함 점수 %.2f)%s" % (labels, pred, float(d["ds"]), missed)})
         review.append([i, r["file"], label, (r.get("label2") or "").strip(), tag, pred, d["ds"],
                        d["ds_top"], d["ds_rnd"], d["px"], d["py"]])
@@ -311,7 +318,7 @@ def build_package(name, tag, shown, recs, maps, args):
     with open(os.path.join(dst, "items.js"), "w", encoding="utf-8") as f:
         f.write("const SHEET = %s;\nconst ITEMS = %s;\n" % (json.dumps(name), json.dumps(items, ensure_ascii=False)))
     with open(os.path.join(dst, "label.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(review_html())
+        f.write(review_html(args.show == "normal"))
     with open(os.path.join(dst, "review_map.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "file", "label", "label2", "model", "pred_label", "defect_score",
@@ -344,6 +351,8 @@ def main():
     ap.add_argument("--parts", type=int, default=1,
                     help="패키지를 N부로 나눈다(_p1.._pN) — 한 zip 에 넣으면 사진 품질이 한도에 눌릴 때")
     ap.add_argument("--package-only", action="store_true", help="저장된 요약·지도로 패키지만 다시 만든다")
+    ap.add_argument("--show", choices=["defect", "normal"], default="defect",
+                    help="패키지 대상 — defect: 결함 라벨 + 과검(판정용) · normal: 정상 라벨을 모델도 정상으로 본 것(열람용)")
     args = ap.parse_args()
 
     import numpy as np
@@ -363,6 +372,8 @@ def main():
             args.labels_from, len(rows), len(kept), len(rows) - len(kept), n_chg), flush=True)
         rows = kept
     rows = [r for r in rows if r["label"].strip() in LABEL_TO_CLASS]
+    if args.show == "normal":
+        rows = [r for r in rows if r["label"].strip() == "정상"]
     if args.limit:
         rows = rows[:args.limit]
     os.makedirs(args.out, exist_ok=True)
@@ -386,7 +397,7 @@ def main():
                     w.writerow([r["file"], r["label"].strip(), t, d["pred"], d["ds"], d["top"],
                                 d["ds_top"], d["ds_rnd"], d["px"], d["py"]])
         with open(os.path.join(args.out, "cam_summary.json"), "w", encoding="utf-8") as f:
-            json.dump({"split": args.split, "labels_from": args.labels_from, "rect": args.rect,
+            json.dump({"split": args.split, "labels_from": args.labels_from, "show": args.show, "rect": args.rect,
                        "top_frac": args.top_frac, "n_images": len(rows),
                        "models": summaries}, f, ensure_ascii=False, indent=2)
         np.savez_compressed(maps_path, **maps)
@@ -398,6 +409,8 @@ def main():
     maps = dict(np.load(maps_path))
     for tag in recs:
         shown = [r for r in rows if "%s/%s" % (tag, r["file"]) in maps]
+        if args.show == "normal":  # 과검(결함 점수 0.5 이상)은 판정 패키지에 이미 있다
+            shown = [r for r in shown if float(recs[tag][r["file"]]["ds"]) < 0.5]
         size = -(-len(shown) // args.parts)  # 올림 나눗셈 — 매니페스트 순서대로 균등 분할
         for p in range(args.parts):
             name = "%s_%s" % (args.name, tag) + ("_p%d" % (p + 1) if args.parts > 1 else "")
