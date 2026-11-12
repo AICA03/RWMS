@@ -51,6 +51,7 @@ const ACT_PARAM: Record<string, InspectionQuery['action_status']> = {
 }
 const ACT_CLASS: Record<string, string> = {
   '판정 대기': 'wait',
+  '조치 대기': 'wait',
   '추가 검사': 'more',
   '조치 완료': 'done',
 }

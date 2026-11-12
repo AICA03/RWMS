@@ -50,6 +50,7 @@ const POLL_MS = 2000
 const AI_LABEL = { ok: '정상', ng: '결함', hold: '추가 검사 필요' } as const
 const ACT_CLASS: Record<string, string> = {
   '판정 대기': 'wait',
+  '조치 대기': 'wait',
   '추가 검사': 'more',
   '조치 완료': 'done',
 }

@@ -221,6 +221,9 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
 /** 최근 판정·이력에서 쓰는 처리 상태 문구 */
 export function actOf(r: Record_) {
   if (!r.memo) return r.model === 'ok' ? '자동 완료' : '판정 대기'
+  // 11-12: 판정만 하고 조치 메모를 비운 결함·추가 검사는 아직 조치 전이다. 정상 판정은 조치할 것이 없어 완료
+  if (r.memo.judge !== '정상' && r.memo.text === '(메모 없음)')
+    return '조치 대기'
   if (r.memo.judge === '추가 검사 필요') return '추가 검사'
   return '조치 완료'
 }
