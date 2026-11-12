@@ -269,10 +269,7 @@ export default function ResultPage() {
       setNotice('판정 결과를 먼저 선택하세요', 'warning')
       return
     }
-    if (!memo.trim()) {
-      setFormMsg('조치 메모를 입력해 주세요.')
-      return
-    }
+    // 11-12: 조치 메모는 비워도 저장된다 — 판정만 먼저 바꾸고 조치는 나중에 적는 경우 (빈 메모는 「(메모 없음)」으로 기록, 「조치 기록 수정」으로 채운다)
     const changed =
       judgeModel(judge) !== record.model ||
       (record.memo && record.memo.judge !== judge)

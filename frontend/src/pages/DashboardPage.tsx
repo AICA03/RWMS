@@ -591,8 +591,8 @@ export default function DashboardPage() {
                   >
                     {[
                       ['all', '전체 통계'],
-                      ['A', 'RH'],
-                      ['B', 'LH'],
+                      ['RH', 'RH'],
+                      ['LH', 'LH'],
                     ].map(([l, label]) => (
                       <button
                         key={l}
