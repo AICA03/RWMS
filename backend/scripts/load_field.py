@@ -188,21 +188,16 @@ def load(
             rows = [r for r in rows if r["sample_id"] not in have]
         s.bulk_save_objects([WeldSample(**r) for r in rows])
         s.commit()
-        total = s.scalar(
-            select(func.count())
-            .select_from(WeldSample)
-            .where(WeldSample.sample_id.like(f"{FIELD_PREFIX}%"))
+        # Drive 로 올라온 샘플(UPLOAD)은 이 스크립트가 넣은 것이 아니다 — 라벨도 없다
+        loaded = (
+            WeldSample.sample_id.like(f"{FIELD_PREFIX}%"),
+            WeldSample.split != UPLOAD_SPLIT,
         )
+        total = s.scalar(select(func.count()).select_from(WeldSample).where(*loaded))
         by_cat = s.execute(
-            select(WeldSample.category, func.count())
-            .where(WeldSample.sample_id.like(f"{FIELD_PREFIX}%"))
-            .group_by(WeldSample.category)
+            select(WeldSample.category, func.count()).where(*loaded).group_by(WeldSample.category)
         ).all()
-        parts = s.scalar(
-            select(func.count(func.distinct(WeldSample.batch_id))).where(
-                WeldSample.sample_id.like(f"{FIELD_PREFIX}%")
-            )
-        )
+        parts = s.scalar(select(func.count(func.distinct(WeldSample.batch_id))).where(*loaded))
     print(
         f"적재 완료: 현장 샘플 {total}행 / 부품 {parts}개 / 분할 {split.upper()} / 매니페스트 {manifest}"
     )
