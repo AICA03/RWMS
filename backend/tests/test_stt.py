@@ -121,6 +121,18 @@ def test_older_model_gets_language_and_prompt(monkeypatch, fake_openai):
     assert "languages[]" not in sent and "keywords[]" not in sent
 
 
+def test_blank_stt_model_falls_back_to_default(monkeypatch):
+    """배포 .env 의 `STT_MODEL=`(빈 값)은 "안 정함"이다 — 빈 모델명을 보내면 OpenAI 가 400 을 준다(11-12 서버)."""
+    import importlib
+
+    monkeypatch.setenv("STT_MODEL", "")
+    try:
+        assert importlib.reload(stt).STT_MODEL == "gpt-transcribe"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(stt)
+
+
 def test_accepts_iphone_mp4(people, fake_openai):
     res = login_as(people, "worker").post(PATH, files=[("audio", ("memo.m4a", b"x", "audio/mp4"))])
 

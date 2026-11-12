@@ -22,8 +22,11 @@ import os
 
 import httpx
 
+from app.env import env
+
 OPENAI_TRANSCRIBE_URL = "https://api.openai.com/v1/audio/transcriptions"
-STT_MODEL = os.getenv("STT_MODEL", "gpt-transcribe")
+# env() — 배포 .env 의 빈 값(`STT_MODEL=`)도 "안 정함"으로 본다. os.getenv 는 빈 문자열을 그대로 돌려줘 400 이 났다(11-12)
+STT_MODEL = env("STT_MODEL", "gpt-transcribe")
 STT_TIMEOUT_SECONDS = 30.0
 
 # 언어별 현장 용어 힌트 — 비슷한 발음의 일반 단어로 바꿔 적는 걸 줄인다(예: cacat 결함 → catat 기록).
