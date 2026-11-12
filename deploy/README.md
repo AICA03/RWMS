@@ -125,6 +125,7 @@ docker compose exec -w /app/backend app python scripts/embed_knowhow.py   # 현�
 2. 「API 및 서비스 → 라이브러리」에서 **Google Drive API** 를 「사용」으로 켠다.
 3. 「IAM 및 관리자 → 서비스 계정 → 서비스 계정 만들기」. 역할은 주지 않아도 된다.
 4. 만든 계정의 「키 → 키 추가 → 새 키 만들기 → JSON」으로 키 파일을 내려받는다.
+   (11-12 실제 등록은 다른 길로 했다 — 서버에서 키 쌍을 만들고 공개 인증서만 「기존 키 업로드」에 붙였다. 비밀 키가 PC 를 거치지 않는다. `HANDOFF_KKS.md`)
 5. Drive 에서 `WeldingData` 폴더를 그 계정의 이메일(`…@….iam.gserviceaccount.com`)에 **뷰어**로 공유한다.
 
 키 파일은 비밀번호와 같다. 깃·노션·채팅에 올리지 않는다 (BR-04). 서버로만 옮긴다 (내 PC · Git Bash):
@@ -152,13 +153,16 @@ sudo docker compose up -d
 빈 서버는 판정 이력·현장 지식·보고서가 없어 화면이 비어 있다. 아래 두 줄이 채운다 (서버 SSH · bash, `FP/deploy`):
 
 ```bash
-sudo docker compose exec -w /app/backend app python scripts/load_field.py --root /data/field --allow-resized
-sudo docker compose exec -w /app/backend app python scripts/make_demo_site.py --days 14
+sudo docker compose exec -w /app/backend app python scripts/load_field.py --root /data/field --split val --allow-resized --grouped-only
+sudo docker compose exec -w /app/backend app python scripts/load_field.py --root /data/field --split train --append --allow-resized --grouped-only
+sudo docker compose exec -w /app/backend app python scripts/make_demo_site.py --days 14 --per-day 92
 ```
 
-- 첫 줄은 `/srv/rwms/field/val/` 의 현장 사진 묶음을 샘플로 넣는다. `--allow-resized` 는 긴 변을 줄인 사본도 받는다는 뜻이다 —
+지금 서버(11-12)는 이렇게 채워져 있다 — v8c 매니페스트 train·val 의 5장 부품 1,008개 · 판정 1,068건. **test 분할 사진은 서버에 올리지 않는다.**
+
+- 앞의 두 줄은 `/srv/rwms/field/{val,train}/` 의 현장 사진 묶음을 샘플로 넣는다(`--grouped-only` = 5장이 다 있는 부품만, `--append` = 지우지 않고 더함). `--allow-resized` 는 긴 변을 줄인 사본도 받는다는 뜻이다 —
   원본 해상도 묶음이 있으면 빼고 돌린다.
-- 둘째 줄은 그 샘플을 **실제 모델로 판정**해 최근 14일에 흩어 놓고, 지난 날의 결함에 조치 기록을 붙이고, 현장 지식 8건과
+- 마지막 줄은 그 샘플을 **실제 모델로 판정**해 최근 14일에 흩어 놓고(`--per-day` = 하루 판정 수), 지난 날의 결함에 조치 기록을 붙이고, 현장 지식 8건과
   보고서 6종을 만든다. 판정은 모델 결과지만 **시각·조치·글은 예시**다. 성능 근거로 쓰지 않는다.
 - 지울 때는 `… python scripts/make_demo_site.py --clear`. Drive 로 들어온 판정과 계정은 건드리지 않는다.
 - 날짜는 돌린 날 기준이다. 며칠 뒤 다시 시연하면 `--clear` 뒤 다시 돌려 날짜를 맞춘다.
