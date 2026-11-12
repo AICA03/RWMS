@@ -79,6 +79,59 @@
 .v82-app .hs-pill {
   font-size: 14px;
 }
+/* 11-12 웹 시험 적용(이상하면 이 블록만 지우면 원복) */
+/* 눈 아이콘: 표 오른쪽 끝에서 떼어 조치 상태 쪽으로 */
+.v82-app .hs .c-eye {
+  width: 64px;
+}
+.v82-app .hs td:last-child {
+  padding-right: 26px;
+}
+/* '감지 결함 · 확률' 머리글: 첫 칩 글자가 시작하는 자리에 맞춘다. 칩은 칸 3등분(간격 5px) 가운데 정렬이라
+   머리글 앞에 (한 칸 폭의 절반 − 칩 글자 폭 절반 26px)만큼 빈칸을 둔다. 폰 가로모드는 칩이 왼쪽 정렬이라 제외 */
+@media not all and (max-height: 500px) and (pointer: coarse) {
+  .v82-app .hs th.c-judge + th::before {
+    content: '';
+    float: left;
+    width: calc((100% - 10px) / 6 - 26px);
+    height: 1px;
+  }
+  /* 판정 시각~확정 판정: 각 줄의 글자 끝에서 다음 칸 글자 시작까지 간격이 같아지게 칸 폭만 다시 나눔(합계 그대로 — 다른 칸 자리 불변) */
+  .v82-app .hs .c-time {
+    width: 127px;
+  }
+  .v82-app .hs .c-line {
+    width: 60px;
+  }
+  /* 머리글 '모델 판정'이 칸 최소 폭을 정해서, 오른쪽 여백을 줄여야 79px 까지 좁혀진다 */
+  .v82-app .hs .c-model {
+    width: 79px;
+    padding-right: 2px;
+  }
+  .v82-app .hs .c-judge {
+    width: 111px;
+  }
+  /* 확정 판정 열만 오른쪽으로 22px: 칸 폭은 그대로 두고 왼쪽 여백 12→34, 오른쪽 여백 12→0 으로 글자만 민다(다른 칸 자리 불변) */
+  .v82-app .hs th.c-judge,
+  .v82-app .hs tbody td:nth-child(6) {
+    padding-left: 34px;
+    padding-right: 0;
+    white-space: nowrap;
+  }
+  /* 머리글 글자 13 → 15px (웹만). '상위 3건' 같은 작은 보조 글자(th span 12px)는 그대로 */
+  .v82-app .hs th {
+    font-size: 15px;
+  }
+  /* 글자가 커지면 '모델 판정' 칸이 79 → 90px 로 늘어난다. 그만큼(11px) 확정 판정 칸 폭·왼쪽 여백을 줄여 글자 자리와 뒤 칸 자리를 그대로 둔다 */
+  .v82-app .hs .c-judge {
+    width: 100px;
+  }
+  .v82-app .hs th.c-judge,
+  .v82-app .hs tbody td:nth-child(6) {
+    padding-left: 23px;
+  }
+}
+/* 11-12 웹 시험 적용 끝 */
 
 /* ---- D-1. 도착 예고: 표 머리글 아래 2px 선이 왼쪽에서 그어진다 ---- */
 .v82-app .hs-table-wrap::after {
