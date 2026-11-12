@@ -1,19 +1,24 @@
 # -*- coding: utf-8 -*-
-r"""manifests_v9 = manifests_v8c(그대로) + 9·10·11차 증분 편입 — 평가셋에도 넣는다(11-12 팀장 결정).
+r"""manifests_v9_622 · manifests_v9_811 = manifests_v8c(그대로) + 9·10·11차 증분 편입 — 평가셋에도 넣는다(11-12 팀장 결정).
 
-사용법: python make_manifests_v9.py --ratio 0.2 0.2            (표만 출력 — 파일을 쓰지 않는다)
-        python make_manifests_v9.py --ratio 0.2 0.2 --write    (manifests_v9/ 생성)
+사용법: python make_manifests_v9.py --split 622            (표만 출력 — 파일을 쓰지 않는다)
+        python make_manifests_v9.py --split 811 --write    (manifests_v9_811/ 생성)
 
-⚠️ **비율은 팀장 결정 사항이고 11-12 현재 미확정이다** — 그래서 기본값을 두지 않고 --ratio (검증 몫, 시험 몫)를
-반드시 받는다. 추천안 6:2:2 = `--ratio 0.2 0.2`, 팀장이 비교를 요청한 8:1:1 = `--ratio 0.1 0.1`.
-과볼록 묶음 3등분도 추천안의 일부다. 결정 전에는 --write 로 만든 산출물을 깃·노션에 올리지 않는다.
+⚠️ **실험용 분할이다(11-12 팀장) — 어느 쪽을 쓸지 확정 전이라 노션에는 게시하지 않는다.** 부르는 이름은
+「데이터셋 622」 = manifests_v9_622/, 「데이터셋 811」 = manifests_v9_811/.
+
+분할을 두 벌 만든다(11-12 팀장 결정): 6:2:2 = 9~11차 평가 후보 부품의 (검증, 시험) 몫 0.2 · 0.2, 8:1:1 = 0.1 · 0.1.
+**811 의 검증·시험은 622 의 검증·시험 안에서만 뽑는다(포함 구조).** 따로 뽑으면 811 시험에 새로 들어가는 83부품
+가운데 48부품이 622 의 학습에 들어가(11-12 실측) 두 분할의 모델을 같은 시험셋에서 비교할 수 없다.
+포함 구조에서는 811 의 검증·시험이 두 분할 공통의 평가셋이다. 622 에만 있는 검증·시험 부품은 811 의 학습이므로
+811 로 학습한 모델의 평가에는 쓰지 못한다.
 
 - v8c 의 분할 소속은 한 장도 옮기지 않는다(train 6,842 · val 820 · test 720 행을 그대로 싣는다).
 - 9~11차의 평가 후보 = 그룹표 '분할 풀' + 실사용 정확히 5장(완전한 부품). 그 밖은 학습 고정:
   불완전 부품(10차 dh 1번 — 4장) · 메모로 지정한 낱장(11차 dh #146·#147 「-> train셋으로」).
 - 배분: 부품을 가장 희귀한 보유 클래스(과볼록 → 용락 → 크레이터 크랙 → 기공 → 정상-only, v7 순서)로 묶고,
   묶음마다 (차수, RH/LH) 층에 **비례 배분**해 검증·시험 몫을 뽑는다(시드 42 결정론).
-  몫 = 묶음 부품 수 × RATIO(검증, 시험). 과볼록 묶음만 3등분(검증이 시험보다 적지 않게).
+  몫 = 묶음 부품 수 × RATIO(검증, 시험). 과볼록 묶음도 비율대로다(11-12 팀장 결정 — 3등분하지 않는다).
   v7 의 라운드로빈은 층마다 같은 수를 뽑아서, 층 크기가 67~195부품으로 다른 9~11차에 쓰면 작은 층(10차 LH)이
   평가셋으로 쏠리고 학습에 17부품만 남는다(11-12 실측) → 층 크기에 비례하게 바꿨다.
 - side 는 패키지명의 RH/LH 로 정한다(9차 갤럭시 = RH — 기기로는 못 정한다).
@@ -33,12 +38,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 DATA = Path(r"C:/data")
 HERE = Path(__file__).resolve().parent
 V8C = HERE / "manifests_v8c"
-OUT = HERE / "manifests_v9"
 USE5 = ["정상", "기공", "크레이터 크랙", "용락", "과볼록"]
 DEF4 = ["과볼록", "용락", "크레이터 크랙", "기공"]  # 희귀 순서 (v7 과 같다)
-assert "--ratio" in sys.argv, "--ratio <검증 몫> <시험 몫> 이 필요하다 (예: --ratio 0.2 0.2)"
-_i = sys.argv.index("--ratio")
-RATIO = (float(sys.argv[_i + 1]), float(sys.argv[_i + 2]))   # 9~11차 평가 후보 부품 중 (검증, 시험) 몫 — 나머지는 학습
+# 9~11차 평가 후보 부품 중 (검증, 시험) 몫 — 나머지는 학습. 넓은 것이 먼저다(뒤의 것은 앞의 검증·시험 안에서만 뽑는다)
+SPLITS = {"622": (0.2, 0.2), "811": (0.1, 0.1)}
+assert "--split" in sys.argv, "--split 622 | 811 이 필요하다"
+NAME = sys.argv[sys.argv.index("--split") + 1]
+RATIO = SPLITS[NAME]
+OUT = HERE / f"manifests_v9_{NAME}"
 SEED = 42
 ROUNDS = [
     ("9차", "field_20261106", "labels_final_1106_1872_v2.csv"),
@@ -82,8 +89,8 @@ for rd, folder, lcsv in ROUNDS:
 rng = random.Random(SEED)
 
 
-def fill(cands, n, dst):
-    """(차수, side) 층 크기에 비례해 n 부품을 dst 에 넣는다 (나머지는 소수부가 큰 층부터)."""
+def fill(cands, n, name, dst):
+    """(차수, side) 층 크기에 비례해 n 부품을 분할 name 의 dst 에 넣는다 (나머지는 소수부가 큰 층부터)."""
     strata = defaultdict(list)
     for p in cands:
         strata[(p["round"], p["side"])].append(p)
@@ -96,21 +103,31 @@ def fill(cands, n, dst):
         take[k] += 1
     for k in keys:
         for _ in range(take[k]):
-            strata[k].pop()["set"] = dst
+            strata[k].pop()[name] = dst
     return sum(take.values())
 
 
 quota = {}
-for tier in DEF4 + ["정상-only"]:
-    n = sum(1 for p in parts if p["set"] is None and p["tier"] == tier)
-    vq, tq = ((n + 2) // 3, (n + 1) // 3) if tier == "과볼록" else (round(n * RATIO[0]), round(n * RATIO[1]))
-    quota[tier] = (n, vq, tq)
-    for dst, q in (("val", vq), ("test", tq)):
-        got = fill([p for p in parts if p["set"] is None and p["tier"] == tier], q, dst)
-        assert got == q, (tier, dst, got, q)
+prev = None    # 바로 앞(더 넓은) 분할 — 있으면 그 분할의 같은 dst 안에서만 뽑는다
+for name, ratio in SPLITS.items():
+    for p in parts:
+        p[name] = p["set"]
+    for tier in DEF4 + ["정상-only"]:
+        n = sum(1 for p in parts if p["set"] is None and p["tier"] == tier)
+        vq, tq = round(n * ratio[0]), round(n * ratio[1])
+        quota[name, tier] = (n, vq, tq)
+        for dst, q in (("val", vq), ("test", tq)):
+            got = fill([p for p in parts if p[name] is None and p["tier"] == tier
+                        and (prev is None or p[prev] == dst)], q, name, dst)
+            assert got == q, (name, tier, dst, got, q)
+    for p in parts:
+        if p[name] is None:
+            p[name] = "train"
+    prev = name
+quota = {t: q for (nm, t), q in quota.items() if nm == NAME}
 for p in parts:
-    if p["set"] is None:
-        p["set"] = "train"
+    assert p["811"] in ("train", p["622"]), "811 의 검증·시험이 622 의 같은 분할 밖으로 나갔다"
+    p["set"] = p[NAME]
 
 # ── 검증 ──
 for dst in ("val", "test"):
@@ -189,7 +206,7 @@ for sp in ("train", "val", "test"):
         w.writeheader()
         w.writerows(base[sp])
         w.writerows(new[sp])
-with open(OUT / "part_groups_v9.csv", "w", encoding="utf-8-sig", newline="") as f:
+with open(OUT / f"part_groups_v9_{NAME}.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=GCOLS)
     w.writeheader()
     w.writerows(v8c_grp)
@@ -198,4 +215,4 @@ with open(OUT / "part_groups_v9.csv", "w", encoding="utf-8-sig", newline="") as 
 for sp in ("train", "val", "test"):
     back = load(OUT / f"{sp}_manifest.csv")
     assert back[:len(base[sp])] == base[sp], f"{sp}: v8c 행이 달라졌다"
-print("\nmanifests_v9 생성:", {sp: tot[sp] for sp in tot}, "· 그룹표", len(v8c_grp) + len(new_grp), "행")
+print("\n%s 생성:" % OUT.name, {sp: tot[sp] for sp in tot}, "· 그룹표", len(v8c_grp) + len(new_grp), "행")
