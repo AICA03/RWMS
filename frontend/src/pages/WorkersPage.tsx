@@ -2,7 +2,7 @@
 // 계정 목록·추가·담당 공정 수정은 /api/users·/api/processes, 미처리 TASK 는 /api/inspections 로 센다.
 // 근무 예정(캘린더)은 요청한 /api/shifts(frontend/API_REQUESTS.md)를 먼저 쓰고, 서버에 없으면 원본처럼 이 브라우저 탭(sessionStorage)에 둔다.
 import { SIDES, sideOfProcess, sidesText, type Side } from './side'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
@@ -419,6 +419,19 @@ export default function WorkersPage() {
           !sameSet(editLang.allow, langOf(selected).allow))))
   const dirty = editDirty || (shiftOpen && JSON.stringify(shift) !== shiftBase)
   useUnsavedGuard(dirty)
+  // 등록 폼이 화면 아래에 떠서 안 보임 → 열리면 폼으로 스크롤.
+  // 폰 가로모드는 화면이 낮아 폼 맨 위를 화면 위에 붙이고(기존 그대로), 웹은 상단바에 가리지 않게 화면 가운데로 (11-12 웹 추가)
+  const shiftFormRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (!shiftOpen) return
+    const phone = window.matchMedia(
+      '(max-height: 500px) and (pointer: coarse)',
+    ).matches
+    shiftFormRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: phone ? 'start' : 'center',
+    })
+  }, [shiftOpen])
   function openShift() {
     const next = {
       userId: selected?.user_id ?? workers[0]?.user_id ?? 0,
@@ -1127,7 +1140,7 @@ export default function WorkersPage() {
           </div>
 
           {shiftOpen && (
-            <form className="wm-form" onSubmit={submitShift}>
+            <form className="wm-form" ref={shiftFormRef} onSubmit={submitShift}>
               <div className="wm-section-head">
                 <h3>근무 예정 등록</h3>
                 <span>실제 출퇴근 기록이 아닙니다.</span>
