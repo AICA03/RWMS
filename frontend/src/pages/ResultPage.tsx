@@ -370,6 +370,13 @@ export default function ResultPage() {
   const arriving = useArrival(record?.id, !keepTop)
   useEffect(() => {
     if (!wanted || keepTop) return
+    // 11-12: 폰 가로모드에서는 끌어내리지 않고 맨 위부터 보여준다 (웹은 그대로)
+    if (
+      window.matchMedia('(max-height: 500px) and (pointer: coarse)').matches
+    ) {
+      window.scrollTo(0, 0)
+      return
+    }
     const target =
       judgePanel.current ?? document.querySelector<HTMLElement>('.rs-final')
     target?.scrollIntoView({ block: 'start' })
