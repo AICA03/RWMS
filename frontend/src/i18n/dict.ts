@@ -149,6 +149,7 @@ export const R: Record<string, string> = {
 "미판정":"Not judged|Belum dinilai|ยังไม่ตัดสิน|មិនទាន់វិនិច្ឆ័យ|තීරණය නොකළ",
 "완료":"Done|Selesai|เสร็จ|រួចរាល់|සම්පූර්ණයි",
 "처리 완료":"Handled|Selesai ditangani|ดำเนินการแล้ว|បានដោះស្រាយ|සකසා ඇත",
+"조치 대기":"Action pending|Menunggu tindakan|รอแก้ไข|រង់ចាំវិធានការ|ක්‍රියාමාර්ගය බලාපොරොත්තුවෙන්",
 "조치 완료":"Action done|Tindakan selesai|แก้ไขแล้ว|វិធានការរួចរាល់|ක්‍රියාමාර්ගය නිමයි",
 "조치 필요":"Action needed|Perlu tindakan|ต้องแก้ไข|ត្រូវការវិធានការ|ක්‍රියාමාර්ගය අවශ්‍යයි",
 "확인 필요":"Needs check|Perlu dicek|ต้องตรวจสอบ|ត្រូវពិនិត្យ|පරීක්ෂාව අවශ්‍යයි",
