@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-r"""manifests_v9_622 · manifests_v9_811 = manifests_v8c(그대로) + 9·10·11차 증분 편입 — 평가셋에도 넣는다(11-12 팀장 결정).
+r"""manifests_v11_622 · manifests_v11_811 = manifests_v8c(그대로) + 9·10·11차 증분 편입 — 평가셋에도 넣는다(11-12 팀장 결정).
 
-사용법: python make_manifests_v9.py --split 622            (표만 출력 — 파일을 쓰지 않는다)
-        python make_manifests_v9.py --split 811 --write    (manifests_v9_811/ 생성)
+사용법: python make_manifests_v11.py --split 622            (표만 출력 — 파일을 쓰지 않는다)
+        python make_manifests_v11.py --split 811 --write    (manifests_v11_811/ 생성)
 
 ⚠️ **실험용 분할이다(11-12 팀장) — 어느 쪽을 쓸지 확정 전이라 노션에는 게시하지 않는다.** 부르는 이름은
-「데이터셋 622」 = manifests_v9_622/, 「데이터셋 811」 = manifests_v9_811/.
+「데이터셋 622」 = manifests_v11_622/, 「데이터셋 811」 = manifests_v11_811/.
+버전 번호는 들어 있는 마지막 차수다(v7 = 2~7차 · v8 = 2~8차 · v11 = 2~11차). 11-12 에 v9 라는 이름으로 만들어
+올렸다가 같은 날 v11 로 이름만 바꿨다(내용 동일 — 깃 a10c015 의 manifests_v9_622 · _811 이 이것이다).
 
 분할을 두 벌 만든다(11-12 팀장 결정): 6:2:2 = 9~11차 평가 후보 부품의 (검증, 시험) 몫 0.2 · 0.2, 8:1:1 = 0.1 · 0.1.
 **811 의 검증·시험은 622 의 검증·시험 안에서만 뽑는다(포함 구조).** 따로 뽑으면 811 시험에 새로 들어가는 83부품
@@ -45,7 +47,7 @@ SPLITS = {"622": (0.2, 0.2), "811": (0.1, 0.1)}
 assert "--split" in sys.argv, "--split 622 | 811 이 필요하다"
 NAME = sys.argv[sys.argv.index("--split") + 1]
 RATIO = SPLITS[NAME]
-OUT = HERE / f"manifests_v9_{NAME}"
+OUT = HERE / f"manifests_v11_{NAME}"
 SEED = 42
 ROUNDS = [
     ("9차", "field_20261106", "labels_final_1106_1872_v2.csv"),
@@ -177,9 +179,9 @@ print("\n== 사진 수 (주 라벨) ==")
 for sp in ("train", "val", "test"):
     print(line("v8c %s" % sp, base[sp]))
     print(line("  + 9~11차", new[sp]))
-    print(line("  = v9 %s" % sp, base[sp] + new[sp]))
+    print(line("  = v11 %s" % sp, base[sp] + new[sp]))
 tot = {sp: len(base[sp]) + len(new[sp]) for sp in new}
-print("v9 비율(사진): " + " · ".join("%s %d (%.1f%%)" % (sp, n, 100.0 * n / sum(tot.values())) for sp, n in tot.items()))
+print("v11 비율(사진): " + " · ".join("%s %d (%.1f%%)" % (sp, n, 100.0 * n / sum(tot.values())) for sp, n in tot.items()))
 
 v8c_grp = load(V8C / "part_groups_v8c.csv")
 print("\n== 부품 수 ==")
@@ -206,7 +208,7 @@ for sp in ("train", "val", "test"):
         w.writeheader()
         w.writerows(base[sp])
         w.writerows(new[sp])
-with open(OUT / f"part_groups_v9_{NAME}.csv", "w", encoding="utf-8-sig", newline="") as f:
+with open(OUT / f"part_groups_v11_{NAME}.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=GCOLS)
     w.writeheader()
     w.writerows(v8c_grp)
