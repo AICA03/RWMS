@@ -4,7 +4,8 @@
 회수한 런 폴더(metrics.json·preds.csv)를 rescore_preds.score_run 으로 채점해 마크다운 표를 출력한다(파일은 쓰지 않는다).
 노션 11/12 🔁 토글·보고서의 표가 전부 여기서 나온다:
   ① 전 지표 표(시드 평균 ± σ, ×1 대비 ★ = 두 σ 합 초과 · ☆ = 큰 쪽 σ 초과) ② 시드별 값 ③ 임계값 스윕
-  ④ 과볼록 배수별(맞힌 장수·과볼록이라 답한 장수·오답의 정답 라벨·11장의 예측 분포) ⑤ 과볼록 사진별.
+  ④ 과볼록 배수별(맞힌 장수·과볼록이라 답한 장수·오답의 정답 라벨·11장의 예측 분포) ⑤ 과볼록 점수 0.5 이상 기준 장수
+  ⑥ 과볼록 사진별.
 ×1 은 v8c 기준선(v8c{A,B}_26s_1120rectS_s*). 시드가 덜 모인 배수는 있는 시드만 쓴다(머리줄에 시드 수 표기).
 
   python ml/field_cls/analyze_ocrep_v8c.py --track A
@@ -114,6 +115,14 @@ def main():
         print("| ×%d | %s | %s | %s | %s |" % (m, " · ".join(map(str, tp)), " · ".join(map(str, called)),
                                            " · ".join("%s %d" % kv for kv in wrong.most_common()) or "없음",
                                            " · ".join("%s %d" % kv for kv in dist.most_common())))
+    # 1등 여부와 무관하게 과볼록 점수만으로 센다 — B 는 결함마다 점수를 따로 내서 1등 기준이 과볼록+기공 사진을 놓친다
+    no_oc = [f for f in labels if labels[f][0] != TARGET and ko[TARGET] not in aux[f]]
+    print("\n| 배수 | 과볼록 %d장 중 과볼록 점수 0.5 이상(시드별) | 과볼록 없는 %d장 중 과볼록 점수 0.5 이상(시드별) |" % (
+        len(oc_files), len(no_oc)))
+    print("|---|---|---|")
+    for m in MULTS:
+        print("| ×%d | %s | %s |" % (m, *(" · ".join(
+            str(sum(float(preds[(m, s)][f][TARGET]) >= 0.5 for f in fs)) for s in seeds[m]) for fs in (oc_files, no_oc))))
     rep = [(m, s) for m in MULTS[1:] for s in seeds[m]]
     print("\n| 사진 | 공정 | 함께 있는 결함 | ×1 맞힌 런(/%d) | 반복 맞힌 런(/%d) | 반복에서 정상으로 답한 런 | 과볼록 점수 ×1 → 반복 |" % (
         len(seeds[1]), len(rep)))
