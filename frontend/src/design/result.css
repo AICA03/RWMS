@@ -918,6 +918,209 @@
   fill: transparent;
 }
 
+/* 웹에서 브라우저 확대 등으로 화면 높이가 낮아질 때(640px 이하): 카드를 로고 아래에서 시작시키고 화면 전체를 스크롤 (11-12)
+   전엔 카드가 세로 가운데라 위로 밀려 올라가 로고와 겹치고 윗부분이 잘렸다. 평소 크기(높이 640px 초과)·폰 가로모드는 그대로 */
+@media (max-height: 640px) and (not (pointer: coarse)) {
+  .v82-app #auth {
+    overflow-y: auto;
+  }
+  .v82-app #auth .stage {
+    height: auto;
+    overflow: visible;
+    align-items: flex-start;
+  }
+  .v82-app #auth .auth-panel {
+    min-height: 100dvh;
+    align-items: flex-start;
+    padding-top: 92px;
+    padding-bottom: 24px;
+  }
+  .v82-app #auth .card {
+    margin-top: 0;
+  }
+}
+
+/* 폰 가로모드(납작한 화면): 로고 축소·카드 겹침 해소·스크롤 허용 (11-12) */
+@media (max-height: 500px) and (pointer: coarse) {
+  .v82-app #auth {
+    position: static;
+    min-height: 100dvh;
+  }
+  .v82-app #auth .stage {
+    overflow-y: auto;
+    max-height: 100dvh;
+  }
+  .v82-app #auth .auth-panel {
+    min-height: 100dvh;
+    padding: 12px 24px 20px;
+    align-items: flex-start;
+  }
+  .v82-app #auth .auth-top {
+    top: 8px;
+    left: 10px;
+    padding: 4px 10px;
+  }
+  .v82-app #auth .auth-top .brand > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .v82-app #auth .auth-top .brand .wm-svg {
+    height: 22px;
+  }
+  .v82-app #auth .auth-top .brand span {
+    font-size: 18px;
+  }
+  .v82-app #auth .auth-top .brand .brand-full {
+    font-size: 10px; /* 숨기지 않고 작게 (11-12 피드백: 로고 밑 글씨가 사라짐) */
+  }
+  .v82-app #auth .card {
+    flex: 0 1 420px;
+    margin-top: 52px; /* 왼쪽 위 로고 아래로 */
+    padding: 18px 24px 18px;
+  }
+  .v82-app #auth .card h1 {
+    font-size: 20px;
+  }
+  .v82-app #auth .card .sub {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .v82-app #auth .theme-toggle {
+    top: 18px;
+    right: 24px;
+  }
+  .v82-app #auth .field {
+    margin-bottom: 12px;
+  }
+  .v82-app #auth .field label {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .v82-app #auth .field input,
+  :root[data-theme='light'] .v82-app #auth .field input,
+  :root[data-theme='dark'] .v82-app #auth .field input {
+    height: 40px;
+    font-size: 14px;
+  }
+  .v82-app #auth .btn.primary,
+  :root[data-theme='light'] .v82-app #auth .btn.primary,
+  :root[data-theme='dark'] .v82-app #auth .btn.primary {
+    min-height: 44px;
+    margin-top: 2px;
+    font-size: 15px !important;
+  }
+  /* 스크롤 없이 한 화면에: 사번·비밀번호를 옆으로 나란히 놓고 여백을 줄인다.
+     (로고는 고정, 카드만 스크롤돼서 살짝 내리면 로고와 겹치던 문제) */
+  .v82-app #auth .stage {
+    overscroll-behavior: none;
+  }
+  .v82-app #auth .auth-panel {
+    padding-top: 4px;
+    padding-bottom: 8px;
+  }
+  /* 11-12 오후 5: 2열 배치는 어색해서 웹처럼 세로로(사번 위·비밀번호 아래).
+     대신 여백·입력칸 높이를 줄여 한 화면에 넣는다. */
+  .v82-app #auth .card {
+    padding: 12px 24px !important;
+  }
+  .v82-app #auth .card > .field {
+    margin-bottom: 8px;
+  }
+  .v82-app #auth .card .sub {
+    margin-bottom: 8px;
+  }
+  .v82-app #auth .field input,
+  :root[data-theme='light'] .v82-app #auth .field input,
+  :root[data-theme='dark'] .v82-app #auth .field input {
+    height: 36px;
+  }
+  .v82-app #auth .btn.primary,
+  :root[data-theme='light'] .v82-app #auth .btn.primary,
+  :root[data-theme='dark'] .v82-app #auth .btn.primary {
+    height: 44px !important;
+  }
+  /* 11-12 밤: 세로 크기(글자·입력칸·간격)는 위 "오후 5" 값 그대로 두고, 카드 가로 폭만 줄인다(420 → 330) */
+  .v82-app #auth .card {
+    flex-basis: 330px;
+    align-self: flex-start;
+  }
+  /* 11-12 밤2: 사용자 시안 비율 — 카드가 화면 폭의 48%·높이의 79%, 위 16%·왼쪽 2.6%. 로고는 카드 왼쪽 선에 맞춘다.
+     기종이 달라도 비율이 유지되게 화면 크기 단위(vw·svh)로 잡는다.
+     dvh 가 아니라 svh — 스크롤로 주소창이 숨어도 글자·입력칸 크기가 안 바뀌게(주소창 보일 때 높이 기준 고정) */
+  .v82-app #auth .auth-panel {
+    padding: 0 2.6vw;
+  }
+  .v82-app #auth .auth-top {
+    top: 2.5svh;
+    left: 2.6vw;
+    padding: 0;
+  }
+  .v82-app #auth .auth-top .brand > svg {
+    width: 10.5svh;
+    height: 10.5svh;
+  }
+  .v82-app #auth .auth-top .brand span {
+    font-size: 6.6svh;
+  }
+  .v82-app #auth .auth-top .brand .brand-full {
+    font-size: 2.8svh;
+  }
+  .v82-app #auth .card {
+    flex-basis: 48vw !important;
+    min-height: 79svh;
+    margin-top: 16svh;
+    padding: 3.6svh 3vw !important;
+    display: flex;
+    flex-direction: column;
+  }
+  .v82-app #auth .card h1 {
+    font-size: 6.6svh;
+  }
+  .v82-app #auth .theme-toggle {
+    top: 3.6svh;
+    right: 3vw;
+  }
+  .v82-app #auth .card .sub {
+    font-size: 3.7svh;
+    margin-bottom: 2svh;
+  }
+  .v82-app #auth .card > .field {
+    margin-bottom: 2svh;
+  }
+  .v82-app #auth .field label {
+    font-size: 3.7svh;
+  }
+  .v82-app #auth .field input,
+  :root[data-theme='light'] .v82-app #auth .field input,
+  :root[data-theme='dark'] .v82-app #auth .field input {
+    height: 10svh;
+    font-size: 4svh;
+  }
+  .v82-app #auth .btn.primary,
+  :root[data-theme='light'] .v82-app #auth .btn.primary,
+  :root[data-theme='dark'] .v82-app #auth .btn.primary {
+    height: 12.8svh !important;
+    min-height: 0;
+    margin-top: auto;
+    font-size: 4.4svh !important;
+  }
+  /* 11-12 밤3: 오류 문구로 카드가 길어지면 화면 전체가 아래로 스크롤된다. 로고도 카드와 같이 올라가서 안 겹친다
+     (전엔 카드 쪽만 스크롤되고 로고는 제자리라 제목과 겹쳤음) */
+  .v82-app #auth {
+    position: relative;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+  .v82-app #auth .stage {
+    max-height: none;
+    overflow: visible;
+  }
+  .v82-app #auth .card {
+    margin-bottom: 4svh;
+  }
+}
+
 /* ============================================================
    화면 진입 등장 모션 — 분석 결과(.rs)와 같은 방식으로 다른 화면의 상자들도 순서대로 올라온다 (11-09)
    대상: 판정 이력(.hs) · 통계(#viewDashboard, 관리자·작업자) · 현장 지식(#viewKnowledge) · 보고서(#viewReports)
