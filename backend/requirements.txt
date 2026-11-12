@@ -19,5 +19,7 @@ python-multipart>=0.0.9
 sentence-transformers>=3.0
 # Drive 수신함 — 서비스 계정 토큰 (services/drive_inbox.py, 11-11). Drive 호출 자체는 httpx 다
 google-auth>=2.30
+# Drive 수신함이 받는 아이폰 기본 형식(HEIC) 사진을 Pillow 로 연다
+pillow-heif>=0.20
 # 테스트
 pytest>=8

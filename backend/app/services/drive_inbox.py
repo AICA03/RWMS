@@ -22,6 +22,10 @@
 
 켜는 조건: `DRIVE_INBOX_FOLDER_ID` · `GOOGLE_SERVICE_ACCOUNT_FILE` · `FIELD_DATA_ROOT` · `BBOX_WEIGHTS` 가 다 있을 때.
 하나라도 없으면 러너는 돌지 않고 `/api/drive-inbox` 가 이유를 알려 준다.
+
+훑는 방법은 둘이다 (11-12): ① 러너가 `DRIVE_POLL_SEC` 초마다 — `0` 이면 러너를 띄우지 않는다(수동 전용)
+② 화면의 「시연 ▾ → Drive 사진 가져와 판정」 = `POST /api/drive-inbox/poll`. 사람이 누른 것은 "다 올렸다"는 뜻이라
+조용해지기를 기다리지 않고(`force`) 바로 묶는다. 시연 영상처럼 누른 순간에 판정이 도착해야 하면 ①을 끈다.
 """
 
 from __future__ import annotations
@@ -165,9 +169,10 @@ class PollResult:
     held: int = 0  # 보류한 사진 수
     waiting: int = 0  # 묶이기를 기다리는 사진 수
     errors: int = 0
-    unsorted: int = (
-        0  # RH·LH 밖(수신 폴더 바로 아래)에 올라온 사진 수 — 좌우를 몰라 처리하지 않는다
-    )
+    # RH·LH 밖(수신 폴더 바로 아래)에 올라온 사진 수 — 좌우를 몰라 처리하지 않는다
+    unsorted: int = 0
+    # 이번에 만든 판정 — 화면이 바로 띄운다
+    inspection_ids: list[int] = field(default_factory=list)
 
 
 def _record(
@@ -203,6 +208,9 @@ class NoBead(Exception):
 def _ingest(db: Session, drive: Drive, side: str, process_id: int, files: list[DriveFile]) -> int:
     """사진 묶음 = 샘플 1개 → 비드 자르기 · 파일 저장 · 샘플 행 · 세트 판정. 판정 ID 를 돌려준다."""
     from PIL import Image, ImageOps
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()  # 아이폰 기본 형식(HEIC)도 연다. 여러 번 불러도 된다
 
     crops = []
     for n, f in enumerate(files, start=1):
@@ -243,8 +251,10 @@ def _ingest(db: Session, drive: Drive, side: str, process_id: int, files: list[D
     return judged.inspection.inspection_id
 
 
-def poll_once(db: Session, drive: Drive, now: dt.datetime | None = None) -> PollResult:
-    """수신함을 한 번 훑는다."""
+def poll_once(
+    db: Session, drive: Drive, now: dt.datetime | None = None, *, force: bool = False
+) -> PollResult:
+    """수신함을 한 번 훑는다. `force` 면 폴더가 조용해지기를 기다리지 않는다(사람이 "지금"을 눌렀을 때)."""
     now = now or dt.datetime.now(dt.timezone.utc)
     result = PollResult()
     folders = {name.upper(): fid for name, fid in drive.subfolders(FOLDER_ID).items()}
@@ -252,7 +262,7 @@ def poll_once(db: Session, drive: Drive, now: dt.datetime | None = None) -> Poll
     result.unsorted = len(drive.images(FOLDER_ID))
     for side in part_side.SIDES:
         if side in folders and side in process_of:
-            _poll_side(db, drive, side, folders[side], process_of[side], now, result)
+            _poll_side(db, drive, side, folders[side], process_of[side], now, result, force)
     return result
 
 
@@ -264,6 +274,7 @@ def _poll_side(
     process_id: int,
     now: dt.datetime,
     result: PollResult,
+    force: bool = False,
 ) -> None:
     """한쪽(RH 또는 LH) 폴더의 새 사진을 촬영 순으로 N장씩 묶는다."""
     seen = set(db.scalars(select(DriveInboxFile.file_id).where(DriveInboxFile.side == side)))
@@ -274,7 +285,7 @@ def _poll_side(
     if not files:
         return
     newest = max(f.uploaded_at for f in files)
-    if (now - newest).total_seconds() < SETTLE_SEC:
+    if not force and (now - newest).total_seconds() < SETTLE_SEC:
         result.waiting += len(files)  # 아직 올라오는 중일 수 있다
         return
 
@@ -297,7 +308,7 @@ def _poll_side(
             i += 1
             continue
         try:
-            _ingest(db, drive, side, process_id, group)
+            result.inspection_ids.append(_ingest(db, drive, side, process_id, group))
             result.judged += 1
         except NoBead as exc:
             db.rollback()
@@ -352,20 +363,21 @@ class InboxRunner:
         self._drive: Drive | None = None
 
     def start_if_enabled(self) -> None:
-        if disabled_reason() or (self._thread and self._thread.is_alive()):
+        """주기 훑기를 띄운다. `DRIVE_POLL_SEC=0` 이면 띄우지 않는다 — 화면에서 누를 때만 훑는다."""
+        if disabled_reason() or POLL_SEC <= 0 or (self._thread and self._thread.is_alive()):
             return
         self._stop.clear()
         self._thread = threading.Thread(target=self._run, name="drive-inbox", daemon=True)
         self._thread.start()
         self.status.running = True
 
-    def poll_now(self) -> PollResult:
+    def poll_now(self, *, force: bool = False) -> PollResult:
         with self._lock:
             if self._drive is None:
                 self._drive = GoogleDrive(KEY_FILE)
             try:
                 with SessionLocal() as db:
-                    self.status.last = poll_once(db, self._drive)
+                    self.status.last = poll_once(db, self._drive, force=force)
                 self.status.last_error = None
             except Exception as exc:
                 log.exception("Drive 수신함 훑기 실패")

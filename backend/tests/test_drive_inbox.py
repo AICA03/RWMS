@@ -165,6 +165,42 @@ def test_folder_must_be_quiet_before_grouping(inbox):
     assert _poll(drive, now=QUIET).judged == 1
 
 
+def test_manual_poll_does_not_wait_for_quiet_and_reports_new_inspections(inbox):
+    """화면에서 누른 것은 "다 올렸다"는 뜻 — 방금 올라온 사진도 바로 묶고, 만든 판정 ID 를 돌려준다 (11-12)."""
+    drive, _ = inbox
+    ids = drive.add_sample("RH", "a", 0)
+    just_now = T0 + dt.timedelta(seconds=40)
+
+    with SessionLocal() as s:
+        r = drive_inbox.poll_once(s, drive, just_now, force=True)
+
+    rows = _rows()
+    assert r.judged == 1 and r.inspection_ids == [rows[ids[0]].inspection_id]
+
+
+def test_poll_api_runs_now_and_returns_inspection_ids(people, inbox, monkeypatch):
+    """「시연 ▾ → Drive 사진 가져와 판정」이 부르는 호출. 주기 러너 없이도(DRIVE_POLL_SEC=0) 된다."""
+    drive, _ = inbox
+    ids = drive.add_sample("LH", "a", 0)
+    monkeypatch.setattr(drive_inbox, "disabled_reason", lambda: None)
+    monkeypatch.setattr(drive_inbox, "POLL_SEC", 0)
+    monkeypatch.setattr(drive_inbox.runner, "_drive", drive)
+    drive_inbox.runner.start_if_enabled()
+    assert drive_inbox.runner.status.running is False, "0 이면 주기 훑기를 띄우지 않는다"
+
+    m = login_as(people, "manager")
+    out = m.post("/api/drive-inbox/poll").json()
+
+    rows = _rows()
+    assert out["inspection_ids"] == [rows[ids[0]].inspection_id] and out["held"] == 0
+    detail = m.get(f"/api/inspections/{out['inspection_ids'][0]}").json()
+    assert detail["side"] == "LH" and len(detail["image_urls"]) == 5
+    assert m.post("/api/drive-inbox/poll").json()["inspection_ids"] == [], (
+        "새 사진이 없으면 빈 목록"
+    )
+    assert login_as(people, "worker").post("/api/drive-inbox/poll").status_code == 403
+
+
 def test_incomplete_sample_waits_then_is_held(inbox):
     drive, _ = inbox
     ids = [drive.add("RH", f"a{n}", 5 * n) for n in range(1, 4)]  # 3장만
