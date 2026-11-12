@@ -1839,6 +1839,140 @@
   }
 }
 
+/* 11-12: 폰 가로모드 — 판정 변경 이력 표 글자 꺾임·판정 이력 표 한 화면 */
+@media (max-height: 500px) and (pointer: coarse) {
+  /* 운영 관리 표: 좁은 칸에서 글자가 한 글자씩 세로로 꺾이던 것 → 단어 단위로만 줄바꿈 */
+  .v82-app .mentor-table {
+    font-size: 13px;
+  }
+  .v82-app .mentor-table th,
+  .v82-app .mentor-table td {
+    padding: 8px 10px;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .v82-app .mentor-table th,
+  .v82-app .mentor-table td:first-child {
+    white-space: nowrap;
+  }
+  .v82-app .mentor-table .ops-cell {
+    min-width: 76px;
+    gap: 4px;
+  }
+  .v82-app .mentor-table td .ops-cell-sub {
+    font-size: 12.5px;
+  }
+
+  /* 판정 이력 표: 옆으로 밀지 않고 한 화면에. 칸 폭 고정 + 여백·글자 축소, 결함 칩은 줄바꿈 */
+  .v82-app #shell .hs table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 0;
+  }
+  .v82-app #shell .hs th {
+    padding: 8px 6px;
+    font-size: 13.5px; /* 11-12: 12 → 13.5 (웹 머리글 13→15 와 같은 비율로 살짝) */
+  }
+  .v82-app #shell .hs td {
+    padding: 9px 6px;
+    font-size: 12.5px;
+  }
+  .v82-app #shell .hs td.id {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .v82-app #shell .hs .c-chk {
+    width: 28px;
+  }
+  .v82-app #shell .hs .c-id {
+    width: 68px;
+  }
+  .v82-app #shell .hs .c-time {
+    width: 96px;
+  }
+  .v82-app #shell .hs .c-line {
+    width: 48px;
+  }
+  .v82-app #shell .hs .c-model {
+    width: 86px;
+  }
+  .v82-app #shell .hs .c-judge {
+    width: 92px;
+  }
+  .v82-app #shell .hs .c-act {
+    width: 70px;
+  }
+  /* 눈 아이콘(26px)이 표 오른쪽 끝에 붙던 것: 웹처럼 오른쪽에 여백을 두고 조치 상태 쪽으로 */
+  .v82-app #shell .hs .c-eye {
+    width: 50px;
+  }
+  .v82-app #shell .hs td:last-child {
+    padding-right: 18px;
+  }
+  .v82-app #shell .hs .hs-chips {
+    flex-wrap: nowrap;
+    gap: 4px;
+    /* 긴 칩 3개가 겹치면 옆 열을 덮지 않고 칸 안에서 잘리게 */
+    overflow: hidden;
+  }
+  /* 3칸 똑같은 너비·왼쪽 정렬: 행마다 칩 시작 위치가 머리글과 세로로 맞게 */
+  .v82-app #shell .hs .hs-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 11.5px;
+    padding: 2px 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v82-app #shell .hs .hs-pill {
+    font-size: 12px;
+    /* 좌우 여백을 두면 '판정 전'(여백 없음)과 시작 위치가 8px 어긋난다 */
+    padding: 3px 0;
+  }
+  /* '판정 전'·'자동'만 15px로 남아 옆 글자보다 커 보이던 것 맞춤 */
+  .v82-app #shell .hs .hs-pre,
+  .v82-app #shell .hs .hs-pill small {
+    font-size: 12px;
+  }
+  /* 상세 분석 결과 아래 줄: 왼쪽 452px 고정 → 위 사진 줄과 같은 반반 폭 */
+  .v82-app .rs-dt-low {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  /* 상세 분석 결과 › 조치 메모: 좁은 카드에서 버튼 글자 꺾임·설명 세로 늘어짐 방지 */
+  .v82-app .rs-dt-verdict {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .v82-app .rs-dt-verdict > span {
+    font-size: 14px;
+  }
+  .v82-app .rs-dt-verdict .rs-pick {
+    font-size: 13.5px;
+    padding: 11px 0;
+    white-space: nowrap;
+  }
+  /* 왼쪽 상태(180px 고정)·오른쪽 설명 두 칸 → 위아래 두 줄 */
+  .v82-app .rs-dt-memo {
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .v82-app .rs-dt-mleft {
+    width: auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .v82-app .rs-dt-mleft b {
+    font-size: 16px;
+  }
+  .v82-app .rs-dt-mright p {
+    font-size: 14px;
+  }
+}
+
 /* 날짜 칸 덧씌우기용 래퍼(.date-web): 웹에선 없는 것과 같다. 폰 가로 모양은 위 폰 블록에 있다 (11-12) */
 .v82-app .date-web {
   display: contents;

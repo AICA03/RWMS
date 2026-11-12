@@ -345,21 +345,26 @@ export default function HistoryPage() {
               기간
             </label>
             <div className="hs-range">
-              <input
-                id="hsFrom"
-                type="date"
-                value={filter.from}
-                onChange={field('from')}
-                style={{ width: 132 }}
-              />
+              {/* date-web: 웹에선 없는 것과 같고(display: contents), 폰 가로에서만 웹 모양(2026-11-06 + 달력)을 덧씌운다 (11-12) */}
+              <span className="date-web" data-v={filter.from}>
+                <input
+                  id="hsFrom"
+                  type="date"
+                  value={filter.from}
+                  onChange={field('from')}
+                  style={{ width: 132 }}
+                />
+              </span>
               <span>~</span>
-              <input
-                type="date"
-                value={filter.to}
-                onChange={field('to')}
-                aria-label="종료일"
-                style={{ width: 132 }}
-              />
+              <span className="date-web" data-v={filter.to}>
+                <input
+                  type="date"
+                  value={filter.to}
+                  onChange={field('to')}
+                  aria-label="종료일"
+                  style={{ width: 132 }}
+                />
+              </span>
             </div>
           </div>
           {selects.map(([name, id, label, options, width]) => (
