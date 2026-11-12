@@ -941,7 +941,7 @@
 }
 
 /* 폰 가로모드(납작한 화면): 로고 축소·카드 겹침 해소·스크롤 허용 (11-12) */
-@media (max-height: 500px) and (pointer: coarse) {
+@media (max-height: 900px) and (pointer: coarse) {
   .v82-app #auth {
     position: static;
     min-height: 100dvh;
@@ -1121,32 +1121,35 @@
   }
 }
 
-/* 11-12: 폰 가로모드(높이 500px 이하) — 로그인 후 화면. 상단바를 한 줄로 눌러 본문 자리를 확보한다. 데스크톱 규칙은 그대로 */
-@media (max-height: 500px) and (pointer: coarse) {
+/* 11-12: 폰 가로모드 — 로그인 후 화면. 데스크톱 규칙은 그대로
+   11-13: 높이 한도 500 → 900px (폴드 펼친 화면 포함). 상단바는 한 줄 → 두 줄(윗줄 로고·오른쪽 버튼, 아랫줄 탭) */
+@media (max-height: 900px) and (pointer: coarse) {
   .v82-app #shell #frame .topbar {
-    height: 48px !important;
+    height: auto !important;
     min-height: 0 !important;
-    flex-wrap: nowrap !important;
-    padding: 0 16px !important;
-    gap: 10px !important;
+    flex-wrap: wrap !important;
+    padding: 6px 16px 0 !important;
+    gap: 2px 10px !important;
   }
-  /* 로고: 아이콘 + RWMS 만. 풀네임은 폰에서 숨기고 그 자리만큼 탭 글자를 키운다 (11-12 피드백) */
+  /* 로고: 아이콘 + RWMS + 풀네임 전부 (11-13 — 두 줄이 되면서 윗줄에 자리가 생겨 풀네임 숨김을 풂). 크기만 웹보다 한 단계 작게 */
   .v82-app #shell #frame .topbar .brand {
     flex: 0 0 auto;
     gap: 8px !important;
   }
   .v82-app #shell #frame .topbar .brand > svg {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
   .v82-app #shell #frame .topbar .brand-text {
     gap: 2px;
   }
   .v82-app #shell #frame .topbar .brand .wm-svg {
-    height: 19px;
+    height: 21px;
   }
+  /* 아래 `@media (max-width: 1100px)` 의 풀네임 숨김을 폰에서는 이긴다 */
   .v82-app #shell #frame .topbar .brand-full {
-    display: none;
+    display: block;
+    font-size: 10.5px;
   }
   /* 11-12: 폰에서도 용접 연출을 웹과 똑같이 재생한다 (앞서 폰에서만 꺼 두었던 규칙을 뺌 — "폰에서도 보이게" 요청) */
   /* 11-12: 폰 크롬 "텍스트 크기" 설정으로 글자만 커져 표가 꺾이는 것을 막는다 (폰 가로모드만, 웹 영향 없음) */
@@ -1155,20 +1158,23 @@
     text-size-adjust: 100%;
   }
   .v82-app #shell #frame .topnav {
-    order: 0 !important;
-    flex: 1 1 auto !important;
+    /* 아랫줄 전체 — 탭이 많으면 옆으로 민다 */
+    order: 3 !important;
+    flex: 0 0 100% !important;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
   }
   .v82-app #shell #frame .topnav .navitem,
   .v82-app #shell #frame .topnav > div {
-    padding: 6px 4px !important;
-    font-size: 14px !important;
+    /* 11-13: 14 → 16px (폰에서 탭 글자가 작아 안 보임) */
+    padding: 6px 6px !important;
+    font-size: 16px !important;
   }
   .v82-app #shell #frame .topbar > div:last-child {
     flex: 0 0 auto;
-    margin-left: 0;
+    /* 윗줄 오른쪽 끝 */
+    margin-left: auto !important;
     gap: 10px !important;
     font-size: 12px !important;
     /* 폭 650px 이하(작은 폰·브라우저 배율 100%)에서 관리자 상단바의 옛 좁은 화면 규칙(width 100%·줄바꿈)이 걸려
@@ -1659,7 +1665,7 @@
 }
 
 /* 11-12: 폰 가로모드 — 대시보드 브리핑·관리자 호출, 보고서 최근 목록 여백 정리 */
-@media (max-height: 500px) and (pointer: coarse) {
+@media (max-height: 900px) and (pointer: coarse) {
   /* 브리핑: 420px 고정 높이를 풀어 내용만큼만 */
   .v82-app #adminPane .admin-daily-brief {
     height: auto !important;
@@ -1672,10 +1678,10 @@
   .v82-app #adminPane .admin-daily-brief #adminDailyBrief p {
     margin: 8px 0 !important;
   }
-  /* 관리자 호출: 카드를 2열로 놓아 카드 안 가운데 빈 공간을 줄인다 */
+  /* 관리자 호출: 11-12 에 2열로 놨다가 어색해서 11-13 다시 1열(한 줄에 카드 1장) */
   .v82-app #viewDashboard .admin-list:has(.admin-call-card) {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     align-items: start;
   }
   /* 최근 보고서: 한 줄 1건 → 3열, 안쪽 스크롤 대신 페이지 스크롤 */
@@ -1689,7 +1695,7 @@
 }
 
 /* 11-12: 폰 가로모드 — 보고서 버튼줄 한 줄(C안), 안내문은 두 줄로 */
-@media (max-height: 500px) and (pointer: coarse) {
+@media (max-height: 900px) and (pointer: coarse) {
   .v82-app .mvp3-doc-actions {
     flex-wrap: nowrap !important;
     align-items: center;
@@ -1712,7 +1718,7 @@
 }
 
 /* ---- 11-12: 폰 가로모드 — 안내문 한 줄·최근 보고서 편집·차트 터치 막·기간 입력·조치 상태 열 ---- */
-@media (max-height: 500px) and (pointer: coarse) {
+@media (max-height: 900px) and (pointer: coarse) {
   /* 보고서 버튼줄 안내문: 옆 여백이 남으니 한 줄로 */
   .v82-app .mvp3-doc-actions > .mvp3-muted {
     max-width: none;
@@ -1840,7 +1846,7 @@
 }
 
 /* 11-12: 폰 가로모드 — 판정 변경 이력 표 글자 꺾임·판정 이력 표 한 화면 */
-@media (max-height: 500px) and (pointer: coarse) {
+@media (max-height: 900px) and (pointer: coarse) {
   /* 운영 관리 표: 좁은 칸에서 글자가 한 글자씩 세로로 꺾이던 것 → 단어 단위로만 줄바꿈 */
   .v82-app .mentor-table {
     font-size: 13px;
@@ -1863,11 +1869,75 @@
     font-size: 12.5px;
   }
 
-  /* 판정 이력 표: 옆으로 밀지 않고 한 화면에. 칸 폭 고정 + 여백·글자 축소, 결함 칩은 줄바꿈 */
+  /* 11-13: 폰 — 표 글자 줄바꿈 금지 + 열 최소 너비. 화면보다 넓어지면 표 안에서 옆으로 민다 */
+  .v82-app .mentor-table-wrap,
+  .v82-app #shell #frame #ovWorkers .wm-table-wrap {
+    overflow-x: auto;
+  }
+  .v82-app .mentor-table td,
+  .v82-app .mentor-table button,
+  .v82-app .mentor-table .ops-cell-sub {
+    white-space: nowrap;
+  }
+  .v82-app .mentor-table th,
+  .v82-app .mentor-table td {
+    min-width: 72px;
+  }
+  .v82-app .mentor-table .ops-cell {
+    min-width: 84px;
+  }
+  /* 판정 변경 이력의 "사유 / 조치"(4칸짜리 표의 마지막 칸)만 글이 길어서 줄바꿈 허용 */
+  .v82-app .mentor-table td:nth-child(4):last-child {
+    min-width: 220px;
+    white-space: normal;
+  }
+  .v82-app #shell #frame #ovWorkers .wm-table th,
+  .v82-app #shell #frame #ovWorkers .wm-table td,
+  .v82-app #shell #frame #ovWorkers .wm-table button {
+    white-space: nowrap;
+  }
+  .v82-app #shell #frame #ovWorkers .wm-table th {
+    min-width: 76px;
+  }
+  .v82-app #shell #frame #ovWorkers .wm-table th:nth-child(1),
+  .v82-app #shell #frame #ovWorkers .wm-table th:nth-child(2),
+  .v82-app #shell #frame #ovWorkers .wm-table th:nth-child(4) {
+    min-width: 92px;
+  }
+  .v82-app #shell #frame #ovWorkers .wm-table th:nth-child(5) {
+    min-width: 108px;
+  }
+  .v82-app #shell #frame #ovWorkers .wm-table th:nth-child(6) {
+    min-width: 176px;
+  }
+
+  /* 판정 이력 표: 칸 폭 고정 + 여백·글자 축소. 넘치는 만큼은 표 상자 안에서 좌우로 민다(11-13) */
   .v82-app #shell .hs table {
     table-layout: fixed;
     width: 100%;
-    min-width: 0;
+    /* 11-13: 결함 칩 3개 이름이 잘리지 않을 폭. 다른 칸 폭은 그대로라 늘어난 만큼은 전부 결함 칸으로 간다.
+       칩 한 칸 = (표 폭 - 558) / 3. 언어마다 제일 긴 이름(굵은 글씨 + 100%) + 10px 로 잡아 열 사이가 휑하지 않게 */
+    min-width: 882px;
+  }
+  html[lang='en'] .v82-app #shell .hs table {
+    min-width: 972px;
+  }
+  html[lang='id'] .v82-app #shell .hs table {
+    min-width: 990px;
+  }
+  html[lang='th'] .v82-app #shell .hs table {
+    min-width: 1035px;
+  }
+  html[lang='km'] .v82-app #shell .hs table {
+    min-width: 930px;
+  }
+  html[lang='si'] .v82-app #shell .hs table {
+    min-width: 1026px;
+  }
+  /* 11-13: 화면보다 넓어진 표는 표 상자 안에서 좌우로 민다(페이지는 안 밀림) */
+  .v82-app #shell .hs-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .v82-app #shell .hs th {
     padding: 8px 6px;
@@ -1976,4 +2046,57 @@
 /* 날짜 칸 덧씌우기용 래퍼(.date-web): 웹에선 없는 것과 같다. 폰 가로 모양은 위 폰 블록에 있다 (11-12) */
 .v82-app .date-web {
   display: contents;
+}
+
+/* 11-13: 폰은 가로 전용 — 세로로 들면 화면을 가리고 "가로로 돌려주세요" 안내만 보인다 (App.tsx .rotate-notice) */
+.rotate-notice {
+  display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px;
+    background: #101826;
+    color: #fff;
+    text-align: center;
+  }
+  .rotate-notice svg {
+    width: 72px;
+    height: 72px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    animation: rotate-notice-turn 2.4s ease-in-out infinite;
+  }
+  .rotate-notice p {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+}
+@keyframes rotate-notice-turn {
+  0%,
+  25% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-notice svg {
+    animation: none;
+    transform: rotate(-90deg);
+  }
 }

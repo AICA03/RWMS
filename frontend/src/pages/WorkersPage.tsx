@@ -425,7 +425,7 @@ export default function WorkersPage() {
   useEffect(() => {
     if (!shiftOpen) return
     const phone = window.matchMedia(
-      '(max-height: 500px) and (pointer: coarse)',
+      '(max-height: 900px) and (pointer: coarse)',
     ).matches
     shiftFormRef.current?.scrollIntoView({
       behavior: 'smooth',
