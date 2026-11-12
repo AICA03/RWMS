@@ -400,7 +400,8 @@ def make_history(days: int, per_day: int) -> list[int]:
 
 
 def _login(login_id: str, password: str) -> TestClient:
-    c = TestClient(create_app())
+    # https — 서버는 세션 쿠키가 Secure 라 http 기본 주소로는 로그인 뒤 요청에 쿠키가 안 실린다
+    c = TestClient(create_app(), base_url="https://testserver")
     r = c.post("/api/auth/login", json={"login_id": login_id, "password": password})
     if r.status_code != 200:
         sys.exit(f"{login_id} 로그인 실패 ({r.status_code}). SEED_PASSWORD 를 확인한다")
