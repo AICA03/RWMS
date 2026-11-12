@@ -257,13 +257,19 @@ def _clone(s, src: Inspection, defects: list[InspectionDefect], at: dt.datetime)
     return insp
 
 
-def make_history(days: int, per_day: int) -> list[int]:
-    rng = random.Random(SEED)
+def make_history(days: int, per_day: int, add: bool = False) -> list[int]:
+    """`add` — 이미 만든 이력은 두고, 아직 판정이 없는 샘플만 한 번씩 판정해 같은 기간에 끼워 넣는다."""
+    rng = random.Random(SEED + 1 if add else SEED)
     now = dt.datetime.now(dt.timezone.utc)
     made: list[int] = []
     with SessionLocal() as s:
-        if s.scalar(select(Inspection.inspection_id).where(Inspection.env_note == DEMO_TAG)):
-            sys.exit("이미 시연 이력이 있다. --clear 로 지우고 다시 만든다.")
+        if not add and s.scalar(
+            select(Inspection.inspection_id).where(Inspection.env_note == DEMO_TAG)
+        ):
+            sys.exit(
+                "이미 시연 이력이 있다. --clear 로 지우고 다시 만들거나 --add 로 새 샘플만 더한다."
+            )
+        judged = set(s.scalars(select(Inspection.sample_id))) if add else set()
         samples = [
             x
             for x in s.scalars(select(WeldSample).order_by(WeldSample.sample_id))
@@ -271,15 +277,24 @@ def make_history(days: int, per_day: int) -> list[int]:
             and x.split != UPLOAD_SPLIT
             and part_side.side_of(x.sample_id)
             and len(x.image_paths or []) == 5  # 그룹핑된 부품(비드 5장)만
+            and x.sample_id not in judged
         ]
         if not samples:
-            sys.exit("현장 샘플이 없다. scripts/load_field.py 를 먼저 돌린다.")
+            sys.exit(
+                "더할 샘플이 없다 — 전부 판정돼 있다."
+                if add
+                else "현장 샘플이 없다. scripts/load_field.py 를 먼저 돌린다."
+            )
         workers: dict[int, list[AppUser]] = {}
         for u in s.scalars(select(AppUser).where(AppUser.role == "WORKER")):
             for pid in u.process_ids or []:
                 workers.setdefault(pid, []).append(u)
 
-        slots = _slots(rng, days, per_day, now)
+        if add:  # 샘플마다 한 건 — 넉넉히 뽑아 샘플 수만큼만 쓴다
+            slots = _slots(rng, days, max(per_day, -(-len(samples) // 8)), now)
+            slots = sorted(rng.sample(slots, min(len(slots), len(samples))))
+        else:
+            slots = _slots(rng, days, per_day, now)
         order = rng.sample(samples, len(samples))
         template: dict[str, tuple[Inspection, list[InspectionDefect]]] = {}
         today = now.astimezone(KST).date()
@@ -354,12 +369,16 @@ def make_history(days: int, per_day: int) -> list[int]:
         s.commit()
 
         # 관리자 호출 — 최근 결함 3건. 가장 최근 것은 아직 확인 전
-        recent = list(
-            s.scalars(
-                select(Inspection)
-                .where(Inspection.env_note == DEMO_TAG, Inspection.status == "DEFECT")
-                .order_by(Inspection.inspected_at.desc())
-                .limit(3)
+        recent = (
+            []  # 호출은 처음 만들 때 넣은 3건으로 둔다
+            if add
+            else list(
+                s.scalars(
+                    select(Inspection)
+                    .where(Inspection.env_note == DEMO_TAG, Inspection.status == "DEFECT")
+                    .order_by(Inspection.inspected_at.desc())
+                    .limit(3)
+                )
             )
         )
         manager = s.scalar(select(AppUser).where(AppUser.login_id == MANAGER))
@@ -493,9 +512,17 @@ if __name__ == "__main__":
     ap.add_argument("--days", type=int, default=14, help="판정 이력을 흩어 놓을 기간(일)")
     ap.add_argument("--per-day", type=int, default=16, help="하루 판정 건수(±25%%)")
     ap.add_argument("--clear", action="store_true", help="이 스크립트가 만든 것만 지운다")
+    ap.add_argument(
+        "--add",
+        action="store_true",
+        help="이력을 지우지 않고, 아직 판정이 없는 샘플만 판정해 더한다 (현장 지식·보고서는 그대로)",
+    )
     a = ap.parse_args()
     if a.clear:
         clear()
+        sys.exit(0)
+    if a.add:
+        make_history(a.days, a.per_day, add=True)
         sys.exit(0)
     pw = os.getenv("SEED_PASSWORD")
     if not pw:
