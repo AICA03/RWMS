@@ -553,27 +553,32 @@ export default function DashboardPage() {
               </label>
               <label>
                 시작일
-                <input
-                  type="date"
-                  value={fromValue}
-                  required
-                  onChange={(e) => {
-                    setFrom(e.target.value)
-                    setPeriod('custom')
-                  }}
-                />
+                {/* date-web: 웹에선 없는 것과 같고(display: contents), 폰 가로에서만 웹 모양을 덧씌운다 (11-12) */}
+                <span className="date-web" data-v={fromValue}>
+                  <input
+                    type="date"
+                    value={fromValue}
+                    required
+                    onChange={(e) => {
+                      setFrom(e.target.value)
+                      setPeriod('custom')
+                    }}
+                  />
+                </span>
               </label>
               <label>
                 종료일
-                <input
-                  type="date"
-                  value={toValue}
-                  required
-                  onChange={(e) => {
-                    setTo(e.target.value)
-                    setPeriod('custom')
-                  }}
-                />
+                <span className="date-web" data-v={toValue}>
+                  <input
+                    type="date"
+                    value={toValue}
+                    required
+                    onChange={(e) => {
+                      setTo(e.target.value)
+                      setPeriod('custom')
+                    }}
+                  />
+                </span>
               </label>
               <button type="submit">조회</button>
               <span role="alert">{formError || statsError}</span>

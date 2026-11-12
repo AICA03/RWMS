@@ -1657,3 +1657,189 @@
   color: rgb(242 245 249 / 0.75);
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.55);
 }
+
+/* 11-12: 폰 가로모드 — 대시보드 브리핑·관리자 호출, 보고서 최근 목록 여백 정리 */
+@media (max-height: 500px) and (pointer: coarse) {
+  /* 브리핑: 420px 고정 높이를 풀어 내용만큼만 */
+  .v82-app #adminPane .admin-daily-brief {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  .v82-app #adminPane .admin-daily-brief #adminDailyBrief {
+    flex: none !important;
+  }
+  .v82-app #adminPane .admin-daily-brief #adminDailyBrief p {
+    margin: 8px 0 !important;
+  }
+  /* 관리자 호출: 카드를 2열로 놓아 카드 안 가운데 빈 공간을 줄인다 */
+  .v82-app #viewDashboard .admin-list:has(.admin-call-card) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
+  }
+  /* 최근 보고서: 한 줄 1건 → 3열, 안쪽 스크롤 대신 페이지 스크롤 */
+  .v82-app .mvp3-history-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    align-items: start;
+  }
+}
+
+/* 11-12: 폰 가로모드 — 보고서 버튼줄 한 줄(C안), 안내문은 두 줄로 */
+@media (max-height: 500px) and (pointer: coarse) {
+  .v82-app .mvp3-doc-actions {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 8px !important;
+  }
+  .v82-app .mvp3-doc-actions > .mvp3-muted {
+    flex: 1 1 0 !important;
+    min-width: 0;
+    max-width: 14em;
+    margin-right: auto;
+    font-size: 12px;
+    line-height: 1.4;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .v82-app .mvp3-doc-actions > .mvp3-btn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* ---- 11-12: 폰 가로모드 — 안내문 한 줄·최근 보고서 편집·차트 터치 막·기간 입력·조치 상태 열 ---- */
+@media (max-height: 500px) and (pointer: coarse) {
+  /* 보고서 버튼줄 안내문: 옆 여백이 남으니 한 줄로 */
+  .v82-app .mvp3-doc-actions > .mvp3-muted {
+    max-width: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: initial;
+  }
+  /* 최근 보고서 편집 모드: 카드 키를 맞추고 제목은 한 줄 말줄임 */
+  .v82-app .mvp3-history-list {
+    align-items: stretch;
+  }
+  .v82-app .mvp3-history-row {
+    display: flex;
+    min-width: 0;
+  }
+  .v82-app .mvp3-history-row .mvp3-history-item {
+    height: 100%;
+    min-width: 0;
+  }
+  .v82-app .mvp3-history-item strong,
+  .v82-app .mvp3-history-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 결함 유형 차트: 터치할 때 씌워지는 파란 막(탭 하이라이트) 제거 */
+  .v82-app #adminDefects,
+  .v82-app #adminDefects *,
+  .v82-app .defect-lollipop {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  /* 대시보드 기간 필터: 날짜 값이 잘리지 않게 */
+  .v82-app #adminPane .admin-filter label:has(input[type='date']) {
+    min-width: 148px;
+  }
+  .v82-app #adminPane .admin-filter input[type='date'] {
+    width: 100%;
+    min-width: 0;
+  }
+  /* 날짜 칸을 웹 모양으로 (11-12): 폰은 날짜를 '2026. 11. 06.' + ∨ 로 그리고 CSS 로 형식을 못 바꾼다.
+     → 원래 글자는 투명하게 두고, 그 위에 값(data-v, 2026-11-06)과 달력 아이콘을 덧씌운다. 탭하면 기본 달력이 그대로 뜬다.
+     높이는 그대로, 폭만 가로로 */
+  .v82-app #adminPane .admin-filter .date-web,
+  .v82-app .hs .hs-range .date-web {
+    position: relative;
+    display: block;
+  }
+  .v82-app .hs .hs-range .date-web {
+    flex: 0 0 150px;
+    width: 150px;
+  }
+  .v82-app #adminPane .admin-filter .date-web input[type='date'],
+  .v82-app .hs .hs-range .date-web input[type='date'] {
+    width: 100% !important;
+    min-width: 0;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .v82-app .date-web input[type='date']::-webkit-datetime-edit {
+    color: transparent;
+  }
+  .v82-app .date-web input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
+  .v82-app #adminPane .admin-filter .date-web::before,
+  .v82-app .hs .hs-range .date-web::before {
+    content: attr(data-v);
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  /* 작업 현황 필터만: 날짜 글자를 옆 선택 상자(16px)와 같은 크기로 (11-12) */
+  .v82-app #adminPane .admin-filter .date-web::before {
+    font-size: 16px;
+  }
+  .v82-app #adminPane .admin-filter .date-web::after,
+  .v82-app .hs .hs-range .date-web::after {
+    content: '';
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    background: var(--ink);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Crect x='2' y='3' width='12' height='11' rx='1.5'/%3E%3Cpath d='M2 6.5h12M5 1.5v3M11 1.5v3'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Crect x='2' y='3' width='12' height='11' rx='1.5'/%3E%3Cpath d='M2 6.5h12M5 1.5v3M11 1.5v3'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+  }
+  /* 작업 현황 머리글 구분선: 왼쪽(150px)에서 날짜가 두 줄로 꺾이면 왼쪽 선·카드가 19.5px 내려간다(실기기) →
+     날짜 줄을 한 줄 높이로 묶어, 글자가 커져도 양쪽 머리글 높이가 같게 (11-12) */
+  .v82-app #adminPane .dash-scope-heading .dash-scope-dates {
+    white-space: nowrap;
+    line-height: 19.5px;
+  }
+  .v82-app #adminPane .summary-rail .dash-scope-dates {
+    display: block;
+    height: 19.5px;
+    overflow: hidden;
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+  /* 이력 표 조치 상태 열: 글자가 꺾이지 않게 */
+  .hs .c-act {
+    width: 116px;
+  }
+  .hs td.c-act,
+  .hs th.c-act,
+  .hs tr > :nth-last-child(2) {
+    white-space: nowrap;
+  }
+}
+
+/* 날짜 칸 덧씌우기용 래퍼(.date-web): 웹에선 없는 것과 같다. 폰 가로 모양은 위 폰 블록에 있다 (11-12) */
+.v82-app .date-web {
+  display: contents;
+}
