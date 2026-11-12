@@ -148,6 +148,9 @@ class YoloClassifier:
 # (김대호). 크롭 규칙 원본은 ml/field_dataset/prefill_boxes.py, 왜곡 사본 원본은 ml/field_cls/make_stretch_copies.py.
 # Drive 수신함(services/drive_inbox.py)이 비드별로 이미 잘라 둔 사진의 폴더. 이 아래 사진은 박스를 다시 찾지 않는다
 CROPPED_DIR = "uploads"
+# 이미 4:3 으로 잘린 사진이 놓이는 폴더 이름 — 수신함의 `uploads/<부품>/` 과 dataset_vN 의 `<분할>/images/`
+# (load_field.py, 라벨러 크롭본). 바운딩 박스 가중치가 켜져 있어도 이 사진들은 다시 자르지 않는다 (11-12)
+CROPPED_DIRS = frozenset({CROPPED_DIR, "images"})
 
 
 def derive_crop_n(box_xyxyn: Sequence[float], width: int, height: int) -> list[float]:
@@ -245,7 +248,7 @@ class FieldClassifier:
         for p in paths:
             with Image.open(p) as f:
                 im = ImageOps.exif_transpose(f).convert("RGB")
-            if self._bb is not None and CROPPED_DIR not in Path(p).parts:
+            if self._bb is not None and not CROPPED_DIRS & set(Path(p).parts):
                 box = select_bead_box(self._bb, im, self._device)
                 if box is None:
                     rows.append(None)  # 사람이 박스를 그려야 하는 사진 — 여기서는 판단 보류

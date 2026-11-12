@@ -18,6 +18,8 @@ max_side 800)을 넣으면 리샘플이 한 번 더 들어가 판정 확률이 �
 - `category` 는 한글 라벨을 Intel 표기명(`judgement.DEFECT_CODES` 의 키)으로 옮긴 값이다.
   `MODEL_STUB=category` 더미와 스트림 정상 끼우기(`demo_order`)가 이 값을 본다. 보조 라벨(label2)은 싣지 않는다.
 - **test 분할은 봉인이라 적재하지 않는다** (시험셋 1회 사용 약속).
+- `--allow-resized`(11-12) 는 위 크기 검사를 건너뛴다. 원본 해상도 묶음이 없는 서버에서 화면을 채울 때만 쓴다 —
+  그 사진으로 낸 판정은 원본과 확률이 다르므로 성능 근거로 쓰지 않는다.
 - Intel 적재(`load_intel.py`)는 weld_sample 을 통째로 비우므로 **Intel 을 먼저, 현장을 나중에** 적재한다.
   이 스크립트는 `field/` 행만 지우고 다시 넣는다.
 - **현장 사진은 깃·공개 URL 에 올리지 않는다** (BR-01). 서버 PC 로컬 폴더만 가리킨다.
@@ -139,7 +141,7 @@ def clear() -> None:
     print(f"현장 샘플 {n}행 삭제")
 
 
-def load(root: Path, split: str) -> None:
+def load(root: Path, split: str, allow_resized: bool = False) -> None:
     create_all()
     manifest = find_manifest(root, split)
     rows = rows_from_manifest(manifest, split)
@@ -150,7 +152,12 @@ def load(root: Path, split: str) -> None:
     ]
     if missing:
         sys.exit(f"사진 파일이 없는 행 {len(missing)}건 (예: {missing[0]}). --root 를 확인한다")
-    check_image_sizes(root, manifest, split)
+    if allow_resized:
+        print(
+            "⚠ --allow-resized: 사진 크기를 검사하지 않는다. 줄인 사본이면 판정 확률이 원본과 다르다 (화면 채우기용)"
+        )
+    else:
+        check_image_sizes(root, manifest, split)
 
     clear()
     with SessionLocal() as s:
@@ -187,10 +194,15 @@ if __name__ == "__main__":
     )
     ap.add_argument("--split", default="val", choices=SPLITS)
     ap.add_argument("--clear", action="store_true", help="현장 샘플만 삭제")
+    ap.add_argument(
+        "--allow-resized",
+        action="store_true",
+        help="사진 크기 검사를 건너뛴다 — 긴 변을 줄인 사본뿐일 때 화면을 채우려고 쓴다. 판정 확률은 원본과 다르다",
+    )
     a = ap.parse_args()
     if a.clear:
         clear()
         sys.exit(0)
     if not a.root:
         sys.exit("FIELD_DATA_ROOT 가 비어 있다. .env 를 채우거나 --root 를 넘긴다.")
-    load(Path(a.root), a.split)
+    load(Path(a.root), a.split, a.allow_resized)
