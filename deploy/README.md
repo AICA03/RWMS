@@ -158,7 +158,8 @@ sudo docker compose exec -w /app/backend app python scripts/load_field.py --root
 sudo docker compose exec -w /app/backend app python scripts/make_demo_site.py --days 14 --per-day 92
 ```
 
-지금 서버(11-12)는 이렇게 채워져 있다 — v8c 매니페스트 train·val 의 5장 부품 1,008개 · 판정 1,068건. **test 분할 사진은 서버에 올리지 않는다.**
+지금 서버(11-12)는 이렇게 채워져 있다 — v8c 매니페스트 train·val 의 5장 부품 1,425개 · 판정 1,485건. **test 분할 사진은 서버에 올리지 않는다.**
+부품을 나중에 더 넣었으면 `load_field.py … --append` 뒤 `make_demo_site.py --add --days 14` — 이력을 지우지 않고 판정이 없는 샘플만 더한다.
 
 - 앞의 두 줄은 `/srv/rwms/field/{val,train}/` 의 현장 사진 묶음을 샘플로 넣는다(`--grouped-only` = 5장이 다 있는 부품만, `--append` = 지우지 않고 더함). `--allow-resized` 는 긴 변을 줄인 사본도 받는다는 뜻이다 —
   원본 해상도 묶음이 있으면 빼고 돌린다.
