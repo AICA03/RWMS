@@ -150,9 +150,12 @@
   gap: 14px;
   flex-wrap: wrap;
 }
-.ops-notice-period label {
+/* .mvp3-view label 의 세로 쌓기를 이기려고 선택자를 한 단계 세게 (11-13) */
+.ops-notice-foot .ops-notice-period label {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  white-space: nowrap;
   gap: 8px;
   font-size: 14px;
 }
