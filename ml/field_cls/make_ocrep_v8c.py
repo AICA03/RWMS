@@ -8,18 +8,25 @@
 산출: ds_v8coc{2,4,6,8}/ — train(전부 + 과볼록 반복 링크 `<이름>__r<k><확장자>`) · val/test(ds_v8c 와 동일)
       · multihot.csv(ds_v8c 행 + 반복 링크 이름의 행 — train_field_cls.py 가 파일명으로 찾는다).
       서버( /data/kdh/field_cls )에서 실행.
+
+다른 ds 에도 쓴다(11/12 데이터셋 622·811 — queue_v11_ocrep.sh): --src ds_v11_622 --mults 4 6 → ds_v11_622oc{4,6}.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import os
 import shutil
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
+ap = argparse.ArgumentParser()
+ap.add_argument("--src", default="ds_v8c", help="build_cls_dataset.py 출력 폴더 이름 (BASE 아래)")
+ap.add_argument("--mults", type=int, nargs="+", default=[2, 4, 6, 8], help="과볼록 배수")
+args = ap.parse_args()
 BASE = "/data/kdh/field_cls"
-SRC = os.path.join(BASE, "ds_v8c")
-REPS = {"oc2": 2, "oc4": 4, "oc6": 6, "oc8": 8}  # 과볼록 배수
+SRC = os.path.join(BASE, args.src)
+REPS = {f"oc{n}": n for n in args.mults}  # 과볼록 배수
 TARGET = "overconvex"
 CLASSES = ["burnthrough", "crack", "good", "overconvex", "porosity"]
 
@@ -34,11 +41,11 @@ with open(os.path.join(SRC, "multihot.csv"), encoding="utf-8-sig", newline="") a
 mh_train = {r["file"]: r for r in mh_rows if r["split"] == "train"}
 targets = links(os.path.join(SRC, "train", TARGET))
 n_train = sum(len(links(os.path.join(SRC, "train", c))) for c in CLASSES)
-print(f"ds_v8c train {n_train} · 과볼록 {len(targets)}")
+print(f"{args.src} train {n_train} · 과볼록 {len(targets)}")
 
 for name in sorted(REPS):
     n = REPS[name]
-    out = os.path.join(BASE, f"ds_v8c{name}")
+    out = os.path.join(BASE, f"{args.src}{name}")
     if os.path.exists(out):
         shutil.rmtree(out)
     extra = []  # (반복 링크 이름, 원본 이름)
