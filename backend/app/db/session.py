@@ -23,7 +23,12 @@ def database_url() -> str:
     return env("DATABASE_URL", DEFAULT_URL)
 
 
-engine = create_engine(database_url(), future=True)
+# 연결 풀 90 (SQLAlchemy 기본은 15). PostgreSQL max_connections 는 100 — 나머지는 psql·스크립트 몫.
+# 요청은 연결을 쥔 채 다음 단계의 스레드(40개)를 기다린다. 풀이 작으면 스레드 40개가 전부 연결을 기다리며
+# 멈춰 30초씩 서로 묶인다 — 11-11 부하 시험(100명 동시 로그인 실패), 11-12 시연 서버(작업 목록 화면이
+# 판정 상세를 한 번에 80여 건 불러 사이트 전체가 멈춤). 풀보다 많은 요청은 main.py 의 ApiGate 가 줄 세운다
+POOL_MAX = 90
+engine = create_engine(database_url(), future=True, pool_size=30, max_overflow=POOL_MAX - 30)
 SessionLocal = sessionmaker(bind=engine, class_=Session, expire_on_commit=False)
 
 

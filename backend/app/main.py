@@ -5,6 +5,7 @@ API 스펙은 이 앱이 만드는 /docs (OpenAPI) 가 기준이다. 별도 계�
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -30,10 +31,33 @@ from app.api import (
     drive_inbox as drive_inbox_api,
 )
 from app.db.access import AccessDenied
+from app.db.session import POOL_MAX
 from app.services import drive_inbox
 
 NO_CACHE = {"Cache-Control": "no-cache"}
 IMMUTABLE = "public, max-age=31536000, immutable"
+# 동시에 처리하는 /api 요청 수. 풀(POOL_MAX)보다 10 적게 — 스트림·Drive 수신함 스레드도 같은 풀을 쓴다
+API_CONCURRENCY = POOL_MAX - 10
+
+
+class ApiGate:
+    """/api 요청을 한 번에 limit 건까지만 들여보내고 나머지는 줄을 세운다 (11-12).
+
+    들어온 요청이 DB 연결 풀보다 많으면 스레드와 연결이 서로를 기다리며 멈춘다(db/session.py 주석).
+    여기서 기다리는 요청은 스레드도 연결도 쥐지 않으므로 몰려도 늦어질 뿐 멈추지 않는다.
+    화면 파일(/assets 등)은 DB 를 쓰지 않아 그냥 지나간다.
+    """
+
+    def __init__(self, app, limit: int) -> None:
+        self.app = app
+        self.slots = asyncio.Semaphore(limit)
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http" or not scope["path"].startswith("/api/"):
+            await self.app(scope, receive, send)
+            return
+        async with self.slots:
+            await self.app(scope, receive, send)
 
 
 class _ImmutableFiles(StaticFiles):
@@ -48,6 +72,7 @@ class _ImmutableFiles(StaticFiles):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Weld Defect — 백엔드", version="0.1.0")
+    app.add_middleware(ApiGate, limit=API_CONCURRENCY)
     app.include_router(auth.router)
     app.include_router(samples.router)
     app.include_router(inspections.router)
