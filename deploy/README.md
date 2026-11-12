@@ -147,7 +147,23 @@ sudo docker compose up -d
 (`RH`/`LH`) 폴더에 올린다. 올리고 30초쯤 조용하면 서버가 묶어 판정한다. 5장이 안 되거나 비드가 없는 사진(태그 메모 등)이
 끼면 그 묶음은 판정하지 않고 보류한다. **한 장을 빼먹으면 그 뒤 부품들이 한 칸씩 밀리니** 부품 단위로 올린다.
 
-## 6. 고쳐 올리기 · 백업
+## 6. 시연용으로 화면 채우기
+
+빈 서버는 판정 이력·현장 지식·보고서가 없어 화면이 비어 있다. 아래 두 줄이 채운다 (서버 SSH · bash, `FP/deploy`):
+
+```bash
+sudo docker compose exec -w /app/backend app python scripts/load_field.py --root /data/field --allow-resized
+sudo docker compose exec -w /app/backend app python scripts/make_demo_site.py --days 14
+```
+
+- 첫 줄은 `/srv/rwms/field/val/` 의 현장 사진 묶음을 샘플로 넣는다. `--allow-resized` 는 긴 변을 줄인 사본도 받는다는 뜻이다 —
+  원본 해상도 묶음이 있으면 빼고 돌린다.
+- 둘째 줄은 그 샘플을 **실제 모델로 판정**해 최근 14일에 흩어 놓고, 지난 날의 결함에 조치 기록을 붙이고, 현장 지식 8건과
+  보고서 6종을 만든다. 판정은 모델 결과지만 **시각·조치·글은 예시**다. 성능 근거로 쓰지 않는다.
+- 지울 때는 `… python scripts/make_demo_site.py --clear`. Drive 로 들어온 판정과 계정은 건드리지 않는다.
+- 날짜는 돌린 날 기준이다. 며칠 뒤 다시 시연하면 `--clear` 뒤 다시 돌려 날짜를 맞춘다.
+
+## 7. 고쳐 올리기 · 백업
 
 ```bash
 git pull && docker compose up -d --build                               # 새 코드 반영
@@ -157,7 +173,7 @@ docker compose down                                                    # 내리�
 
 스키마가 바뀐 릴리스는 `backend/README.md` 의 「따라잡기」 절을 본다 — 이 프로젝트는 마이그레이션 도구가 없다.
 
-## 7. 비용 (서울 리전 어림)
+## 8. 비용 (서울 리전 어림)
 
 | 항목 | 월 |
 |---|---|

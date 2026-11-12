@@ -29,6 +29,7 @@
 | `scripts/load_intel.py` | `manifest.csv` → `weld_sample` 4,040행 |
 | `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 23항목 |
 | `scripts/make_demo_inspections.py` | **시연용** 판정·TASK 생성 (모델 결과 아님) |
+| `scripts/make_demo_site.py` | **시연용 사이트 채우기**(11-12) — 현장 샘플을 실제 모델로 판정한 이력을 최근 N일에 흩어 놓고 조치·TASK·호출·현장 지식 8건·보고서 6종을 만든다. `--clear` 로 만든 것만 삭제 |
 
 ## 실행
 
@@ -494,7 +495,9 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 - `GET /api/drive-inbox` (관리자) — `enabled` · `disabled_reason` · `running` · `photos_per_sample` · `last_poll_at` · `last_error` ·
   `waiting`(묶이기를 기다리는 사진 수) · `unsorted`(RH·LH 밖에 올라온 사진 수) · `counts{DONE, HOLD, ERROR}` ·
   `recent[]`(최근 30개: `name` · `side` · `taken_at` · `status` · `note`(보류 사유) · `sample_id` · `inspection_id`)
-- `POST /api/drive-inbox/poll` (관리자) — 주기를 기다리지 않고 지금 한 번 훑는다. 꺼져 있으면 409, Drive 를 못 읽으면 502
+- `POST /api/drive-inbox/poll` (관리자) — 주기를 기다리지 않고 지금 한 번 훑는다. 사람이 부른 것이라 조용해지기를 기다리지 않고
+  바로 묶으며(11-12), 응답 `inspection_ids` 가 이번에 만든 판정이다. 꺼져 있으면 409, Drive 를 못 읽으면 502
+- `DRIVE_POLL_SEC=0` 이면 주기 훑기를 띄우지 않는다(위 호출로만). 아이폰 기본 형식(HEIC) 사진도 받는다(`pillow-heif`)
 
 **모델 (11-11 사용자 결정 「지금까지 올라온 최신 모델 중 A」)**: 분류 = `model/field_cls_rectS1120_1103/`(11-03 팀 게시, 단일 라벨 softmax,
 7클래스, 직사각 1493×1120 — `FIELD_INPUT=1493x1120` 필수) · 비드 박스 = `model/field_bbox_v9_1110/`(11-10 채택 v9).

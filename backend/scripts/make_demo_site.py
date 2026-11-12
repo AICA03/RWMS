@@ -209,8 +209,8 @@ def clear() -> None:
     print(f"시연 판정 {len(ids)}건 · 현장 지식 {k}건 · 보고서 {r}건을 지웠다.")
 
 
-def _slots(rng: random.Random, days: int, now: dt.datetime) -> list[dt.datetime]:
-    """최근 `days` 일의 근무 시간(08:30~17:30, 일요일 제외)에 하루 12~20건. 오늘은 지금까지만."""
+def _slots(rng: random.Random, days: int, per_day: int, now: dt.datetime) -> list[dt.datetime]:
+    """최근 `days` 일의 근무 시간(08:30~17:30, 일요일 제외)에 하루 `per_day` ±25% 건. 오늘은 지금까지만."""
     today = now.astimezone(KST).date()
     out: list[dt.datetime] = []
     for back in range(days - 1, -1, -1):
@@ -218,7 +218,7 @@ def _slots(rng: random.Random, days: int, now: dt.datetime) -> list[dt.datetime]
         if day.weekday() == 6:
             continue
         start = dt.datetime.combine(day, dt.time(8, 30), KST)
-        for _ in range(rng.randint(12, 20)):
+        for _ in range(rng.randint(round(per_day * 0.75), round(per_day * 1.25))):
             at = start + dt.timedelta(minutes=rng.uniform(0, 9 * 60))
             if at < now - dt.timedelta(minutes=10):
                 out.append(at)
@@ -257,7 +257,7 @@ def _clone(s, src: Inspection, defects: list[InspectionDefect], at: dt.datetime)
     return insp
 
 
-def make_history(days: int) -> list[int]:
+def make_history(days: int, per_day: int) -> list[int]:
     rng = random.Random(SEED)
     now = dt.datetime.now(dt.timezone.utc)
     made: list[int] = []
@@ -270,6 +270,7 @@ def make_history(days: int) -> list[int]:
             if x.sample_id.startswith("field/")
             and x.split != UPLOAD_SPLIT
             and part_side.side_of(x.sample_id)
+            and len(x.image_paths or []) == 5  # 그룹핑된 부품(비드 5장)만
         ]
         if not samples:
             sys.exit("현장 샘플이 없다. scripts/load_field.py 를 먼저 돌린다.")
@@ -278,7 +279,7 @@ def make_history(days: int) -> list[int]:
             for pid in u.process_ids or []:
                 workers.setdefault(pid, []).append(u)
 
-        slots = _slots(rng, days, now)
+        slots = _slots(rng, days, per_day, now)
         order = rng.sample(samples, len(samples))
         template: dict[str, tuple[Inspection, list[InspectionDefect]]] = {}
         today = now.astimezone(KST).date()
@@ -489,6 +490,7 @@ def make_reports(password: str, days: int) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14, help="판정 이력을 흩어 놓을 기간(일)")
+    ap.add_argument("--per-day", type=int, default=16, help="하루 판정 건수(±25%%)")
     ap.add_argument("--clear", action="store_true", help="이 스크립트가 만든 것만 지운다")
     a = ap.parse_args()
     if a.clear:
@@ -499,7 +501,7 @@ if __name__ == "__main__":
         sys.exit(
             "SEED_PASSWORD 가 필요하다 — 현장 지식·보고서를 API 로 만들 때 시드 계정으로 로그인한다."
         )
-    make_history(a.days)
+    make_history(a.days, a.per_day)
     make_knowhow(pw)
     make_reports(pw, a.days)
     print()
