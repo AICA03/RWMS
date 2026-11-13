@@ -9,7 +9,6 @@ import {
 import { statusPie } from './statusPie.js'
 import type { Record_ } from '../pages/result-model'
 import { SIDES, sideOf, type Side } from '../pages/partSide'
-import { sideOfLine } from '../pages/side'
 
 export function Pie({ counts }: { counts: Counts }) {
   return (
@@ -512,7 +511,7 @@ export function Brief({
   daily
     .filter((r) => r.st === 'ng')
     .forEach((r) => {
-      const key = sideOfLine(r.line[0]) // 11-09: 미리보기 Row.line('A라인') → RH/LH
+      const key = r.line[0] === 'B' ? 'LH' : 'RH' // 미리보기 고정 데이터 Row.line('A라인'·'B라인') → RH/LH
       places[key] = (places[key] || 0) + 1
     })
   const highest = Math.max(0, ...Object.values(places)),

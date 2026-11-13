@@ -461,7 +461,7 @@ export const R: Record<string, string> = {
 "작업자가 로그인할 때 뜨는 이전 근무 요약 팝업 맨 위에 보이고, 이미 로그인한 작업자에게는 화면 위에 새 공지 띠가 뜹니다. 게시 기간이 지나면 자동으로 내려가고, 새 공지를 올리면 이전 공지는 내려갑니다.":"Shown at the top of the last-shift summary at login, and as a banner for workers already logged in. It is removed when the period ends or a new notice is posted.|Tampil di atas ringkasan shift saat login, dan sebagai banner bagi yang sudah login. Hilang saat periode berakhir atau ada pengumuman baru.|แสดงบนสุดของสรุปกะก่อนตอนเข้าสู่ระบบ และเป็นแถบประกาศสำหรับผู้ที่เข้าสู่ระบบแล้ว จะถูกนำลงเมื่อหมดเวลาหรือมีประกาศใหม่|បង្ហាញខាងលើសង្ខេបវេនមុនពេលចូល និងជាបដាសម្រាប់អ្នកបានចូលរួច។ ដកចេញពេលផុតកំណត់ ឬមានសេចក្តីជូនដំណឹងថ្មី។|ඇතුළු වන විට පෙර මුර සාරාංශයේ ඉහළින් ද, දැනටමත් ඇතුළු වූ අයට පටියක් ලෙස ද පෙන්වයි. කාලය ඉකුත් වූ විට හෝ නව නිවේදනයක් දැමූ විට ඉවත් වේ.",
 "예) 10/23 RH 공정 와이어 교체 예정 — 오전 작업 전 토치 점검 바랍니다.":"e.g. 10/23 RH wire change — check torches before morning work.|cth. 10/23 ganti kawat las proses RH — cek torch sebelum kerja pagi.|เช่น 10/23 เปลี่ยนลวดเชื่อมกระบวนการ RH — ตรวจหัวเชื่อมก่อนงานเช้า|ឧ. 10/23 ប្តូរលួសផ្សារដំណើរការ RH — ពិនិត្យក្បាលផ្សារមុនការងារព្រឹក|උදා. 10/23 RH ක්‍රියාවලිය වෑල්ඩින් කම්බි මාරුව — උදේ වැඩට පෙර වෑල්ඩින් ටෝච් පරීක්ෂා කරන්න.",
 "전체 공지 내용":"Notice text|Isi pengumuman|ข้อความประกาศ|ខ្លឹមសារសេចក្តីជូនដំណឹង|නිවේදන පෙළ",
-"언제까지":"Until when|Sampai kapan|ถึงเมื่อไร|ដល់ពេលណា|කවදා දක්වා",
+"기한":"Deadline|Batas waktu|กำหนด|ថ្ងៃកំណត់|අවසන් දිනය",
 "게시 종료 일시":"End date and time|Waktu berakhir|วันเวลาสิ้นสุด|ថ្ងៃម៉ោងបញ្ចប់|අවසන් දිනය සහ වේලාව",
 "내리기 전까지(무기한)":"Until removed (no limit)|Sampai dihapus (tanpa batas)|จนกว่าจะนำลง (ไม่จำกัด)|រហូតដល់ដកចេញ (គ្មានកំណត់)|ඉවත් කරන තුරු (සීමාවක් නැත)",
 "새 공지로 바꾸기":"Replace with new notice|Ganti dengan pengumuman baru|เปลี่ยนเป็นประกาศใหม่|ប្តូរជាសេចក្តីជូនដំណឹងថ្មី|නව නිවේදනයකින් ආදේශ කරන්න",
@@ -833,6 +833,12 @@ export const P: [RegExp, string][] = [
     /^이전 30일 일평균 ([\d.]+)건 대비$/,
     'vs. prior 30-day daily avg $1|vs. rata-rata harian 30 hari $1|เทียบค่าเฉลี่ยรายวัน 30 วันก่อน $1|ធៀបមធ្យមប្រចាំថ្ងៃ 30 ថ្ងៃមុន $1|පෙර දින 30 දෛනික සාමාන්‍යය $1 ට සාපේක්ෂව',
   ],
+  // 11-11: 브리핑 강조(.bf)로 문장이 「…대비」「N건 더 많이」「발생했습니다.」 세 조각으로 나뉜 뒤의 조각들
+  [
+    /^이전 기간 일평균 ([\d.]+)건 대비$/,
+    'Compared with the prior-period daily avg of $1,|Dibanding rata-rata harian periode sebelumnya $1,|เทียบค่าเฉลี่ยรายวันช่วงก่อน $1|ធៀបមធ្យមប្រចាំថ្ងៃរយៈពេលមុន $1|පෙර කාල දෛනික සාමාන්‍යය $1 ට සාපේක්ෂව',
+  ],
+  [/^([\d.]+)건 (더 많이|더 적게)$/, '$1 $2|$1 $2|$2 $1|$2 $1|$1 $2'],
   [
     /^이전 기간 일평균 ([\d.]+)건 대비 ([\d.]+)건 (더 많이|더 적게) 발생했습니다\.$/,
     'Compared with the prior-period daily avg of $1, $2 $3 occurred.|Dibanding rata-rata harian periode sebelumnya $1, terjadi $2 $3.|เทียบค่าเฉลี่ยรายวันช่วงก่อน $1 เกิดขึ้น$3 $2|ធៀបមធ្យមប្រចាំថ្ងៃរយៈពេលមុន $1 កើតឡើង$3 $2|පෙර කාල දෛනික සාමාන්‍යය $1 ට සාපේක්ෂව $2 $3 සිදු විය.',

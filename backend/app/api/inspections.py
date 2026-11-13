@@ -15,9 +15,9 @@ from sqlalchemy import String, cast, exists, false, func, select
 
 from app.api.deps import CurrentUser, DbDep, current_user, require_demo_manager
 from app.api.samples import image_urls
-from app.api.stats import _final_status, local_date
+from app.api.stats import local_date
 from app.db.access import require_process, scope_inspections
-from app.db.models import ActionRecord, Inspection, InspectionDefect, Process, Task, WeldSample
+from app.db.models import ActionRecord, Inspection, InspectionDefect, Task, WeldSample
 from app.schemas.inspections import (
     ActionCreate,
     ActionOut,
@@ -30,7 +30,8 @@ from app.schemas.inspections import (
     SimilarKnowhowOut,
     SimilarOut,
 )
-from app.services import memo_translation, similar_cases
+from app.services import memo_translation, part_side, similar_cases
+from app.services.final_status import final_status
 from app.services.inspections import judge_sample
 from app.services.ml_bridge import DEFECT_NAMES
 
@@ -75,6 +76,7 @@ def _to_out(
     inspection: Inspection,
     defects: list[InspectionDefect],
     sample: WeldSample | None,
+    codes: dict[int, str],
     stub_note: str | None = None,
     actions: list[ActionOut] | None = None,
 ) -> InspectionOut:
@@ -82,6 +84,7 @@ def _to_out(
         inspection_id=inspection.inspection_id,
         sample_id=inspection.sample_id,
         process_id=inspection.process_id,
+        side=codes.get(inspection.process_id, "?"),
         status=inspection.status,
         threshold=float(inspection.threshold) if inspection.threshold is not None else None,
         is_conflict=inspection.is_conflict,
@@ -137,17 +140,28 @@ def create_inspection(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(require_demo_manager)],
 ) -> InspectionOut:
-    require_process(who.principal, payload.process_id)
-
+    """판정 생성. 공정은 샘플의 부품 side(RH·LH)로 서버가 정한다 (11-10, 소민 14절 R2) — 현장 샘플은
+    `process_id` 를 무시하고, 표에 없는 부품은 422. 생성은 시연 환경의 관리자만이다(`require_demo_manager`)."""
     sample = db.get(WeldSample, payload.sample_id)
     if sample is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "샘플을 찾을 수 없습니다")
+    try:
+        process_id = part_side.process_id_for(db, sample.sample_id, payload.process_id)
+    except ValueError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from e
+    require_process(who.principal, process_id)
 
     try:
-        judged = judge_sample(db, sample, payload.process_id)  # 세트 판정 (image_no 무시, 10-30)
+        judged = judge_sample(db, sample, process_id)  # 세트 판정 (image_no 무시, 10-30)
     except ValueError as e:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
-    return _to_out(judged.inspection, judged.defects, sample, stub_note=judged.note)
+    return _to_out(
+        judged.inspection,
+        judged.defects,
+        sample,
+        part_side.process_codes(db),
+        stub_note=judged.note,
+    )
 
 
 @router.get("", response_model=list[InspectionOut])
@@ -163,16 +177,16 @@ def list_inspections(
     status_: Annotated[str | None, Query(alias="status", pattern="^(NORMAL|DEFECT|HOLD)$")] = None,
     defect_code: Annotated[str | None, Query(pattern="^C(0[1-9]|1[01])$")] = None,
     process_id: int | None = None,
-    line_code: Annotated[str | None, Query(pattern="^[AB]$")] = None,
     final_judge: Annotated[str | None, Query(pattern="^(NORMAL|DEFECT|HOLD|NONE)$")] = None,
     action_status: Annotated[str | None, Query(pattern="^(wait|auto|more|done)$")] = None,
     code: Annotated[str | None, Query(max_length=20)] = None,
 ) -> list[InspectionOut]:
-    """목록 (FR-14). 기간·상태·결함 유형·공정·라인·확정 판정·처리 상태·작업 ID 로 거르고
+    """목록 (FR-14). 기간·상태·결함 유형·공정(RH·LH)·확정 판정·처리 상태·작업 ID 로 거르고
     페이지로 자른다. 전체 건수는 `X-Total-Count` 헤더. `since_id` 를 주면 그 뒤에 생긴 판정만
     오래된 순으로 — 화면이 새 판정을 받아 가는 폴링용.
 
-    11-05 소민 요청 A2(이력 화면이 전부 받아 브라우저에서 거르던 것을 서버로). 값의 뜻은 화면
+    11-05 소민 요청 A2(이력 화면이 전부 받아 브라우저에서 거르던 것을 서버로). `line_code` 는 11-10
+    공정 RH/LH 전환(14절 R7)으로 없앴다 — `process_id` 가 곧 좌우다. 값의 뜻은 화면
     (`result-model.ts` actOf · HistoryPage 판정 필터)과 같다:
     - `final_judge` — 마지막 조치의 `[판정:…]` 기준. NORMAL(조치 없는 정상 자동 건 포함) ·
       DEFECT · HOLD(추가 검사 필요) · NONE(조치 없는 결함·보류 = 판정 전)
@@ -189,12 +203,6 @@ def list_inspections(
         stmt = stmt.where(Inspection.status == status_)
     if process_id is not None:
         stmt = stmt.where(Inspection.process_id == process_id)
-    if line_code is not None:
-        stmt = stmt.where(
-            Inspection.process_id.in_(
-                select(Process.process_id).where(Process.line_code == line_code)
-            )
-        )
     if code is not None:
         digits = code.strip().upper().removeprefix("W-").removeprefix("W")
         if digits:
@@ -203,7 +211,7 @@ def list_inspections(
             else:
                 stmt = stmt.where(cast(Inspection.inspection_id, String).like(f"%{digits}%"))
     if final_judge is not None or action_status is not None:
-        last, final = _final_status()  # 통계 `basis=final` 과 같은 규칙 (한 곳)
+        last, final = final_status()  # 통계 `basis=final` 과 같은 규칙 (한 곳)
         stmt = stmt.outerjoin(last, last.c.inspection_id == Inspection.inspection_id)
         has_action = last.c.inspection_id.is_not(None)
         if final_judge == "NONE":
@@ -264,12 +272,14 @@ def list_inspections(
     actions_by: dict[int, list[ActionOut]] = {}
     for a in _actions_out(db, all_actions, who.user.language):
         actions_by.setdefault(a.inspection_id, []).append(a)
+    codes = part_side.process_codes(db)
 
     return [
         _to_out(
             i,
             by_inspection.get(i.inspection_id, []),
             samples.get(i.sample_id),
+            codes,
             actions=actions_by.get(i.inspection_id),
         )
         for i in inspections
@@ -303,6 +313,7 @@ def get_inspection(
         inspection,
         defects,
         db.get(WeldSample, inspection.sample_id),
+        part_side.process_codes(db),
         actions=_actions_out(db, actions, who.user.language),
     )
 
@@ -314,7 +325,8 @@ def similar_cases_of(
     who: Annotated[CurrentUser, Depends(current_user)],
     limit: int = Query(default=3, ge=1, le=10),
 ) -> SimilarOut:
-    """유사 사례·과거 조치 (FR-09, 11-03). 담당 범위는 판정 조회와 같다; 검색 대상은 전 공정이다."""
+    """유사 사례·과거 조치 (FR-09, 11-03). 담당 범위는 판정 조회와 같다. 현장 지식(공유)은 전 공정에서
+    찾고, 과거 조치(다른 판정의 메모)는 담당 공정 안에서만 찾는다 (NFR-13 · US-17, 11-10 결정 A)."""
     stmt = scope_inspections(
         select(Inspection).where(Inspection.inspection_id == inspection_id), who.principal
     )
@@ -342,7 +354,12 @@ def similar_cases_of(
         else []
     )
     actions = similar_cases.past_actions(
-        db, codes, language, exclude_inspection_id=inspection_id, limit=limit
+        db,
+        codes,
+        language,
+        who.principal,
+        exclude_inspection_id=inspection_id,
+        limit=limit,
     )
 
     def localized(k, field: str) -> str | None:
@@ -382,7 +399,7 @@ def similar_cases_of(
             )
             for h in actions
         ],
-        recommendation=similar_cases.recommendation_of(knowhow, actions),
+        recommendation=similar_cases.recommendation_of(knowhow, actions, codes, language),
     )
 
 
@@ -419,6 +436,7 @@ def update_severity(
         inspection,
         defects,
         db.get(WeldSample, inspection.sample_id),
+        part_side.process_codes(db),
         actions=_actions_out(db, actions, who.user.language),
     )
 

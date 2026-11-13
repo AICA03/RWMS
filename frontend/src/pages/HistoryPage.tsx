@@ -1,6 +1,6 @@
 // S-05 판정 이력(FR-14). reference-v43.html 의 #viewHistory 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
 // 11-06: 필터·페이지는 서버 검색(GET /api/inspections 의 date_from·process_id·status·final_judge·action_status·defect_code·code·limit/offset)으로.
-import { lineOfSide, SIDES, type Side } from './side'
+import { SIDES, sideOfProcess } from './side'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
@@ -148,14 +148,16 @@ export default function HistoryPage() {
   const [sel, setSel] = useState<Set<number>>(() => new Set())
   const [page, setPage] = useState(1)
 
-  // 11-09: 공정은 RH/LH (side.ts, 임시 A=RH·B=LH). 서버에는 line_code(A/B) 로 보낸다
+  // 11-11: 공정은 RH/LH. 서버에는 그 공정의 process_id 로 보낸다 (line_code 는 11-10 백엔드 전환으로 없어짐)
   const lineOptions = useMemo(() => ['전체', ...SIDES], [])
   /** 화면 필터 → 서버 쿼리 (값 뜻은 backend/README 「11-06 추가」 표) */
   const baseQuery: InspectionQuery = {
     date_from: filter.from || undefined,
     date_to: filter.to || undefined,
-    line_code:
-      filter.line === '전체' ? undefined : lineOfSide(filter.line as Side),
+    process_id:
+      filter.line === '전체'
+        ? undefined
+        : processes?.find((p) => sideOfProcess(p) === filter.line)?.process_id,
     status: MODEL_STATUS[filter.model],
     final_judge: JUDGE_PARAM[filter.judge],
     action_status: ACT_PARAM[filter.act],
@@ -343,21 +345,26 @@ export default function HistoryPage() {
               기간
             </label>
             <div className="hs-range">
-              <input
-                id="hsFrom"
-                type="date"
-                value={filter.from}
-                onChange={field('from')}
-                style={{ width: 132 }}
-              />
+              {/* date-web: 웹에선 없는 것과 같고(display: contents), 폰 가로에서만 웹 모양(2026-11-06 + 달력)을 덧씌운다 (11-12) */}
+              <span className="date-web" data-v={filter.from}>
+                <input
+                  id="hsFrom"
+                  type="date"
+                  value={filter.from}
+                  onChange={field('from')}
+                  style={{ width: 132 }}
+                />
+              </span>
               <span>~</span>
-              <input
-                type="date"
-                value={filter.to}
-                onChange={field('to')}
-                aria-label="종료일"
-                style={{ width: 132 }}
-              />
+              <span className="date-web" data-v={filter.to}>
+                <input
+                  type="date"
+                  value={filter.to}
+                  onChange={field('to')}
+                  aria-label="종료일"
+                  style={{ width: 132 }}
+                />
+              </span>
             </div>
           </div>
           {selects.map(([name, id, label, options, width]) => (

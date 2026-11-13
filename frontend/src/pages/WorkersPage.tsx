@@ -1,15 +1,8 @@
 // S-11 근무자 관리(FR-26). reference-v43.html 의 #ovWorkers 를 선언형 React 로 옮기고 실제 API 에 연결했다.
 // 계정 목록·추가·담당 공정 수정은 /api/users·/api/processes, 미처리 TASK 는 /api/inspections 로 센다.
 // 근무 예정(캘린더)은 요청한 /api/shifts(frontend/API_REQUESTS.md)를 먼저 쓰고, 서버에 없으면 원본처럼 이 브라우저 탭(sessionStorage)에 둔다.
-import {
-  lineOfSide,
-  SIDES,
-  sideOfLine,
-  sideOfProcess,
-  sidesText,
-  type Side,
-} from './side'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { SIDES, sideOfProcess, sidesText, type Side } from './side'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
@@ -130,7 +123,7 @@ export default function WorkersPage() {
       .filter((p): p is NonNullable<typeof p> => !!p)
     return sidesText(procs) || '담당 없음'
   }
-  /** side 하나 → 그 쪽 공정 id 전부 (백엔드는 아직 A/B × 1~3 이라 같은 라인 3개를 모두 담당으로 둔다) */
+  /** side 하나 → 그 공정 id (11-10 백엔드 전환 뒤 공정은 RH·LH 2행이라 정확히 1개 — 작업자 공정이 1개가 아니면 서버가 422) */
   const idsOfSide = (side: Side) =>
     processes.filter((p) => sideOfProcess(p) === side).map((p) => p.process_id)
   const sideOfIds = (ids: number[]): Side | null =>
@@ -225,7 +218,7 @@ export default function WorkersPage() {
       overnight: x.overnight,
       task: x.task,
       scopeText: u ? scopeText(u) : '',
-      lineB: !!u?.process_ids.some((id) => procOf(id)?.line_code === 'B'),
+      lineB: !!u?.process_ids.some((id) => procOf(id)?.code === 'LH'),
       example: false,
     }
   }
@@ -250,7 +243,7 @@ export default function WorkersPage() {
         overnight: false,
         task: '용접 품질 확인',
         scopeText: scopeText(u),
-        lineB: u.process_ids.some((id) => procOf(id)?.line_code === 'B'),
+        lineB: u.process_ids.some((id) => procOf(id)?.code === 'LH'),
         example: true,
       })),
     )
@@ -278,7 +271,7 @@ export default function WorkersPage() {
     no: '',
     name: '',
     password: '',
-    line: 'A',
+    line: 'RH' as Side,
   })
   const [accountError, setAccountError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -296,7 +289,7 @@ export default function WorkersPage() {
       )
       return
     }
-    const ids = idsOfSide(sideOfLine(account.line))
+    const ids = idsOfSide(account.line)
     if (account.password.length < 4 || !ids.length) {
       setAccountError('비밀번호는 4자 이상, 담당 공정을 선택해 주세요.')
       return
@@ -311,7 +304,7 @@ export default function WorkersPage() {
       })
       setData((d) => (d ? { ...d, users: [...d.users, created] } : d))
       setSelectedId(created.user_id)
-      setAccount({ no: '', name: '', password: '', line: 'A' })
+      setAccount({ no: '', name: '', password: '', line: 'RH' })
       setAccountOpen(false)
       setAccountError('')
       setNotice(`${created.name} 계정을 추가했습니다.`, 'success')
@@ -426,6 +419,19 @@ export default function WorkersPage() {
           !sameSet(editLang.allow, langOf(selected).allow))))
   const dirty = editDirty || (shiftOpen && JSON.stringify(shift) !== shiftBase)
   useUnsavedGuard(dirty)
+  // 등록 폼이 화면 아래에 떠서 안 보임 → 열리면 폼으로 스크롤.
+  // 폰 가로모드는 화면이 낮아 폼 맨 위를 화면 위에 붙이고(기존 그대로), 웹은 상단바에 가리지 않게 화면 가운데로 (11-12 웹 추가)
+  const shiftFormRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (!shiftOpen) return
+    const phone = window.matchMedia(
+      '(max-height: 900px) and (pointer: coarse)',
+    ).matches
+    shiftFormRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: phone ? 'start' : 'center',
+    })
+  }, [shiftOpen])
   function openShift() {
     const next = {
       userId: selected?.user_id ?? workers[0]?.user_id ?? 0,
@@ -473,7 +479,7 @@ export default function WorkersPage() {
       overnight: shift.overnight,
       task,
       scopeText: scopeText(u),
-      lineB: u.process_ids.some((id) => procOf(id)?.line_code === 'B'),
+      lineB: u.process_ids.some((id) => procOf(id)?.code === 'LH'),
       example: false,
     }
     const [from, to] = range(item)
@@ -683,10 +689,8 @@ export default function WorkersPage() {
                         <input
                           type="radio"
                           name="accountSide"
-                          checked={sideOfLine(account.line) === s}
-                          onChange={() =>
-                            setAccount({ ...account, line: lineOfSide(s) })
-                          }
+                          checked={account.line === s}
+                          onChange={() => setAccount({ ...account, line: s })}
                         />
                         {s}
                       </label>
@@ -1136,7 +1140,7 @@ export default function WorkersPage() {
           </div>
 
           {shiftOpen && (
-            <form className="wm-form" onSubmit={submitShift}>
+            <form className="wm-form" ref={shiftFormRef} onSubmit={submitShift}>
               <div className="wm-section-head">
                 <h3>근무 예정 등록</h3>
                 <span>실제 출퇴근 기록이 아닙니다.</span>

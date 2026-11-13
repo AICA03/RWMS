@@ -15,10 +15,10 @@ def test_worker_cannot_see_or_edit_users(people):
 
 
 def test_processes_are_visible_to_anyone_logged_in(people):
+    """공정 = RH · LH 2행, process_id 1 = RH · 2 = LH (11-10, 소민 14절 R1)."""
     procs = _client(people, "worker").get("/api/processes").json()
-    assert len(procs) >= 6
-    assert {p["line_code"] for p in procs} == {"A", "B"}
-    assert all("process_no" in p for p in procs)
+    assert [(p["process_id"], p["code"]) for p in procs] == [(1, "RH"), (2, "LH")]
+    assert all("line_code" not in p and "process_no" not in p for p in procs)
 
 
 def test_manager_lists_users_without_password_hash(people):
@@ -29,13 +29,20 @@ def test_manager_lists_users_without_password_hash(people):
 
 
 def test_manager_edits_process_ids_and_rejects_unknown_process(people):
+    """작업자 담당은 정확히 하나(RH 또는 LH) — 둘·빈 값은 422 (11-10, R4)."""
     m = _client(people, "manager")
     uid = people["ids"]["worker"]
-    r = m.patch(f"/api/users/{uid}", json={"process_ids": [people["p_other"], people["p_mine"]]})
+    r = m.patch(f"/api/users/{uid}", json={"process_ids": [people["p_other"]]})
     assert r.status_code == 200
-    assert r.json()["process_ids"] == sorted([people["p_mine"], people["p_other"]])
+    assert r.json()["process_ids"] == [people["p_other"]]
+    two = m.patch(f"/api/users/{uid}", json={"process_ids": [people["p_other"], people["p_mine"]]})
+    assert two.status_code == 422
+    assert m.patch(f"/api/users/{uid}", json={"process_ids": []}).status_code == 422
     assert m.patch(f"/api/users/{uid}", json={"process_ids": [999999]}).status_code == 422
     assert m.patch("/api/users/999999", json={"process_ids": []}).status_code == 404
+    # 관리자 계정에 담당을 붙이려 하면 422 (전체가 기본)
+    mid = people["ids"]["manager"]
+    assert m.patch(f"/api/users/{mid}", json={"process_ids": [people["p_mine"]]}).status_code == 422
 
 
 def test_manager_creates_worker_account(people):

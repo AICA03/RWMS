@@ -512,7 +512,7 @@ function NoticeEditor() {
       <div className="ops-notice-foot">
         <div className="ops-notice-period">
           <label>
-            언제까지
+            기한
             <input
               type="datetime-local"
               aria-label="게시 종료 일시"

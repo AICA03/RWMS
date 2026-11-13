@@ -103,6 +103,7 @@ const processes = ['A', 'B'].flatMap((line, li) =>
   [1, 2, 3].map((no) => ({
     process_id: li * 3 + no,
     line_code: line,
+    code: line === 'B' ? 'LH' : 'RH', // 11-11: 실서버 계약(공정 code)에 맞춘 최소 보강 — 모의 서버 공정은 아직 A/B × 1~3 6행
     process_no: no,
     name: null,
   })),

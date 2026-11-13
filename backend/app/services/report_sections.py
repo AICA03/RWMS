@@ -2,7 +2,9 @@
 
 보고서 5종(품질 현황 · 목표 대비 실적 · 변동점 · 불량·부적합 · 부적합 통보서)의 구역 제목과 문장을
 HTML 과 같게 만든다. 수치는 전부 DB 집계이고 LLM 은 끼지 않는다 — 문안 다듬기는
-`report_agent.py` 가 한다. 판정 기준은 모델 판정(`status`)이다 (HTML 의 `r.st` 와 같다).
+`report_agent.py` 가 한다. 판정 기준은 **확정 판정**(`services/final_status.py` — 마지막 조치의
+`[판정:…]`·재검사 결과 반영, 없으면 모델 판정)이다. 통계 `basis=final`·화면 `r.st` 와 같은 규칙이라
+보고서·인수인계·통계 숫자가 맞는다 (11-10 결정 C — 전에는 모델 판정이라 통계와 달랐다).
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.db.access import Principal, scope_inspections
 from app.db.models import ActionRecord, Inspection, InspectionDefect, Knowhow, Process
 from app.services import memo_translation, similar_cases
+from app.services.final_status import final_status
 from app.services.ml_bridge import DEFECT_NAMES
 from app.services.similar_cases import DEFECT_KO
 
@@ -32,9 +35,9 @@ class Row:
     """구역 문장을 만들 때 필요한 판정 한 건."""
 
     inspection_id: int
-    status: str
+    status: str  # 확정 판정 (final_status — 조치 기록 반영, 없으면 모델 판정)
     inspected_at: dt.datetime
-    place: str  # "A라인 1공정"
+    place: str  # 공정 code "RH" | "LH" (11-10 까지는 "A라인 1공정")
     defects: list[str] = field(default_factory=list)  # 임계값을 넘은 결함 코드
     action: str | None = None  # 가장 최근 조치 내용
 
@@ -52,7 +55,7 @@ def local_day(column):
 
 
 def _place(p: Process) -> str:
-    return f"{p.line_code}라인 {p.process_no}공정"
+    return p.code
 
 
 def load_rows(db: Session, stmt: Select, language: str) -> list[Row]:
@@ -60,17 +63,20 @@ def load_rows(db: Session, stmt: Select, language: str) -> list[Row]:
 
     조치 content 는 영어로 저장된다 (10-26 메모 다국어) — language(보고서를 만드는 사람 계정 언어)로 바꿔 붙인다.
     """
+    last, final = final_status()
     pairs = db.execute(
-        stmt.add_columns(Process).join(Process, Process.process_id == Inspection.process_id)
+        stmt.add_columns(Process, final)
+        .join(Process, Process.process_id == Inspection.process_id)
+        .outerjoin(last, last.c.inspection_id == Inspection.inspection_id)
     ).all()
     rows = [
         Row(
             inspection_id=i.inspection_id,
-            status=i.status,
+            status=s,
             inspected_at=i.inspected_at,
             place=_place(p),
         )
-        for i, p in pairs
+        for i, p, s in pairs
     ]
     ids = [r.inspection_id for r in rows]
     if not ids:
@@ -178,21 +184,24 @@ def top_processes(rows: list[Row], limit: int = 4) -> list[tuple[str, float]]:
 
 def relevant_knowhow(db: Session, rows: list[Row], limit: int = 5) -> list[Knowhow]:
     """보고서 근거로 붙일 현장 지식 — 결함 코드 1차 필터 뒤 임베딩 유사도 순 (11-03, RAG).
-    임베딩 모델이 없으면 코드 필터 + 최신순(similar_cases.find_knowhow 가 알아서 내려간다)."""
+    임베딩 모델이 없으면 코드 필터 + 최신순(similar_cases.find_knowhow 가 알아서 내려간다).
+    코드가 겹치는 글만 — 다른 결함의 글로 채우지 않는다 (성우 리뷰 5)."""
     codes = sorted({code for r in rows for code in r.defects})
     if not codes:
         return []
     query = " ".join(similar_cases.defect_name(c) for c in codes)
-    return [h.knowhow for h in similar_cases.find_knowhow(db, query, codes, limit)]
+    return [h.knowhow for h in similar_cases.find_knowhow(db, query, codes, limit, fill=False)]
 
 
 def _kst(t: dt.datetime) -> str:
     return t.astimezone(KST).strftime("%Y-%m-%d %H:%M")
 
 
-def _knowhow_action(k: Knowhow) -> str:
-    cond = k.conditions or {}
-    return cond.get("caution") or k.content
+def _knowhow_action(k: Knowhow, language: str | None = None) -> str:
+    """재발방지 대책 문구 — 보는 사람 언어 번역이 있으면 그것 (성우 리뷰 11)."""
+    return similar_cases.localized(k, "caution", language) or similar_cases.localized(
+        k, "content", language
+    )
 
 
 def build_sections(
@@ -209,15 +218,18 @@ def build_sections(
     before: list[Row] | None = None,
     after: list[Row] | None = None,
     writer: str = "관리자",
+    language: str | None = None,
+    knowhow: list[Knowhow] | None = None,
 ) -> list[dict]:
-    """최종 HTML 의 buildSections 와 같은 구역 목록. 문장도 같게 둔다."""
+    """최종 HTML 의 buildSections 와 같은 구역 목록. 문장도 같게 둔다.
+    `knowhow` 를 주면 다시 검색하지 않는다 — 인용(citations)과 한 번만 검색 (성우 리뷰 14)."""
     c = counts(rows)
     rate = rate_of(c)
     td = top_defects(rows)
     tp = top_processes(rows)
     issues = [r for r in rows if r.status != "NORMAL"]
     actions = [r for r in rows if r.action]
-    ks = relevant_knowhow(db, rows)
+    ks = relevant_knowhow(db, rows) if knowhow is None else knowhow
     base = [r.inspection_id for r in rows[:8]]
     issue_ids = [r.inspection_id for r in issues[:8]]
 
@@ -255,7 +267,7 @@ def build_sections(
             {
                 "title": "04 주요 변화 및 검토 의견",
                 "text": (
-                    f"{td[0][0]} 발생이 가장 많이 확인되어 해당 결함이 집중된 라인·공정과 작업 조건을 우선 검토하는 것이 필요합니다."
+                    f"{td[0][0]} 발생이 가장 많이 확인되어 해당 결함이 집중된 공정과 작업 조건을 우선 검토하는 것이 필요합니다."
                     if td
                     else "특이 결함 증가는 확인되지 않았습니다."
                 )
@@ -330,7 +342,7 @@ def build_sections(
         elif diff > 0:
             opinion = f"변경 후 불량률이 {diff:.1f}%p 높아졌습니다. 이번 변경과 결함 증가의 관련성을 담당자가 확인해야 합니다. 시스템은 원인을 확정하지 않습니다."
         else:
-            opinion = f"변경 후 불량률이 {-diff:.1f}%p 낮아졌습니다. 같은 변경을 다른 라인·공정에 적용할지 검토할 수 있습니다."
+            opinion = f"변경 후 불량률이 {-diff:.1f}%p 낮아졌습니다. 같은 변경을 다른 공정에 적용할지 검토할 수 있습니다."
         return [
             {
                 "title": "01 변동 내용",
@@ -392,7 +404,11 @@ def build_sections(
             },
             {
                 "title": "05 재발방지 대책",
-                "text": "\n".join(f"{k.title or '(제목없음)'}: {_knowhow_action(k)}" for k in ks)
+                "text": "\n".join(
+                    f"{similar_cases.localized(k, 'title', language) or '(제목없음)'}: "
+                    f"{_knowhow_action(k, language)}"
+                    for k in ks
+                )
                 if ks
                 else "연결된 현장 지식이 부족합니다. 이번 작업에서 확인된 조건과 조치 경험을 현장 지식으로 축적하는 것을 권장합니다.",
                 "evidence": issue_ids,

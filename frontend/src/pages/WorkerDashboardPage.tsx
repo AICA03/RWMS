@@ -378,15 +378,14 @@ export default function WorkerDashboardPage() {
                   탐지되었습니다.
                   {hasPrev ? (
                     <>
-                      {' '}
-                      이전 기간 일평균 {avg.toFixed(1)}건 대비{' '}
+                      {/* 11-11: 번역 사전(i18n/dict.ts)이 텍스트 노드 단위로 맞추므로 조각마다 한 문자열로 둔다 — {값}을 끼우면 노드가 쪼개져 외국어 화면에서 한국어가 남는다 */}
+                      {` 이전 기간 일평균 ${avg.toFixed(1)}건 대비 `}
                       <strong
                         className={'bf ' + (diff >= 0 ? 'bf-ng' : 'bf-ok')}
                       >
-                        {Math.abs(diff).toFixed(1)}건{' '}
-                        {diff >= 0 ? '더 많이' : '더 적게'}
-                      </strong>{' '}
-                      발생했습니다.
+                        {`${Math.abs(diff).toFixed(1)}건 ${diff >= 0 ? '더 많이' : '더 적게'}`}
+                      </strong>
+                      {' 발생했습니다.'}
                     </>
                   ) : null}
                 </p>

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 
 class ReportCreate(BaseModel):
-    """품질 현황 (정기). 기간 + 라인·공정 범위 + 대표 불량 사례(선택, 최대 5건)."""
+    """품질 현황 (정기). 기간 + 공정(RH·LH) 범위 + 대표 불량 사례(선택, 최대 5건)."""
 
     period_from: dt.date | None = None
     period_to: dt.date | None = None
