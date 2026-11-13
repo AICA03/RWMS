@@ -134,10 +134,20 @@ export default function App() {
     )
   }
   return (
-    <BrowserRouter>
-      <PreviewProvider>
-        <SessionRoutes />
-      </PreviewProvider>
-    </BrowserRouter>
+    <>
+      <BrowserRouter>
+        <PreviewProvider>
+          <SessionRoutes />
+        </PreviewProvider>
+      </BrowserRouter>
+      {/* 폰 세로 모드 안내 — 가로 전용 (11-13). 보이는 조건은 design/result.css 맨 끝 */}
+      <div className="rotate-notice" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="7" y="2" width="10" height="20" rx="2" />
+          <path d="M11 18.5h2" />
+        </svg>
+        <p>핸드폰을 가로로 돌려주세요</p>
+      </div>
+    </>
   )
 }

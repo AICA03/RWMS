@@ -1,5 +1,5 @@
-// 조치 메모 음성 입력(STT). 버튼을 한 번 누르면 녹음을 시작하고, 다시 누르면 끝내 서버(POST /api/stt)로 보내 글로 바꾼 뒤 onText 로 돌려준다.
-// (11-12 사용자 요청으로 「누르고 있는 동안」 방식에서 바꿨다)
+// 조치 메모 음성 입력(STT). 버튼을 한 번 누르면 녹음을 시작하고, 다시 누르면 서버(POST /api/stt)로 보내 글로 바꾼 뒤 onText 로 돌려준다.
+// (2026-11-11 누르고 있는 방식 → 한 번 눌러 시작·다시 눌러 정지로 변경, 팀 동의)
 // 결과는 메모 칸에 받아쓰기만 하고 저장은 기존 「저장하기」가 한다 — 오인식이 그대로 저장되지 않게.
 // 서버 계약은 frontend/API_REQUESTS.md 6절. 서버에 아직 없으면(404/405) 브라우저 내장 음성 인식(Web Speech API)으로 대신하고,
 // 그것도 없으면 안내만 띄운다.
@@ -10,13 +10,13 @@ import './VoiceInput.css'
 
 type Phase = 'idle' | 'recording' | 'transcribing' | 'done' | 'error'
 const LABEL: Record<Phase, string> = {
-  idle: '버튼을 누르고 말한 뒤 다시 누르면 조치 메모에 받아 적습니다',
-  recording: '기록 중입니다… 버튼을 다시 누르면 끝납니다',
+  idle: '누른 뒤 말하고 다시 누르면 조치 메모에 받아 적습니다',
+  recording: '기록 중입니다… 다시 누르면 끝납니다',
   transcribing: '변환 중입니다…',
   done: '받아 적었습니다. 내용을 확인한 뒤 저장하세요',
   error: '',
 }
-const MIN_MS = 1500 // 이보다 빨리 끝내면 말이 거의 안 담겨 모델이 용어 힌트를 되울린다 (10-22 실측) — 보내지 않는다
+const MIN_MS = 1500 // 이보다 짧게 녹음하면 말이 거의 안 담겨 모델이 용어 힌트를 되울린다 (10-22 실측) — 보내지 않는다
 const MAX_MS = 60_000
 const now = () => Date.now()
 
@@ -149,7 +149,7 @@ export function VoiceInput({
         if (now() - startedAt.current < MIN_MS) {
           setPhase('idle')
           setMessage(
-            '너무 짧습니다. 버튼을 누르고 1.5초 이상 한 문장을 말한 뒤 다시 눌러 주세요.',
+            '녹음이 너무 짧습니다. 누른 뒤 1.5초 이상 한 문장을 말하고 다시 눌러 주세요.',
           )
           return
         }
@@ -195,17 +195,7 @@ export function VoiceInput({
     }
   }
   const useBrowser = useRef(false)
-  const starting = useRef(false) // 마이크 권한 창이 떠 있는 동안 또 누르면 녹음기가 둘 생긴다
   async function startAny() {
-    if (starting.current) return
-    starting.current = true
-    try {
-      await begin()
-    } finally {
-      starting.current = false
-    }
-  }
-  async function begin() {
     if (useBrowser.current) {
       if (startBrowser()) {
         setPhase('recording')
@@ -246,10 +236,8 @@ export function VoiceInput({
             ? '녹음 중, 다시 누르면 변환합니다'
             : '눌러서 말하기'
         }
-        onClick={() => {
-          if (phase === 'recording') stop()
-          else void startAny()
-        }}
+        // 한 번 누르면 시작, 녹음 중에 다시 누르면 정지. 키보드 Space/Enter 도 버튼 클릭이라 같다
+        onClick={() => (phase === 'recording' ? stop() : void startAny())}
       >
         {phase === 'transcribing' ? (
           <span className="vi-spin" aria-hidden="true" />

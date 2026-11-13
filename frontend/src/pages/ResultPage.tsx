@@ -50,6 +50,7 @@ const POLL_MS = 2000
 const AI_LABEL = { ok: '정상', ng: '결함', hold: '추가 검사 필요' } as const
 const ACT_CLASS: Record<string, string> = {
   '판정 대기': 'wait',
+  '조치 대기': 'wait',
   '추가 검사': 'more',
   '조치 완료': 'done',
 }
@@ -269,10 +270,7 @@ export default function ResultPage() {
       setNotice('판정 결과를 먼저 선택하세요', 'warning')
       return
     }
-    if (!memo.trim()) {
-      setFormMsg('조치 메모를 입력해 주세요.')
-      return
-    }
+    // 11-12: 조치 메모는 비워도 저장된다 — 판정만 먼저 바꾸고 조치는 나중에 적는 경우 (빈 메모는 「(메모 없음)」으로 기록, 「조치 기록 수정」으로 채운다)
     const changed =
       judgeModel(judge) !== record.model ||
       (record.memo && record.memo.judge !== judge)
@@ -373,6 +371,13 @@ export default function ResultPage() {
   const arriving = useArrival(record?.id, !keepTop)
   useEffect(() => {
     if (!wanted || keepTop) return
+    // 11-12: 폰 가로모드에서는 끌어내리지 않고 맨 위부터 보여준다 (웹은 그대로)
+    if (
+      window.matchMedia('(max-height: 900px) and (pointer: coarse)').matches
+    ) {
+      window.scrollTo(0, 0)
+      return
+    }
     const target =
       judgePanel.current ?? document.querySelector<HTMLElement>('.rs-final')
     target?.scrollIntoView({ block: 'start' })
@@ -892,7 +897,7 @@ export default function ResultPage() {
               {!readOnly && (
                 <VoiceInput
                   disabled={busy}
-                  hint="버튼을 누르고 말한 뒤 다시 누르면 판정 변경 사유에 받아 적습니다"
+                  hint="누른 뒤 말하고 다시 누르면 판정 변경 사유에 받아 적습니다"
                   onText={(t) =>
                     setReason(
                       ((reason ? reason.trimEnd() + ' ' : '') + t).slice(
