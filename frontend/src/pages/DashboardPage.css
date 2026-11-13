@@ -74,6 +74,30 @@
     flex-direction: column;
   }
 }
+/* 11-13 폰 가로(관리자 통계만): 요약 카드 4개를 "전체 운영 요약" 아래 가로 한 줄로 두고, 아래 통계는 전체 폭을 쓴다.
+   위 950px 규칙(좌측 레일)을 폰에서만 되돌리는 것이라 그 규칙 뒤에 둔다. PC·작업자 화면은 그대로. */
+@media (max-height: 900px) and (pointer: coarse) and (orientation: landscape) {
+  .v82-app #adminPane div.dash-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v82-app #adminPane .dash-body .summary-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .v82-app #adminPane .summary-rail > .dash-scope-heading,
+  .v82-app #adminPane .summary-rail > .summary-footnote {
+    grid-column: 1 / -1;
+  }
+  .v82-app #adminPane .summary-rail > .summary-item {
+    min-width: 0;
+  }
+  .v82-app #adminPane .summary-rail > .summary-item > p {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
 
 /* 11-10 조회 버튼을 옆 선택칸·날짜칸과 같은 높이·모서리로 맞춘다 */
 .v82-app .period-form button[type='submit'] {
