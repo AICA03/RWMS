@@ -6,8 +6,11 @@
 
 - 입력 체인 = 학습·평가와 같다: 원본 사진 → EXIF 회전 → RGB → 자르기(crop, 0~1 비율) → JPEG q95 → 1493×1120 → 시그모이드.
   패키지의 large/ 는 1800px 축소본이라 쓰지 않는다(해상도가 달라지면 확률이 달라진다).
-- 라벨 규칙: 예측 결함 집합 = {결함 헤드 1등(5헤드 argmax 가 정상이 아닐 때)} ∪ {결함 헤드 ≥ k}. 5헤드 argmax 가 정상이면
-  '정상'만. 집합 안에서는 라벨링 지침대로 희귀한 것이 주 라벨(과볼록 → 용락 → 크레이터 크랙 → 기공), 나머지가 보조 1·2.
+- 라벨 규칙(11/14 팀장 결정 — 다음 차수부터): 예측 결함 집합 = {결함 헤드 ≥ k}. 하나도 없으면 '정상'. 집합 안에서는
+  라벨링 지침대로 희귀한 것이 주 라벨(과볼록 → 용락 → 크레이터 크랙 → 기공), 나머지가 보조 1·2.
+  11차까지의 규칙은 "5헤드 argmax 가 정상이면 '정상'만, 아니면 {결함 헤드 1등} ∪ {결함 헤드 ≥ k}" 였다 — 정상 점수가 1등이면
+  결함 점수가 30~50% 여도 '정상'으로 채워져 숨은 결함이 됐다. 기준 모델(811 · 과볼록 ×6 · B · 시드 2026)의 2~10차 검증 1,085장:
+  결함을 정상으로 채움 61 → 48장 · 정상을 결함으로 채움 8 → 16장 · 손댈 필요 없는 사진 수는 같다(시드 3 평균 952.3 → 952.7).
   (val 820 실측: 희귀 순이 모델 1순위 순보다 주+보조 완전 일치가 많다 — k 0.3 에서 711 대 704장)
 - 메모 = "[모델] 기공 87% · 크레이터 크랙 34%" (10% 이상인 헤드, 높은 순). 병합 때 접두어로 걸러낼 수 있다.
 - 헤드 확률은 probs CSV 로 남긴다(다시 돌릴 때 있는 행은 건너뜀 — k 만 바꿔 재생성할 때 모델을 다시 돌리지 않는다).
@@ -37,9 +40,7 @@ OUT_COLS = ["id", "file", "label", "label2", "label3", "memo", "boxes", "crop", 
 
 def suggest(p, k):
     """헤드 확률 dict → (주 라벨, 보조1, 보조2, 메모) — 한글 라벨명."""
-    top = max(p, key=p.get)
-    picked = [] if top == GOOD else sorted({max(RARE_FIRST, key=p.get)} | {c for c in RARE_FIRST if p[c] >= k},
-                                           key=RARE_FIRST.index)
+    picked = [c for c in RARE_FIRST if p[c] >= k]  # k 이상인 결함 전부 — 희귀 순. 없으면 정상
     labels = [CLASS_TO_LABEL[c] for c in picked[:3]] or [CLASS_TO_LABEL[GOOD]]
     labels += [""] * (3 - len(labels))
     memo = "[모델] " + " · ".join("%s %d%%" % (CLASS_TO_LABEL[c], round(v * 100))
@@ -88,7 +89,7 @@ def main():
     ap.add_argument("--prefill", default="", help="박스 프리필 CSV 이름 (미지정 = 패키지 안의 labels_model_*.csv 하나)")
     ap.add_argument("--weights", required=True, help="트랙 B(--multilabel 학습) last.pt")
     ap.add_argument("--name", required=True, help="분류 모델 표기 (예: v8cB_s2026) — labeler·파일명에 들어간다")
-    ap.add_argument("--k", type=float, default=0.3, help="보조 결함으로 올릴 시그모이드 하한")
+    ap.add_argument("--k", type=float, default=0.3, help="결함으로 올릴 시그모이드 하한 (주·보조 공통)")
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0, help="이번 실행에서 새로 추론할 최대 장수 (0 = 전부)")
     ap.add_argument("--out", required=True, help="산출 폴더 (probs CSV · 라벨 프리필 CSV)")
