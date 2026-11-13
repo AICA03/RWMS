@@ -97,6 +97,18 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
+  /* 11-13 조회 조건: 종료일만 아랫줄로 떨어지던 것 → 3칸 두 줄로 고정.
+     1줄 작업자·공정·조회 기간 / 2줄 시작일·종료일·조회 */
+  .v82-app #adminPane form.admin-filter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .v82-app #adminPane form.admin-filter > button[type='submit'] {
+    justify-self: start;
+  }
+  .v82-app #adminPane form.admin-filter > [role='alert'] {
+    grid-column: 1 / -1;
+  }
 }
 
 /* 11-10 조회 버튼을 옆 선택칸·날짜칸과 같은 높이·모서리로 맞춘다 */
