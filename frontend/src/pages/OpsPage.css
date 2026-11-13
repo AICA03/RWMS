@@ -159,6 +159,14 @@
   gap: 8px;
   font-size: 14px;
 }
+/* 11-13 "기한" 글자만 15px·살짝 굵게. 옆 "내리기 전까지(무기한)"과 날짜칸은 그대로 */
+.ops-notice-foot .ops-notice-period label:first-child {
+  font-size: 15px;
+  font-weight: 500;
+}
+.ops-notice-foot .ops-notice-period label:first-child input {
+  font-weight: 450;
+}
 .ops-notice-period input[type='datetime-local'] {
   min-height: 34px;
   padding: 0 8px;
