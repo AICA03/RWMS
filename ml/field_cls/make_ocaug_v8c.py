@@ -9,6 +9,10 @@ train 주 라벨 과볼록(manifests_v8c) 추출본에 조명 세기·음영·�
 - 변형은 (추출본 파일명, k) 로 시드를 고정해 재현된다. 출력 크기 = 추출본과 같은 픽셀 크기, JPEG q95.
 
   python ml/field_cls/make_ocaug_v8c.py --out C:/data/증강_20261112_과볼록 [--k 7] [--preview-only 6]
+
+데이터셋 811(11/13 — 과볼록 101장 × 7 = 707장):
+  python ml/field_cls/make_ocaug_v8c.py --out C:/data/증강_20261113_과볼록_811 --roots C:/data/dataset_v8c_roots/dataset_v7c \
+      C:/data/dataset_v8c_roots/dataset_v8addc C:/data/dataset_v11add/811=C:/data/dataset_v11add/images
 """
 from __future__ import annotations
 
@@ -39,8 +43,10 @@ def load_rows(data_root, roots):
     """(추출본 경로, 추출본 파일명) — train 주 라벨 과볼록만."""
     rows = []
     for root in roots:
-        # <루트>c 에는 매니페스트만 있고 이미지는 원래 추출 루트(dataset_v7·dataset_v8add)에 있다
-        img_dir = os.path.join(data_root, os.path.basename(os.path.normpath(root))[:-1], "train", "images")
+        # <루트>c 에는 매니페스트만 있고 이미지는 원래 추출 루트(dataset_v7·dataset_v8add)에 있다.
+        # 이미지 폴더가 그 규칙과 다르면 "<루트>=<이미지 폴더>" 로 준다(dataset_v11add 는 images/ 한 벌).
+        root, _, img_dir = root.partition("=")
+        img_dir = img_dir or os.path.join(data_root, os.path.basename(os.path.normpath(root))[:-1], "train", "images")
         with open(os.path.join(root, "train_manifest.csv"), encoding="utf-8-sig", newline="") as f:
             for r in csv.DictReader(f):
                 if r["label"].strip() == TARGET:

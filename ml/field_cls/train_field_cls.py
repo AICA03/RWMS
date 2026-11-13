@@ -14,6 +14,10 @@ Intel 라인에서 실측돼 있다. 재현: 같은 인자 + 같은 시드 = 같
   출력 비율만큼 평행이동(×W/H)해 왜곡 분포를 정사각 학습과 맞춘다.
   한계: 학습 중 내부 val(fitness·곡선)은 validator 가 자체 로더를 쓰므로 정사각 그대로다
   — last.pt 고정 + 자체 하네스(eval --rect) 평가라 결과 지표에는 영향 없다 (8.4.138 실측).
+
+--nocrop (선택, --rect 와 함께): 학습 중 무작위 자르기(RandomResizedCrop 면적 50~100%)를 끄고 사진 전체를
+  그대로 (H,W) 로 줄인다 — 11/13 팀장 지시. 기본 자르기는 화면 가장자리 3~8% 지점의 결함(비드 끝의 크레이터
+  크랙)을 학습 화면의 42~71% 에서 잘라낸다(시뮬레이션). 나머지 증강(HFlip·RandAugment·RandomErasing)은 그대로다.
 """
 from __future__ import annotations
 
@@ -22,6 +26,7 @@ import json
 import os
 
 RECT = None       # (H, W) — --rect 지정 시 트레이너 서브클래스가 읽는다
+NOCROP = False    # --nocrop 지정 시: 학습 중 무작위 자르기를 Resize 로 바꾼다 (11/13)
 MULTILABEL = False  # --multilabel 지정 시: 학습 타깃 멀티-핫 + BCE (11/5 two-track B)
 
 
@@ -69,7 +74,9 @@ def make_trainer(data_root):
                 h, w = RECT
                 tfs = []
                 for t in ds.torch_transforms.transforms:
-                    if isinstance(t, T.RandomResizedCrop):
+                    if isinstance(t, T.RandomResizedCrop) and NOCROP:
+                        tfs.append(T.Resize((h, w), interpolation=t.interpolation))  # 자르지 않고 전체를 줄인다
+                    elif isinstance(t, T.RandomResizedCrop):
                         k = w / float(h)
                         tfs.append(T.RandomResizedCrop(
                             (h, w), scale=t.scale, ratio=(t.ratio[0] * k, t.ratio[1] * k),
@@ -81,6 +88,8 @@ def make_trainer(data_root):
                     else:
                         tfs.append(t)
                 ds.torch_transforms = T.Compose(tfs)
+                if mode == "train":
+                    print("train transforms:", ds.torch_transforms)  # 증강이 실제로 걸렸는지 로그에 남긴다
             return ds
 
         def get_dataloader(self, *a, **k):
@@ -121,6 +130,8 @@ def main():
                     help="직사각 입력 (예: --rect 1067 800). imgsz 는 명목값으로만 기록된다")
     ap.add_argument("--multilabel", action="store_true",
                     help="트랙 B(11/5): 멀티-핫 + 클래스별 시그모이드 BCE 학습. --data 에 multihot.csv 필요")
+    ap.add_argument("--nocrop", action="store_true",
+                    help="학습 중 무작위 자르기를 끄고 사진 전체를 쓴다 (11/13). --rect 필수")
     ap.add_argument("--out", required=True, help="결과 폴더 (project/name 으로 분해)")
     # 에폭×학습률 실험용(10/29). 미지정이면 ultralytics 기본(optimizer=auto)과 완전히 같다.
     # 주의: auto 는 iterations = ceil(학습 장수 / max(batch, nbs=64)) × epochs 가 10,000 을 넘으면
@@ -138,8 +149,10 @@ def main():
 
     from ultralytics import YOLO  # 느린 import 를 인자 검증 뒤로
 
-    global MULTILABEL
+    global MULTILABEL, NOCROP
     trainer = None
+    assert args.rect or not args.nocrop, "--nocrop 은 --rect 와 함께 쓴다"
+    NOCROP = args.nocrop
     if args.rect:
         RECT = (args.rect[1], args.rect[0])  # torchvision 순서 (H, W)
     if args.multilabel:
