@@ -1119,6 +1119,25 @@
   .v82-app #auth .card {
     margin-bottom: 4svh;
   }
+  /* 모바일 로그인 오류가 입력칸을 지나치게 밀어내지 않도록 여백을 줄인다. */
+  .v82-app #auth .card .banner.err {
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    margin-bottom: 12px;
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+  .v82-app #auth .card .banner.err .shape {
+    width: 16px;
+    height: 16px;
+    margin-top: 0;
+    /* MUI Material Icons: Error */
+    -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
+      center / contain no-repeat;
+    mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
+      center / contain no-repeat;
+  }
 }
 
 /* 11-12: 폰 가로모드 — 로그인 후 화면. 데스크톱 규칙은 그대로
