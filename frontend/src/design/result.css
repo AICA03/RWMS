@@ -1521,6 +1521,26 @@
   text {
   transform: scale(1.18);
 }
+/* 모바일은 라벨을 눌러도 기존 조각·수치 확대와 같은 효과를 보여 준다. */
+@media (pointer: coarse) and (hover: none) {
+  .v82-app .admin-pie .pie-label-hit {
+    pointer-events: all;
+    touch-action: manipulation;
+  }
+  .v82-app .admin-pie .pie-tag {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .v82-app :is(#adminPane, #todayLegend) .pie-sector:focus {
+    transform: scale(1.09615);
+  }
+  .v82-app .admin-pie:has(.pie-sector.pie-ok:focus) .pie-tag.pie-ok text,
+  .v82-app .admin-pie:has(.pie-sector.pie-ng:focus) .pie-tag.pie-ng text,
+  .v82-app .admin-pie:has(.pie-sector.pie-hold:focus) .pie-tag.pie-hold text {
+    transform: scale(1.18);
+  }
+}
+
 .v82-app #adminDefects g > .defect-lollipop ~ text {
   transform-box: fill-box;
   transform-origin: center bottom;
