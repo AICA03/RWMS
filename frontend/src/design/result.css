@@ -720,6 +720,48 @@
   }
 }
 
+/* 폰 가로의 본문 사진·확대 창에서만 터치 돋보기를 허용한다. */
+.v82-app .rs-stage .rs-lens.rs-touch-lens,
+.v82-app .rs-ov-box .rs-lens.rs-touch-lens {
+  display: none;
+}
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) {
+  .v82-app .rs-stage .rs-zoom {
+    width: 36px;
+    height: 36px;
+    background: rgb(0 0 0 / 0.6);
+    top: calc(var(--rs-photo-inset-y, 0px) + 8px);
+    right: calc(var(--rs-photo-inset-x, 0px) + 8px);
+  }
+  /* 보이는 버튼은 줄이되, 누를 수 있는 범위는 기존 56px로 유지한다. */
+  .v82-app .rs-stage .rs-zoom::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  .v82-app .rs-stage .rs-zoom svg {
+    width: 16px;
+    height: 16px;
+  }
+  .v82-app .rs-stage .label {
+    left: calc(var(--rs-photo-inset-x, 0px) + 8px);
+    bottom: calc(var(--rs-photo-inset-y, 0px) + 8px);
+    font-size: 12px;
+    line-height: 18px;
+    padding: 4px 8px;
+  }
+  .v82-app .rs-stage .rs-fade-touch,
+  .v82-app .rs-ov-box .rs-fade-touch {
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .v82-app .rs-stage .rs-lens.rs-touch-lens,
+  .v82-app .rs-ov-box .rs-lens.rs-touch-lens {
+    display: block;
+  }
+}
+
 /* ---- 관리자 통계 요약 숫자: 작업자 화면처럼 상태색 글자 (.summary-value 한 겹 때문에 원래 규칙이 닿지 않았음, 11-09) ---- */
 .v82-app .summary-item .summary-value > strong,
 .v82-app #adminPane .summary-item .summary-value > strong small {
@@ -1432,6 +1474,18 @@
   color: #fff;
   font-size: 12px;
   pointer-events: none;
+}
+
+.v82-app .rs-ov-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) and (hover: none) {
+  .v82-app .rs-ov-hint-desktop {
+    display: none;
+  }
+  .v82-app .rs-ov-hint-touch {
+    display: inline;
+  }
 }
 
 /* ---- 공정별 비드 품질 막대: 마우스를 올리면 그 막대가 살짝 커진다 (11-09) ---- */
