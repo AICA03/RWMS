@@ -1968,6 +1968,17 @@
   }
 }
 
+/* 웹 이력 표도 짧은 정보 열의 제목과 값을 가운데 맞춘다. */
+@media (pointer: fine) {
+  .v82-app #shell .hs table tr > :nth-child(2),
+  .v82-app #shell .hs table tr > :nth-child(3),
+  .v82-app #shell .hs table tr > :nth-child(4),
+  .v82-app #shell .hs table tr > :nth-child(5),
+  .v82-app #shell .hs table tr > :nth-child(8) {
+    text-align: center;
+  }
+}
+
 /* 11-12: 폰 가로모드 — 판정 변경 이력 표 글자 꺾임·판정 이력 표 한 화면 */
 @media (max-height: 900px) and (pointer: coarse) {
   /* 운영 관리 표: 좁은 칸에서 글자가 한 글자씩 세로로 꺾이던 것 → 단어 단위로만 줄바꿈 */
@@ -2070,6 +2081,14 @@
     padding: 9px 6px;
     font-size: 12.5px;
   }
+  /* 짧은 정보 열은 제목과 값을 가운데 맞추고, 긴 판정·결함 정보는 왼쪽 정렬을 유지한다. */
+  .v82-app #shell .hs table tr > :nth-child(2),
+  .v82-app #shell .hs table tr > :nth-child(3),
+  .v82-app #shell .hs table tr > :nth-child(4),
+  .v82-app #shell .hs table tr > :nth-child(5),
+  .v82-app #shell .hs table tr > :nth-child(8) {
+    text-align: center;
+  }
   .v82-app #shell .hs td.id {
     font-size: 13px;
     white-space: nowrap;
@@ -2127,6 +2146,14 @@
   .v82-app #shell .hs .hs-pre,
   .v82-app #shell .hs .hs-pill small {
     font-size: 12px;
+  }
+  /* 모바일 요약과 이력 표의 판정·결함·확률은 13px로 통일한다. */
+  .v82-app #shell .hs-summary .hs-pill,
+  .v82-app #shell .hs table .hs-pill,
+  .v82-app #shell .hs table .hs-pre,
+  .v82-app #shell .hs table .hs-pill small,
+  .v82-app #shell .hs table .hs-chip {
+    font-size: 13px;
   }
   /* 상세 분석 결과 아래 줄: 왼쪽 452px 고정 → 위 사진 줄과 같은 반반 폭 */
   .v82-app .rs-dt-low {
