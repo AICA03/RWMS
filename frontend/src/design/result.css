@@ -940,6 +940,43 @@
   }
 }
 
+/* PC 로그인 경고가 있을 때만 설명 문구와 입력칸 사이 여백을 줄인다. */
+@media (pointer: fine) {
+  .v82-app #auth .card .sub:has(+ .banner.err.show) {
+    margin-bottom: 16px;
+  }
+  .v82-app #auth .card .banner.err {
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .v82-app #auth .card .banner.err .shape.sq {
+    width: 24px;
+    height: 24px;
+    margin-top: 0;
+  }
+}
+
+/* 다크 로그인 경고는 시스템 결함색을 조금 밝히고 아이콘과 문구 색을 맞춘다. */
+:root[data-theme='dark'] .v82-app #auth .card .banner.err {
+  color: color-mix(in srgb, var(--ng-text) 80%, #fff);
+}
+:root[data-theme='dark'] .v82-app #auth .card .banner.err .shape {
+  background: currentColor;
+}
+
+/* 로그인 오류 아이콘은 PC와 모바일에서 같은 모양을 사용한다. */
+.v82-app #auth .card .banner.err .shape {
+  width: 16px;
+  height: 16px;
+  /* MUI Material Icons: Error */
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
+    center / contain no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
+    center / contain no-repeat;
+}
+
 /* 폰 가로모드(납작한 화면): 로고 축소·카드 겹침 해소·스크롤 허용 (11-12) */
 @media (max-height: 900px) and (pointer: coarse) {
   .v82-app #auth {
@@ -1129,14 +1166,7 @@
     line-height: 20px;
   }
   .v82-app #auth .card .banner.err .shape {
-    width: 16px;
-    height: 16px;
     margin-top: 0;
-    /* MUI Material Icons: Error */
-    -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
-      center / contain no-repeat;
-    mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
-      center / contain no-repeat;
   }
 }
 
