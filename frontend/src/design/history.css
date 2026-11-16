@@ -38,6 +38,18 @@
   border-radius: var(--r);
   background: var(--surface);
 }
+/* 보통 크기 웹은 날짜 입력에 여유를 주면서 검색 버튼까지 한 줄로 배치한다. */
+@media (pointer: fine) {
+  html[data-font='normal'] .v82-app .hs-filter-row {
+    column-gap: 8px;
+  }
+  html[data-font='normal'] .v82-app .hs-range input[type='date'] {
+    width: 144px !important;
+  }
+  html[data-font='normal'] .v82-app .hs #hsLine {
+    width: 126px !important;
+  }
+}
 .v82-app .hs-summary {
   margin: 14px 0 10px;
   font-size: 14.5px;
@@ -74,7 +86,7 @@
   font-size: 15px;
 }
 .v82-app .hs-chip {
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .v82-app .hs-pill {
   font-size: 14px;

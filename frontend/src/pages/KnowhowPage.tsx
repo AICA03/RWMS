@@ -4,7 +4,7 @@
 //   conditions = { source(연결 작업 W-…), material, thickness, current, voltage, gas, other, situation, judgment, result, caution }
 //   + 사진은 11-06 부터 파일 업로드(/api/knowhow/{id}/photos) — 옛 글의 conditions.photos(data URL) 는 읽기만 한다
 // 수정·삭제·작성자 이름은 백엔드에 요청한 API(frontend/API_REQUESTS.md)를 쓰며, 서버가 없으면 안내만 띄운다.
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   createKnowhow,
@@ -262,7 +262,8 @@ export default function KnowhowPage() {
   const [busy, setBusy] = useState(false)
   const [base, setBase] = useState(() => JSON.stringify(form))
   const dirty = form !== null && JSON.stringify(form) !== base
-  useUnsavedGuard(dirty)
+  const formRef = useRef<HTMLFormElement>(null)
+  useUnsavedGuard(dirty, submit)
   function openForm(f: Form) {
     setForm(f)
     setBase(JSON.stringify(f))
@@ -371,20 +372,21 @@ export default function KnowhowPage() {
       authorOf(existingAuthor),
     ])
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!form || !user || busy) return
+  async function submit(e?: FormEvent): Promise<boolean> {
+    e?.preventDefault()
+    if (!e && formRef.current && !formRef.current.reportValidity()) return false
+    if (!form || !user || busy) return false
     if (form.linked && !form.source) {
       setNotice('연결할 작업을 선택해 주세요.', 'warning')
-      return
+      return false
     }
     if (!RESULT_NAMES[form.result]) {
       setNotice('조치 결과를 선택해 주세요.', 'warning')
-      return
+      return false
     }
     if (!form.title.trim() || !form.action.trim()) {
       setNotice('제목과 실제 조치 내용을 입력해 주세요.', 'warning')
-      return
+      return false
     }
     const conditions: Record<string, string> = {}
     const put = (k: string, v: string) => {
@@ -478,6 +480,7 @@ export default function KnowhowPage() {
       setSelectedId(created.knowhow_id)
       setForm(null)
       setNotice('현장 지식을 저장했습니다.', 'success')
+      return true
     } catch (err) {
       setNotice(
         isUnsupported(err)
@@ -487,12 +490,13 @@ export default function KnowhowPage() {
             : '저장하지 못했습니다.',
         isUnsupported(err) ? 'warning' : 'error',
       )
+      return false
     } finally {
       setBusy(false)
     }
   }
   const open = async (r: Record_) => {
-    if (await confirmDiscard(dirty))
+    if (await confirmDiscard(dirty, submit))
       navigate('/result?inspection_id=' + encodeURIComponent(r.code))
   }
 
@@ -615,7 +619,7 @@ export default function KnowhowPage() {
           className="mvp3-btn primary"
           disabled={busy}
           onClick={async () => {
-            if (await confirmDiscard(dirty)) openForm(blankForm())
+            if (await confirmDiscard(dirty, submit)) openForm(blankForm())
           }}
         >
           + 현장 지식 등록
@@ -674,7 +678,7 @@ export default function KnowhowPage() {
                   className="mvp3-k-item"
                   aria-pressed={!form && k.knowhow_id === selected?.knowhow_id}
                   onClick={async () => {
-                    if (!(await confirmDiscard(dirty))) return
+                    if (!(await confirmDiscard(dirty, submit))) return
                     setSelectedId(k.knowhow_id)
                     setForm(null)
                   }}
@@ -711,7 +715,7 @@ export default function KnowhowPage() {
                   </div>
                 </div>
               </div>
-              <form style={{ marginTop: 18 }} onSubmit={submit}>
+              <form ref={formRef} style={{ marginTop: 18 }} onSubmit={submit}>
                 <div className="kh-author">
                   <label>
                     등록 작성자
@@ -1000,7 +1004,7 @@ export default function KnowhowPage() {
                     className="mvp3-btn"
                     disabled={busy}
                     onClick={async () => {
-                      if (await confirmDiscard(dirty)) setForm(null)
+                      if (await confirmDiscard(dirty, submit)) setForm(null)
                     }}
                   >
                     취소
@@ -1061,7 +1065,8 @@ export default function KnowhowPage() {
                           type="button"
                           className="mvp3-btn"
                           onClick={async () => {
-                            if (await confirmDiscard(dirty)) openForm(formOf(k))
+                            if (await confirmDiscard(dirty, submit))
+                              openForm(formOf(k))
                           }}
                         >
                           수정
