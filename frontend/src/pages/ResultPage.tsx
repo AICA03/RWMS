@@ -230,14 +230,18 @@ export default function ResultPage() {
   // 알림 클릭처럼 예전 렌더에서 만든 콜백도 지금 dirty 를 보도록 ref 에 둔다
   const dirtyRef = useRef(false)
   dirtyRef.current = dirty
-  useUnsavedGuard(dirty)
+  const saveRef = useRef(save)
+  saveRef.current = save
+  useUnsavedGuard(dirty, save)
   /** 다른 화면으로 갈 때 — 저장 안 한 입력이 있으면 먼저 묻는다 */
   async function leave(path: string) {
-    if (await confirmDiscard(dirtyRef.current)) navigate(path)
+    if (await confirmDiscard(dirtyRef.current, () => saveRef.current()))
+      navigate(path)
   }
 
   async function go(id: number) {
-    if (!(await confirmDiscard(dirty))) return
+    if (!(await confirmDiscard(dirtyRef.current, () => saveRef.current())))
+      return
     setNeedOpen(false)
     // 11-05: 화면 안에서 옮긴 것(세트 이동·큐 선택)은 판정 폼으로 끌어내리지 않고 맨 위 유지
     navigate('/result?inspection_id=' + id, { state: { keepTop: true } })
@@ -264,11 +268,11 @@ export default function ResultPage() {
     )
   }
 
-  async function save() {
-    if (!record || busy) return
+  async function save(): Promise<boolean> {
+    if (!record || busy) return false
     if (!judge) {
       setNotice('판정 결과를 먼저 선택하세요', 'warning')
-      return
+      return false
     }
     // 11-12: 조치 메모는 비워도 저장된다 — 판정만 먼저 바꾸고 조치는 나중에 적는 경우 (빈 메모는 「(메모 없음)」으로 기록, 「조치 기록 수정」으로 채운다)
     const changed =
@@ -276,7 +280,7 @@ export default function ResultPage() {
       (record.memo && record.memo.judge !== judge)
     if (changed && !reason.trim()) {
       setFormMsg('판정 변경 사유를 입력해 주세요.')
-      return
+      return false
     }
     setBusy(true)
     setFormMsg('저장 중…')
@@ -303,14 +307,16 @@ export default function ResultPage() {
       setEdit(false)
       setFormMsg('')
       setNotice('저장되었습니다', 'success')
+      return true
     } catch (e) {
       setFormMsg('저장에 실패하였습니다. ' + errorText(e, '조치 기록 저장'))
+      return false
     } finally {
       setBusy(false)
     }
   }
   async function cancel() {
-    if (!(await confirmDiscard(dirty))) return
+    if (!(await confirmDiscard(dirty, save))) return
     setFormState(blankForm())
   }
   async function requestCall() {

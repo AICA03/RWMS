@@ -32,7 +32,10 @@ import {
   type Lookup,
   type Record_,
 } from './result-model'
-import { confirmDiscard } from '../components/feedback/useUnsavedGuard'
+import {
+  confirmDiscard,
+  useUnsavedLogout,
+} from '../components/feedback/useUnsavedGuard'
 import { trapPopupTab } from '../components/feedback/popupFocus'
 import './mvp3.css'
 import './ReportsPage.css'
@@ -152,6 +155,7 @@ export default function ReportsPage() {
   const confirmed = !!current?.confirmed_at
   const dirty =
     !!current && text !== (current.final_content ?? current.draft_content)
+  useUnsavedLogout(dirty, saveDraft)
   const pickedRecords = picked
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
@@ -211,8 +215,8 @@ export default function ReportsPage() {
       setBusy(false)
     }
   }
-  async function saveDraft() {
-    if (!current) return
+  async function saveDraft(): Promise<boolean> {
+    if (!current || busy) return false
     setBusy(true)
     try {
       const r = await saveReportDraft(current.report_id, text)
@@ -222,11 +226,13 @@ export default function ReportsPage() {
       setCurrent(r)
       setEdit(null)
       setNotice('초안을 저장했습니다.', 'success')
+      return true
     } catch (e) {
       setNotice(
         errorText(e, '초안 저장 실패'),
         isUnsupported(e) ? 'warning' : 'error',
       )
+      return false
     } finally {
       setBusy(false)
     }
@@ -275,7 +281,7 @@ export default function ReportsPage() {
   }
 
   async function openReport(id: number) {
-    if (!(await confirmDiscard(dirty))) return
+    if (!(await confirmDiscard(dirty, saveDraft))) return
     try {
       const r = await getReport(id)
       setCurrent(r)

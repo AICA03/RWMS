@@ -1,14 +1,18 @@
-// 저장 안 한 입력이 있을 때 나가기 전에 묻는다 (11-04). 원래 값과 달라졌을 때만(dirty) 묻는다.
-// 사이드바 링크·뒤로 버튼·새로고침/닫기는 이 훅이, 화면 안 버튼은 confirmDiscard 로 막는다.
-// 로그아웃(#logoutBtn)은 자체 확인창(로그아웃할까요?)만 쓴다 — 여기서 또 묻지 않는다
-// 확인창은 로그아웃 팝업(sp-confirm)과 같은 모양으로 가운데 띄운다. 새로고침/닫기만 브라우저 기본 창
-import { useEffect } from 'react'
+// 저장하지 않은 입력은 현재 화면의 저장 함수를 실행한 뒤에만 나간다.
+// 화면 안 버튼은 confirmDiscard, 링크·뒤로 버튼·브라우저 닫기는 useUnsavedGuard로 처리한다.
+import { useEffect, useRef } from 'react'
 import { tr } from '../../i18n/domI18n'
 import '../SettingsPanel.css'
 
-const MSG = '저장하지 않은 내용은 사라집니다. 진행하시겠습니까?'
+const MSG = '저장하지 않은 내용이 있습니다. 저장하시겠습니까?'
+type SaveChanges = () => Promise<boolean>
+let pending = false
+let replaying = false
 
-function ask(msg = MSG): Promise<boolean> {
+function ask(
+  msg: string,
+  labels = { cancel: '취소', confirm: '확인' },
+): Promise<boolean> {
   return new Promise((resolve) => {
     const back = document.createElement('div')
     back.className = 'sp-confirm-backdrop'
@@ -18,14 +22,13 @@ function ask(msg = MSG): Promise<boolean> {
       '<div class="sp-confirm-foot">' +
       '<button type="button" data-ok="0"></button>' +
       '<button type="button" class="primary" data-ok="1"></button></div></div>'
-    // 문장 끝에서 줄바꿈 → "사라집니다." / "진행하시겠습니까?" 두 줄 (정렬·버튼 위치는 로그아웃 팝업과 같음)
     back.querySelector('h2')!.textContent = tr(msg).replace(
       /([.。])\s+/,
       '$1\n',
     )
     const [no, yes] = back.querySelectorAll('button')
-    no.textContent = tr('취소')
-    yes.textContent = tr('확인')
+    no.textContent = tr(labels.cancel)
+    yes.textContent = tr(labels.confirm)
     const done = (ok: boolean) => {
       back.remove()
       resolve(ok)
@@ -41,44 +44,77 @@ function ask(msg = MSG): Promise<boolean> {
   })
 }
 
-/** 11-10 같은 모양 확인창에 문구만 바꿔 묻는다 (근무 예정 삭제 등). 확인이면 true */
+/** 삭제 등 일반 확인창의 취소/확인 동작은 유지한다. */
 export function confirmAsk(msg: string) {
   return ask(msg)
 }
 
-/** 확인을 누르거나 바뀐 게 없으면 true */
-export function confirmDiscard(dirty: boolean) {
-  return dirty ? ask() : Promise.resolve(true)
+/** 저장 성공 또는 변경 없음일 때만 원래 동작을 계속한다. */
+export async function confirmDiscard(dirty: boolean, save: SaveChanges) {
+  if (replaying) return true
+  if (pending) return false
+  if (!dirty) return true
+  pending = true
+  try {
+    if (!(await ask(MSG, { cancel: '돌아가기', confirm: '저장' }))) return false
+    return (await save()) === true
+  } finally {
+    pending = false
+  }
 }
 
-export function useUnsavedGuard(dirty: boolean) {
+function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
+  const current = useRef({ dirty, save })
+  current.current = { dirty, save }
   useEffect(() => {
     if (!dirty) return
     const leave = (e: BeforeUnloadEvent) => {
       e.preventDefault()
     }
-    let pass = false
-    // 캡처 단계라 React 의 onClick·라우터 링크보다 먼저 돈다. 일단 막고, 확인 누르면 다시 클릭
     const click = (e: MouseEvent) => {
-      if (pass) return
-      const el = (e.target as Element).closest<HTMLElement>(
-        'a[href],.back-button',
+      if (replaying || !current.current.dirty) return
+      const target = e.target as Element
+      const logout = target.closest<HTMLElement>(
+        '#logoutBtn,.sp-gear[aria-label="' + tr('로그아웃') + '"]',
       )
-      if (!el || el.closest('#logoutBtn')) return
+      const el =
+        logout ??
+        (navigation
+          ? target.closest<HTMLElement>('a[href],.back-button')
+          : null)
+      if (!el) return
       e.preventDefault()
       e.stopImmediatePropagation()
-      void ask().then((ok) => {
+      void confirmDiscard(current.current.dirty, () =>
+        current.current.save(),
+      ).then((ok) => {
         if (!ok) return
-        pass = true
-        el.click()
-        pass = false
+        if (logout) {
+          document.dispatchEvent(new Event('unsaved:logout'))
+          return
+        }
+        replaying = true
+        try {
+          el.click()
+        } finally {
+          replaying = false
+        }
       })
     }
-    window.addEventListener('beforeunload', leave)
+    if (navigation) window.addEventListener('beforeunload', leave)
     document.addEventListener('click', click, true)
     return () => {
-      window.removeEventListener('beforeunload', leave)
+      if (navigation) window.removeEventListener('beforeunload', leave)
       document.removeEventListener('click', click, true)
     }
-  }, [dirty])
+  }, [dirty, navigation])
+}
+
+export function useUnsavedGuard(dirty: boolean, save: SaveChanges) {
+  useGuard(dirty, save, true)
+}
+
+/** 보고서는 기존 링크·뒤로·새로고침 동작을 유지하고 로그아웃만 연결한다. */
+export function useUnsavedLogout(dirty: boolean, save: SaveChanges) {
+  useGuard(dirty, save, false)
 }
