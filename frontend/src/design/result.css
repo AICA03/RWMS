@@ -503,7 +503,8 @@
 }
 .react-notice[data-action] > button:not(.react-notice-go) {
   right: 12px;
-  top: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   padding: 8px;
 }
 .react-notice[data-action] > button:not(.react-notice-go) svg {

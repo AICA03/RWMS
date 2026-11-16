@@ -32,7 +32,10 @@ import {
   type Lookup,
   type Record_,
 } from './result-model'
-import { confirmDiscard } from '../components/feedback/useUnsavedGuard'
+import {
+  confirmDiscard,
+  useUnsavedLogout,
+} from '../components/feedback/useUnsavedGuard'
 import { trapPopupTab } from '../components/feedback/popupFocus'
 import './mvp3.css'
 import './ReportsPage.css'
@@ -152,6 +155,7 @@ export default function ReportsPage() {
   const confirmed = !!current?.confirmed_at
   const dirty =
     !!current && text !== (current.final_content ?? current.draft_content)
+  useUnsavedLogout(dirty, saveDraft)
   const pickedRecords = picked
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
@@ -211,8 +215,8 @@ export default function ReportsPage() {
       setBusy(false)
     }
   }
-  async function saveDraft() {
-    if (!current) return
+  async function saveDraft(): Promise<boolean> {
+    if (!current || busy) return false
     setBusy(true)
     try {
       const r = await saveReportDraft(current.report_id, text)
@@ -222,11 +226,13 @@ export default function ReportsPage() {
       setCurrent(r)
       setEdit(null)
       setNotice('초안을 저장했습니다.', 'success')
+      return true
     } catch (e) {
       setNotice(
         errorText(e, '초안 저장 실패'),
         isUnsupported(e) ? 'warning' : 'error',
       )
+      return false
     } finally {
       setBusy(false)
     }
@@ -275,7 +281,7 @@ export default function ReportsPage() {
   }
 
   async function openReport(id: number) {
-    if (!(await confirmDiscard(dirty))) return
+    if (!(await confirmDiscard(dirty, saveDraft))) return
     try {
       const r = await getReport(id)
       setCurrent(r)
@@ -923,6 +929,7 @@ type ReportBar = {
   value: number | null
   tone?: 'ok' | 'ng' | 'hold' | 'accent' | 'neutral'
   detail?: string
+  icon?: 'tasks' | 'actions' | 'knowledge' | 'records' | 'defect' | 'hold'
 }
 
 function ReportChartCard({
@@ -967,12 +974,6 @@ function ReportBars({
   const max = unit === '%' ? 100 : Math.max(1, peak)
   return (
     <div className="rp-bars">
-      {unit === '%' && target !== null && (
-        <p className="rp-target-legend">
-          <i aria-hidden="true" />
-          목표 불량률 {target.toFixed(1)}%
-        </p>
-      )}
       <ul className="rp-comparison-bars">
         {rows.map((row) => (
           <li
@@ -1025,7 +1026,109 @@ function ReportBars({
           {unit}
         </span>
       </div>
+      {unit === '%' && target !== null && (
+        <p className="rp-target-legend">
+          <i aria-hidden="true" />
+          목표 불량률 {target.toFixed(1)}%
+        </p>
+      )}
     </div>
+  )
+}
+
+function ReportChangeDelta({
+  before,
+  after,
+}: {
+  before: number | null
+  after: number | null
+}) {
+  const difference = before === null || after === null ? null : after - before
+  const tone =
+    difference === null || difference === 0
+      ? 'neutral'
+      : difference < 0
+        ? 'ok'
+        : 'ng'
+  return (
+    <span className={'rp-change-delta rp-value ' + tone}>
+      {difference !== null && difference !== 0 && (
+        <span aria-hidden="true">{difference < 0 ? '↓' : '↑'}</span>
+      )}
+      {difference === null
+        ? '비교 불가'
+        : difference === 0
+          ? '변화 없음'
+          : Math.abs(difference) + '건 ' + (difference < 0 ? '감소' : '증가')}
+    </span>
+  )
+}
+
+function ReportDistribution({ rows }: { rows: ReportBar[] }) {
+  const complete = rows.every((row) => row.value !== null)
+  const total = rows.reduce((sum, row) => sum + (row.value ?? 0), 0)
+  return (
+    <div className="rp-distribution">
+      <div className="rp-distribution-bar" aria-hidden="true">
+        {complete &&
+          total > 0 &&
+          rows.map((row, index) =>
+            row.value ? (
+              <span
+                key={row.label}
+                className={'rp-series-' + index}
+                style={{ width: (row.value / total) * 100 + '%' }}
+              >
+                {row.value / total >= 0.2 ? pct(row.value, total) : null}
+              </span>
+            ) : null,
+          )}
+      </div>
+      <ul className="rp-distribution-legend">
+        {rows.map((row, index) => (
+          <li
+            key={row.label}
+            className={row.value ? undefined : 'rp-distribution-empty'}
+          >
+            <span>
+              <i className={'rp-series-' + index} aria-hidden="true" />
+              {row.label}
+            </span>
+            <strong>{row.value === null ? '미제공' : row.value + '건'}</strong>
+            <span className="rp-distribution-percent">
+              {complete ? pct(row.value ?? 0, total) : '—'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function ReportMetricIcon({ kind }: { kind: NonNullable<ReportBar['icon']> }) {
+  const paths = {
+    tasks: 'M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18h3',
+    actions: 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6M12 7v5l3 2',
+    knowledge:
+      'M12 5v15M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z',
+    records: 'M7 3h14v16H7zM3 7v14h14M11 7h6M11 11h6M11 15h4',
+    defect: 'M12 3 2 21h20L12 3ZM12 9v5M12 18h.01',
+    hold: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 8v8M15 8v8',
+  }
+  return (
+    <svg
+      className="rp-metric-icon"
+      data-kind={kind}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[kind]} />
+    </svg>
   )
 }
 
@@ -1044,10 +1147,7 @@ function ReportStatusChart({ rows }: { rows: Record_[] }) {
     return slice
   })
   return (
-    <ReportChartCard
-      title="판정 비율"
-      description="전체 검사 중 정상·결함·보류 비율"
-    >
+    <ReportChartCard title="판정 비율" description="전체 검사 기준">
       <div className="rp-status-chart">
         <div className="rp-donut">
           <svg viewBox="0 0 160 160" aria-hidden="true">
@@ -1108,18 +1208,14 @@ function ReportDefectChart({ rows }: { rows: Record_[] }) {
     .map((label) => ({
       label,
       value: rows.length ? (counts.get(label) ?? 0) : null,
-      tone: 'ng' as const,
+      tone: 'accent' as const,
     }))
     .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
   return (
     <ReportChartCard
       title="결함 유형별 발생"
-      description={
-        rows.length
-          ? '많이 발생한 결함부터 확인하세요'
-          : '검사 기록이 없어 집계할 수 없습니다.'
-      }
-      note="한 작업에 여러 결함이 있으면 각각 집계합니다."
+      description={rows.length ? '발생 건수 순' : '검사 기록 없음'}
+      note="복수 결함은 유형별 중복 집계"
     >
       <ReportBars rows={defects} />
     </ReportChartCard>
@@ -1130,8 +1226,19 @@ function ReportMetricCards({ rows }: { rows: ReportBar[] }) {
   return (
     <dl className="rp-metric-cards">
       {rows.map((row) => (
-        <div key={row.label}>
-          <dt>{row.label}</dt>
+        <div
+          key={row.label}
+          className={
+            'rp-metric-card rp-metric-' +
+            (row.value === 0 || row.value === null
+              ? 'neutral'
+              : (row.tone ?? 'accent'))
+          }
+        >
+          <dt>
+            {row.icon && <ReportMetricIcon kind={row.icon} />}
+            {row.label}
+          </dt>
           <dd
             className={
               'rp-value ' +
@@ -1166,8 +1273,8 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
   const span = (days.at(-1)?.day ?? first) - first
   const points = days.map((day) => ({
     ...day,
-    x: span ? 56 + ((day.day - first) / span) * 848 : 480,
-    y: 24 + (100 - (day.rate ?? 0)) * 1.6,
+    x: span ? 56 + ((day.day - first) / span) * 704 : 408,
+    y: 24 + (100 - (day.rate ?? 0)) * 0.82,
   }))
   const path = points
     .map(
@@ -1183,8 +1290,8 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
     <ReportChartCard
       wide
       title="날짜별 불량률"
-      description="날짜별 검사 수와 함께 품질 흐름을 확인합니다"
-      note="검사 기록이 없는 날짜는 선으로 연결하지 않습니다. 하루만 있으면 추세를 판단할 수 없습니다."
+      description="날짜별 불량률 · 단위 %"
+      note="기록 없는 날짜는 선 연결 제외 · 1일 자료는 추세 비교 불가"
     >
       {points.length ? (
         <>
@@ -1196,7 +1303,7 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
           >
             <svg
               className="rp-trend"
-              viewBox="0 0 960 228"
+              viewBox="0 0 800 150"
               role="img"
               aria-label={
                 '날짜별 불량률, ' +
@@ -1208,12 +1315,12 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
                 <g key={value}>
                   <line
                     x1="56"
-                    x2="904"
-                    y1={24 + (100 - value) * 1.6}
-                    y2={24 + (100 - value) * 1.6}
+                    x2="760"
+                    y1={24 + (100 - value) * 0.82}
+                    y2={24 + (100 - value) * 0.82}
                     className="rp-trend-grid"
                   />
-                  <text x="44" y={29 + (100 - value) * 1.6} textAnchor="end">
+                  <text x="44" y={29 + (100 - value) * 0.82} textAnchor="end">
                     {value}%
                   </text>
                 </g>
@@ -1224,7 +1331,7 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
                   <circle
                     cx={point.x}
                     cy={point.y}
-                    r="4"
+                    r="5"
                     className="rp-trend-point"
                   >
                     <title>
@@ -1249,7 +1356,7 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
                     </text>
                   )}
                   {(index % labelStep === 0 || index === points.length - 1) && (
-                    <text x={point.x} y="214" textAnchor="middle">
+                    <text x={point.x} y="136" textAnchor="middle">
                       {point.date.slice(5)}
                     </text>
                   )}
@@ -1316,10 +1423,10 @@ function ReportActionChart({ rows }: { rows: Record_[] }) {
   return (
     <ReportChartCard
       title="판정 처리 현황"
-      description="대상 작업의 판정 대기와 기록 여부"
-      note="현재 조회된 판정 기록 기준입니다. 재작업·수리의 완료 여부를 뜻하지 않습니다."
+      description="대상 작업의 현재 판정 기록 기준"
+      note="재작업·수리 완료 여부와 별개"
     >
-      <ReportBars
+      <ReportDistribution
         rows={states.map((state) => ({
           ...state,
           value: rows.length
@@ -1361,47 +1468,53 @@ function ReportHandoverSummary({ report }: { report: StoredReport }) {
       <ReportChartCard
         wide
         title="인계 항목 요약"
-        description="보고서 작성 당시 저장된 항목"
-        note="저장된 집계가 없는 항목은 미제공으로 표시합니다."
+        description="보고서 작성 당시 기준"
+        note={
+          [savedCount('open_tasks'), savedCount('actions'), knowledge].includes(
+            null,
+          )
+            ? '미제공: 저장된 집계 없음'
+            : undefined
+        }
       >
         <ReportMetricCards
           rows={[
             {
               label: '미처리 TASK',
+              icon: 'tasks',
               value: savedCount('open_tasks'),
-              detail: '다음 근무자가 확인할 항목',
+              detail: '다음 근무 확인 대상',
             },
             {
               label: '최근 조치',
+              icon: 'actions',
               value: savedCount('actions'),
               tone: 'neutral',
-              detail: '보고 기간 내 기록',
+              detail: '기간 내 조치 기록',
             },
             {
               label: '관련 현장 지식',
+              icon: 'knowledge',
               value: knowledge,
               tone: 'neutral',
-              detail: '보고서에 연결된 참고 자료',
+              detail: '연결된 참고 자료',
             },
           ]}
         />
-      </ReportChartCard>
-      <ReportChartCard
-        wide
-        title="다음 근무자 확인사항"
-        description="작성 당시의 인계 내용 · 이후 수정한 본문과 다를 수 있습니다"
-      >
-        <div className="rp-handover-notes">
-          {notes.map((note) => (
-            <section key={note.title}>
-              <h5>{note.title}</h5>
-              <div className="rp-handover-text" tabIndex={0}>
-                {note.text?.trim() ||
-                  '저장된 항목이 없습니다. 보고서 본문을 확인해 주세요.'}
-              </div>
-            </section>
-          ))}
-        </div>
+        <details className="rp-chart-details">
+          <summary>미처리 작업·주의사항 보기</summary>
+          <p className="rp-saved-note">작성 당시 내용 · 본문 수정 미반영</p>
+          <div className="rp-handover-notes">
+            {notes.map((note) => (
+              <section key={note.title}>
+                <h5>{note.title}</h5>
+                <div className="rp-handover-text" tabIndex={0}>
+                  {note.text?.trim() || '저장된 항목 없음 · 본문 확인'}
+                </div>
+              </section>
+            ))}
+          </div>
+        </details>
         {missing?.trim() && (
           <details className="rp-chart-details">
             <summary>추가 확인이 필요한 정보</summary>
@@ -1415,12 +1528,7 @@ function ReportHandoverSummary({ report }: { report: StoredReport }) {
 
 function ReportIssueDetail({ row }: { row: Record_ }) {
   return (
-    <ReportChartCard
-      wide
-      title="대상 작업 상세"
-      description="단일 작업의 판정과 검출 결함"
-      note="원인 분석·시정 조치·재발 방지 내용은 위 보고서 본문에서 확인하세요."
-    >
+    <ReportChartCard wide title="대상 작업 상세" description="단일 작업 기준">
       <dl className="rp-issue-detail">
         <div>
           <dt>작업 ID</dt>
@@ -1460,79 +1568,44 @@ function ReportIssueDetail({ row }: { row: Record_ }) {
 function ReportNoticeSummary({ rows }: { rows: Record_[] }) {
   const counts = tally(rows)
   return (
-    <>
-      <ReportChartCard
-        wide
-        title="통보 대상 요약"
-        description="이번 통보서에 포함된 검사 작업"
-      >
-        <ReportMetricCards
-          rows={[
-            {
-              label: '대상 작업',
-              value: counts.total,
-              detail: SIDES.map(
-                (side) =>
-                  side +
-                  ' ' +
-                  rows.filter((row) => row.side === side).length +
-                  '건',
-              ).join(' · '),
-            },
-            { label: '결함', value: counts.ng, tone: 'ng' },
-            { label: '판단 보류', value: counts.hold, tone: 'hold' },
-          ]}
+    <ReportChartCard
+      wide
+      title="통보 대상 요약"
+      description="통보서에 포함된 작업 기준"
+    >
+      <ReportMetricCards
+        rows={[
+          {
+            label: '대상 작업',
+            icon: 'records',
+            value: counts.total,
+            detail: SIDES.map(
+              (side) =>
+                side +
+                ' ' +
+                rows.filter((row) => row.side === side).length +
+                '건',
+            ).join(' · '),
+          },
+          { label: '결함', value: counts.ng, tone: 'ng', icon: 'defect' },
+          {
+            label: '판단 보류',
+            value: counts.hold,
+            tone: 'hold',
+            icon: 'hold',
+          },
+        ]}
+      />
+      <div className="rp-notice-process">
+        <h5>공정별 대상 비중</h5>
+        <ReportDistribution
+          rows={SIDES.map((side) => ({
+            label: side,
+            value: rows.filter((row) => row.side === side).length,
+          }))}
         />
-      </ReportChartCard>
-      <ReportChartCard
-        wide
-        title="통보 대상 목록"
-        description="작업별 공정·판정·검출 결함을 확인합니다"
-        note="수신·발신, 요청 사항과 회신 기한은 위 통보서 본문에서 확인하세요."
-      >
-        {rows.length ? (
-          <div
-            className="rp-summary-table-scroll"
-            tabIndex={0}
-            role="region"
-            aria-label="통보 대상 작업"
-          >
-            <table className="rp-summary-table">
-              <thead>
-                <tr>
-                  <th scope="col">작업 ID</th>
-                  <th scope="col">공정</th>
-                  <th scope="col">판정</th>
-                  <th scope="col">검출 결함</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <strong>{row.code}</strong>
-                    </td>
-                    <td>{row.side}</td>
-                    <td className={'rp-value ' + row.st}>
-                      {MODEL_LABEL[row.st]}
-                    </td>
-                    <td>
-                      {row.st === 'ng'
-                        ? defectNames(row).join(' · ') || '기록 없음'
-                        : row.st === 'hold'
-                          ? '판단 보류 · 결함 확정 전'
-                          : '해당 없음'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="rp-chart-no-defects">통보 대상 작업이 없습니다.</p>
-        )}
-      </ReportChartCard>
-    </>
+      </div>
+    </ReportChartCard>
   )
 }
 
@@ -1627,17 +1700,22 @@ function ReportCharts({
       <>
         <ReportChartCard
           title="목표·실적 비교"
-          description="불량률은 목표 이하일수록 좋습니다"
+          description="목표 이하일수록 양호"
           note={
             goal === null
-              ? '상단에 0~100% 범위의 목표값을 입력하면 비교할 수 있습니다.'
-              : '목표와 같은 기간의 실적을 비교합니다. 이전 기간 대비 증감이 아닙니다.'
+              ? '목표값 설정 필요 (0~100%)'
+              : '목표 대비 차이 · 이전 기간과의 비교 아님'
           }
         >
           <ReportBars
             unit="%"
             rows={[
-              { label: '목표 불량률', value: goal, tone: 'neutral' },
+              {
+                label: '목표 불량률',
+                value: goal,
+                tone: 'neutral',
+                detail: '설정 기준',
+              },
               {
                 label: '실제 불량률',
                 value: counts.rate,
@@ -1645,7 +1723,7 @@ function ReportCharts({
                   difference === null
                     ? 'neutral'
                     : difference <= 0
-                      ? 'ok'
+                      ? 'accent'
                       : 'ng',
                 detail:
                   '전체 ' + counts.total + '건 중 결함 ' + counts.ng + '건',
@@ -1655,8 +1733,8 @@ function ReportCharts({
         </ReportChartCard>
         <ReportChartCard
           title="공정별 목표 비교"
-          description="목표선을 기준으로 공정별 불량률을 확인합니다"
-          note="검사 기록이 없는 공정은 비율을 계산하지 않습니다."
+          description="동일 기간 · 동일 목표 기준"
+          note="기록 없는 공정: 비교 제외"
         >
           <ReportBars
             unit="%"
@@ -1670,7 +1748,7 @@ function ReportCharts({
                   c.rate === null || goal === null
                     ? 'neutral'
                     : c.rate <= goal
-                      ? 'ok'
+                      ? 'accent'
                       : 'ng',
                 detail: '검사 ' + c.total + '건 · 결함 ' + c.ng + '건',
               }
@@ -1724,7 +1802,7 @@ function ReportCharts({
           wide
           title="변경 전·후 불량률"
           description="변경 직전·직후 각각 최대 10건"
-          note="본문과 같은 비교 범위입니다. 전후 표본이 적으므로 결과만으로 변경 효과를 단정하지 않습니다."
+          note="소표본 비교 · 변경 효과 단정 불가"
         >
           {changeAt ? (
             <div className="rp-change-rates">
@@ -1760,8 +1838,8 @@ function ReportCharts({
         <ReportChartCard
           wide
           title="결함 유형 변화"
-          description="같은 결함의 변경 전·후 발생 건수"
-          note="한 작업에 여러 결함이 있으면 각각 집계합니다. 전후 검사 건수와 함께 비교하세요."
+          description="유형별 전후 발생 건수"
+          note="복수 결함 중복 집계 · 전후 검사 건수 함께 비교"
         >
           {!changeAt ? (
             <p className="rp-chart-no-defects">
@@ -1780,6 +1858,7 @@ function ReportCharts({
                     <th scope="col">결함 유형</th>
                     <th scope="col">변경 전</th>
                     <th scope="col">변경 후</th>
+                    <th scope="col">발생 건수 변화</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1823,6 +1902,16 @@ function ReportCharts({
                           </div>
                         </td>
                       ))}
+                      <td>
+                        <ReportChangeDelta
+                          before={
+                            before.length ? (oldDefects.get(name) ?? 0) : null
+                          }
+                          after={
+                            after.length ? (newDefects.get(name) ?? 0) : null
+                          }
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -1866,7 +1955,19 @@ function ReportCharts({
   }
 
   return (
-    <section className="rp-visual-summary" aria-labelledby="rp-visual-title">
+    <section
+      className={
+        'rp-visual-summary' +
+        (report.report_type === 'QUALITY'
+          ? ' rp-quality-summary'
+          : report.report_type === 'CHANGE'
+            ? ' rp-change-summary'
+            : report.report_type === 'NOTICE'
+              ? ' rp-notice-summary'
+              : '')
+      }
+      aria-labelledby="rp-visual-title"
+    >
       <div className="rp-visual-heading">
         <div>
           <h3 id="rp-visual-title">{title}</h3>
@@ -1894,7 +1995,16 @@ function ReportCharts({
           않습니다.
         </p>
       ) : (
-        <div className="rp-chart-grid">{charts}</div>
+        <div
+          className={
+            'rp-chart-grid' +
+            (report.report_type === 'NONCONFORMANCE'
+              ? ' rp-nonconformance-grid'
+              : '')
+          }
+        >
+          {charts}
+        </div>
       )}
     </section>
   )

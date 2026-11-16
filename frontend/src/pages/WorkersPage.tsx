@@ -333,8 +333,8 @@ export default function WorkersPage() {
       def: allow.includes(editLang.def) ? editLang.def : allow[0],
     })
   }
-  async function saveLang() {
-    if (!selected || !editLang) return
+  async function saveLang(): Promise<boolean> {
+    if (!selected || !editLang || busy) return false
     setBusy(true)
     try {
       const updated = await updateUserLanguage(selected.user_id, {
@@ -354,8 +354,10 @@ export default function WorkersPage() {
       )
       setEditLang(null)
       setNotice('화면 언어를 계정에 저장했습니다.', 'success')
+      return true
     } catch (err) {
       setNotice(errorText(err, '화면 언어를 저장하지 못했습니다.'), 'error')
+      return false
     } finally {
       setBusy(false)
     }
@@ -369,11 +371,11 @@ export default function WorkersPage() {
 
   // ── 담당 공정 수정 (PATCH /api/users/{id}) ──
   const [editScope, setEditScope] = useState<number[] | null>(null)
-  async function saveScope() {
-    if (!selected || !editScope) return
+  async function saveScope(): Promise<boolean> {
+    if (!selected || !editScope || busy) return false
     if (!editScope.length) {
       setNotice('담당 공정을 하나 이상 선택해 주세요.', 'warning')
-      return
+      return false
     }
     setBusy(true)
     try {
@@ -390,8 +392,10 @@ export default function WorkersPage() {
       )
       setEditScope(null)
       setNotice('담당 공정을 저장했습니다.', 'success')
+      return true
     } catch (err) {
       setNotice(errorText(err, '담당 공정을 저장하지 못했습니다.'), 'error')
+      return false
     } finally {
       setBusy(false)
     }
@@ -411,14 +415,28 @@ export default function WorkersPage() {
   const [shiftBase, setShiftBase] = useState('')
   const sameSet = (a: readonly unknown[], b: readonly unknown[]) =>
     a.length === b.length && a.every((x) => b.includes(x))
-  const editDirty =
+  const scopeDirty =
     !!selected &&
-    ((editScope !== null && !sameSet(editScope, selected.process_ids)) ||
-      (editLang !== null &&
-        (editLang.def !== langOf(selected).def ||
-          !sameSet(editLang.allow, langOf(selected).allow))))
-  const dirty = editDirty || (shiftOpen && JSON.stringify(shift) !== shiftBase)
-  useUnsavedGuard(dirty)
+    editScope !== null &&
+    !sameSet(editScope, selected.process_ids)
+  const langDirty =
+    !!selected &&
+    editLang !== null &&
+    (editLang.def !== langOf(selected).def ||
+      !sameSet(editLang.allow, langOf(selected).allow))
+  const editDirty = scopeDirty || langDirty
+  const shiftDirty = shiftOpen && JSON.stringify(shift) !== shiftBase
+  const dirty = editDirty || shiftDirty
+  async function saveEdits() {
+    if (scopeDirty && !(await saveScope())) return false
+    if (langDirty && !(await saveLang())) return false
+    return true
+  }
+  async function saveChanges() {
+    if (!(await saveEdits())) return false
+    return !shiftDirty || (await submitShift())
+  }
+  useUnsavedGuard(dirty, saveChanges)
   // 등록 폼이 화면 아래에 떠서 안 보임 → 열리면 폼으로 스크롤.
   // 폰 가로모드는 화면이 낮아 폼 맨 위를 화면 위에 붙이고(기존 그대로), 웹은 상단바에 가리지 않게 화면 가운데로 (11-12 웹 추가)
   const shiftFormRef = useRef<HTMLFormElement>(null)
@@ -446,8 +464,10 @@ export default function WorkersPage() {
     setShiftBase(JSON.stringify(next))
     setShiftOpen(true)
   }
-  async function submitShift(e: FormEvent) {
-    e.preventDefault()
+  async function submitShift(e?: FormEvent): Promise<boolean> {
+    e?.preventDefault()
+    if (!e && shiftFormRef.current && !shiftFormRef.current.reportValidity())
+      return false
     const u = workers.find((w) => w.user_id === shift.userId)
     const task = shift.task.trim()
     if (
@@ -462,7 +482,7 @@ export default function WorkersPage() {
       setShiftError(
         '근무일·업무와 시간을 확인해 주세요. 야간 근무는 야간을 선택해 주세요.',
       )
-      return
+      return false
     }
     const range = (s: Shift) => [
       Date.parse(`${s.date}T${s.start}:00+09:00`),
@@ -490,13 +510,13 @@ export default function WorkersPage() {
       })
     ) {
       setShiftError('해당 근무자의 기존 일정과 시간이 겹칩니다.')
-      return
+      return false
     }
     if (server === 'error') {
       setShiftError(
         '근무 예정을 불러오지 못해 저장할 수 없습니다. 새로고침해 주세요.',
       )
-      return
+      return false
     }
     if (serverMode) {
       try {
@@ -515,14 +535,15 @@ export default function WorkersPage() {
             ? err.message
             : '근무 예정을 저장하지 못했습니다.',
         )
-        return
+        return false
       }
-    } else if (!saveShifts([...shiftList, item])) return
+    } else if (!saveShifts([...shiftList, item])) return false
     setSelectedId(u.user_id)
     setDay(item.date)
     setMonth(item.date.slice(0, 7))
     setShiftOpen(false)
     setNotice('근무 예정을 저장했습니다.', 'success')
+    return true
   }
 
   // 11-10 근무 예정 삭제: 서버 모드는 DELETE /api/shifts/{id}, 아니면 브라우저 탭 보관분에서 뺀다
@@ -749,7 +770,10 @@ export default function WorkersPage() {
                             <button
                               type="button"
                               onClick={async () => {
-                                if (!(await confirmDiscard(editDirty))) return
+                                if (
+                                  !(await confirmDiscard(editDirty, saveEdits))
+                                )
+                                  return
                                 setSelectedId(u.user_id)
                                 setEditScope(null)
                                 setEditLang(null)
@@ -770,7 +794,8 @@ export default function WorkersPage() {
                             type="button"
                             aria-pressed={on}
                             onClick={async () => {
-                              if (!(await confirmDiscard(editDirty))) return
+                              if (!(await confirmDiscard(editDirty, saveEdits)))
+                                return
                               setSelectedId(u.user_id)
                               setEditScope(null)
                               setEditLang(null)
@@ -865,7 +890,7 @@ export default function WorkersPage() {
                         <button
                           type="button"
                           onClick={async () => {
-                            if (await confirmDiscard(editDirty))
+                            if (await confirmDiscard(scopeDirty, saveScope))
                               setEditScope(null)
                           }}
                         >
@@ -934,7 +959,8 @@ export default function WorkersPage() {
                       <button
                         type="button"
                         onClick={async () => {
-                          if (await confirmDiscard(editDirty)) setEditLang(null)
+                          if (await confirmDiscard(langDirty, saveLang))
+                            setEditLang(null)
                         }}
                       >
                         취소
@@ -1006,7 +1032,7 @@ export default function WorkersPage() {
                       type="button"
                       className="wm-task"
                       onClick={async () =>
-                        (await confirmDiscard(dirty)) &&
+                        (await confirmDiscard(dirty, saveChanges)) &&
                         navigate(
                           '/result?inspection_id=' + encodeURIComponent(r.code),
                         )
@@ -1096,7 +1122,8 @@ export default function WorkersPage() {
                             className={'wm-event' + (s.lineB ? ' line-b' : '')}
                             title={`${s.example ? '시연 예시 · ' : ''}${nameOf(s.userId)} · ${s.start}–${s.end} · ${s.task}`}
                             onClick={async () => {
-                              if (!(await confirmDiscard(editDirty))) return
+                              if (!(await confirmDiscard(editDirty, saveEdits)))
+                                return
                               setSelectedId(s.userId)
                               setEditScope(null)
                               setEditLang(null)
@@ -1218,7 +1245,8 @@ export default function WorkersPage() {
                 <button
                   type="button"
                   onClick={async () => {
-                    if (await confirmDiscard(dirty)) setShiftOpen(false)
+                    if (await confirmDiscard(shiftDirty, submitShift))
+                      setShiftOpen(false)
                   }}
                 >
                   취소
