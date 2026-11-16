@@ -1064,6 +1064,9 @@
   align-items: center;
   gap: 14px;
 }
+.v82-app .rp-change-column-heading > span {
+  text-align: center;
+}
 .v82-app .rp-change-count strong {
   text-align: right;
   font-size: 15px;
@@ -1477,8 +1480,22 @@
   .v82-app .rp-change-summary .rp-summary-table :is(th, td) {
     padding: 5px 10px;
   }
+  .v82-app .rp-change-summary .rp-change-comparison :is(th, td) {
+    vertical-align: middle;
+  }
+  .v82-app .rp-change-summary .rp-change-comparison tbody tr:first-child > * {
+    padding-top: 17px;
+  }
   .v82-app .rp-change-summary .rp-change-comparison :is(th, td):last-child {
-    padding-left: 22px;
+    padding-inline: 12px;
+    text-align: center;
+  }
+  .v82-app
+    .rp-change-summary
+    .rp-change-comparison
+    .rp-change-delta:not(.neutral) {
+    min-width: 132px;
+    justify-content: center;
   }
   .v82-app .rp-notice-summary .rp-metric-cards {
     gap: 12px;
@@ -1501,7 +1518,27 @@
   .v82-app .rp-notice-summary .rp-notice-process {
     margin-top: 4px;
   }
+  .v82-app .rp-notice-summary .rp-distribution-legend {
+    display: flex;
+    justify-content: space-around;
+    gap: 0;
+    margin-top: 8px;
+  }
   .v82-app .rp-notice-summary .rp-distribution-legend li {
-    padding: 8px 0;
+    display: flex;
+    flex-basis: 0;
+    min-width: max-content;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 0;
+  }
+  .v82-app .rp-notice-summary .rp-distribution-percent {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v82-app .rp-notice-summary .rp-distribution-percent::before {
+    content: '·';
   }
 }
