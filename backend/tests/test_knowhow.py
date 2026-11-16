@@ -90,7 +90,7 @@ def test_everyone_can_read_user_names_without_secrets(people):
 
 
 def test_knowhow_translated_on_save(people):
-    """저장 때 작성 언어(ko)를 뺀 5개 언어로 제목·본문·조건 글을 번역한다. 코드값·빈 칸은 안 한다."""
+    """저장 때 작성 언어(ko)를 뺀 3개 언어로 제목·본문·조건 글을 번역한다. 코드값·빈 칸은 안 한다."""
     body = {
         **BODY,
         "conditions": {**BODY["conditions"], "caution": "이동 속도도 확인.", "situation": "  "},
@@ -100,7 +100,7 @@ def test_knowhow_translated_on_save(people):
     assert r.status_code == 201, r.text
     k = r.json()
     assert k["source_lang"] == "ko"
-    assert set(k["translations"]) == {"en", "id", "th", "km", "si"}
+    assert set(k["translations"]) == {"en", "id", "th"}
     assert k["translations"]["th"] == {
         "title": "th:" + BODY["title"],
         "content": "th:" + BODY["content"],
@@ -121,11 +121,11 @@ def test_knowhow_translated_on_save(people):
         if x["knowhow_id"] == k["knowhow_id"]
     )
     assert listed["source_lang"] == "ko"
-    assert listed["translations"]["si"]["title"] == "si:고친 제목"
+    assert listed["translations"]["id"]["title"] == "id:고친 제목"
 
 
 def test_knowhow_source_lang_follows_author_language(people):
-    """작성자 계정 언어가 id 면 source_lang 도 id, 번역은 id 를 뺀 5개. 관리자가 고쳐도 그대로."""
+    """작성자 계정 언어가 id 면 source_lang 도 id, 번역은 id 를 뺀 3개. 관리자가 고쳐도 그대로."""
     m = _client(people, "manager")
     r = m.patch(
         f"/api/users/{people['ids']['worker']}",
@@ -134,7 +134,7 @@ def test_knowhow_source_lang_follows_author_language(people):
     assert r.status_code == 200, r.text
     k = _create(people)
     assert k["source_lang"] == "id"
-    assert set(k["translations"]) == {"ko", "en", "th", "km", "si"}
+    assert set(k["translations"]) == {"ko", "en", "th"}
     assert k["translations"]["ko"]["title"] == "ko:" + BODY["title"]
 
     edited = m.patch(
@@ -148,6 +148,6 @@ def test_knowhow_without_translation_key_still_saves(people, monkeypatch):
     """OPENAI_API_KEY 가 없으면 translate() 가 None → 칸이 비고, 글은 저장된다."""
     from app.services import translate
 
-    monkeypatch.setattr(translate, "translate", lambda text, source, target: None)
+    monkeypatch.setattr(translate, "translate", lambda text, source, target, kind="memo": None)
     k = _create(people)
-    assert k["translations"] == {"en": {}, "id": {}, "th": {}, "km": {}, "si": {}}
+    assert k["translations"] == {"en": {}, "id": {}, "th": {}}

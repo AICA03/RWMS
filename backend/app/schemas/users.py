@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.services.languages import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 
-# 계정 언어로 받는 값 (10-26). ko·en·id·th·km·si
+# 계정 언어로 받는 값 (10-26). ko·en·id·th
 LANGUAGE_PATTERN = "^(" + "|".join(SUPPORTED_LANGUAGES) + ")$"
 
 

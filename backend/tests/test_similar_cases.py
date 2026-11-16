@@ -124,7 +124,7 @@ def test_similar_lists_past_actions_of_same_defect_with_effectiveness(people):
     assert ids[0] == old, "같은 결함의 다른 판정, 최신순"
     assert now not in ids, "자기 자신은 제외"
     assert unrelated not in ids, "다른 결함은 제외"
-    assert acts[0]["content"] == "[판정:결함] 노즐 청소"
+    assert acts[0]["content"] == "[판정:결함] ko:en:노즐 청소"  # 영어 저장(11-16) → 작업자 언어로
     assert acts[0]["result_status"] == "NORMAL" and acts[0]["effective"] is True
     assert acts[0]["defect_codes"] == ["C01"]
 
