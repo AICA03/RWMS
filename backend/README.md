@@ -311,7 +311,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 언어를 바꾼다. `POST /api/users/me/password` `{current_password, new_password(4~128자)}` 는 204,
 현재 비밀번호가 틀리면 400. 다른 기기 세션은 끊지 않는다. 관리자는 `PATCH /api/users/{id}`
 `{allowed_languages?, language?, process_ids?}` 로 작업자마다 **허용 언어**와 기본 언어를 정한다
-(안 준 항목은 그대로). 언어 코드는 `ko·en·id·th·km·si` 6종, `language` 는 `allowed_languages`
+(안 준 항목은 그대로). 언어 코드는 `ko·en·id·th` 4종, `language` 는 `allowed_languages`
 안에 있어야 하며 아니면 422 — 본인이 `/me` 로 바꿀 때도 같다. `GET /api/auth/me`·`/api/users`
 응답에 `allowed_languages` 가 실린다 (기본 `["ko"]`).
 
@@ -553,26 +553,28 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 
 ```
 녹음 → POST /api/stt/transcribe          → {text, language}    계정 언어로 받아쓰기 (작업자가 확인·수정)
-저장 → POST /api/inspections/{id}/actions {content}            쓴 언어 그대로 저장 (번역 호출 없음, 키 없어도 됨)
-보기 → GET /api/inspections[/{id}]        → actions[].content   보는 사람 언어가 다르면 그때 번역 (한 번 만든 번역은 재사용)
+저장 → POST /api/inspections/{id}/actions {content}            영어로 번역해 저장 (번역 실패면 저장 안 함 502/503)
+보기 → GET /api/inspections[/{id}]        → actions[].content   보는 사람 언어로 그때 번역 (한 번 만든 번역은 재사용)
 ```
 
 | 무엇 | 내용 |
 |---|---|
-| 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`·`km`·`si`, 기본 `ko`; `km`·`si` 는 10-28 추가). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
-| 저장 | `action_record.content` 는 **쓴 언어 그대로**, `source_language`·`content_language` 에 작업자 언어. 저장 때 번역 호출 없음 — 키가 없어도 저장된다 |
-| 표시 | `actions[].content` = 보는 사람 언어(기록 언어와 같으면 원문), `content_language` = 그 언어(번역 실패·키 없음이면 원문 언어, 언어 모르는 기록은 `null`), `source_language` = 작업자 언어 |
+| 계정 언어 | `app_user.language` (`ko`·`en`·`id`·`th`, 기본 `ko`). 로그인·`/api/auth/me`·`/api/users` 응답에 `language`. 근무자 관리의 계정 발급(`POST /api/users`)·수정(`PATCH /api/users/{id}`)에서 `language` 로 정한다 |
+| 저장 | `action_record.content` 는 **영어**(11-16 팀 회의), `content_language='en'`, `source_language` 에 작업자 언어. 영어로 못 바꾸면 저장하지 않는다 — OpenAI 오류 502, 키 없음 503 (화면에 쓴 글이 남아 다시 누르면 된다) |
+| 표시 | `actions[].content` = 보는 사람 언어(영어 계정이면 저장된 영어 그대로), `content_language` = 그 언어(번역 실패·키 없음이면 저장된 언어, 언어 모르는 기록은 `null`), `source_language` = 작업자 언어 |
 | 표시 문자열 | `[판정:…]`·`[변경 사유]`·`(메모 없음)` 은 **번역하지 않는다** — 화면의 `parseContent` 가 그대로 동작한다 |
 | 번역 저장 | `action_record_translation(action_id, language, content)` — 다른 언어로 처음 볼 때 만들고 다시 쓴다. 번역 모델을 바꾸면 이 테이블만 비운다 |
-| 작업자 본인 | **쓴 그대로** 보인다 (11-02. 10-26~11-02 는 영어를 다시 번역한 문장이었다) |
-| 11-02 이전 기록 | 영어로 저장돼 있다. 따라잡기 SQL 로 `content_language='en'` 을 채우면 영어 기록으로 보고 번역한다. 안 채우면 `null` = 원문(영어) 그대로 |
+| 작업자 본인 | 저장된 영어를 계정 언어로 다시 번역한 문장이 보인다 (영어 계정이면 영어 그대로) |
+| 영어가 아닌 기록 | 11-02~11-16 에 쓴 언어 그대로 저장된 기록은 `content_language` 그 언어에서 바로 번역한다. 11-02 이전 영어 기록은 따라잡기 SQL 로 `content_language='en'` 을 채운다 (안 채우면 `null` = 원문 그대로) |
 
 | 변수 | 기본값 | 뜻 |
 |---|---|---|
 | `TRANSLATE_MODEL` | `gpt-4o-mini` | 번역 모델. **임시** — 마이크 실험 뒤 확정 (10-22). 키는 STT 와 같은 `OPENAI_API_KEY` |
 
 - 코드: `services/languages.py`(언어 목록) · `services/translate.py`(OpenAI 채팅 API, httpx) · `services/memo_translation.py`(표시 문자열 보존·조회 시 번역·번역 저장)
-- 번역 지시문: 용접 작업자 메모를 번역하되 **더하거나 빼거나 누그러뜨리지 말고 부정어·숫자·공정 번호를 지킬 것** — 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다
+- 번역 지시문(`translate._instruction`, 11-16): **용접 현장 글이라는 것**(`DOMAIN`) + **글 종류**(`KINDS` — 메모·공지·현장 지식, 호출하는 쪽이 `kind` 로 고른다) + **더하거나 빼거나 누그러뜨리지 말고 부정어·숫자·공정 번호를 지킬 것**(10-22 실험에서 "크지 않다"를 "커서"로 뒤집은 일) + **용어집**(`GLOSSARY`, ko·en·id·th). 영어 한 단어만 보고 옮기면 뜻이 갈린다 — 예: grind → 음식을 갈다
+- 용어집의 id·th 는 STT 용어 힌트(10-29 마이크 실험 초안, 작업자 확인 전)에서 옮겼다. 빈칸은 정한 말이 없는 것 — 그 언어 쪽 줄은 지시문에 안 넣는다. 헷갈린 단어를 하나씩 못 박는 줄은 넣지 않는다 — 같은 오역이 여러 번 나오면 그때 추가
+- 지시문·용어집·모델을 바꾸면 `action_record_translation` 을 비워야 새 지시문으로 다시 번역된다
 - 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `content_language` 가 비어 있어 번역 없이 그대로 보인다
 - 보고서 5종(`report_sections.py`)·인수인계 초안(`report_agent.py`)의 "최근 조치"는 **만드는 관리자 계정 언어**로 번역해 넣는다 (10-26, `memo_translation.localize`). 번역 실패 시 원문 그대로
 - 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `대상언어:원문` 을 돌려준다
@@ -757,6 +759,23 @@ ALTER TABLE action_record ADD COLUMN IF NOT EXISTS source_language VARCHAR(5);
 ALTER TABLE action_record ADD COLUMN IF NOT EXISTS content_language VARCHAR(5);
 UPDATE action_record SET content_language = 'en' WHERE source_language IS NOT NULL AND content_language IS NULL;
 
+-- 11-16 · 메모 영어 저장 (설계서 v1.19) — 스키마 변경 없음. 새 기록부터 content = 영어, content_language = 'en'.
+-- 지시문이 바뀌었으니 조치 번역을 비운다 (다음에 볼 때 새 지시문으로 다시 번역)
+DELETE FROM action_record_translation;
+
+-- 11-16 · 지원 언어 4종(ko·en·id·th) 밖 값 정리 — 기존 DB 만. 새 DB 는 seed.py 가 4종만 넣는다
+UPDATE app_user SET allowed_languages = ARRAY(
+    SELECT l FROM unnest(allowed_languages) AS l WHERE l IN ('ko','en','id','th'));
+UPDATE app_user SET allowed_languages = array_prepend('ko', allowed_languages)
+  WHERE NOT ('ko' = ANY(allowed_languages));
+UPDATE app_user SET language = 'ko' WHERE language NOT IN ('ko','en','id','th');
+UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240004';  -- 시드 계정 (seed.py 와 같게)
+UPDATE action_record SET content_language = NULL WHERE content_language NOT IN ('ko','en','id','th');
+UPDATE notice SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(translations) AS t(k, v)
+    WHERE k IN ('ko','en','id','th')), '{}'::jsonb);
+UPDATE knowhow SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(translations) AS t(k, v)
+    WHERE k IN ('ko','en','id','th')), '{}'::jsonb);
+
 -- 10-28 · 작업자 허용 언어 (API_REQUESTS.md 10절). 전체 공지(notice)는 새 테이블이라 create_all() 이 만든다
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';
 UPDATE app_user SET allowed_languages = array_append(allowed_languages, language)
@@ -781,7 +800,6 @@ ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
 UPDATE app_user SET language = 'ko', allowed_languages = '{ko,en}'    WHERE login_id = '20240001';
 UPDATE app_user SET language = 'id', allowed_languages = '{id,ko,en}' WHERE login_id = '20240002';
 UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240003';
-UPDATE app_user SET language = 'si', allowed_languages = '{si,ko,en}' WHERE login_id = '20240004';
 UPDATE app_user SET name = '김관리' WHERE login_id = '20150031' AND name = '관리자';
 
 -- 10-30 · 세트 판정(제품 1개 = 비드 사진 5장, API_REQUESTS.md 11절). 비드별 결과를 JSON 으로 둔다

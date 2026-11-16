@@ -16,7 +16,7 @@ from app import config
 from app.api import auth, deps, inspections, stream
 from app.db.access import Principal
 from app.main import create_app
-from app.services import part_side
+from app.services import memo_translation, part_side
 from app.services.stream import StreamRunner, StreamStatus
 
 
@@ -193,13 +193,19 @@ def test_worker_action_keeps_own_process_access(isolated_api, monkeypatch, demo_
         action.performed_at = dt.datetime(2026, 11, 10, tzinfo=dt.timezone.utc)
 
     isolated_api.db.refresh.side_effect = refresh_action
+    # 메모는 영어로 저장되고(11-16) 응답은 계정 언어로 번역된다 — 번역 캐시 조회는 DB 대역이 못 하니 저장 글 그대로
+    monkeypatch.setattr(
+        memo_translation,
+        "localize",
+        lambda _db, actions, _lang: {a.action_id: (a.content, a.content_language) for a in actions},
+    )
     response = isolated_api.client.post(
         "/api/inspections/11/actions", json={"content": "테스트 조치"}
     )
     if process_id == 1:
         assert response.status_code == 201
         assert response.json()["performed_by"] == 1
-        assert response.json()["content"] == "테스트 조치"
+        assert response.json()["content"] == "en:테스트 조치"
         isolated_api.db.add.assert_called_once()
         isolated_api.db.commit.assert_called_once()
     else:
