@@ -2,7 +2,7 @@
 //   6종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
 //   10-21 PR #15 로 요청(frontend/API_REQUESTS.md 2절)이 서버에 들어왔다. 구버전 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
 import { SIDES, sideOfProcess } from './side'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import {
@@ -25,6 +25,7 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import {
   DEFECT_ORDER,
+  actOf,
   kst,
   MODEL_LABEL,
   toRecord,
@@ -284,6 +285,12 @@ export default function ReportsPage() {
       setKind(k)
       if (r.period_from) setFrom(r.period_from)
       if (r.period_to) setTo(r.period_to)
+      const saved = readReportSettings(r)
+      setPlace(saved.place)
+      setTarget(saved.target)
+      setChangeAt(saved.changeAt)
+      setChangeNote(saved.changeNote)
+      setPicked(saved.picked)
     } catch (e) {
       setNotice(errorText(e, '보고서 조회 실패'), 'error')
     }
@@ -647,6 +654,20 @@ export default function ReportsPage() {
                   />
                 )}
               </section>
+              <ReportCharts
+                report={current}
+                records={records}
+                place={place}
+                placeLabel={
+                  place === 'all'
+                    ? '전체'
+                    : (processes.find((p) => p.process_id === place)?.label ??
+                      '#' + place)
+                }
+                picked={pickedRecords}
+                target={target}
+                changeAt={changeAt}
+              />
               {citationLinks.length > 0 && (
                 <details className="mvp3-evidence">
                   <summary>근거 {citationLinks.length}건</summary>
@@ -858,6 +879,1023 @@ export default function ReportsPage() {
         </div>
       )}
       <NoticeToast notice={notice} onClose={() => setNotice('')} />
+    </section>
+  )
+}
+
+type StoredReport = ReportOut & {
+  process_id?: number | null
+  params?: Record<string, unknown> | null
+  sections?: { title: string; text: string; evidence: number[] }[] | null
+}
+
+/** 서버에 저장된 보고서 조건을 복원해 화면과 기존 인쇄가 같은 입력을 사용한다. */
+function readReportSettings(report: ReportOut): {
+  place: number | 'all'
+  target: string
+  changeAt: string
+  changeNote: string
+  picked: number[]
+} {
+  const saved = report as StoredReport
+  const params = saved.params ?? {}
+  return {
+    place: typeof saved.process_id === 'number' ? saved.process_id : 'all',
+    target:
+      typeof params.target_rate === 'number' ? String(params.target_rate) : '',
+    changeAt:
+      typeof params.change_at === 'string' &&
+      !Number.isNaN(Date.parse(params.change_at))
+        ? kst(params.change_at).join('T')
+        : '',
+    changeNote:
+      typeof params.change_note === 'string' ? params.change_note : '',
+    picked: Array.isArray(params.inspection_ids)
+      ? params.inspection_ids.filter(
+          (id): id is number => typeof id === 'number' && Number.isInteger(id),
+        )
+      : [],
+  }
+}
+
+type ReportBar = {
+  label: string
+  value: number | null
+  tone?: 'ok' | 'ng' | 'hold' | 'accent' | 'neutral'
+  detail?: string
+}
+
+function ReportChartCard({
+  title,
+  description,
+  note,
+  children,
+  wide = false,
+}: {
+  title: string
+  description: string
+  note?: string
+  wide?: boolean
+  children: ReactNode
+}) {
+  return (
+    <section
+      className={'rp-chart-card' + (wide ? ' rp-chart-wide' : '')}
+      aria-label={title}
+    >
+      <h4>{title}</h4>
+      <p className="rp-chart-description">{description}</p>
+      {children}
+      {note && <p className="rp-chart-note">{note}</p>}
+    </section>
+  )
+}
+
+function ReportBars({
+  rows,
+  unit = '건',
+  target = null,
+}: {
+  rows: ReportBar[]
+  unit?: '건' | '%'
+  target?: number | null
+}) {
+  const peak = Math.max(
+    0,
+    ...rows.flatMap((row) => (row.value === null ? [] : [row.value])),
+  )
+  const max = unit === '%' ? 100 : Math.max(1, peak)
+  return (
+    <div className="rp-bars">
+      {unit === '%' && target !== null && (
+        <p className="rp-target-legend">
+          <i aria-hidden="true" />
+          목표 불량률 {target.toFixed(1)}%
+        </p>
+      )}
+      <ul className="rp-comparison-bars">
+        {rows.map((row) => (
+          <li
+            key={row.label}
+            className={
+              row.value === 0
+                ? 'rp-bar-zero'
+                : row.value === null
+                  ? 'rp-bar-missing'
+                  : undefined
+            }
+          >
+            <div className="rp-defect-bar-label">
+              <span>{row.label}</span>
+              <strong className={'rp-value ' + (row.tone ?? 'accent')}>
+                {row.value === null
+                  ? '미제공'
+                  : (unit === '%'
+                      ? row.value.toFixed(1)
+                      : row.value.toLocaleString('ko-KR')) + unit}
+              </strong>
+            </div>
+            {row.detail && <p className="rp-bar-detail">{row.detail}</p>}
+            <div className="rp-target-track">
+              <div className="rp-defect-track" aria-hidden="true">
+                <span
+                  className={'rp-bar-fill ' + (row.tone ?? 'accent')}
+                  style={{
+                    width:
+                      row.value === null ? '0%' : (row.value / max) * 100 + '%',
+                  }}
+                />
+              </div>
+              {unit === '%' && target !== null && (
+                <i
+                  className="rp-target-marker"
+                  style={{ left: target + '%' }}
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="rp-bar-scale" aria-hidden="true">
+        <span>{unit === '%' ? '0%' : '0'}</span>
+        {unit === '%' && <span>50%</span>}
+        <span>
+          {max}
+          {unit}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function ReportStatusChart({ rows }: { rows: Record_[] }) {
+  const counts = tally(rows)
+  const statuses = [
+    { key: 'ok', label: '정상', count: counts.ok },
+    { key: 'ng', label: '결함', count: counts.ng },
+    { key: 'hold', label: '판단 보류', count: counts.hold },
+  ]
+  let offset = 0
+  const slices = statuses.map((status) => {
+    const share = counts.total ? (status.count / counts.total) * 100 : 0
+    const slice = { ...status, share, offset }
+    offset += share
+    return slice
+  })
+  return (
+    <ReportChartCard
+      title="판정 비율"
+      description="전체 검사 중 정상·결함·보류 비율"
+    >
+      <div className="rp-status-chart">
+        <div className="rp-donut">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <circle
+              className="rp-donut-track"
+              cx="80"
+              cy="80"
+              r="62"
+              fill="none"
+              strokeWidth="18"
+            />
+            {slices
+              .filter((slice) => slice.count > 0)
+              .map((slice) => (
+                <circle
+                  key={slice.key}
+                  className={'rp-donut-segment ' + slice.key}
+                  cx="80"
+                  cy="80"
+                  r="62"
+                  fill="none"
+                  strokeWidth="18"
+                  pathLength="100"
+                  strokeDasharray={slice.share + ' ' + (100 - slice.share)}
+                  strokeDashoffset={-slice.offset}
+                  transform="rotate(-90 80 80)"
+                />
+              ))}
+          </svg>
+          <div className="rp-donut-total">
+            <span>전체 검사</span>
+            <strong>{counts.total.toLocaleString('ko-KR')}</strong>
+            <span>건</span>
+          </div>
+        </div>
+        <ul className="rp-chart-legend">
+          {statuses.map((status) => (
+            <li key={status.key} className={status.key}>
+              <span className="rp-chart-status">
+                <i aria-hidden="true" />
+                {status.label}
+              </span>
+              <strong>{status.count.toLocaleString('ko-KR')}건</strong>
+              <span className="rp-chart-percent">
+                {pct(status.count, counts.total)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </ReportChartCard>
+  )
+}
+
+function ReportDefectChart({ rows }: { rows: Record_[] }) {
+  const counts = new Map(defectCounts(rows))
+  const defects: ReportBar[] = [...new Set([...DEFECT_ORDER, ...counts.keys()])]
+    .map((label) => ({
+      label,
+      value: rows.length ? (counts.get(label) ?? 0) : null,
+      tone: 'ng' as const,
+    }))
+    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+  return (
+    <ReportChartCard
+      title="결함 유형별 발생"
+      description={
+        rows.length
+          ? '많이 발생한 결함부터 확인하세요'
+          : '검사 기록이 없어 집계할 수 없습니다.'
+      }
+      note="한 작업에 여러 결함이 있으면 각각 집계합니다."
+    >
+      <ReportBars rows={defects} />
+    </ReportChartCard>
+  )
+}
+
+function ReportMetricCards({ rows }: { rows: ReportBar[] }) {
+  return (
+    <dl className="rp-metric-cards">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <dt>{row.label}</dt>
+          <dd
+            className={
+              'rp-value ' +
+              (row.value === 0 || row.value === null
+                ? 'neutral'
+                : (row.tone ?? 'accent'))
+            }
+          >
+            {row.value === null
+              ? '미제공'
+              : row.value.toLocaleString('ko-KR') + '건'}
+          </dd>
+          {row.detail && <dd className="rp-metric-detail">{row.detail}</dd>}
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function ReportDailyTrend({ rows }: { rows: Record_[] }) {
+  const grouped = new Map<string, Record_[]>()
+  for (const row of rows)
+    grouped.set(row.date, [...(grouped.get(row.date) ?? []), row])
+  const days = [...grouped]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, items]) => ({
+      date,
+      day: Date.parse(date + 'T00:00:00Z') / 86400000,
+      ...tally(items),
+    }))
+  const first = days[0]?.day ?? 0
+  const span = (days.at(-1)?.day ?? first) - first
+  const points = days.map((day) => ({
+    ...day,
+    x: span ? 56 + ((day.day - first) / span) * 848 : 480,
+    y: 24 + (100 - (day.rate ?? 0)) * 1.6,
+  }))
+  const path = points
+    .map(
+      (point, index) =>
+        (index === 0 || point.day - points[index - 1].day > 1 ? 'M' : 'L') +
+        point.x +
+        ',' +
+        point.y,
+    )
+    .join(' ')
+  const labelStep = Math.max(1, Math.ceil((points.length - 1) / 5))
+  return (
+    <ReportChartCard
+      wide
+      title="날짜별 불량률"
+      description="날짜별 검사 수와 함께 품질 흐름을 확인합니다"
+      note="검사 기록이 없는 날짜는 선으로 연결하지 않습니다. 하루만 있으면 추세를 판단할 수 없습니다."
+    >
+      {points.length ? (
+        <>
+          <div
+            className="rp-trend-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="날짜별 불량률 그래프"
+          >
+            <svg
+              className="rp-trend"
+              viewBox="0 0 960 228"
+              role="img"
+              aria-label={
+                '날짜별 불량률, ' +
+                points.length +
+                '개 날짜. 자세한 수치는 아래 날짜별 수치 보기에서 확인할 수 있습니다.'
+              }
+            >
+              {[0, 50, 100].map((value) => (
+                <g key={value}>
+                  <line
+                    x1="56"
+                    x2="904"
+                    y1={24 + (100 - value) * 1.6}
+                    y2={24 + (100 - value) * 1.6}
+                    className="rp-trend-grid"
+                  />
+                  <text x="44" y={29 + (100 - value) * 1.6} textAnchor="end">
+                    {value}%
+                  </text>
+                </g>
+              ))}
+              <path d={path} className="rp-trend-line" />
+              {points.map((point, index) => (
+                <g key={point.date}>
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="4"
+                    className="rp-trend-point"
+                  >
+                    <title>
+                      {point.date +
+                        ' · 불량률 ' +
+                        pct(point.ng, point.total) +
+                        ' · 검사 ' +
+                        point.total +
+                        '건 · 결함 ' +
+                        point.ng +
+                        '건'}
+                    </title>
+                  </circle>
+                  {points.length <= 8 && (
+                    <text
+                      x={point.x}
+                      y={point.y - 12}
+                      textAnchor="middle"
+                      className="rp-trend-value"
+                    >
+                      {pct(point.ng, point.total)}
+                    </text>
+                  )}
+                  {(index % labelStep === 0 || index === points.length - 1) && (
+                    <text x={point.x} y="214" textAnchor="middle">
+                      {point.date.slice(5)}
+                    </text>
+                  )}
+                </g>
+              ))}
+            </svg>
+          </div>
+          <details className="rp-chart-details">
+            <summary>날짜별 수치 보기</summary>
+            <div
+              className="rp-summary-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="날짜별 검사 수치"
+            >
+              <table className="rp-summary-table">
+                <thead>
+                  <tr>
+                    <th scope="col">검사일</th>
+                    <th scope="col">전체 검사</th>
+                    <th scope="col">결함</th>
+                    <th scope="col">불량률</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {days.map((day) => (
+                    <tr key={day.date}>
+                      <td>{day.date}</td>
+                      <td>{day.total}건</td>
+                      <td>{day.ng}건</td>
+                      <td>{pct(day.ng, day.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </>
+      ) : (
+        <p className="rp-chart-no-defects">
+          날짜별로 비교할 검사 기록이 없습니다.
+        </p>
+      )}
+    </ReportChartCard>
+  )
+}
+
+function reportActionLabel(row: Record_) {
+  const action = actOf(row)
+  return action === '조치 완료'
+    ? '판정 기록 있음'
+    : action === '자동 완료'
+      ? '자동 판정 완료'
+      : action
+}
+
+function ReportActionChart({ rows }: { rows: Record_[] }) {
+  const states: ReportBar[] = [
+    { label: '판정 대기', value: 0, tone: 'accent' },
+    { label: '추가 검사', value: 0, tone: 'accent' },
+    { label: '판정 기록 있음', value: 0, tone: 'neutral' },
+    { label: '자동 판정 완료', value: 0, tone: 'neutral' },
+  ]
+  return (
+    <ReportChartCard
+      title="판정 처리 현황"
+      description="대상 작업의 판정 대기와 기록 여부"
+      note="현재 조회된 판정 기록 기준입니다. 재작업·수리의 완료 여부를 뜻하지 않습니다."
+    >
+      <ReportBars
+        rows={states.map((state) => ({
+          ...state,
+          value: rows.length
+            ? rows.filter((row) => reportActionLabel(row) === state.label)
+                .length
+            : null,
+        }))}
+      />
+    </ReportChartCard>
+  )
+}
+
+function ReportHandoverSummary({ report }: { report: StoredReport }) {
+  const params = report.params ?? {}
+  const savedCount = (name: string) =>
+    typeof params[name] === 'number' &&
+    Number.isInteger(params[name]) &&
+    Number(params[name]) >= 0
+      ? Number(params[name])
+      : null
+  const knowledge =
+    report.citations == null
+      ? null
+      : new Set(
+          report.citations
+            .filter((c) => c.source_type === 'KNOWHOW')
+            .map((c) => String(c.source_id)),
+        ).size
+  const sections = report.sections ?? []
+  const notes = ['07 미처리 작업', '06 주의사항'].map((title) => ({
+    title: title.slice(3),
+    text: sections.find((section) => section.title === title)?.text,
+  }))
+  const missing = sections.find(
+    (section) => section.title === '08 데이터 부족 항목',
+  )?.text
+  return (
+    <>
+      <ReportChartCard
+        wide
+        title="인계 항목 요약"
+        description="보고서 작성 당시 저장된 항목"
+        note="저장된 집계가 없는 항목은 미제공으로 표시합니다."
+      >
+        <ReportMetricCards
+          rows={[
+            {
+              label: '미처리 TASK',
+              value: savedCount('open_tasks'),
+              detail: '다음 근무자가 확인할 항목',
+            },
+            {
+              label: '최근 조치',
+              value: savedCount('actions'),
+              tone: 'neutral',
+              detail: '보고 기간 내 기록',
+            },
+            {
+              label: '관련 현장 지식',
+              value: knowledge,
+              tone: 'neutral',
+              detail: '보고서에 연결된 참고 자료',
+            },
+          ]}
+        />
+      </ReportChartCard>
+      <ReportChartCard
+        wide
+        title="다음 근무자 확인사항"
+        description="작성 당시의 인계 내용 · 이후 수정한 본문과 다를 수 있습니다"
+      >
+        <div className="rp-handover-notes">
+          {notes.map((note) => (
+            <section key={note.title}>
+              <h5>{note.title}</h5>
+              <div className="rp-handover-text" tabIndex={0}>
+                {note.text?.trim() ||
+                  '저장된 항목이 없습니다. 보고서 본문을 확인해 주세요.'}
+              </div>
+            </section>
+          ))}
+        </div>
+        {missing?.trim() && (
+          <details className="rp-chart-details">
+            <summary>추가 확인이 필요한 정보</summary>
+            <p className="rp-saved-note">{missing}</p>
+          </details>
+        )}
+      </ReportChartCard>
+    </>
+  )
+}
+
+function ReportIssueDetail({ row }: { row: Record_ }) {
+  return (
+    <ReportChartCard
+      wide
+      title="대상 작업 상세"
+      description="단일 작업의 판정과 검출 결함"
+      note="원인 분석·시정 조치·재발 방지 내용은 위 보고서 본문에서 확인하세요."
+    >
+      <dl className="rp-issue-detail">
+        <div>
+          <dt>작업 ID</dt>
+          <dd>{row.code}</dd>
+        </div>
+        <div>
+          <dt>검사 시각</dt>
+          <dd>{row.date + ' ' + row.time}</dd>
+        </div>
+        <div>
+          <dt>공정</dt>
+          <dd>{row.side}</dd>
+        </div>
+        <div>
+          <dt>판정</dt>
+          <dd className={'rp-value ' + row.st}>{MODEL_LABEL[row.st]}</dd>
+        </div>
+        <div>
+          <dt>판정 처리</dt>
+          <dd>{reportActionLabel(row)}</dd>
+        </div>
+        <div>
+          <dt>검출 결함</dt>
+          <dd>
+            {row.st === 'ng'
+              ? defectNames(row).join(' · ') || '기록 없음'
+              : row.st === 'hold'
+                ? '판단 보류 · 결함 확정 전'
+                : '해당 없음'}
+          </dd>
+        </div>
+      </dl>
+    </ReportChartCard>
+  )
+}
+
+function ReportNoticeSummary({ rows }: { rows: Record_[] }) {
+  const counts = tally(rows)
+  return (
+    <>
+      <ReportChartCard
+        wide
+        title="통보 대상 요약"
+        description="이번 통보서에 포함된 검사 작업"
+      >
+        <ReportMetricCards
+          rows={[
+            {
+              label: '대상 작업',
+              value: counts.total,
+              detail: SIDES.map(
+                (side) =>
+                  side +
+                  ' ' +
+                  rows.filter((row) => row.side === side).length +
+                  '건',
+              ).join(' · '),
+            },
+            { label: '결함', value: counts.ng, tone: 'ng' },
+            { label: '판단 보류', value: counts.hold, tone: 'hold' },
+          ]}
+        />
+      </ReportChartCard>
+      <ReportChartCard
+        wide
+        title="통보 대상 목록"
+        description="작업별 공정·판정·검출 결함을 확인합니다"
+        note="수신·발신, 요청 사항과 회신 기한은 위 통보서 본문에서 확인하세요."
+      >
+        {rows.length ? (
+          <div
+            className="rp-summary-table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="통보 대상 작업"
+          >
+            <table className="rp-summary-table">
+              <thead>
+                <tr>
+                  <th scope="col">작업 ID</th>
+                  <th scope="col">공정</th>
+                  <th scope="col">판정</th>
+                  <th scope="col">검출 결함</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>
+                      <strong>{row.code}</strong>
+                    </td>
+                    <td>{row.side}</td>
+                    <td className={'rp-value ' + row.st}>
+                      {MODEL_LABEL[row.st]}
+                    </td>
+                    <td>
+                      {row.st === 'ng'
+                        ? defectNames(row).join(' · ') || '기록 없음'
+                        : row.st === 'hold'
+                          ? '판단 보류 · 결함 확정 전'
+                          : '해당 없음'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="rp-chart-no-defects">통보 대상 작업이 없습니다.</p>
+        )}
+      </ReportChartCard>
+    </>
+  )
+}
+
+/** 화면용 요약. 기존 집계를 재사용하며 변동점은 본문의 전후 최대 10건을 따른다. */
+function ReportCharts({
+  report,
+  records,
+  place,
+  placeLabel,
+  picked,
+  target = '',
+  changeAt = '',
+}: {
+  report: ReportOut
+  records: Record_[]
+  place: number | 'all'
+  placeLabel: string
+  picked: Record_[]
+  target?: string
+  changeAt?: string
+}) {
+  const periodRows = records.filter(
+    (r) =>
+      (!report.period_from ||
+        (r.date >= report.period_from &&
+          r.date <= (report.period_to ?? report.period_from))) &&
+      (place === 'all' || r.processId === place),
+  )
+  const isIssue =
+    report.report_type === 'NONCONFORMANCE' || report.report_type === 'NOTICE'
+  const citeIds = (report.citations ?? [])
+    .filter((c) => c.inspection_id != null)
+    .map((c) => Number(c.inspection_id))
+    .filter((id) => Number.isInteger(id) && id > 0)
+  const incomplete =
+    report.report_type !== 'HANDOVER' &&
+    citeIds.some((id) => !records.some((r) => r.id === id))
+  const cited = periodRows.filter((r) => citeIds.includes(r.id))
+  const rows = isIssue
+    ? picked.length
+      ? picked
+      : cited.length
+        ? cited
+        : periodRows.filter((r) => r.st === 'ng')
+    : periodRows
+  const counts = tally(rows)
+  const period = report.period_from
+    ? report.period_from + ' — ' + (report.period_to ?? report.period_from)
+    : '전체 기간'
+  let scope = isIssue
+    ? '보고서 대상 작업 기준'
+    : period + ' · ' + (placeLabel === '전체' ? '전체 공정' : placeLabel)
+  let title = '검사 결과 요약'
+  let metricLabel = '불량률'
+  let metric = pct(counts.ng, counts.total)
+  let metricTone = 'ng'
+  let charts: ReactNode
+  const bySide = SIDES.map((side) => ({
+    side,
+    rows: rows.filter((r) => r.side === side),
+  }))
+
+  if (report.report_type === 'PERFORMANCE') {
+    title = '품질 목표 대비 실적'
+    const goal =
+      target.trim() !== '' &&
+      Number.isFinite(Number(target)) &&
+      Number(target) >= 0 &&
+      Number(target) <= 100
+        ? Number(target)
+        : null
+    const difference =
+      goal !== null && counts.rate !== null ? counts.rate - goal : null
+    metricLabel =
+      goal === null
+        ? '목표 미설정'
+        : difference === null
+          ? '비교 불가'
+          : difference > 0
+            ? '목표 미달'
+            : '목표 달성'
+    metric =
+      difference === null
+        ? '—'
+        : difference > 0
+          ? difference.toFixed(1) + '%p 초과'
+          : difference < 0
+            ? Math.abs(difference).toFixed(1) + '%p 여유'
+            : '목표와 동일'
+    metricTone = difference === null ? 'neutral' : difference <= 0 ? 'ok' : 'ng'
+    charts = (
+      <>
+        <ReportChartCard
+          title="목표·실적 비교"
+          description="불량률은 목표 이하일수록 좋습니다"
+          note={
+            goal === null
+              ? '상단에 0~100% 범위의 목표값을 입력하면 비교할 수 있습니다.'
+              : '목표와 같은 기간의 실적을 비교합니다. 이전 기간 대비 증감이 아닙니다.'
+          }
+        >
+          <ReportBars
+            unit="%"
+            rows={[
+              { label: '목표 불량률', value: goal, tone: 'neutral' },
+              {
+                label: '실제 불량률',
+                value: counts.rate,
+                tone:
+                  difference === null
+                    ? 'neutral'
+                    : difference <= 0
+                      ? 'ok'
+                      : 'ng',
+                detail:
+                  '전체 ' + counts.total + '건 중 결함 ' + counts.ng + '건',
+              },
+            ]}
+          />
+        </ReportChartCard>
+        <ReportChartCard
+          title="공정별 목표 비교"
+          description="목표선을 기준으로 공정별 불량률을 확인합니다"
+          note="검사 기록이 없는 공정은 비율을 계산하지 않습니다."
+        >
+          <ReportBars
+            unit="%"
+            target={goal}
+            rows={bySide.map(({ side, rows: sideRows }) => {
+              const c = tally(sideRows)
+              return {
+                label: side,
+                value: c.rate,
+                tone:
+                  c.rate === null || goal === null
+                    ? 'neutral'
+                    : c.rate <= goal
+                      ? 'ok'
+                      : 'ng',
+                detail: '검사 ' + c.total + '건 · 결함 ' + c.ng + '건',
+              }
+            })}
+          />
+        </ReportChartCard>
+      </>
+    )
+  } else if (report.report_type === 'CHANGE') {
+    title = '변경 전후 비교'
+    const key = (r: Record_) =>
+      changeAt.length > 10 ? r.date + 'T' + r.time : r.date
+    const sample = (citeIds.length ? cited : rows)
+      .slice()
+      .sort((a, b) => key(a).localeCompare(key(b)) || a.id - b.id)
+    const before = changeAt
+      ? sample.filter((r) => key(r) < changeAt).slice(-10)
+      : []
+    const after = changeAt
+      ? sample.filter((r) => key(r) >= changeAt).slice(0, 10)
+      : []
+    const a = tally(before),
+      b = tally(after)
+    const difference =
+      a.rate !== null && b.rate !== null ? b.rate - a.rate : null
+    metricLabel = '불량률 변화'
+    metric =
+      difference === null
+        ? '비교 불가'
+        : difference === 0
+          ? '변화 없음'
+          : Math.abs(difference).toFixed(1) +
+            '%p ' +
+            (difference > 0 ? '증가' : '감소')
+    metricTone =
+      difference === null || difference === 0
+        ? 'neutral'
+        : difference < 0
+          ? 'ok'
+          : 'ng'
+    if (changeAt) scope += ' · 변경 ' + changeAt.replace('T', ' ')
+    const oldDefects = new Map(defectCounts(before)),
+      newDefects = new Map(defectCounts(after))
+    const names = [
+      ...new Set([...DEFECT_ORDER, ...oldDefects.keys(), ...newDefects.keys()]),
+    ].sort((x, y) => (newDefects.get(y) ?? 0) - (newDefects.get(x) ?? 0))
+    const max = Math.max(1, ...oldDefects.values(), ...newDefects.values())
+    charts = (
+      <>
+        <ReportChartCard
+          wide
+          title="변경 전·후 불량률"
+          description="변경 직전·직후 각각 최대 10건"
+          note="본문과 같은 비교 범위입니다. 전후 표본이 적으므로 결과만으로 변경 효과를 단정하지 않습니다."
+        >
+          {changeAt ? (
+            <div className="rp-change-rates">
+              <ReportBars
+                unit="%"
+                rows={[
+                  {
+                    label: '변경 전',
+                    value: a.rate,
+                    tone: 'neutral',
+                    detail: '검사 ' + a.total + '건 · 결함 ' + a.ng + '건',
+                  },
+                ]}
+              />
+              <ReportBars
+                unit="%"
+                rows={[
+                  {
+                    label: '변경 후',
+                    value: b.rate,
+                    tone: 'accent',
+                    detail: '검사 ' + b.total + '건 · 결함 ' + b.ng + '건',
+                  },
+                ]}
+              />
+            </div>
+          ) : (
+            <p className="rp-chart-no-defects">
+              상단에서 변경 시점을 입력해 주세요.
+            </p>
+          )}
+        </ReportChartCard>
+        <ReportChartCard
+          wide
+          title="결함 유형 변화"
+          description="같은 결함의 변경 전·후 발생 건수"
+          note="한 작업에 여러 결함이 있으면 각각 집계합니다. 전후 검사 건수와 함께 비교하세요."
+        >
+          {!changeAt ? (
+            <p className="rp-chart-no-defects">
+              변경 시점을 입력하면 비교할 수 있습니다.
+            </p>
+          ) : (
+            <div
+              className="rp-summary-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="결함 유형별 전후 비교"
+            >
+              <table className="rp-summary-table rp-change-comparison">
+                <thead>
+                  <tr>
+                    <th scope="col">결함 유형</th>
+                    <th scope="col">변경 전</th>
+                    <th scope="col">변경 후</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {names.map((name) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      {(
+                        [
+                          [
+                            '변경 전',
+                            before.length ? (oldDefects.get(name) ?? 0) : null,
+                            'neutral',
+                          ],
+                          [
+                            '변경 후',
+                            after.length ? (newDefects.get(name) ?? 0) : null,
+                            'accent',
+                          ],
+                        ] as const
+                      ).map(([label, value, tone]) => (
+                        <td key={label}>
+                          <div
+                            className={
+                              'rp-change-count' +
+                              (value === 0 || value === null
+                                ? ' rp-change-empty'
+                                : '')
+                            }
+                          >
+                            <div className="rp-defect-track" aria-hidden="true">
+                              <span
+                                className={'rp-bar-fill ' + tone}
+                                style={{
+                                  width: ((value ?? 0) / max) * 100 + '%',
+                                }}
+                              />
+                            </div>
+                            <strong>
+                              {value === null ? '미제공' : value + '건'}
+                            </strong>
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </ReportChartCard>
+      </>
+    )
+  } else if (report.report_type === 'HANDOVER') {
+    title = '인수인계 요약'
+    metricLabel = '인계 기준'
+    metric = '작성 당시'
+    metricTone = 'neutral'
+    charts = <ReportHandoverSummary report={report as StoredReport} />
+  } else if (isIssue) {
+    title =
+      report.report_type === 'NOTICE' ? '부적합 통보 대상' : '부적합 검토 요약'
+    metricLabel = '대상 작업'
+    metric = counts.total + '건'
+    metricTone = 'accent'
+    charts =
+      report.report_type === 'NOTICE' ? (
+        <ReportNoticeSummary rows={rows} />
+      ) : rows.length === 1 ? (
+        <ReportIssueDetail row={rows[0]} />
+      ) : (
+        <>
+          <ReportDefectChart rows={rows} />
+          <ReportActionChart rows={rows} />
+        </>
+      )
+  } else {
+    charts = (
+      <>
+        <ReportStatusChart rows={rows} />
+        <ReportDefectChart rows={rows} />
+        <ReportDailyTrend rows={rows} />
+      </>
+    )
+  }
+
+  return (
+    <section className="rp-visual-summary" aria-labelledby="rp-visual-title">
+      <div className="rp-visual-heading">
+        <div>
+          <h3 id="rp-visual-title">{title}</h3>
+          <p>{scope}</p>
+        </div>
+        <div className="rp-defect-rate">
+          <span>{metricLabel}</span>
+          <strong
+            className={'rp-value ' + (incomplete ? 'neutral' : metricTone)}
+          >
+            {incomplete ? '집계 보류' : metric}
+          </strong>
+        </div>
+      </div>
+      {!incomplete &&
+        report.report_type !== 'HANDOVER' &&
+        counts.total === 0 && (
+          <p className="rp-chart-empty" role="status">
+            조건에 맞는 검사 기록이 없습니다.
+          </p>
+        )}
+      {incomplete ? (
+        <p className="rp-chart-empty" role="status">
+          보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지
+          않습니다.
+        </p>
+      ) : (
+        <div className="rp-chart-grid">{charts}</div>
+      )}
     </section>
   )
 }

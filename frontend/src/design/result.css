@@ -720,6 +720,48 @@
   }
 }
 
+/* 폰 가로의 본문 사진·확대 창에서만 터치 돋보기를 허용한다. */
+.v82-app .rs-stage .rs-lens.rs-touch-lens,
+.v82-app .rs-ov-box .rs-lens.rs-touch-lens {
+  display: none;
+}
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) {
+  .v82-app .rs-stage .rs-zoom {
+    width: 36px;
+    height: 36px;
+    background: rgb(0 0 0 / 0.6);
+    top: calc(var(--rs-photo-inset-y, 0px) + 8px);
+    right: calc(var(--rs-photo-inset-x, 0px) + 8px);
+  }
+  /* 보이는 버튼은 줄이되, 누를 수 있는 범위는 기존 56px로 유지한다. */
+  .v82-app .rs-stage .rs-zoom::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  .v82-app .rs-stage .rs-zoom svg {
+    width: 16px;
+    height: 16px;
+  }
+  .v82-app .rs-stage .label {
+    left: calc(var(--rs-photo-inset-x, 0px) + 8px);
+    bottom: calc(var(--rs-photo-inset-y, 0px) + 8px);
+    font-size: 12px;
+    line-height: 18px;
+    padding: 4px 8px;
+  }
+  .v82-app .rs-stage .rs-fade-touch,
+  .v82-app .rs-ov-box .rs-fade-touch {
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .v82-app .rs-stage .rs-lens.rs-touch-lens,
+  .v82-app .rs-ov-box .rs-lens.rs-touch-lens {
+    display: block;
+  }
+}
+
 /* ---- 관리자 통계 요약 숫자: 작업자 화면처럼 상태색 글자 (.summary-value 한 겹 때문에 원래 규칙이 닿지 않았음, 11-09) ---- */
 .v82-app .summary-item .summary-value > strong,
 .v82-app #adminPane .summary-item .summary-value > strong small {
@@ -940,6 +982,43 @@
   }
 }
 
+/* PC 로그인 경고가 있을 때만 설명 문구와 입력칸 사이 여백을 줄인다. */
+@media (pointer: fine) {
+  .v82-app #auth .card .sub:has(+ .banner.err.show) {
+    margin-bottom: 16px;
+  }
+  .v82-app #auth .card .banner.err {
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .v82-app #auth .card .banner.err .shape.sq {
+    width: 24px;
+    height: 24px;
+    margin-top: 0;
+  }
+}
+
+/* 다크 로그인 경고는 시스템 결함색을 조금 밝히고 아이콘과 문구 색을 맞춘다. */
+:root[data-theme='dark'] .v82-app #auth .card .banner.err {
+  color: color-mix(in srgb, var(--ng-text) 80%, #fff);
+}
+:root[data-theme='dark'] .v82-app #auth .card .banner.err .shape {
+  background: currentColor;
+}
+
+/* 로그인 오류 아이콘은 PC와 모바일에서 같은 모양을 사용한다. */
+.v82-app #auth .card .banner.err .shape {
+  width: 16px;
+  height: 16px;
+  /* MUI Material Icons: Error */
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
+    center / contain no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202m1%2015h-2v-2h2zm0-4h-2V7h2z%22%2F%3E%3C%2Fsvg%3E')
+    center / contain no-repeat;
+}
+
 /* 폰 가로모드(납작한 화면): 로고 축소·카드 겹침 해소·스크롤 허용 (11-12) */
 @media (max-height: 900px) and (pointer: coarse) {
   .v82-app #auth {
@@ -1118,6 +1197,18 @@
   }
   .v82-app #auth .card {
     margin-bottom: 4svh;
+  }
+  /* 모바일 로그인 오류가 입력칸을 지나치게 밀어내지 않도록 여백을 줄인다. */
+  .v82-app #auth .card .banner.err {
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    margin-bottom: 12px;
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+  .v82-app #auth .card .banner.err .shape {
+    margin-top: 0;
   }
 }
 
@@ -1385,6 +1476,18 @@
   pointer-events: none;
 }
 
+.v82-app .rs-ov-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) and (hover: none) {
+  .v82-app .rs-ov-hint-desktop {
+    display: none;
+  }
+  .v82-app .rs-ov-hint-touch {
+    display: inline;
+  }
+}
+
 /* ---- 공정별 비드 품질 막대: 마우스를 올리면 그 막대가 살짝 커진다 (11-09) ---- */
 .v82-app #adminPane .quality-column {
   transform-box: fill-box;
@@ -1418,6 +1521,26 @@
   text {
   transform: scale(1.18);
 }
+/* 모바일은 라벨을 눌러도 기존 조각·수치 확대와 같은 효과를 보여 준다. */
+@media (pointer: coarse) and (hover: none) {
+  .v82-app .admin-pie .pie-label-hit {
+    pointer-events: all;
+    touch-action: manipulation;
+  }
+  .v82-app .admin-pie .pie-tag {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .v82-app :is(#adminPane, #todayLegend) .pie-sector:focus {
+    transform: scale(1.09615);
+  }
+  .v82-app .admin-pie:has(.pie-sector.pie-ok:focus) .pie-tag.pie-ok text,
+  .v82-app .admin-pie:has(.pie-sector.pie-ng:focus) .pie-tag.pie-ng text,
+  .v82-app .admin-pie:has(.pie-sector.pie-hold:focus) .pie-tag.pie-hold text {
+    transform: scale(1.18);
+  }
+}
+
 .v82-app #adminDefects g > .defect-lollipop ~ text {
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -1845,6 +1968,17 @@
   }
 }
 
+/* 웹 이력 표도 짧은 정보 열의 제목과 값을 가운데 맞춘다. */
+@media (pointer: fine) {
+  .v82-app #shell .hs table tr > :nth-child(2),
+  .v82-app #shell .hs table tr > :nth-child(3),
+  .v82-app #shell .hs table tr > :nth-child(4),
+  .v82-app #shell .hs table tr > :nth-child(5),
+  .v82-app #shell .hs table tr > :nth-child(8) {
+    text-align: center;
+  }
+}
+
 /* 11-12: 폰 가로모드 — 판정 변경 이력 표 글자 꺾임·판정 이력 표 한 화면 */
 @media (max-height: 900px) and (pointer: coarse) {
   /* 운영 관리 표: 좁은 칸에서 글자가 한 글자씩 세로로 꺾이던 것 → 단어 단위로만 줄바꿈 */
@@ -1947,6 +2081,14 @@
     padding: 9px 6px;
     font-size: 12.5px;
   }
+  /* 짧은 정보 열은 제목과 값을 가운데 맞추고, 긴 판정·결함 정보는 왼쪽 정렬을 유지한다. */
+  .v82-app #shell .hs table tr > :nth-child(2),
+  .v82-app #shell .hs table tr > :nth-child(3),
+  .v82-app #shell .hs table tr > :nth-child(4),
+  .v82-app #shell .hs table tr > :nth-child(5),
+  .v82-app #shell .hs table tr > :nth-child(8) {
+    text-align: center;
+  }
   .v82-app #shell .hs td.id {
     font-size: 13px;
     white-space: nowrap;
@@ -2004,6 +2146,14 @@
   .v82-app #shell .hs .hs-pre,
   .v82-app #shell .hs .hs-pill small {
     font-size: 12px;
+  }
+  /* 모바일 요약과 이력 표의 판정·결함·확률은 13px로 통일한다. */
+  .v82-app #shell .hs-summary .hs-pill,
+  .v82-app #shell .hs table .hs-pill,
+  .v82-app #shell .hs table .hs-pre,
+  .v82-app #shell .hs table .hs-pill small,
+  .v82-app #shell .hs table .hs-chip {
+    font-size: 13px;
   }
   /* 상세 분석 결과 아래 줄: 왼쪽 452px 고정 → 위 사진 줄과 같은 반반 폭 */
   .v82-app .rs-dt-low {

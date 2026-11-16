@@ -1029,10 +1029,6 @@ export default function WorkersPage() {
                   <h3>근무 캘린더</h3>
                   <p>전체 근무자 · 근무 예정 시간 (한국 시간)</p>
                 </div>
-                <div className="wm-calendar-key">
-                  <span>RH</span>
-                  <span>LH</span>
-                </div>
               </div>
               <div className="wm-month-bar">
                 <h4>{`${year}년 ${mon}월`}</h4>
