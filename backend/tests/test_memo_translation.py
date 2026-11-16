@@ -202,6 +202,18 @@ def test_save_is_refused_without_key(people, monkeypatch):
     assert login_as(people, "manager").get(f"/api/inspections/{iid}").json()["actions"] == []
 
 
+def test_memo_without_text_saves_without_key(people, monkeypatch):
+    """표시만 있는 메모는 번역할 글이 없다 — 키가 없어도 저장된다."""
+    monkeypatch.setattr(translate, "translate", lambda *a, **k: None)
+    w = login_as(people, "worker")
+    iid = _make_inspection(people)
+
+    r = w.post(f"/api/inspections/{iid}/actions", json={"content": "[판정:정상] (메모 없음)"})
+
+    assert r.status_code == 201, r.text
+    assert _stored(r.json()["action_id"]).content == "[판정:정상] (메모 없음)"
+
+
 def test_save_is_refused_when_translation_fails(people, monkeypatch):
     """OpenAI 오류면 502 — 저장하지 않는다."""
 

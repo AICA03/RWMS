@@ -720,6 +720,7 @@ UPDATE app_user SET allowed_languages = ARRAY(
 UPDATE app_user SET allowed_languages = array_prepend('ko', allowed_languages)
   WHERE NOT ('ko' = ANY(allowed_languages));
 UPDATE app_user SET language = 'ko' WHERE language NOT IN ('ko','en','id','th');
+UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240004';  -- 시드 계정 (seed.py 와 같게)
 UPDATE action_record SET content_language = NULL WHERE content_language NOT IN ('ko','en','id','th');
 UPDATE notice SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(translations) AS t(k, v)
     WHERE k IN ('ko','en','id','th')), '{}'::jsonb);
@@ -750,7 +751,7 @@ ALTER TABLE inspection_defect ADD CONSTRAINT ck_inspection_defect_code
 UPDATE app_user SET language = 'ko', allowed_languages = '{ko,en}'    WHERE login_id = '20240001';
 UPDATE app_user SET language = 'id', allowed_languages = '{id,ko,en}' WHERE login_id = '20240002';
 UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240003';
-UPDATE app_user SET language = 'ko', allowed_languages = '{ko,en}'    WHERE login_id = '20240004';
+UPDATE app_user SET language = 'th', allowed_languages = '{th,ko,en}' WHERE login_id = '20240004';
 UPDATE app_user SET name = '김관리' WHERE login_id = '20150031' AND name = '관리자';
 
 -- 10-30 · 세트 판정(제품 1개 = 비드 사진 5장, API_REQUESTS.md 11절). 비드별 결과를 JSON 으로 둔다
