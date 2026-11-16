@@ -88,7 +88,7 @@
 .v82-app #ovWorkers .wm-table th:nth-child(6) {
   width: 19%;
 }
-/* 짧은 값 열(사번·이름·역할·담당 공정·미처리 TASK·상세)은 머리글·값 모두 가운데, 화면 언어만 왼쪽 */
+/* 계정 표는 웹·모바일 모두 머리글과 값을 가운데 정렬한다. */
 .v82-app #ovWorkers .wm-table th:nth-child(1),
 .v82-app #ovWorkers .wm-table td:nth-child(1),
 .v82-app #ovWorkers .wm-table th:nth-child(2),
@@ -99,6 +99,8 @@
 .v82-app #ovWorkers .wm-table td:nth-child(4),
 .v82-app #ovWorkers .wm-table th:nth-child(5),
 .v82-app #ovWorkers .wm-table td:nth-child(5),
+.v82-app #ovWorkers .wm-table th:nth-child(6),
+.v82-app #ovWorkers .wm-table td:nth-child(6),
 .v82-app #ovWorkers .wm-table th:nth-child(7),
 .v82-app #ovWorkers .wm-table td:nth-child(7) {
   text-align: center;

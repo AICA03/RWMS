@@ -89,6 +89,7 @@ export default function ResultPage() {
     [notice, setNotice] = useNotice()
   const maxId = useRef(0)
   const judgePanel = useRef<HTMLDivElement>(null)
+  const photoStage = useRef<HTMLDivElement>(null)
 
   // ── 초기 읽기: 공정·사용자·TASK·호출·판정 ──
   useEffect(() => {
@@ -230,14 +231,18 @@ export default function ResultPage() {
   // 알림 클릭처럼 예전 렌더에서 만든 콜백도 지금 dirty 를 보도록 ref 에 둔다
   const dirtyRef = useRef(false)
   dirtyRef.current = dirty
-  useUnsavedGuard(dirty)
+  const saveRef = useRef(save)
+  saveRef.current = save
+  useUnsavedGuard(dirty, save)
   /** 다른 화면으로 갈 때 — 저장 안 한 입력이 있으면 먼저 묻는다 */
   async function leave(path: string) {
-    if (await confirmDiscard(dirtyRef.current)) navigate(path)
+    if (await confirmDiscard(dirtyRef.current, () => saveRef.current()))
+      navigate(path)
   }
 
   async function go(id: number) {
-    if (!(await confirmDiscard(dirty))) return
+    if (!(await confirmDiscard(dirtyRef.current, () => saveRef.current())))
+      return
     setNeedOpen(false)
     // 11-05: 화면 안에서 옮긴 것(세트 이동·큐 선택)은 판정 폼으로 끌어내리지 않고 맨 위 유지
     navigate('/result?inspection_id=' + id, { state: { keepTop: true } })
@@ -264,11 +269,11 @@ export default function ResultPage() {
     )
   }
 
-  async function save() {
-    if (!record || busy) return
+  async function save(): Promise<boolean> {
+    if (!record || busy) return false
     if (!judge) {
       setNotice('판정 결과를 먼저 선택하세요', 'warning')
-      return
+      return false
     }
     // 11-12: 조치 메모는 비워도 저장된다 — 판정만 먼저 바꾸고 조치는 나중에 적는 경우 (빈 메모는 「(메모 없음)」으로 기록, 「조치 기록 수정」으로 채운다)
     const changed =
@@ -276,7 +281,7 @@ export default function ResultPage() {
       (record.memo && record.memo.judge !== judge)
     if (changed && !reason.trim()) {
       setFormMsg('판정 변경 사유를 입력해 주세요.')
-      return
+      return false
     }
     setBusy(true)
     setFormMsg('저장 중…')
@@ -303,14 +308,16 @@ export default function ResultPage() {
       setEdit(false)
       setFormMsg('')
       setNotice('저장되었습니다', 'success')
+      return true
     } catch (e) {
       setFormMsg('저장에 실패하였습니다. ' + errorText(e, '조치 기록 저장'))
+      return false
     } finally {
       setBusy(false)
     }
   }
   async function cancel() {
-    if (!(await confirmDiscard(dirty))) return
+    if (!(await confirmDiscard(dirty, save))) return
     setFormState(blankForm())
   }
   async function requestCall() {
@@ -362,6 +369,48 @@ export default function ResultPage() {
     io.observe(el)
     return () => io.disconnect()
   }, [bannerEl])
+  // 폰에서만 사진 칸의 여백을 빼고 실제 사진 모서리에 확대 버튼을 붙인다.
+  useEffect(() => {
+    const el = photoStage.current
+    if (!el) return
+    const mobile = window.matchMedia(
+      '(pointer: coarse) and (hover: none) and (orientation: landscape)',
+    )
+    const clear = () => {
+      el.style.removeProperty('--rs-photo-inset-x')
+      el.style.removeProperty('--rs-photo-inset-y')
+    }
+    const update = () => {
+      const image = el.querySelector<HTMLImageElement>('img.in')
+      if (!mobile.matches || !image?.naturalWidth || !image.naturalHeight) {
+        clear()
+        return
+      }
+      const scale = Math.min(
+        el.clientWidth / image.naturalWidth,
+        el.clientHeight / image.naturalHeight,
+      )
+      el.style.setProperty(
+        '--rs-photo-inset-x',
+        `${Math.max(0, (el.clientWidth - image.naturalWidth * scale) / 2)}px`,
+      )
+      el.style.setProperty(
+        '--rs-photo-inset-y',
+        `${Math.max(0, (el.clientHeight - image.naturalHeight * scale) / 2)}px`,
+      )
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    el.addEventListener('load', update, true)
+    mobile.addEventListener('change', update)
+    update()
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('load', update, true)
+      mobile.removeEventListener('change', update)
+      clear()
+    }
+  }, [record?.id, beadNo, loadError])
   // 4) TASK 패널·판정 이력·호출에서 ?inspection_id= 로 들어오면 판정 폼으로 맞춘다
   //    단, 화면 안 이동(go)으로 온 경우는 건너뛴다
   const keepTop = Boolean(
@@ -680,12 +729,13 @@ export default function ResultPage() {
 
       <div className="rs-layout">
         <div className="rs-image">
-          <div className="rs-stage">
+          <div className="rs-stage" ref={photoStage}>
             {bead.image ? (
               // 11-09: 사진 교체 크로스페이드 (design/FadeImage) — 원래 <img src alt />
               <FadeImage
                 src={bead.image}
                 alt={`${r.code} 비드 ${bead.no} 용접부 이미지`}
+                touchZoom
               />
             ) : (
               <>
@@ -1124,8 +1174,16 @@ export default function ResultPage() {
             <FadeImage
               src={bead.image ?? ''}
               alt={`${r.code} 용접부 이미지 확대`}
+              touchZoom
             />
-            <span className="rs-ov-hint">ESC 또는 바깥을 눌러 닫습니다</span>
+            <span className="rs-ov-hint">
+              <span className="rs-ov-hint-desktop">
+                ESC 또는 바깥을 눌러 닫습니다
+              </span>
+              <span className="rs-ov-hint-touch">
+                × 버튼이나 창 바깥을 누르면 닫힙니다.
+              </span>
+            </span>
           </div>
         </div>
       )}

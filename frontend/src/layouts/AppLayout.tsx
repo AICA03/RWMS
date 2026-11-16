@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { canUseDemo, logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/previewState'
@@ -58,6 +58,13 @@ export default function AppLayout() {
       setBusy(false)
     }
   }
+  useEffect(() => {
+    const savedLogout = () => {
+      void signOut()
+    }
+    document.addEventListener('unsaved:logout', savedLogout)
+    return () => document.removeEventListener('unsaved:logout', savedLogout)
+  }, [signOut])
   return (
     <div className={`v82-app ${manager ? 'admin-mode' : ''}`}>
       <div id="shell">
