@@ -4,6 +4,10 @@
 바꿀 때는 TRANSLATE_MODEL 환경 변수만 고친다.
 
 `OPENAI_API_KEY` 가 없으면 `translate()` 가 None 을 돌려준다(stt.py 와 같은 패턴).
+
+지시문(11-16): 용접 현장 글이라는 것 + 글 종류(메모·공지·현장 지식) + 용어집.
+메모가 영어로 저장돼 영어 한 단어만 보고 옮기면 뜻이 갈린다(예: grind → 음식을 갈다).
+헷갈린 단어를 하나씩 못 박는 줄은 넣지 않는다 — 같은 오역이 여러 번 나오면 그때 추가한다.
 """
 
 from __future__ import annotations
@@ -23,18 +27,63 @@ class TranslateError(Exception):
     """OpenAI 호출 실패(네트워크·인증·요금 한도 등). 라우터가 502 로 바꾼다."""
 
 
-def _instruction(source: str, target: str) -> str:
-    # 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다 — 부정·숫자를 지키라고 못 박는다.
-    return (
-        f"Translate the following memo written by a welding factory worker "
-        f"from {LANGUAGE_NAMES[source]} to {LANGUAGE_NAMES[target]}. "
-        "Output only the translation. Do not add, omit, or soften anything. "
-        "Keep negations, numbers, and process numbers exactly as written."
-    )
+# 용접 현장 글이라는 것 — 모든 번역에 붙는다.
+DOMAIN = (
+    "You translate text from a welding production line "
+    "(arc welding, weld beads, grinding, rework, inspection). "
+    "Every word refers to welding and metalworking on this line; read it in that sense."
+)
+
+# 글 종류마다 누가 쓴 어떤 글인지.
+KINDS = {
+    "memo": "The text is a short note written by a welding worker.",
+    "notice": "The text is a notice posted by a manager to welding workers.",
+    "knowhow": "The text is a field know-how entry written by an experienced welder.",
+}
+
+# 용어집 — (ko, en, id, th). 빈칸은 아직 정한 말이 없는 것(그 언어 쪽 줄은 지시문에 안 넣는다).
+# id·th 는 stt.py TERM_HINTS(10-29 마이크 실험 초안, 작업자 확인 전)에서 옮겼다.
+GLOSSARY_LANGUAGES = ("ko", "en", "id", "th")
+GLOSSARY = (
+    ("정상", "normal", "normal", "ปกติ"),
+    ("기공", "porosity", "porositas", "รูพรุน"),
+    ("크랙", "crack", "retak", "รอยร้าว"),
+    ("용락", "burn-through", "", ""),
+    ("과볼록", "excessive convexity", "", ""),
+    ("스패터", "spatter", "percikan", "สะเก็ด"),
+    ("그라인딩", "grind", "digerinda", "เจียร"),
+    ("비드", "weld bead", "manik las", "แนวเชื่อม"),
+)
 
 
-def translate(text: str, source: str, target: str) -> str | None:
-    """text 를 source 언어에서 target 언어로 바꾼다. 같은 언어면 부르지 않고 그대로 돌려준다."""
+def _glossary_lines(source: str, target: str) -> list[str]:
+    """두 언어 모두 정한 말이 있는 용어만 `원문 = 번역` 줄로."""
+    i = GLOSSARY_LANGUAGES.index(source)
+    j = GLOSSARY_LANGUAGES.index(target)
+    return [f"{row[i]} = {row[j]}" for row in GLOSSARY if row[i] and row[j]]
+
+
+def _instruction(source: str, target: str, kind: str) -> str:
+    lines = [
+        DOMAIN,
+        f"{KINDS[kind]} Translate it from {LANGUAGE_NAMES[source]} to {LANGUAGE_NAMES[target]}.",
+        "Output only the translation. Do not add, omit, or soften anything.",
+        # 10-22 실험에서 번역이 "크지 않다"를 "커서"로 뒤집은 일이 있었다 — 부정·숫자를 지키라고 못 박는다.
+        "Keep negations, numbers, and process numbers exactly as written.",
+    ]
+    glossary = _glossary_lines(source, target)
+    if glossary:
+        lines.append(
+            f"Use these fixed terms ({LANGUAGE_NAMES[source]} = {LANGUAGE_NAMES[target]}):"
+        )
+        lines.extend(glossary)
+    return "\n".join(lines)
+
+
+def translate(text: str, source: str, target: str, kind: str = "memo") -> str | None:
+    """text 를 source 언어에서 target 언어로 바꾼다. 같은 언어면 부르지 않고 그대로 돌려준다.
+
+    kind 는 KINDS 의 키 — 메모(기본)·공지(notice)·현장 지식(knowhow)."""
     if source == target:
         return text
     api_key = os.getenv("OPENAI_API_KEY")
@@ -49,7 +98,7 @@ def translate(text: str, source: str, target: str) -> str | None:
                 "model": TRANSLATE_MODEL,
                 "temperature": 0,
                 "messages": [
-                    {"role": "system", "content": _instruction(source, target)},
+                    {"role": "system", "content": _instruction(source, target, kind)},
                     {"role": "user", "content": text},
                 ],
             },
