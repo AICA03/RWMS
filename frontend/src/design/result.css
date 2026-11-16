@@ -2063,12 +2063,6 @@
   html[lang='th'] .v82-app #shell .hs table {
     min-width: 1035px;
   }
-  html[lang='km'] .v82-app #shell .hs table {
-    min-width: 930px;
-  }
-  html[lang='si'] .v82-app #shell .hs table {
-    min-width: 1026px;
-  }
   /* 11-13: 화면보다 넓어진 표는 표 상자 안에서 좌우로 민다(페이지는 안 밀림) */
   .v82-app #shell .hs-table-wrap {
     overflow-x: auto;

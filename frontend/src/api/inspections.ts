@@ -196,6 +196,7 @@ export function saveAction(
   if (resultStatus) body.result_status = resultStatus
   return apiRequest<ActionOut>(`/api/inspections/${inspectionId}/actions`, {
     method: 'POST',
+    showServerError: true,
     body: JSON.stringify(body),
   })
 }
@@ -267,7 +268,7 @@ export const updateUserProcesses = (userId: number, processIds: number[]) =>
 /** 관리자가 작업자의 허용·기본 언어를 저장 (PATCH /api/users/{id}, 10절). language 는 allowed_languages 안이어야 422 가 안 난다 */
 export const updateUserLanguage = (
   userId: number,
-  input: { language: string; allowed_languages: string[] },
+  input: { language: Language; allowed_languages: Language[] },
 ) =>
   apiRequest<UserOut>(`/api/users/${userId}`, {
     method: 'PATCH',
@@ -408,9 +409,7 @@ export type NoticeOut = {
   /** 관리자가 직접 내린 시각. null 이면 안 내림 */
   closed_at: string | null
   /** 서버가 외부 번역 API 로 만든 번역(작업자 언어별). 실패하면 빈 값 (API_REQUESTS.md 8절, 10-26) */
-  translations?: Partial<
-    Record<'en' | 'id' | 'th' | 'km' | 'si', string>
-  > | null
+  translations?: Partial<Record<Language, string>> | null
 }
 /** 게시 중인 공지. 없으면 null (서버가 204). 로그인한 누구나 */
 export const getCurrentNotice = (signal?: AbortSignal) =>
@@ -433,7 +432,7 @@ export const createNotice = (input: {
 export const closeNotice = (id: number) =>
   apiRequest<NoticeOut>(`/api/notices/${id}/close`, { method: 'PATCH' })
 
-export const updateMe = (input: { language: string }) =>
+export const updateMe = (input: { language: Language }) =>
   apiRequest<unknown>('/api/users/me', {
     method: 'PATCH',
     body: JSON.stringify(input),

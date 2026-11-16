@@ -12,7 +12,7 @@ const SEED: Record<string, WorkerLanguage> = {
   '20240001': { allow: ['ko', 'en'], def: 'ko' },
   '20240002': { allow: ['id', 'ko', 'en'], def: 'id' },
   '20240003': { allow: ['th', 'ko', 'en'], def: 'th' },
-  '20240004': { allow: ['si', 'ko', 'en'], def: 'si' },
+  '20240004': { allow: ['th', 'ko', 'en'], def: 'th' },
 }
 const FALLBACK: WorkerLanguage = { allow: ['ko', 'en'], def: 'ko' }
 
@@ -26,7 +26,7 @@ const valid = (v: WorkerLanguage | undefined): v is WorkerLanguage =>
   v.allow.includes(v.def)
 
 /** 서버 사용자 응답의 language·allowed_languages → 화면용. 필드가 없거나 깨졌으면 null.
- *  관리자는 시스템 언어 6개 전부 허용(11-02 결정) — 서버 allowed_languages 와 무관하게 LANGUAGES, 기본은 서버 language */
+ *  관리자는 시스템 언어 4개 전부 허용(11-02 결정) — 서버 allowed_languages 와 무관하게 LANGUAGES, 기본은 서버 language */
 export function languageOfUser(u: {
   role?: 'MANAGER' | 'WORKER'
   language?: string | null
