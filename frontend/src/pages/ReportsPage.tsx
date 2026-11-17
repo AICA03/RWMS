@@ -1969,7 +1969,11 @@ function ReportCharts({
             ? ' rp-change-summary'
             : report.report_type === 'NOTICE'
               ? ' rp-notice-summary'
-              : '')
+              : report.report_type === 'HANDOVER'
+                ? ' rp-handover-summary'
+                : report.report_type === 'PERFORMANCE'
+                  ? ' rp-performance-summary'
+                  : '')
       }
       aria-labelledby="rp-visual-title"
     >
