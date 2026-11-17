@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Iterator
 
-from fastapi import Cookie, Depends, HTTPException, status
+from fastapi import Cookie, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app import config
@@ -33,13 +33,20 @@ class CurrentUser:
 
 DbDep = Annotated[Session, Depends(get_db)]
 SessionCookie = Annotated[str | None, Cookie(alias=COOKIE_NAME)]
+READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+READ_ONLY = "읽기 전용 접속입니다. 내용을 바꿀 수 없습니다"
 
 
-def current_user(db: DbDep, session_id: SessionCookie = None) -> CurrentUser:
-    """쿠키의 세션이 살아 있지 않으면 401. 만료·폐기·위조를 구분해 알려주지 않는다."""
+def current_user(request: Request, db: DbDep, session_id: SessionCookie = None) -> CurrentUser:
+    """쿠키의 세션이 살아 있지 않으면 401. 만료·폐기·위조를 구분해 알려주지 않는다.
+
+    읽기 전용 세션(접속 링크, 11-17)은 조회만 된다 — 바꾸는 요청은 여기서 403. 로그인한 사람을 쓰는
+    API 는 전부 이 함수를 거치므로 한 곳에서 막는다 (tests/test_view_link.py 가 쓰기 API 를 전수 확인)."""
     session = auth_service.get_active_session(db, session_id) if session_id else None
     if session is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "로그인이 필요합니다")
+    if session.read_only and request.method not in READ_METHODS:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, READ_ONLY)
     user = db.get(AppUser, session.user_id)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "로그인이 필요합니다")

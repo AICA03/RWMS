@@ -16,6 +16,11 @@ COOKIE_SECURE = env("COOKIE_SECURE", "0") == "1"
 # 시연은 명시적으로 켠 서버의 관리자만 허용한다. 일반 실행은 판정 생성·스트림을 막는다.
 DEMO_MODE = env("DEMO_MODE", "0") == "1"
 
+# 읽기 전용 접속 링크 (11-17, 발표용 QR). 두 값이 다 있어야 켜진다 — `/api/auth/view/<VIEW_LINK_KEY>` 로 들어오면
+# 비밀번호 없이 VIEW_LINK_LOGIN_ID 계정의 읽기 전용 세션을 만든다 (api/auth.py). 키는 깃에 올리지 않는다 (BR-04).
+VIEW_LINK_KEY = env("VIEW_LINK_KEY")
+VIEW_LINK_LOGIN_ID = env("VIEW_LINK_LOGIN_ID")
+
 # Intel 원본 폴더. weld_sample 의 미디어 경로가 이 아래 상대 경로다 (scripts/load_intel.py).
 # 없으면 사진 응답이 404 다 — 판정 자체는 된다.
 WELD_DATA_ROOT = env("WELD_DATA_ROOT")

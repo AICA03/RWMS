@@ -3,13 +3,17 @@
 POST /api/auth/login   사번·비밀번호 → 세션 쿠키 + 사용자
 POST /api/auth/logout  세션 폐기 + 쿠키 삭제. 세션이 없어도 204
 GET  /api/auth/me      쿠키의 세션이 살아 있으면 사용자, 아니면 401
+GET  /api/auth/view/<키>  읽기 전용 접속 링크 (11-17) — 비밀번호 없이 읽기 전용 세션 쿠키 + 첫 화면으로
 """
 
 from __future__ import annotations
 
+import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi.responses import RedirectResponse
+from sqlalchemy import select
 
 from app import config
 from app.api.deps import CurrentUser, DbDep, SessionCookie, current_user
@@ -31,10 +35,23 @@ def _user_out(user: AppUser, session: UserSession) -> UserOut:
         name=user.name,
         org=user.org,
         role=user.role,
-        demo_enabled=config.DEMO_MODE and user.role == "MANAGER",
+        demo_enabled=config.DEMO_MODE and user.role == "MANAGER" and not session.read_only,
+        read_only=session.read_only,
         process_ids=list(session.process_ids or []),
         language=user.language,
         allowed_languages=allowed_languages_of(user.role, user.allowed_languages),
+    )
+
+
+def _set_cookie(response: Response, session: UserSession) -> None:
+    response.set_cookie(
+        COOKIE_NAME,
+        session.session_id,
+        max_age=int(SESSION_TTL_HOURS * 3600),
+        httponly=True,
+        samesite="lax",
+        secure=COOKIE_SECURE,
+        path="/",
     )
 
 
@@ -45,16 +62,24 @@ def login(body: LoginRequest, response: Response, db: DbDep) -> UserOut:
         # 사번이 없는지 비밀번호가 틀렸는지 구분해 주지 않는다
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, LOGIN_FAILED)
     session = auth_service.create_session(db, user)
-    response.set_cookie(
-        COOKIE_NAME,
-        session.session_id,
-        max_age=int(SESSION_TTL_HOURS * 3600),
-        httponly=True,
-        samesite="lax",
-        secure=COOKIE_SECURE,
-        path="/",
-    )
+    _set_cookie(response, session)
     return _user_out(user, session)
+
+
+@router.get("/view/{key}", status_code=status.HTTP_303_SEE_OTHER, response_class=RedirectResponse)
+def view_link(key: str, db: DbDep) -> RedirectResponse:
+    """읽기 전용 접속 링크 (11-17, 발표용 QR). 키가 맞으면 `VIEW_LINK_LOGIN_ID` 계정의 읽기 전용 세션을
+    만들고 첫 화면으로 보낸다 — 보는 것은 그 계정과 같고, 바꾸는 요청은 전부 403 (api/deps.py).
+    꺼져 있거나 키가 틀리면 404 — 이런 주소가 있는지도 알려주지 않는다."""
+    wanted, login_id = config.VIEW_LINK_KEY, config.VIEW_LINK_LOGIN_ID
+    if not wanted or not login_id or not secrets.compare_digest(key.encode(), wanted.encode()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    user = db.scalar(select(AppUser).where(AppUser.login_id == login_id))
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    response = RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
+    _set_cookie(response, auth_service.create_session(db, user, read_only=True))
+    return response
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

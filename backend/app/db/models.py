@@ -142,6 +142,10 @@ class UserSession(Base):
         DateTime(timezone=True), nullable=False, index=True
     )
     revoked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # 읽기 전용 접속 링크로 만든 세션 (11-17). 조회만 되고 바꾸는 요청은 403 이다 (api/deps.py)
+    read_only: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
 
 
 # ── 판정 ───────────────────────────────────────────────────────────

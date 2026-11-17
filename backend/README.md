@@ -586,6 +586,7 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 | `POST /api/auth/login` | 사번·비밀번호 확인 → `user_session` 행 + **HttpOnly 쿠키** `wd_session` | 200 사용자 / 401 |
 | `POST /api/auth/logout` | 세션 `revoked_at` 기록 + 쿠키 삭제. 세션이 없어도 성공 | 204 |
 | `GET /api/auth/me` | 쿠키의 세션이 살아 있으면 사용자 | 200 / 401 |
+| `GET /api/auth/view/<키>` | 읽기 전용 접속 링크 (11-17) — 비밀번호 없이 읽기 전용 세션 쿠키를 주고 첫 화면으로 | 303 `/` / 404 |
 
 - 로그인 실패는 사번이 없든 비밀번호가 틀리든 **같은 401·같은 문구**다. 계정 존재 여부를
   응답으로 알 수 없게 한다.
@@ -594,6 +595,23 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 - 만료·폐기·위조 세션은 전부 같은 401 이다.
 - 쿠키는 `HttpOnly` · `SameSite=Lax`. 로컬 HTTP 라 `Secure` 는 기본 꺼져 있다.
   프론트와 같은 오리진에서 쓰거나, 개발 중엔 Vite 프록시로 `/api` 를 넘긴다.
+
+#### 읽기 전용 접속 링크 (11-17, 발표용 QR)
+
+`GET /api/auth/view/<키>` 로 들어오면 비밀번호 없이 **읽기 전용 세션**을 받고 첫 화면(`/`)으로 넘어간다.
+발표 때 청중이 QR 로 들어와 화면을 보되 아무것도 바꾸지 못하게 하려는 것이다 (11-13 보조강사님 피드백).
+
+- **켜는 법**: `.env` 에 `VIEW_LINK_KEY`(추측할 수 없는 값 — `python -c "import secrets; print(secrets.token_urlsafe(16))"`)와
+  `VIEW_LINK_LOGIN_ID`(보여 줄 계정의 사번)를 넣고 재시작한다. 하나라도 비면 꺼져 있고 주소는 404 다. 키가 틀려도 404.
+  키는 깃·문서에 적지 않는다 (BR-04).
+- **보이는 것**은 그 계정과 같다(관리자 사번이면 관리자 화면). 세션은 `user_session.read_only = true`, 만료는 일반 세션과 같다(`SESSION_TTL_HOURS`).
+- **바꾸는 요청(POST·PUT·PATCH·DELETE)은 전부 403** `읽기 전용 접속입니다. 내용을 바꿀 수 없습니다`. 막는 곳은 `api/deps.py` 의
+  `current_user` 하나다 — 로그인한 사람을 쓰는 API 가 전부 거친다. 로그아웃과 사번 로그인은 된다(세션 없이 받는 요청).
+  조회(GET)는 평소대로라, 조회가 만드는 기록(메모 번역 캐시 등)은 생긴다.
+- **응답**: 로그인·`/me` 에 `read_only` — 화면이 버튼을 숨길 때 쓴다(숨기지 않아도 서버가 막는다). 읽기 전용 세션은 `demo_enabled` 가 항상 false 다.
+- **주의**: 링크를 연 브라우저는 그 전 로그인 쿠키가 읽기 전용 세션으로 바뀐다 — 발표자 PC 에서는 열지 않는다.
+  끄려면 `VIEW_LINK_KEY` 를 비우고 재시작한다. 이미 만든 세션까지 끊으려면 `UPDATE user_session SET revoked_at = now() WHERE read_only;`
+- 테스트: `tests/test_view_link.py` — 쓰기 API 전부(OpenAPI 문서 기준)를 읽기 전용 세션으로 불러 403 을 확인한다. 새 쓰기 API 가 `current_user` 를 안 거치면 여기서 걸린다.
 
 환경 변수:
 
@@ -775,6 +793,9 @@ UPDATE notice SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM js
     WHERE k IN ('ko','en','id','th')), '{}'::jsonb);
 UPDATE knowhow SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(translations) AS t(k, v)
     WHERE k IN ('ko','en','id','th')), '{}'::jsonb);
+
+-- 11-17 · 읽기 전용 접속 링크 (설계서 v1.21) — 세션에 읽기 전용 표시. 기존 세션은 전부 false
+ALTER TABLE user_session ADD COLUMN IF NOT EXISTS read_only BOOLEAN NOT NULL DEFAULT false;
 
 -- 10-28 · 작업자 허용 언어 (API_REQUESTS.md 10절). 전체 공지(notice)는 새 테이블이라 create_all() 이 만든다
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';
