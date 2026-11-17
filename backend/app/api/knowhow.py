@@ -41,7 +41,7 @@ PHOTO_TYPES = {b"\xff\xd8\xff": ("image/jpeg", "jpg"), b"\x89PNG": ("image/png",
 # conditions 안에서 번역하는 글 칸. 나머지(source·material·thickness·current·voltage·gas·result·photos)는
 # 작업 ID·숫자·코드값·사진이라 번역하지 않는다 (12절)
 TRANSLATED_CONDITION_KEYS = ("situation", "judgment", "caution", "other")
-# 글 1건 = 언어 5개 × 최대 6칸 = 30번 호출. 한꺼번에 다 띄우지 않고 이 수만큼만 동시에 부른다
+# 글 1건 = 언어 3개 × 최대 6칸 = 18번 호출. 한꺼번에 다 띄우지 않고 이 수만큼만 동시에 부른다
 TRANSLATE_WORKERS = 10
 
 
@@ -62,7 +62,7 @@ def _translations(k: Knowhow, source: str) -> dict[str, dict[str, str]]:
     def one(job: tuple[str, str, str]) -> tuple[str, str, str | None]:
         lang, field, text = job
         try:
-            return lang, field, translate.translate(text, source, lang)
+            return lang, field, translate.translate(text, source, lang, kind="knowhow")
         except translate.TranslateError:
             return lang, field, None
 

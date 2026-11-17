@@ -11,13 +11,13 @@ for (const k in R) D[k] = R[k].split('|')
 const ATTRS = ['placeholder', 'title', 'aria-label']
 const HAN = /[가-힣]/
 // 계정 이름(백엔드 seed.py USERS와 같다). DB엔 한글만 있어서 한국어가 아닌 화면에선 로마자로 바꿔 보여 준다.
-// 태국어·싱할라어 화면은 그 문자로 (11-12) — [한글, 로마자, 태국어, 싱할라어]
-const NAMES: [string, string, string, string][] = [
-  ['독고수진', 'Dokgo Su-jin', 'ทกโก ซูจิน', 'දොක්ගෝ සුජින්'],
-  ['크리스티나', 'Kristina', 'คริสตินา', 'ක්‍රිස්ටිනා'],
-  ['김길동', 'Kim Gil-dong', 'คิม กิลดง', 'කිම් ගිල්දොං'],
-  ['박수진', 'Park Su-jin', 'พัค ซูจิน', 'පාක් සුජින්'],
-  ['김관리', 'Kim Gwan-ri', 'คิม กวานรี', 'කිම් ග්වාන්රි'],
+// 태국어 화면은 그 문자로 — [한글, 로마자, 태국어]
+const NAMES: [string, string, string][] = [
+  ['독고수진', 'Dokgo Su-jin', 'ทกโก ซูจิน'],
+  ['크리스티나', 'Kristina', 'คริสตินา'],
+  ['김길동', 'Kim Gil-dong', 'คิม กิลดง'],
+  ['박수진', 'Park Su-jin', 'พัค ซูจิน'],
+  ['김관리', 'Kim Gwan-ri', 'คิม กวานรี'],
 ]
 let cur: Language = 'ko'
 let user = ''
@@ -40,9 +40,9 @@ export function tr(s: string): string {
     // 패턴 안 단어(결함 종류·라인 공정 등)도 사전·패턴으로 번역
     if (m) v = P[j][1].split('|')[li].replace(/\$(\d)/g, (_, n) => tr(m[n]))
   }
-  // 사전에 없는 글이면 그 안의 계정 이름만 로마자로("20240002 크리스티나" 등), 태국어·싱할라어 화면은 그 문자로
+  // 사전에 없는 글이면 그 안의 계정 이름만 로마자로("20240002 크리스티나" 등), 태국어 화면은 그 문자로
   if (!v) {
-    const k = cur === 'th' ? 2 : cur === 'si' ? 3 : 1
+    const k = cur === 'th' ? 2 : 1
     const n = NAMES.reduce((a, r) => a.split(r[0]).join(r[k]), t)
     if (n !== t) v = n
   }
@@ -120,7 +120,7 @@ function walk(root: Node) {
     else attr(n as Element)
 }
 
-// 그 사번이 쓸 언어: 저장값(새로고침해도 유지), 없으면 계정의 기본 언어(작업자는 관리자가 정한 값, 관리자는 자기 계정 값·6개 전부 허용)
+// 그 사번이 쓸 언어: 저장값(새로고침해도 유지), 없으면 계정의 기본 언어(작업자는 관리자가 정한 값, 관리자는 자기 계정 값·4개 전부 허용)
 function langFor(id: string): Language {
   const w = getWorkerLanguage(id)
   let saved: string | null = null

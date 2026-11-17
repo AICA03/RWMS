@@ -1,11 +1,12 @@
-"""조치 기록(메모)의 다국어 처리 — 원어 그대로 저장, 다른 언어 화면에서 볼 때만 번역 (10-26 도입 · 11-02 개편).
+"""조치 기록(메모)의 다국어 처리 — 영어로 저장, 보는 사람 언어로 볼 때 번역 (11-16 팀 회의).
 
 흐름
-  저장: 작업자가 쓴 content 를 그대로 action_record.content 에 두고 `content_language`(= 작성 계정 언어)를 남긴다.
-        저장 때는 번역 API 를 부르지 않는다 — 키가 없어도 저장된다. 다른 언어를 미리 만들지도 않는다.
+  저장: 작업자가 쓴 content(계정 언어)를 영어로 번역해 action_record.content 에 두고 `content_language='en'`,
+        `source_language`(= 작성 계정 언어)를 남긴다. 번역이 실패하면 저장하지 않는다 — 화면에 쓴 글이 남아
+        있어 다시 누르면 된다. 다른 언어를 미리 만들지는 않는다.
   조회: 보는 사람 계정 언어가 content_language 와 같으면 그대로. 다르면 action_record_translation 에 있는 번역을
-        쓰고, 없으면 그때 번역해 저장한 뒤 돌려준다. 번역이 안 되면 원문을 그대로 보여 준다(화면이 깨지지 않게).
-  11-02 이전 기록은 영어로 저장돼 있다 — README 따라잡기 SQL 로 `content_language='en'` 을 채운다.
+        쓰고, 없으면 그때 번역해 저장한 뒤 돌려준다. 번역이 안 되면 저장된 글을 그대로 보여 준다(화면이 깨지지 않게).
+  content_language 가 영어가 아닌 기록(11-16 전에 쓴 언어 그대로 저장된 것)도 같은 규칙으로 그 언어에서 번역한다.
   content_language 가 NULL 이면 언어를 모르는 기록(다국어 도입 전·시연 데이터) — 번역 없이 원문.
 
 화면이 content 앞에 붙이는 표시(`[판정:결함]`, `[변경 사유]`, `(메모 없음)`)는 번역하지 않는다 —
@@ -23,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import ActionRecord, ActionRecordTranslation
 from app.services import translate
+from app.services.languages import STORAGE_LANGUAGE
 
 # 번역하지 않고 그대로 두는 표시. 대괄호 표시 전부 + 빈 메모 자리표시.
 MARKER = re.compile(r"(\[[^\]\n]*\]|\(메모 없음\))")
@@ -53,6 +55,11 @@ def translate_content(content: str, source: str, target: str) -> str:
         trail = piece[len(piece.rstrip()) :]
         parts.append(lead + result + trail)
     return "".join(parts)
+
+
+def to_storage(content: str, source: str) -> str:
+    """저장할 영어 content. 실패하면 예외 — 호출한 쪽이 저장을 막는다."""
+    return translate_content(content, source, STORAGE_LANGUAGE)
 
 
 def _try(content: str, source: str, target: str) -> str | None:

@@ -19,8 +19,8 @@ def test_notice_lifecycle_and_translations(people):
     r = m.post("/api/notices", json={"content": "3시에 안전 점검", "ends_at": None})
     assert r.status_code == 201, r.text
     first = r.json()
-    # 관리자 계정 언어 ko → 나머지 5개 언어. conftest 의 가짜 번역은 "대상언어:원문"
-    assert set(first["translations"]) == {"en", "id", "th", "km", "si"}
+    # 관리자 계정 언어 ko → 나머지 3개 언어. conftest 의 가짜 번역은 "대상언어:원문"
+    assert set(first["translations"]) == {"en", "id", "th"}
     assert first["translations"]["th"] == "th:3시에 안전 점검"
     assert first["created_by"] == people["ids"]["manager"] and first["created_by_name"] == "관리자"
     assert first["closed_at"] is None
@@ -53,9 +53,9 @@ def test_notice_without_translation_key_still_posts(people, monkeypatch):
     """OPENAI_API_KEY 가 없으면 translate() 가 None → 번역은 전부 빈 값, 공지는 올라간다."""
     from app.services import translate
 
-    monkeypatch.setattr(translate, "translate", lambda text, source, target: None)
+    monkeypatch.setattr(translate, "translate", lambda text, source, target, kind="memo": None)
     r = _client(people, "manager").post(
         "/api/notices", json={"content": "키 없음", "ends_at": None}
     )
     assert r.status_code == 201, r.text
-    assert r.json()["translations"] == {"en": "", "id": "", "th": "", "km": "", "si": ""}
+    assert r.json()["translations"] == {"en": "", "id": "", "th": ""}

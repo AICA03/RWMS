@@ -5,7 +5,7 @@ GET   /api/notices               전체 목록(지난 공지 포함), 최신순.
 POST  /api/notices               관리자만. {content(1~500자), ends_at|null}. 201. 게시 중이던 공지는 내려간다
 PATCH /api/notices/{id}/close    관리자만. 게시 중인 공지를 지금 내린다. 이미 내려갔으면 409
 
-번역: 저장할 때 쓴 사람 계정 언어에서 나머지 지원 언어(ko·en·id·th·km·si 중 원문 제외)로 외부
+번역: 저장할 때 쓴 사람 계정 언어에서 나머지 지원 언어(ko·en·id·th 중 원문 제외)로 외부
 번역 API(services/translate.py, 메모 다국어와 같은 모듈·키)를 불러 `translations` 에 담는다.
 실패한 언어는 "" — 화면은 번역이 있으면 번역문을 크게·원문을 작게, 없으면 원문만 보인다.
 `OPENAI_API_KEY` 가 없으면 전부 "" 이고 공지는 그대로 올라간다. 읽음 처리는 서버에 두지 않는다.
@@ -69,7 +69,7 @@ def _translations(content: str, source: str) -> dict[str, str]:
 
     def one(target: str) -> str:
         try:
-            return translate.translate(content, source, target) or ""
+            return translate.translate(content, source, target, kind="notice") or ""
         except translate.TranslateError:
             return ""
 
