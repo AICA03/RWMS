@@ -479,8 +479,8 @@ function NoticeEditor() {
       <p className="mentor-muted">
         작업자 언어로 자동 번역됩니다{' '}
         <small>
-          (영어·인도네시아어·태국어·크메르어·싱할라어 — 서버가 외부 번역 API 로
-          만들고, 실패하면 원문만 보입니다)
+          (영어·인도네시아어·태국어 — 서버가 외부 번역 API 로 만들고, 실패하면
+          원문만 보입니다)
         </small>
       </p>
       {current && (

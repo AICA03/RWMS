@@ -916,7 +916,7 @@ export default function WorkersPage() {
                   )}
                 </div>
               )}
-              {/* 관리자도 같은 블록 (11-02): 6개 전부 허용이라 수정 때는 기본 언어만 고른다 */}
+              {/* 관리자도 같은 블록 (11-02): 4개 전부 허용이라 수정 때는 기본 언어만 고른다 */}
               <div className="wm-lang">
                 <div className="wm-section-head wm-detail-sub">
                   <h4>화면 언어</h4>
