@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
-export type Language = 'ko' | 'en' | 'id' | 'th' | 'km' | 'si'
+export type Language = 'ko' | 'en' | 'id' | 'th'
 export type FontSize = 'normal' | 'large'
 export type Settings = {
   /** 화면 테마. 라이트가 기본 (11-04 변경, 다크는 선택) */
@@ -24,14 +24,12 @@ export const DEFAULT_SETTINGS: Settings = {
   handoffPopup: true,
   fontSize: 'normal',
 }
-// 현장 작업자 구성에 맞춘 목록 (10-22 사용자 확정): 영어·인도네시아·태국·캄보디아(크메르)·스리랑카(싱할라)
+// 서버와 같은 지원 언어: 한국어·영어·인도네시아어·태국어
 export const LANGUAGE_LABEL: Record<Language, string> = {
   ko: '한국어',
   en: 'English',
   id: 'Bahasa Indonesia',
   th: 'ไทย',
-  km: 'ខ្មែរ',
-  si: 'සිංහල',
 }
 export const LANGUAGES = Object.keys(LANGUAGE_LABEL) as Language[]
 // 현지어를 못 읽는 관리자용 영어 이름 (English 는 그대로)
@@ -40,8 +38,6 @@ export const LANGUAGE_EN: Record<Language, string> = {
   en: '',
   id: 'Indonesian',
   th: 'Thai',
-  km: 'Khmer',
-  si: 'Sinhala',
 }
 // <option> 처럼 글자만 넣을 수 있는 곳용: 'ไทย (Thai)'
 export function languageName(k: Language) {

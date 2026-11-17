@@ -115,9 +115,9 @@ const LANG_SEED = {
   20240001: ['ko', ['ko', 'en']],
   20240002: ['id', ['id', 'ko', 'en']],
   20240003: ['th', ['th', 'ko', 'en']],
-  20240004: ['si', ['si', 'ko', 'en']],
+  20240004: ['th', ['th', 'ko', 'en']],
 }
-const LANGS = ['ko', 'en', 'id', 'th', 'km', 'si']
+const LANGS = ['ko', 'en', 'id', 'th']
 const users = fixture.users.map((u, i) => ({
   user_id: i + 1,
   login_id: u.no,
@@ -125,7 +125,8 @@ const users = fixture.users.map((u, i) => ({
   org: '시연',
   role: u.role === 'admin' ? 'MANAGER' : 'WORKER',
   language: (LANG_SEED[u.no] || ['ko'])[0],
-  allowed_languages: (LANG_SEED[u.no] || ['ko', ['ko']])[1],
+  allowed_languages:
+    u.role === 'admin' ? [...LANGS] : (LANG_SEED[u.no] || ['ko', ['ko']])[1],
   process_ids: u.scope
     ? Object.entries(u.scope).flatMap(([l, ps]) =>
         ps.map((p) => processIdOf(l, p)),
@@ -621,7 +622,7 @@ http
             closed_at: null,
             // 실제 서버는 외부 번역 API 로 채운다(8절). 모의는 표시 확인용 더미
             translations: Object.fromEntries(
-              ['en', 'id', 'th', 'km', 'si'].map((l) => [
+              LANGS.filter((l) => l !== me.language).map((l) => [
                 l,
                 '[' + l + '] ' + text,
               ]),

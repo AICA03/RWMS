@@ -170,7 +170,7 @@
   padding-top: 20px;
   padding-bottom: 20px;
 }
-/* 이름·역할은 안 꺾이게 — 좁은 창·긴 언어(si/km)에서 글자 단위로 세로로 쪼개짐. 넘치면 표 래퍼가 가로 스크롤 */
+/* 이름·역할은 안 꺾이게 — 좁은 창·긴 번역 문구에서 글자 단위로 세로로 쪼개짐. 넘치면 표 래퍼가 가로 스크롤 */
 .v82-app #ovWorkers .wm-table td:nth-child(2),
 .v82-app #ovWorkers .wm-table td:nth-child(3) {
   white-space: nowrap;

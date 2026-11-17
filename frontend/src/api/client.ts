@@ -7,6 +7,8 @@ export class ApiError extends Error {
   }
 }
 
+type ApiRequestOptions = RequestInit & { showServerError?: boolean }
+
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 const expiredListeners = new Set<() => void>()
 export function onSessionExpired(listener: () => void) {
@@ -20,8 +22,9 @@ export function onSessionExpired(listener: () => void) {
 /** 본문과 응답 헤더를 함께 돌려준다 — 목록 API 의 `X-Total-Count`(전체 건수) 를 읽을 때 (11-06) */
 export async function apiRequestWithHeaders<T>(
   path: string,
-  options: RequestInit = {},
+  options: ApiRequestOptions = {},
 ): Promise<{ data: T; headers: Headers }> {
+  const { showServerError, ...requestOptions } = options
   const headers = new Headers(options.headers)
   if (options.body && !(options.body instanceof FormData))
     headers.set('Content-Type', 'application/json')
@@ -32,7 +35,7 @@ export async function apiRequestWithHeaders<T>(
   let response: Response
   try {
     response = await fetch(`${baseUrl}${path}`, {
-      ...options,
+      ...requestOptions,
       headers,
       signal,
       credentials: 'include',
@@ -56,9 +59,19 @@ export async function apiRequestWithHeaders<T>(
       404: '요청한 정보를 찾을 수 없습니다.',
       422: '입력한 내용을 확인해 주세요.',
     }
+    let serverMessage: string | undefined
+    if (
+      showServerError &&
+      (response.status === 502 || response.status === 503)
+    ) {
+      const body = await response.json().catch(() => null)
+      if (typeof body?.detail === 'string' && body.detail.trim())
+        serverMessage = body.detail
+    }
     throw new ApiError(
       response.status,
-      messages[response.status] ??
+      serverMessage ??
+        messages[response.status] ??
         '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     )
   }
@@ -75,7 +88,7 @@ export async function apiRequestWithHeaders<T>(
 }
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {},
+  options: ApiRequestOptions = {},
 ): Promise<T> {
   return (await apiRequestWithHeaders<T>(path, options)).data
 }

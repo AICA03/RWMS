@@ -938,6 +938,7 @@ type ReportBar = {
   label: string
   value: number | null
   tone?: 'ok' | 'ng' | 'hold' | 'accent' | 'neutral'
+  barColor?: string
   detail?: string
   icon?: 'tasks' | 'actions' | 'knowledge' | 'records' | 'defect' | 'hold'
 }
@@ -1012,6 +1013,7 @@ function ReportBars({
                 <span
                   className={'rp-bar-fill ' + (row.tone ?? 'accent')}
                   style={{
+                    backgroundColor: row.barColor,
                     width:
                       row.value === null ? '0%' : (row.value / max) * 100 + '%',
                   }}
@@ -1099,6 +1101,7 @@ function ReportDistribution({ rows }: { rows: ReportBar[] }) {
           <li
             key={row.label}
             className={row.value ? undefined : 'rp-distribution-empty'}
+            style={{ flexGrow: row.value ?? 0 }}
           >
             <span>
               <i className={'rp-series-' + index} aria-hidden="true" />
@@ -1589,13 +1592,6 @@ function ReportNoticeSummary({ rows }: { rows: Record_[] }) {
             label: '대상 작업',
             icon: 'records',
             value: counts.total,
-            detail: SIDES.map(
-              (side) =>
-                side +
-                ' ' +
-                rows.filter((row) => row.side === side).length +
-                '건',
-            ).join(' · '),
           },
           { label: '결함', value: counts.ng, tone: 'ng', icon: 'defect' },
           {
@@ -1754,6 +1750,7 @@ function ReportCharts({
               return {
                 label: side,
                 value: c.rate,
+                barColor: side === 'LH' ? '#5869c1' : undefined,
                 tone:
                   c.rate === null || goal === null
                     ? 'neutral'
@@ -1866,8 +1863,16 @@ function ReportCharts({
                 <thead>
                   <tr>
                     <th scope="col">결함 유형</th>
-                    <th scope="col">변경 전</th>
-                    <th scope="col">변경 후</th>
+                    <th scope="col">
+                      <span className="rp-change-count rp-change-column-heading">
+                        <span>변경 전</span>
+                      </span>
+                    </th>
+                    <th scope="col">
+                      <span className="rp-change-count rp-change-column-heading">
+                        <span>변경 후</span>
+                      </span>
+                    </th>
                     <th scope="col">발생 건수 변화</th>
                   </tr>
                 </thead>
@@ -1974,7 +1979,11 @@ function ReportCharts({
             ? ' rp-change-summary'
             : report.report_type === 'NOTICE'
               ? ' rp-notice-summary'
-              : '')
+              : report.report_type === 'HANDOVER'
+                ? ' rp-handover-summary'
+                : report.report_type === 'PERFORMANCE'
+                  ? ' rp-performance-summary'
+                  : '')
       }
       aria-labelledby="rp-visual-title"
     >

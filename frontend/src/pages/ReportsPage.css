@@ -1064,6 +1064,9 @@
   align-items: center;
   gap: 14px;
 }
+.v82-app .rp-change-column-heading > span {
+  text-align: center;
+}
 .v82-app .rp-change-count strong {
   text-align: right;
   font-size: 15px;
@@ -1477,8 +1480,22 @@
   .v82-app .rp-change-summary .rp-summary-table :is(th, td) {
     padding: 5px 10px;
   }
+  .v82-app .rp-change-summary .rp-change-comparison :is(th, td) {
+    vertical-align: middle;
+  }
+  .v82-app .rp-change-summary .rp-change-comparison tbody tr:first-child > * {
+    padding-top: 17px;
+  }
   .v82-app .rp-change-summary .rp-change-comparison :is(th, td):last-child {
-    padding-left: 22px;
+    padding-inline: 12px;
+    text-align: center;
+  }
+  .v82-app
+    .rp-change-summary
+    .rp-change-comparison
+    .rp-change-delta:not(.neutral) {
+    min-width: 132px;
+    justify-content: center;
   }
   .v82-app .rp-notice-summary .rp-metric-cards {
     gap: 12px;
@@ -1501,7 +1518,269 @@
   .v82-app .rp-notice-summary .rp-notice-process {
     margin-top: 4px;
   }
+  .v82-app .rp-notice-summary .rp-distribution-legend {
+    display: flex;
+    justify-content: space-around;
+    gap: 0;
+    margin-top: 8px;
+  }
   .v82-app .rp-notice-summary .rp-distribution-legend li {
-    padding: 8px 0;
+    display: flex;
+    flex-basis: 0;
+    min-width: max-content;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 0;
+  }
+  .v82-app .rp-notice-summary .rp-distribution-percent {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v82-app .rp-notice-summary .rp-distribution-percent::before {
+    content: '·';
+  }
+}
+
+.v82-app .rp-handover-summary .rp-metric-icon[data-kind='actions'] {
+  color: #287e86;
+  background: color-mix(in srgb, #287e86 12%, transparent);
+}
+.v82-app .rp-handover-summary .rp-metric-icon[data-kind='knowledge'] {
+  color: #5869c1;
+  background: color-mix(in srgb, #5869c1 12%, transparent);
+}
+
+/* 모바일에서는 인계·통보 카드 3개를 한 줄로 유지하고 카드 묶음만 넘긴다. */
+@media (pointer: coarse) and (hover: none) {
+  .v82-app :is(.rp-handover-summary, .rp-notice-summary) .rp-metric-cards {
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .v82-app .rp-handover-summary .rp-metric-cards > div {
+    padding: 16px 12px;
+  }
+}
+
+/* 모바일 가로에서는 품질 요약 두 카드의 내용만 간결하게 배치한다. */
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) {
+  @container report-charts (max-width: 620px) {
+    .v82-app .rp-quality-summary .rp-chart-card:not(.rp-chart-wide) {
+      padding: 16px;
+    }
+    .v82-app
+      .rp-quality-summary
+      .rp-chart-card:not(.rp-chart-wide)
+      .rp-chart-description {
+      margin-bottom: 14px;
+    }
+    .v82-app .rp-quality-summary .rp-status-chart {
+      flex-direction: row;
+      gap: 20px;
+    }
+    .v82-app .rp-quality-summary .rp-donut {
+      width: 152px;
+      height: 152px;
+      flex-shrink: 0;
+    }
+    .v82-app .rp-quality-summary .rp-chart-legend li {
+      padding: 8px 0;
+      gap: 8px;
+    }
+    .v82-app .rp-quality-summary .rp-comparison-bars {
+      gap: 12px;
+    }
+    .v82-app .rp-quality-summary .rp-comparison-bars li {
+      display: grid;
+      grid-template-columns: 100px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+    }
+    .v82-app .rp-quality-summary .rp-defect-bar-label {
+      display: contents;
+    }
+    .v82-app .rp-quality-summary .rp-defect-bar-label > span {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .v82-app .rp-quality-summary .rp-defect-bar-label strong {
+      grid-column: 3;
+      grid-row: 1;
+      min-width: 44px;
+      text-align: right;
+    }
+    .v82-app .rp-quality-summary .rp-target-track {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .v82-app .rp-quality-summary .rp-defect-track {
+      height: 12px;
+    }
+    .v82-app .rp-quality-summary .rp-bar-scale {
+      margin-top: 8px;
+    }
+    .v82-app
+      .rp-quality-summary
+      .rp-chart-card:not(.rp-chart-wide)
+      > .rp-chart-note {
+      padding-top: 16px;
+    }
+  }
+}
+
+/* 모바일 부적합 검토의 결함 막대만 한 줄씩 읽도록 정리한다. */
+@media (pointer: coarse) and (hover: none) {
+  .v82-app .rp-nonconformance-grid > .rp-chart-card:has(.rp-bars) {
+    min-height: 0;
+    padding: 16px;
+  }
+  .v82-app
+    .rp-nonconformance-grid
+    .rp-chart-card:has(.rp-bars)
+    .rp-chart-description {
+    margin-bottom: 14px;
+  }
+  .v82-app .rp-nonconformance-grid .rp-bars {
+    overflow-x: auto;
+  }
+  .v82-app .rp-nonconformance-grid .rp-comparison-bars,
+  .v82-app .rp-nonconformance-grid .rp-bar-scale {
+    min-width: 216px;
+  }
+  .v82-app .rp-nonconformance-grid .rp-comparison-bars {
+    gap: 12px;
+  }
+  .v82-app .rp-nonconformance-grid .rp-comparison-bars li {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .v82-app .rp-nonconformance-grid .rp-defect-bar-label {
+    display: contents;
+  }
+  .v82-app .rp-nonconformance-grid .rp-defect-bar-label > span {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .v82-app .rp-nonconformance-grid .rp-defect-bar-label strong {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 44px;
+    text-align: right;
+  }
+  .v82-app .rp-nonconformance-grid .rp-target-track {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .v82-app .rp-nonconformance-grid .rp-defect-track {
+    height: 12px;
+  }
+  .v82-app .rp-nonconformance-grid .rp-bar-scale {
+    margin-top: 8px;
+  }
+  .v82-app
+    .rp-nonconformance-grid
+    .rp-chart-card:has(.rp-bars)
+    > .rp-chart-note {
+    padding-top: 16px;
+  }
+}
+
+/* 목표선과 비율 눈금은 유지하고 모바일 비교 카드의 여백만 줄인다. */
+@media (pointer: coarse) and (hover: none) {
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-chart-card {
+    padding: 16px;
+  }
+  .v82-app
+    :is(.rp-performance-summary, .rp-change-summary)
+    .rp-chart-description {
+    margin-bottom: 12px;
+  }
+  .v82-app
+    :is(.rp-performance-summary, .rp-change-summary)
+    .rp-comparison-bars {
+    gap: 14px;
+  }
+  .v82-app
+    :is(.rp-performance-summary, .rp-change-summary)
+    .rp-defect-bar-label {
+    margin-bottom: 4px;
+  }
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-bar-detail {
+    margin: 0 0 6px;
+  }
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-defect-track {
+    height: 12px;
+  }
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-target-marker {
+    height: 20px;
+  }
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-bar-scale,
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-target-legend {
+    margin-top: 8px;
+  }
+  .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-chart-note {
+    padding-top: 12px;
+  }
+  @container report-charts (min-width: 440px) {
+    .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-chart-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+    }
+    .v82-app
+      :is(.rp-performance-summary, .rp-change-summary)
+      .rp-chart-description {
+      margin: 0;
+      text-align: right;
+    }
+    .v82-app
+      :is(.rp-performance-summary, .rp-change-summary)
+      .rp-chart-card
+      > :is(
+        .rp-bars,
+        .rp-chart-note,
+        .rp-change-rates,
+        .rp-summary-table-scroll,
+        .rp-chart-no-defects
+      ) {
+      grid-column: 1 / -1;
+    }
+    .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-chart-note {
+      padding-top: 0;
+    }
+  }
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .v82-app .rp-change-summary .rp-chart-grid {
+    gap: 12px;
+  }
+  .v82-app .rp-change-summary .rp-change-rates {
+    gap: 14px;
+  }
+  .v82-app .rp-change-summary .rp-change-comparison :is(th, td) {
+    padding: 6px 10px;
+    vertical-align: middle;
+  }
+  .v82-app .rp-change-summary .rp-change-comparison tbody tr:first-child > * {
+    padding-top: 10px;
+  }
+  .v82-app .rp-change-summary .rp-change-comparison :is(th, td):last-child {
+    text-align: center;
+  }
+  .v82-app .rp-change-summary .rp-change-count {
+    gap: 10px;
+  }
+  @container report-charts (min-width: 440px) {
+    .v82-app .rp-change-summary .rp-change-rates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
   }
 }
