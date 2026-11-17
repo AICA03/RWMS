@@ -27,8 +27,13 @@ def database_url() -> str:
 # 요청은 연결을 쥔 채 다음 단계의 스레드(40개)를 기다린다. 풀이 작으면 스레드 40개가 전부 연결을 기다리며
 # 멈춰 30초씩 서로 묶인다 — 11-11 부하 시험(100명 동시 로그인 실패), 11-12 시연 서버(작업 목록 화면이
 # 판정 상세를 한 번에 80여 건 불러 사이트 전체가 멈춤). 풀보다 많은 요청은 main.py 의 ApiGate 가 줄 세운다
-POOL_MAX = 90
-engine = create_engine(database_url(), future=True, pool_size=30, max_overflow=POOL_MAX - 30)
+# 프로세스를 여러 개 띄울 때는 DB_POOL_MAX 로 프로세스당 수를 줄인다 (11-17, deploy/docker-compose.yml 의 api) —
+# 프로세스 수 × 풀 이 PostgreSQL max_connections 를 넘으면 안 된다
+POOL_MAX = int(env("DB_POOL_MAX", "90"))
+_POOL_SIZE = min(30, POOL_MAX)
+engine = create_engine(
+    database_url(), future=True, pool_size=_POOL_SIZE, max_overflow=POOL_MAX - _POOL_SIZE
+)
 SessionLocal = sessionmaker(bind=engine, class_=Session, expire_on_commit=False)
 
 

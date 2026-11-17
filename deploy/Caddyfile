@@ -5,5 +5,30 @@
 	request_body {
 		max_size 40MB
 	}
-	reverse_proxy app:8000
+
+	# 앱이 둘이다 (11-17, deploy/README.md 8절).
+	#   app — 프로세스 1개: 바꾸는 요청 전부 + 프로세스 안에 상태·모델을 두는 조회
+	#   api — 프로세스 여러 개: 나머지 조회(GET)와 화면 파일
+	# 바꾸는 요청(POST·PUT·PATCH·DELETE) — 판정 생성(분류 모델)·현장 지식 저장(임베딩)·보고서 초안이 여기 있다
+	@write {
+		path /api/*
+		not method GET HEAD
+	}
+	# 프로세스 안에 상태가 있는 조회 — 시연 스트림 상태 · Drive 수신함 상태 · 현장 지식 검색(임베딩 모델 1.1GB)
+	@stateful path /api/stream/* /api/drive-inbox /api/drive-inbox/* /api/knowhow /api/knowhow/*
+	# 비슷한 사례 — 검색어를 임베딩한다
+	@similar path_regexp ^/api/inspections/[0-9]+/similar$
+
+	handle @write {
+		reverse_proxy app:8000
+	}
+	handle @stateful {
+		reverse_proxy app:8000
+	}
+	handle @similar {
+		reverse_proxy app:8000
+	}
+	handle {
+		reverse_proxy api:8000
+	}
 }
