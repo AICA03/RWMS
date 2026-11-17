@@ -104,7 +104,7 @@ def list_user_names(
 def update_me(
     body: MeUpdate, db: DbDep, who: Annotated[CurrentUser, Depends(current_user)]
 ) -> UserOut:
-    """본인 화면 언어. 허용 언어 밖이면 422 — 관리자는 6종 전부 허용(11-02). 살아 있는 세션에 바로 반영된다
+    """본인 화면 언어. 허용 언어 밖이면 422 — 관리자는 4종 전부 허용(11-02). 살아 있는 세션에 바로 반영된다
     (언어는 세션에 안 싣는다)."""
     user = db.get(AppUser, who.user.user_id)
     _checked_languages(allowed_languages_of(user.role, user.allowed_languages), body.language)

@@ -118,16 +118,16 @@ def test_allowed_languages_bound_language_for_manager_and_self(people):
         m.patch(f"/api/users/{uid}", json={"allowed_languages": ["th"]}).status_code == 422
     )  # ko 가 빠짐
     r = m.patch(
-        f"/api/users/{uid}", json={"allowed_languages": ["ko", "th", "km"], "language": "th"}
+        f"/api/users/{uid}", json={"allowed_languages": ["ko", "th", "id"], "language": "th"}
     )
     assert r.status_code == 200, r.text
-    assert r.json()["allowed_languages"] == ["ko", "th", "km"] and r.json()["language"] == "th"
+    assert r.json()["allowed_languages"] == ["ko", "th", "id"] and r.json()["language"] == "th"
     assert r.json()["process_ids"] == [people["p_mine"]]  # 언어만 보냈으니 담당은 그대로
 
-    assert w.patch("/api/users/me", json={"language": "si"}).status_code == 422
-    assert w.patch("/api/users/me", json={"language": "km"}).status_code == 200
+    assert w.patch("/api/users/me", json={"language": "en"}).status_code == 422
+    assert w.patch("/api/users/me", json={"language": "id"}).status_code == 200
     me = w.get("/api/auth/me").json()
-    assert me["language"] == "km" and me["allowed_languages"] == ["ko", "th", "km"]
+    assert me["language"] == "id" and me["allowed_languages"] == ["ko", "th", "id"]
 
 
 def test_change_my_password(people):
