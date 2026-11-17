@@ -147,6 +147,16 @@ export default function ReportsPage() {
       })
     return () => c.abort()
   }, [])
+  // 읽기 전용 접속(발표용 링크, 11-17)은 초안을 만들 수 없다 — 빈 안내 대신 최근 보고서 목록의 맨 위 것을 열어 둔다
+  const autoOpened = useRef(false)
+  useEffect(() => {
+    if (!user?.read_only || autoOpened.current || !history?.length) return
+    autoOpened.current = true
+    void openReport(
+      (history.find((r) => r.confirmed_at) ?? history[0]).report_id,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 목록을 처음 받았을 때 한 번만
+  }, [user, history])
 
   const text =
     current && edit && edit.id === current.report_id
