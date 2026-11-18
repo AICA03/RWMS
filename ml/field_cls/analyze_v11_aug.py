@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """11/13~14 팀장 지시 증강 실험(queue_v11_aug.sh) 보고용 표 — 전부 데이터셋 811 · 트랙 B · 811 검증 1,205장.
 
+11/18 부터 채점 라벨의 기본값은 811c(놓침 재검 정정 — 검증 10행 · 결함 347 → 351)다. 보고서 v11_aug_1116.md 의 표는
+재검 전 라벨로 뽑은 것이다 — 그 표를 다시 내려면 --v8c-val · --add-val 에 --srv-* 의 기본 경로를 준다.
+
 회수한 런 폴더(metrics.json·preds.csv)를 rescore_preds.score_run 으로 채점해 마크다운 표를 출력한다(파일은 쓰지 않는다).
 끝난 런만 집계하므로 큐가 도는 중에도 돌릴 수 있다. 조건은 학습 중 무작위 자르기 유무로 두 묶음이다 —
 자르기 있음(11/13 까지의 조건 · 기준 Boc6) / 자르기 끔(11/14 팀장 확정 조건 · 기준 Boc6nocrop).
@@ -64,15 +67,24 @@ def ms(vals):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs-dir", default=os.path.join(HERE, "..", "outputs", "ncloud"))
-    ap.add_argument("--v8c-val", default="C:/data/dataset_v8c_roots/dataset_v7c/val_manifest.csv")
-    ap.add_argument("--add-val", default="C:/data/dataset_v11add/811/val_manifest.csv")
+    # 채점 라벨 = 811c(11/18 놓침 재검 정정 — 검증 10행). 서버 metrics.json 은 런을 돌린 때의 라벨로 쓰였으므로
+    # 방법 검증(①)은 재검 전 라벨(--srv-*)과도 맞춰 본다 — 둘 중 하나와 같으면 통과.
+    ap.add_argument("--v8c-val", default="C:/data/dataset_v11c_roots/dataset_v7cc/val_manifest.csv")
+    ap.add_argument("--add-val", default="C:/data/dataset_v11c_roots/811c/val_manifest.csv")
+    ap.add_argument("--srv-v8c-val", default="C:/data/dataset_v8c_roots/dataset_v7c/val_manifest.csv")
+    ap.add_argument("--srv-add-val", default="C:/data/dataset_v11add/811/val_manifest.csv")
     args = ap.parse_args()
 
-    labels = {}
-    for path in (args.v8c_val, args.add_val):
-        with open(path, encoding="utf-8-sig", newline="") as f:
-            for r in csv.DictReader(f):
-                labels[r["file"]] = (LABEL_TO_CLASS[r["label"].strip()], (r.get("part_no") or "").strip())
+    def load_labels(paths):
+        out = {}
+        for path in paths:
+            with open(path, encoding="utf-8-sig", newline="") as f:
+                for r in csv.DictReader(f):
+                    out[r["file"]] = (LABEL_TO_CLASS[r["label"].strip()], (r.get("part_no") or "").strip())
+        return out
+
+    labels = load_labels((args.v8c_val, args.add_val))
+    srv_labels = load_labels((args.srv_v8c_val, args.srv_add_val))
     defects = [f for f, (g, _) in labels.items() if g != GOOD]
 
     def run_dir(tag, s):
@@ -86,7 +98,8 @@ def main():
                 continue
             m = score_run(d, labels, FIX)
             a = json.load(open(os.path.join(d, "metrics.json"), encoding="utf-8"))["argmax"]
-            assert (m["miss"], m["over"]) == (a["miss"], a["over"]) and abs(m["macro"] - a["macro_f1_present"]) < 1e-4, (tag, s)
+            assert any((c["miss"], c["over"]) == (a["miss"], a["over"]) and abs(c["macro"] - a["macro_f1_present"]) < 1e-4
+                       for c in (m, score_run(d, srv_labels, FIX))), (tag, s)
             met[(tag, s)] = m
             with open(os.path.join(d, "preds.csv"), encoding="utf-8-sig", newline="") as f:
                 preds[(tag, s)] = {r["file"]: r for r in csv.DictReader(f)}
