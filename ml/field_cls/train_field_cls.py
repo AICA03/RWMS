@@ -28,6 +28,7 @@ import os
 RECT = None       # (H, W) — --rect 지정 시 트레이너 서브클래스가 읽는다
 NOCROP = False    # --nocrop 지정 시: 학습 중 무작위 자르기를 Resize 로 바꾼다 (11/13)
 MULTILABEL = False  # --multilabel 지정 시: 학습 타깃 멀티-핫 + BCE (11/5 two-track B)
+POS_WEIGHT = None   # --pos-weight 지정 시: {클래스명: 배수} — 그 클래스 BCE 의 양성 항에 곱한다 (11/18 클래스 가중치 실험)
 
 
 class _BCECriterion:
@@ -36,16 +37,26 @@ class _BCECriterion:
     학습 배치의 cls 는 (B, C) float 멀티-핫(커스텀 데이터셋), 내부 val 로더의 cls 는
     (B,) 정수 — 후자는 원-핫으로 변환해 진단 손실만 낸다(지표는 자체 하네스가 정본).
     reduction='mean' 그대로(스케일 조작 없음 — 하이퍼파라미터 기본값 원칙).
+    pos_weight(클래스 인덱스 순 배수 목록)를 주면 그 클래스가 "있는" 사진의 손실에만 곱한다 —
+    주지 않으면 가중치 인자 없이 부르므로 이전 런과 완전히 같다.
     """
 
+    def __init__(self, pos_weight=None):
+        self.pos_weight = pos_weight
+
     def __call__(self, preds, batch):
+        import torch
         import torch.nn.functional as F
         preds = preds[1] if isinstance(preds, (list, tuple)) else preds  # v8 손실과 동일 언래핑
         y = batch["cls"]
         if y.dim() == 1:
             y = F.one_hot(y.long(), preds.shape[1])
         y = y.float().to(preds.device)
-        loss = F.binary_cross_entropy_with_logits(preds, y, reduction="mean")
+        if self.pos_weight is None:
+            loss = F.binary_cross_entropy_with_logits(preds, y, reduction="mean")
+        else:
+            w = torch.tensor(self.pos_weight, dtype=preds.dtype, device=preds.device)
+            loss = F.binary_cross_entropy_with_logits(preds, y, pos_weight=w, reduction="mean")
         return loss, {"loss": loss.detach()}  # v8ClassificationLoss(8.4.x)와 동일 반환 형식
 
 
@@ -110,7 +121,14 @@ def make_trainer(data_root):
         def get_model(self, cfg=None, weights=None, verbose=True):
             model = super().get_model(cfg, weights, verbose)
             if MULTILABEL:
-                model.criterion = _BCECriterion()  # BaseModel.loss 는 기존 criterion 을 존중한다
+                pw = None
+                if POS_WEIGHT:
+                    names = self.data["names"]  # {클래스 인덱스: 클래스명} — 폴더 알파벳 순
+                    unknown = sorted(set(POS_WEIGHT) - set(names.values()))
+                    assert not unknown, "--pos-weight 에 없는 클래스: %s (있는 것 %s)" % (unknown, list(names.values()))
+                    pw = [float(POS_WEIGHT.get(names[i], 1.0)) for i in range(len(names))]
+                    print("pos_weight:", {names[i]: pw[i] for i in range(len(names))})  # 실제로 걸린 값을 로그에 남긴다
+                model.criterion = _BCECriterion(pw)  # BaseModel.loss 는 기존 criterion 을 존중한다
             return model
 
     return FieldClassificationTrainer
@@ -132,6 +150,9 @@ def main():
                     help="트랙 B(11/5): 멀티-핫 + 클래스별 시그모이드 BCE 학습. --data 에 multihot.csv 필요")
     ap.add_argument("--nocrop", action="store_true",
                     help="학습 중 무작위 자르기를 끄고 사진 전체를 쓴다 (11/13). --rect 필수")
+    ap.add_argument("--pos-weight", nargs="*", default=None, metavar="CLASS=W",
+                    help="트랙 B 클래스 가중치 (11/18): 그 클래스가 있는 사진의 BCE 손실에 W 를 곱한다. "
+                         "예: --pos-weight overconvex=10 (적지 않은 클래스는 1). --multilabel 필수")
     ap.add_argument("--out", required=True, help="결과 폴더 (project/name 으로 분해)")
     # 에폭×학습률 실험용(10/29). 미지정이면 ultralytics 기본(optimizer=auto)과 완전히 같다.
     # 주의: auto 는 iterations = ceil(학습 장수 / max(batch, nbs=64)) × epochs 가 10,000 을 넘으면
@@ -149,10 +170,14 @@ def main():
 
     from ultralytics import YOLO  # 느린 import 를 인자 검증 뒤로
 
-    global MULTILABEL, NOCROP
+    global MULTILABEL, NOCROP, POS_WEIGHT
     trainer = None
     assert args.rect or not args.nocrop, "--nocrop 은 --rect 와 함께 쓴다"
     NOCROP = args.nocrop
+    if args.pos_weight:
+        assert args.multilabel, "--pos-weight 는 --multilabel 과 함께 쓴다"
+        POS_WEIGHT = {kv.split("=", 1)[0]: float(kv.split("=", 1)[1]) for kv in args.pos_weight}
+        assert all(w > 0 for w in POS_WEIGHT.values()), "--pos-weight 값은 0 보다 커야 한다"
     if args.rect:
         RECT = (args.rect[1], args.rect[0])  # torchvision 순서 (H, W)
     if args.multilabel:
