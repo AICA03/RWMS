@@ -22,7 +22,8 @@ Intel 라인에서 실측돼 있다. 재현: 같은 인자 + 같은 시드 = 같
 --nomove (선택, --rect 와 함께): RandAugment 14종 가운데 사진의 자리를 옮기는 5종(좌우·상하 이동 · 회전 · 기울이기 2)을
   끈다 — 11/18 팀장 결정("비드가 잘리면 끈다"). 좌우 이동은 폭의 13.6% 를 화면 밖으로 밀어내고 빈자리를 검정으로
   채운다(압축이 아니다). 끄는 방법 = 그 5종의 크기를 0 으로 둔다(크기 0 은 원본과 화소가 같음을 확인) — 변환이 뽑히는
-  빈도와 난수 순서는 그대로라 밝기·색 변환 9종은 전과 똑같이 걸린다.
+  빈도와 난수 순서는 그대로라 밝기·색 변환 9종은 전과 똑같이 걸린다. 이름을 붙이면 그 변환만 끈다 —
+  예: --nomove TranslateX (좌우 이동만 끔 · 11/19). 11/19 실측: 5종을 다 끄면 미검이 는다(57.0 → 70.3장).
 --noerase (선택, --rect 와 함께): 무작위 지우기(RandomErasing p 0.4 · 면적 2~33%)를 뺀다 — 11/18 켬/끔 비교용.
 """
 from __future__ import annotations
@@ -35,7 +36,7 @@ RECT = None       # (H, W) — --rect 지정 시 트레이너 서브클래스가
 NOCROP = False    # --nocrop 지정 시: 학습 중 무작위 자르기를 Resize 로 바꾼다 (11/13)
 MULTILABEL = False  # --multilabel 지정 시: 학습 타깃 멀티-핫 + BCE (11/5 two-track B)
 POS_WEIGHT = None   # --pos-weight 지정 시: {클래스명: 배수} — 그 클래스 BCE 의 양성 항에 곱한다 (11/18 클래스 가중치 실험)
-NOMOVE = False    # --nomove 지정 시: RandAugment 의 자리 옮기는 5종을 끈다 (11/18)
+NOMOVE = ()       # --nomove 지정 시: 크기를 0 으로 둘 RandAugment 변환 이름들 — 값 없이 주면 자리 옮기는 5종 전부 (11/18)
 NOERASE = False   # --noerase 지정 시: 무작위 지우기를 뺀다 (11/18)
 MOVE_OPS = ("ShearX", "ShearY", "TranslateX", "TranslateY", "Rotate")
 
@@ -88,11 +89,11 @@ def make_trainer(data_root):
         # 주의: 벡터 열 순서는 sorted(클래스명) = ultralytics 폴더 알파벳 순(클래스 인덱스)과 일치
 
     class _RandAugmentNoMove(T.RandAugment):
-        """자리 옮기는 5종의 크기만 0 으로 둔 RandAugment — 어느 변환이 뽑히는지와 난수 소비는 원본과 같다."""
+        """고른 자리 옮기는 변환(NOMOVE)의 크기만 0 으로 둔 RandAugment — 어느 변환이 뽑히는지와 난수 소비는 원본과 같다."""
 
         def _augmentation_space(self, num_bins, image_size):
             space = super()._augmentation_space(num_bins, image_size)
-            for k in MOVE_OPS:
+            for k in NOMOVE:
                 mags, signed = space[k]
                 space[k] = (mags * 0, signed)
             return space
@@ -126,6 +127,8 @@ def make_trainer(data_root):
                 ds.torch_transforms = T.Compose(tfs)
                 if mode == "train":
                     print("train transforms:", ds.torch_transforms)  # 증강이 실제로 걸렸는지 로그에 남긴다
+                    if NOMOVE:
+                        print("nomove ops:", list(NOMOVE))  # 크기를 0 으로 둔 변환
             return ds
 
         def get_dataloader(self, *a, **k):
@@ -175,8 +178,9 @@ def main():
                     help="트랙 B(11/5): 멀티-핫 + 클래스별 시그모이드 BCE 학습. --data 에 multihot.csv 필요")
     ap.add_argument("--nocrop", action="store_true",
                     help="학습 중 무작위 자르기를 끄고 사진 전체를 쓴다 (11/13). --rect 필수")
-    ap.add_argument("--nomove", action="store_true",
-                    help="RandAugment 의 자리 옮기는 5종(이동·회전·기울이기)을 끈다 (11/18). --rect 필수")
+    ap.add_argument("--nomove", nargs="*", default=None, choices=MOVE_OPS, metavar="OP",
+                    help="RandAugment 의 자리 옮기는 변환을 끈다 (11/18). 값 없이 주면 5종 전부, 이름을 주면 그것만 "
+                         "(%s). --rect 필수" % " · ".join(MOVE_OPS))
     ap.add_argument("--noerase", action="store_true", help="무작위 지우기를 뺀다 (11/18). --rect 필수")
     ap.add_argument("--pos-weight", nargs="*", default=None, metavar="CLASS=W",
                     help="트랙 B 클래스 가중치 (11/18): 그 클래스가 있는 사진의 BCE 손실에 W 를 곱한다. "
@@ -201,9 +205,10 @@ def main():
     global MULTILABEL, NOCROP, POS_WEIGHT, NOMOVE, NOERASE
     trainer = None
     assert args.rect or not args.nocrop, "--nocrop 은 --rect 와 함께 쓴다"
-    assert args.rect or not (args.nomove or args.noerase), "--nomove · --noerase 는 --rect 와 함께 쓴다"
+    assert args.rect or (args.nomove is None and not args.noerase), "--nomove · --noerase 는 --rect 와 함께 쓴다"
     NOCROP = args.nocrop
-    NOMOVE, NOERASE = args.nomove, args.noerase
+    NOMOVE = () if args.nomove is None else tuple(args.nomove or MOVE_OPS)
+    NOERASE = args.noerase
     if args.pos_weight:
         assert args.multilabel, "--pos-weight 는 --multilabel 과 함께 쓴다"
         POS_WEIGHT = {kv.split("=", 1)[0]: float(kv.split("=", 1)[1]) for kv in args.pos_weight}
