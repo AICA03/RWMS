@@ -26,6 +26,14 @@ def load_boxes(csv_path):
                 for r in csv.DictReader(f)}
 
 
+def tight_size(w, h, max_pixels=0):
+    """tight 입력의 가로·세로(px) — 화소 수가 상한을 넘으면 비율을 지켜 줄인 크기. 묶음(버킷) 구성도 이 크기로 한다."""
+    if max_pixels and w * h > max_pixels:
+        s = (max_pixels / float(w * h)) ** 0.5
+        return max(1, int(round(w * s))), max(1, int(round(h * s)))
+    return w, h
+
+
 def bead_view(pil, box, mode, max_pixels=0):
     """PIL 크롭 이미지 → 비드 박스 기준 입력(PIL)."""
     from PIL import Image
@@ -40,8 +48,5 @@ def bead_view(pil, box, mode, max_pixels=0):
         out.paste(bead, (x0, y0))
         return out
     assert mode == "tight", mode
-    w, h = bead.size
-    if max_pixels and w * h > max_pixels:
-        s = (max_pixels / float(w * h)) ** 0.5
-        bead = bead.resize((max(1, int(round(w * s))), max(1, int(round(h * s)))), Image.BILINEAR)
-    return bead
+    size = tight_size(bead.size[0], bead.size[1], max_pixels)
+    return bead if size == bead.size else bead.resize(size, Image.BILINEAR)

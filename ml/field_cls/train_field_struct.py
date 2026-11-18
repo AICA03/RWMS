@@ -5,7 +5,9 @@
                          학습 중 내부 검증은 원래 입력 그대로다(지표는 last.pt + eval_field_cls.py 가 정본).
   --group-batches        크기가 비슷한 사진끼리 묶는다. 배치 크기는 그대로다(기본 16 — 지금까지의 모든 런과 같다).
                          비교하는 조건들이 "같은 사진 16장 · 같은 순서"로 학습하도록, 박스 입력을 쓰지 않는 기준 조건도
-                         이 옵션으로 돌린다(묶는 기준은 조건과 무관하게 박스 표의 원본 크기 tw · th 다).
+                         이 옵션으로 돌린다. 묶는 기준 = 가변 입력이 실제로 넣는 크기(박스 표의 tw · th 에 --max-pixels 적용)라,
+                         **비교할 조건들에는 같은 --max-pixels 를 준다**(tight 가 아니면 사진은 안 줄이고 묶는 데만 쓴다).
+  --max-pixels N         tight 에서 화소 수가 N 을 넘는 사진만 비율을 지켜 줄인다 — 배치 16 이 GPU 메모리에 들어가게 하는 상한.
   --tv-norm              torchvision 백본(ResNet · EfficientNet)용 — ImageNet 평균·표준편차 정규화를 백본 첫 층으로 넣는다
                          (사전학습 가중치가 그 입력으로 학습됐다. 모델 안에 들어가므로 평가 코드는 그대로다).
 나머지 인자는 전부 train_field_cls.py 로 넘어간다(--rect · --nocrop · --nomove · --noerase · --multilabel …).
@@ -27,7 +29,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import train_field_cls as tf  # noqa: E402
-from bead_view import base_name, bead_view, load_boxes  # noqa: E402
+from bead_view import base_name, bead_view, load_boxes, tight_size  # noqa: E402
 
 # 버킷: 가로 순으로 W_CHUNK 장씩 → 그 안에서 세로 순으로 H_CHUNK 장씩. 둘 다 16 의 배수라 자투리 묶음은 에폭에 하나뿐이다.
 W_CHUNK, H_CHUNK = 800, 160
@@ -109,11 +111,14 @@ def extend(base_cls, s):
             if mode != "train" or not s.group_batches:
                 return loader
             ds = loader.dataset
-            sizes = [boxes[base_name(x[0])][4:6] for x in ds.samples]  # 조건과 무관하게 원본 크기(tw, th)로 묶는다
+            # 묶는 기준 = 가변 입력(B)이 실제로 넣는 크기(박스 표의 tw · th 에 --max-pixels 상한을 적용) — 박스 입력을 쓰지 않는
+            # 조건도 같은 --max-pixels 를 주면 같은 버킷 · 같은 묶음이 된다.
+            sizes = [tight_size(*boxes[base_name(x[0])][4:6], s.max_pixels) for x in ds.samples]
             sampler = BucketBatchSampler(sizes, batch_size, self.args.seed)
             first = [i for b in copy.deepcopy(sampler) for i in b]  # 첫 에폭 묶음 계획(사본으로 — 난수 상태를 안 건드린다)
-            print("group batches: 사진 %d · 버킷 %d · 묶음 %d(크기 %d) · 첫 에폭 계획 crc %08x" % (
-                len(sizes), len(sampler.buckets), len(sampler), batch_size,
+            bound = max(max(sizes[i][0] for i in b) * max(sizes[i][1] for i in b) for b in sampler.buckets) * batch_size
+            print("group batches: 사진 %d · 버킷 %d · 묶음 %d(크기 %d) · 가장 큰 묶음 한계 %.1f백만 화소 · 첫 에폭 계획 crc %08x" % (
+                len(sizes), len(sampler.buckets), len(sampler), batch_size, bound / 1e6,
                 zlib.crc32(",".join(map(str, first)).encode()) & 0xFFFFFFFF))
             g = torch.Generator()
             g.manual_seed((6148914691236517205 + RANK + torch.initial_seed() - RANK - 1) % (1 << 64))  # build_dataloader 와 같다
@@ -148,7 +153,7 @@ def main():
     s, rest = ap.parse_known_args()
     assert s.bead_boxes or not (s.box_mode or s.group_batches), "--box-mode · --group-batches 는 --bead-boxes 가 필요하다"
     assert s.box_mode != "tight" or s.group_batches, "tight 는 사진 크기가 달라 --group-batches 와 함께 쓴다"
-    assert not s.max_pixels or s.box_mode == "tight", "--max-pixels 는 tight 에서만 쓴다"
+    assert not s.max_pixels or s.group_batches, "--max-pixels 는 --group-batches 와 함께 쓴다(tight 가 아니면 묶는 기준으로만 쓰인다)"
 
     base_make = tf.make_trainer
     tf.make_trainer = lambda data_root: extend(base_make(data_root), s)
