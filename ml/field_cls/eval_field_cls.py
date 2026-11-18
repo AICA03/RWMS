@@ -51,6 +51,10 @@ def main():
                     help="직사각 평가 (예: --rect 1067 800) — predict 대신 수동 전처리 경로")
     ap.add_argument("--multilabel", action="store_true",
                     help="트랙 B(BCE 학습) 평가: logits→시그모이드, 결함 점수 = 결함 헤드 max. --rect 필수")
+    ap.add_argument("--bead-boxes", default="", help="비드 박스 표(make_bead_boxes.py) — --box-mode 와 함께 쓴다 (11/18 구조 비교)")
+    ap.add_argument("--box-mode", choices=["mask", "tight"], default="",
+                    help="학습과 같은 비드 박스 입력(bead_view.py): mask=박스 밖 검정 · tight=박스만 잘라 한 장씩. --rect 필수")
+    ap.add_argument("--max-pixels", type=int, default=0, help="tight 에서 이보다 큰 사진만 줄인다 — 학습과 같은 값")
     ap.add_argument("--exclude", nargs="*", default=[],
                     help="평가에서 제외할 라벨(한글) — 예: --exclude '작업 누락' 편용접")
     ap.add_argument("--out", required=True, help="metrics.json 경로")
@@ -79,6 +83,16 @@ def main():
 
         w_in, h_in = args.rect
         tf = T.Compose([T.Resize((h_in, w_in)), T.ToTensor()])
+        view = None
+        if args.box_mode:  # 학습(train_field_struct.py)과 같은 함수로 입력을 만든다
+            from bead_view import base_name, bead_view, load_boxes
+            boxes = load_boxes(args.bead_boxes)
+
+            def view(pil, name):
+                return bead_view(pil, boxes[base_name(name)], args.box_mode, args.max_pixels)
+            if args.box_mode == "tight":  # 사진마다 크기가 달라 줄이지 않고 한 장씩 넣는다
+                tf = T.ToTensor()
+                args.batch = 1
         dev = torch.device("cuda:%s" % args.device if args.device != "cpu" else "cpu")
         net = model.model.eval().to(dev)
         names = model.names
@@ -90,7 +104,8 @@ def main():
                     im = cv2.imread(r["_path"])
                     if im is None:
                         raise FileNotFoundError(r["_path"])
-                    ims.append(tf(Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))))
+                    pil = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
+                    ims.append(tf(view(pil, r["file"]) if view else pil))
                 raw = net(torch.stack(ims).to(dev))
                 if args.multilabel:
                     # BCE 학습 모델: softmax 가 아니라 logits(튜플 2번째, 8.4.138 실측)에 시그모이드
@@ -103,6 +118,7 @@ def main():
                     preds.append((r, {names[j]: p[j] for j in range(len(p))}))
     else:
         assert not args.multilabel, "--multilabel 은 --rect 수동 경로에서만 지원"
+        assert not args.box_mode, "--box-mode 는 --rect 수동 경로에서만 지원"
         for i in range(0, len(rows), args.batch):
             chunk = rows[i:i + args.batch]
             results = model.predict([r["_path"] for r in chunk], imgsz=args.imgsz,
@@ -186,6 +202,7 @@ def main():
     metrics = {
         "weights": args.weights,
         "mode": "multilabel" if args.multilabel else "softmax",
+        **({"box_mode": args.box_mode, "max_pixels": args.max_pixels} if args.box_mode else {}),
         "split": args.split,
         "n_images": len(preds),
         "n_good": n_good,

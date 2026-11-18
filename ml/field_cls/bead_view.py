@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+"""비드 박스 기준 입력 — 학습(train_field_struct.py)과 평가(eval_field_cls.py)가 같은 함수를 쓴다 (11/18 구조 비교).
+
+  mask  (A 검정 블록): 4:3 크롭은 그대로 두고 비드 박스(+여유) 밖을 검정으로 덮는다. 크기는 안 바뀐다.
+  tight (B 가변 입력): 비드 박스(+여유)만 잘라 원본 화소 그대로 쓴다. max_pixels 를 주면 그보다 큰 사진만 비율을 지켜 줄인다.
+
+박스 표는 make_bead_boxes.py 가 만든다(파일명 · 크롭 안 좌표 0~1 · 원본 화소 크기 tw · th).
+"""
+from __future__ import annotations
+
+import csv
+import os
+import re
+
+_REP = re.compile(r"__r\d+(?=\.[^.]+$)")  # 반복 사본 이름(xxx__r3.jpg) → 원래 파일명(xxx.jpg)
+
+
+def base_name(path):
+    return _REP.sub("", os.path.basename(str(path)))
+
+
+def load_boxes(csv_path):
+    """{파일명: (x0, y0, x1, y1, tw, th)}"""
+    with open(csv_path, encoding="utf-8-sig") as f:
+        return {r["file"]: (float(r["x0"]), float(r["y0"]), float(r["x1"]), float(r["y1"]), int(r["tw"]), int(r["th"]))
+                for r in csv.DictReader(f)}
+
+
+def bead_view(pil, box, mode, max_pixels=0):
+    """PIL 크롭 이미지 → 비드 박스 기준 입력(PIL)."""
+    from PIL import Image
+
+    W, H = pil.size
+    x0, y0 = max(0, int(round(box[0] * W))), max(0, int(round(box[1] * H)))
+    x1, y1 = min(W, int(round(box[2] * W))), min(H, int(round(box[3] * H)))
+    assert x1 > x0 and y1 > y0, "빈 박스: %s" % (box,)
+    bead = pil.crop((x0, y0, x1, y1))
+    if mode == "mask":
+        out = Image.new("RGB", (W, H))  # 검정
+        out.paste(bead, (x0, y0))
+        return out
+    assert mode == "tight", mode
+    w, h = bead.size
+    if max_pixels and w * h > max_pixels:
+        s = (max_pixels / float(w * h)) ** 0.5
+        bead = bead.resize((max(1, int(round(w * s))), max(1, int(round(h * s)))), Image.BILINEAR)
+    return bead
