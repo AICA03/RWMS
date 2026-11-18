@@ -1629,6 +1629,23 @@
       padding-top: 16px;
     }
   }
+  @container report-charts (min-width: 440px) and (max-width: 620px) {
+    .v82-app .rp-quality-summary .rp-status-chart {
+      width: 100%;
+      max-width: 420px;
+      margin-inline: auto;
+      gap: 24px;
+    }
+    .v82-app .rp-quality-summary .rp-chart-legend {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+    }
+    .v82-app .rp-quality-summary .rp-chart-legend li {
+      grid-template-columns: minmax(86px, 1fr) 56px 58px;
+      gap: 12px;
+    }
+  }
 }
 
 /* 모바일 부적합 검토의 결함 막대만 한 줄씩 읽도록 정리한다. */

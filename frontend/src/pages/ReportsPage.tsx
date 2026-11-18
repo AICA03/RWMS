@@ -1725,6 +1725,7 @@ function ReportCharts({
               {
                 label: '실제 불량률',
                 value: counts.rate,
+                barColor: 'var(--rp-chart-ng)',
                 tone:
                   difference === null
                     ? 'neutral'
@@ -1750,7 +1751,7 @@ function ReportCharts({
               return {
                 label: side,
                 value: c.rate,
-                barColor: side === 'LH' ? '#5869c1' : undefined,
+                barColor: side === 'LH' ? '#5869c1' : 'var(--accent-text)',
                 tone:
                   c.rate === null || goal === null
                     ? 'neutral'
