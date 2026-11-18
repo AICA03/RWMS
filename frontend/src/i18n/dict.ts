@@ -126,6 +126,19 @@ export const R: Record<string, string> = {
 "인쇄 · PDF 저장":"Print · Save PDF|Cetak · Simpan PDF|พิมพ์ · บันทึก PDF",
 "눌러서 말하기":"Tap to talk|Tekan untuk bicara|แตะเพื่อพูด",
 "녹음 중, 다시 누르면 변환합니다":"Recording, tap again to convert|Merekam, tekan lagi untuk mengubah|กำลังบันทึก แตะอีกครั้งเพื่อแปลง",
+"기록 중입니다… 다시 누르면 끝납니다":"Recording… tap again to finish|Sedang merekam… tekan lagi untuk selesai|กำลังบันทึก… แตะอีกครั้งเพื่อจบ",
+"변환 중":"Converting|Mengubah|กำลังแปลง",
+"변환 중입니다…":"Converting to text…|Sedang mengubah ke teks…|กำลังแปลงเป็นข้อความ…",
+"받아 적었습니다. 내용을 확인한 뒤 저장하세요":"Dictated. Check the text, then save|Sudah dicatat. Periksa isinya lalu simpan|จดแล้ว ตรวจสอบข้อความแล้วบันทึก",
+"들리는 말이 없었습니다. 다시 시도해 주세요.":"No speech was heard. Please try again.|Tidak ada suara yang terdengar. Silakan coba lagi.|ไม่ได้ยินเสียงพูด โปรดลองอีกครั้ง",
+"녹음이 너무 짧습니다. 누른 뒤 1.5초 이상 한 문장을 말하고 다시 눌러 주세요.":"The recording is too short. Tap, speak one sentence for at least 1.5 seconds, then tap again.|Rekaman terlalu pendek. Tekan, ucapkan satu kalimat minimal 1,5 detik, lalu tekan lagi.|บันทึกสั้นเกินไป แตะแล้วพูดหนึ่งประโยคอย่างน้อย 1.5 วินาที แล้วแตะอีกครั้ง",
+"녹음이 너무 깁니다(5MB 초과). 짧게 나눠 말해 주세요.":"The recording is too long (over 5MB). Please speak in shorter parts.|Rekaman terlalu panjang (lebih dari 5MB). Ucapkan dalam bagian yang lebih pendek.|บันทึกยาวเกินไป (เกิน 5MB) โปรดแบ่งพูดเป็นช่วงสั้น ๆ",
+"마이크 사용이 차단되어 있습니다. 브라우저 주소창의 마이크 권한을 허용해 주세요.":"Microphone access is blocked. Allow the microphone permission in the browser address bar.|Akses mikrofon diblokir. Izinkan mikrofon di bilah alamat browser.|การใช้ไมโครโฟนถูกบล็อก โปรดอนุญาตไมโครโฟนที่แถบที่อยู่ของเบราว์เซอร์",
+"마이크를 열 수 없습니다. 연결 상태를 확인해 주세요.":"Cannot open the microphone. Check the connection.|Mikrofon tidak dapat dibuka. Periksa sambungannya.|ไม่สามารถเปิดไมโครโฟนได้ โปรดตรวจสอบการเชื่อมต่อ",
+"이 브라우저는 음성 입력을 지원하지 않습니다. 크롬에서 열거나 STT 서버 연결이 필요합니다.":"This browser does not support voice input. Open in Chrome or connect the STT server.|Browser ini tidak mendukung input suara. Buka di Chrome atau sambungkan server STT.|เบราว์เซอร์นี้ไม่รองรับการป้อนเสียง โปรดเปิดใน Chrome หรือเชื่อมต่อเซิร์ฟเวอร์ STT",
+"서버 음성 인식이 설정되지 않았습니다. 다시 누르면 브라우저 내장 음성 인식을 사용합니다.":"Server speech recognition is not set up. Tap again to use the browser's built-in speech recognition.|Pengenalan suara server belum diatur. Tekan lagi untuk memakai pengenalan suara bawaan browser.|ยังไม่ได้ตั้งค่าการรู้จำเสียงของเซิร์ฟเวอร์ แตะอีกครั้งเพื่อใช้การรู้จำเสียงในตัวของเบราว์เซอร์",
+"STT 서버가 아직 없습니다. 다시 누르면 브라우저 내장 음성 인식을 사용합니다.":"The STT server is not available yet. Tap again to use the browser's built-in speech recognition.|Server STT belum tersedia. Tekan lagi untuk memakai pengenalan suara bawaan browser.|ยังไม่มีเซิร์ฟเวอร์ STT แตะอีกครั้งเพื่อใช้การรู้จำเสียงในตัวของเบราว์เซอร์",
+"이 브라우저의 녹음 형식을 서버가 받지 못합니다. 크롬에서 다시 시도해 주세요.":"The server cannot accept this browser's recording format. Please try again in Chrome.|Server tidak dapat menerima format rekaman browser ini. Coba lagi di Chrome.|เซิร์ฟเวอร์ไม่รองรับรูปแบบการบันทึกของเบราว์เซอร์นี้ โปรดลองอีกครั้งใน Chrome",
 "상태":"Status|Status|สถานะ",
 "시간":"Time|Waktu|เวลา",
 "시각":"Time|Waktu|เวลา",
@@ -901,4 +914,18 @@ export const P: [RegExp, string][] = [
   ],
   [/^· 최대 (\d+)건$/, '· max $1|· maks. $1|· สูงสุด $1'],
   [/^관리자 \((.*)\)$/, 'Managers ($1)|Manajer ($1)|ผู้จัดการ ($1)'],
+  // 음성 입력 버튼 (components/VoiceInput.tsx) — 초·오류 코드가 들어가는 문구
+  [/^기록 중 (\d+)s$/, 'Recording $1s|Merekam $1 dtk|กำลังบันทึก $1 วิ'],
+  [
+    /^음성 인식 실패 \((.+)\)$/,
+    'Speech recognition failed ($1)|Pengenalan suara gagal ($1)|การรู้จำเสียงล้มเหลว ($1)',
+  ],
+  [
+    /^변환 실패 \((\d+)\): (.*)$/,
+    'Conversion failed ($1): $2|Konversi gagal ($1): $2|แปลงไม่สำเร็จ ($1): $2',
+  ],
+  [
+    /^변환 실패: (.*)$/,
+    'Conversion failed: $1|Konversi gagal: $1|แปลงไม่สำเร็จ: $1',
+  ],
 ]
