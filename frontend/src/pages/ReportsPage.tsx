@@ -1715,6 +1715,7 @@ function ReportCharts({
               {
                 label: '실제 불량률',
                 value: counts.rate,
+                barColor: 'var(--rp-chart-ng)',
                 tone:
                   difference === null
                     ? 'neutral'
