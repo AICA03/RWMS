@@ -1740,7 +1740,7 @@ function ReportCharts({
               return {
                 label: side,
                 value: c.rate,
-                barColor: side === 'LH' ? '#5869c1' : undefined,
+                barColor: side === 'LH' ? '#5869c1' : 'var(--accent-text)',
                 tone:
                   c.rate === null || goal === null
                     ? 'neutral'
