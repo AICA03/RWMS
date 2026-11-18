@@ -5,6 +5,11 @@
 
 > **현행 분할 정본 — 데이터셋 811 = `manifests_v11_811/` (11-13 팀장 확정)**: 2~11차 통합 12,183장 · 5클래스(정상 · 기공 ·
 > 크레이터 크랙 · 용락 · 과볼록) = **train 9,873 · val 1,205(241부품) · test 1,105(221부품 · 봉인 — 평가 1회성)**.
+> **라벨은 11-18 정정본 `manifests_v11_811c/` 를 쓴다(팀장 지시)** — 매번 놓치는 사진 재검(65장)으로 **검증 사진 10장**의 라벨을 고쳤다
+> (주 라벨 9장 · 추가 결함만 1장). 분할 소속 · 행 수 · 순서는 `manifests_v11_811/` 과 같고 train · test 파일은 바이트까지 같다.
+> 검증 구성 = 정상 858 → 854 · 기공 135 → 136 · 크랙 109 → 111 · 용락 87 → 90 · 과볼록 16 → 14. 11-18 이전 보고서의 수치는 정정 전
+> 라벨 기준이다. 만드는 순서 = `apply_miss_review_1117.py --apply`(차수 라벨 정본) → `make_manifests_v11c.py --write`.
+> **`make_manifests_v11.py` 는 다시 돌리지 않는다** — 정본 라벨이 바뀌어 희귀 클래스 묶음이 달라지고 분할이 움직인다.
 > 2~8차는 `manifests_v8c` 의 분할을 한 장도 옮기지 않고 그대로 싣고, 9~11차(3,801장)의 완전한 5장 부품 759개를 희귀 클래스 묶음 ×
 > (차수, RH/LH) 층 크기에 비례해 검증 0.1 · 시험 0.1 씩 배분했다(`make_manifests_v11.py --split 811` · 시드 42 · 규칙 전문은 스크립트 머리말).
 > 같은 사진을 6:2:2 로 나눈 **`manifests_v11_622/`(데이터셋 622)는 실험 기록**이다. 811 의 검증·시험은 622 의 검증·시험 안에 들어 있고,
@@ -93,7 +98,8 @@
 | v7 | `manifests_v7/part_groups_v7.csv` | `make_manifests_v7.py` | 2~7차 전역 재분할(11/5) · 1,595행 = train 1,286 · val 165 · test 144 |
 | v8 | `manifests_v8/part_groups_v8.csv` | `make_manifests_v8.py` | v7 평가셋 동결 + 8차 전량 학습(11/6) · 1,768행 = train 1,459 · val 165 · test 144 |
 | v8c | `manifests_v8c/part_groups_v8c.csv` | `make_manifests_v8c.py` | v8 분할 동결 · 라벨 재검 정정 반영(11/11) · 1,768행 중 사용 train 1,450 · val 164 · test 144 |
-| **v11 · 811 (현행)** | `manifests_v11_811/part_groups_v11_811.csv` | `make_manifests_v11.py --split 811` | v8c 동결 + 9~11차 편입(11/12 생성 · 11/13 확정) · 2,530행 중 사용 train 2,058 · val 241 · test 221. 9~11차의 차수별 그룹표 원본은 `part_grouping_1106.py` · `_1109.py` · `_1111.py` |
+| **v11 · 811 (현행 분할)** | `manifests_v11_811/part_groups_v11_811.csv` | `make_manifests_v11.py --split 811` | v8c 동결 + 9~11차 편입(11/12 생성 · 11/13 확정) · 2,530행 중 사용 train 2,058 · val 241 · test 221. 9~11차의 차수별 그룹표 원본은 `part_grouping_1106.py` · `_1109.py` · `_1111.py` |
+| **v11 · 811c (현행 라벨)** | `manifests_v11_811c/part_groups_v11_811c.csv` | `make_manifests_v11c.py` | 811 분할 동결 · 놓침 재검 정정 반영(11/18) · 검증 9부품의 라벨요약만 다르다(split · 부품 번호 · RH/LH 는 811 과 같다) |
 | v11 · 622 (실험 기록) | `manifests_v11_622/part_groups_v11_622.csv` | `make_manifests_v11.py --split 622` | 같은 2,530행 · train 1,908 · val 316 · test 296. 부품 번호 · RH/LH 는 811 과 같고 split 만 다르다 |
 
 v7 이후 표는 열이 `round, package, part_no, split, n, side, 판정, 분할풀, 실사용_id, 라벨요약` 이다(11/16 추가 — 행 수는 각 폴더의 파일을 세어 적었다).
