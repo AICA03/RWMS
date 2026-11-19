@@ -29,6 +29,7 @@
 | `scripts/load_intel.py` | `manifest.csv` → `weld_sample` 4,040행 |
 | `scripts/smoke_test.py` | 스키마·접근 제어 동작 확인 23항목 |
 | `scripts/make_demo_inspections.py` | **시연용** 판정·TASK 생성 (모델 결과 아님) |
+| `scripts/make_demo_site.py` | **시연용 사이트 채우기**(11-12) — 현장 샘플을 실제 모델로 판정한 이력을 최근 N일에 흩어 놓고 조치·TASK·호출·현장 지식 8건·보고서 6종을 만든다. `--clear` 로 만든 것만 삭제 |
 
 ## 실행
 
@@ -105,6 +106,13 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
   `adopted_v26l_0928/img_cls_v26l_0928_f4.pt` 로.
 
 ### 현장 분류 모델 + 현장 사진 (2026-10-30 팀 결정)
+
+> **11-03 rectS 1120 묶음** (`model/field_cls_rectS1120_1103/`, 대호 노션 11/3): 3×3 실험 1위 가중치. demo_1030 과
+> 다른 점 — 7클래스(오버랩 없음), 입력이 **4:3 비왜곡 1493×1120**, `predict()` 금지(정사각 CenterCrop 이 양옆을
+> 자름). 백엔드는 `.env` 두 줄로 바꾼다: `MODEL_WEIGHTS=model/field_cls_rectS1120_1103/…_1103.pt` ·
+> `FIELD_INPUT=1493x1120`. `FieldClassifier` 가 직사각이면 Resize→ToTensor→forward 를 직접 한다
+> (`infer_field_rect.classify` 와 같은 경로). 오버랩(C04)은 확률 0 으로 내려간다. 시연 채택본 교체 여부는 팀 결정.
+> 이 가중치는 BB 크롭 체인 대조(200장)를 아직 안 했다(대호 권고).
 
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
@@ -275,6 +283,10 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 `GET /api/inspections` 는 `date_from` · `date_to` · `status` · `defect_code` · `process_id`
 로 거르고 `limit` · `offset` 으로 자른다. 전체 건수는 `X-Total-Count` 헤더(필터 적용 뒤 건수).
 결함 코드 필터는 임계값을 넘은 행만 본다. 공정 필터는 담당 범위 안에서만 먹는다.
+
+**11-12 추가 (소민 요청 — 작업 목록 화면이 판정 상세를 한 건씩 80여 번 부르던 것)**: `ids=1,2,3` 을 주면
+그 판정들만 한 번에 돌려준다. 응답은 목록과 같은 `InspectionOut[]`(조치·비드·사진 주소 포함). 한 번에 최대
+200개(넘으면 422)이고 `limit` 기본 50 에 잘리지 않는다. 없는 id 와 담당 공정 밖 id 는 오류 없이 빠진다.
 
 **11-06 추가 (소민 요청 A2 — 이력 화면이 전부 받아 브라우저에서 거르던 것을 서버로)**: 정렬은 최신순 고정.
 
@@ -464,6 +476,43 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 **11-11 이전 판으로 이미 옮긴 DB 는 같은 명령을 한 번 더 돌리면 된다** — 연결된 판정과 공정이 다른 호출만 찾아 맞추고(건수 출력, `--dry-run`
 은 건수만), 판정이 없는 호출·보고서는 건드리지 않는다. 회귀 테스트 `tests/test_migrate_rhlh.py`(임시 스키마에서 실행 후 롤백).
 
+### Drive 수신함 — 휴대폰 사진을 가져와 판정 (11-11, 입력 소스 어댑터 FR-12)
+
+휴대폰으로 찍어 Google Drive 의 `WeldingData` 폴더에 올리면 서버가 가져와 판정한다. `services/drive_inbox.py` 의 러너가
+`DRIVE_POLL_SEC`(20초)마다 수신 폴더를 훑는다. 판정은 이력·TASK·알림에 다른 판정과 똑같이 나온다 — 화면 쪽은 바꿀 것이 없다.
+(11-11 사용자 결정. 처음 만든 「사진 2장에 비드 3 + 2」 방식은 같은 날 「5장 = 샘플 1개」로 바꿨다.)
+
+| 규칙 | 내용 |
+|---|---|
+| 샘플 1개 | **사진 5장, 사진 1장 = 비드 1개** (`DRIVE_PHOTOS_PER_SAMPLE=5`). 촬영 시각 순서가 비드 순번(1~5). 사진마다 바운딩 박스 모델이 비드를 잘라(판정 경로와 같은 채택 규칙 `select_bead_box`) 세트 판정한다 |
+| 좌우 | 수신 폴더 아래 `RH` · `LH` 폴더. **올린 폴더가 공정을 정한다** — 새로 찍은 부품은 부품표에 없어 서버가 좌우를 알 수 없다. 부품 번호는 `up-rh-20261111-130501`(좌우 + 첫 사진 촬영 시각)로 짓고 `part_side.side_of` 가 이름에서 읽는다. 수신 폴더 바로 아래에 올린 사진은 처리하지 않고 `unsorted` 로 센다 |
+| 묶는 시점 | 폴더가 조용해진 뒤 — 마지막 파일이 올라온 지 `DRIVE_SETTLE_SEC`(30초)가 지나야 묶는다. 휴대폰 업로드는 찍은 순서대로 도착하지 않아, 올라오는 중에 끊으면 다른 사진이 섞인다 |
+| 보류(HOLD) | **판정하지 않는다.** ① 5장이 안 채워진 채 `DRIVE_WAIT_MIN`(10분)이 지난 나머지 ② 한 묶음의 촬영 간격이 `DRIVE_SPAN_MIN`(10분)을 넘을 때 — 다른 부품이 섞였다고 보고 첫 장만 보류한 뒤 다음 사진부터 다시 묶는다 ③ 비드를 못 찾은 사진(태그 메모 등)이 낀 묶음 |
+| 한계 | **한 장이 빠지면 그 뒤가 한 칸씩 밀린다.** 사진 수만으로는 알 수 없다 — 부품 하나의 5장을 한 번에 골라 올리는 것이 원칙이다 |
+| Drive 권한 | **읽기 전용**(`drive.readonly`). 처리한 파일은 `drive_inbox_file` 표가 기억한다 — 폴더를 옮기거나 지우지 않는다. 서비스 계정에는 수신 폴더 「뷰어」 공유면 된다 |
+| 파일 | 원본 5장(`src_1` ~ `src_5`)과 자른 5장(`bead_1` ~ `bead_5`)을 `FIELD_DATA_ROOT/uploads/<부품>/` 에 둔다 (서버 로컬 — BR-01). 자른 사진은 판정 때 박스를 다시 찾지 않는다(`ml_bridge.CROPPED_DIR`) |
+| 스트림 시연 | 올린 샘플(`weld_sample.split = 'UPLOAD'`)은 스트림 풀에서 뺀다 — 시드 고정 시연 순서가 바뀌지 않게 |
+
+**켜는 조건**: `DRIVE_INBOX_FOLDER_ID` · `GOOGLE_SERVICE_ACCOUNT_FILE`(파일이 있어야 함) · `FIELD_DATA_ROOT` · `BBOX_WEIGHTS` 가 다 있을 때만
+서버 시작과 함께 돈다. 하나라도 없으면 꺼져 있고 아래 API 가 이유를 알려 준다. 개발 PC 는 비워 둔다.
+
+- `GET /api/drive-inbox` (관리자) — `enabled` · `disabled_reason` · `running` · `photos_per_sample` · `last_poll_at` · `last_error` ·
+  `waiting`(묶이기를 기다리는 사진 수) · `unsorted`(RH·LH 밖에 올라온 사진 수) · `counts{DONE, HOLD, ERROR}` ·
+  `recent[]`(최근 30개: `name` · `side` · `taken_at` · `status` · `note`(보류 사유) · `sample_id` · `inspection_id`)
+- `POST /api/drive-inbox/poll` (관리자) — 주기를 기다리지 않고 지금 한 번 훑는다. 사람이 부른 것이라 조용해지기를 기다리지 않고
+  바로 묶으며(11-12), 응답 `inspection_ids` 가 이번에 만든 판정이다. 꺼져 있으면 409, Drive 를 못 읽으면 502
+- `DRIVE_POLL_SEC=0` 이면 주기 훑기를 띄우지 않는다(위 호출로만). 아이폰 기본 형식(HEIC) 사진도 받는다(`pillow-heif`)
+
+**모델 (11-11 사용자 결정 「지금까지 올라온 최신 모델 중 A」)**: 분류 = `model/field_cls_rectS1120_1103/`(11-03 팀 게시, 단일 라벨 softmax,
+7클래스, 직사각 1493×1120 — `FIELD_INPUT=1493x1120` 필수) · 비드 박스 = `model/field_bbox_v9_1110/`(11-10 채택 v9).
+보고서 ⑮·⑯ 의 「트랙 A」(26s · v7/v8 데이터) 가중치는 학습 서버에만 있고 팀에 올라온 적이 없다 — 올라오면 `MODEL_WEIGHTS` 만 바꾼다
+(입력 규격이 같은 1493×1120 이고 클래스는 가중치의 이름표에서 읽는다).
+
+**실제 모델로 확인 (11-11, 광수 PC)**: 7차 수집 사진(라벨링 패키지의 1800px 축소본) 5장 → 박스 v9 로 자르기 → 직사각 1120 분류 →
+세트 판정 DEFECT(1번 비드 기공 0.98, 나머지 정상). 노란 태그 메모 사진이 낀 5장은 「비드를 찾지 못했습니다」로 묶음 보류.
+테스트 `tests/test_drive_inbox.py` 11건은 Drive 와 박스 모델을 대역으로 바꿔 묶기·보류 규칙을 본다. **Drive 에서 실제로 읽어 오는
+구간은 서비스 계정 키가 없어 아직 못 돌려 봤다.**
+
 ### 음성 메모 전사 — `POST /api/stt/transcribe` (조치 메모 받아쓰기, 10-21)
 
 신성우 공유본(`stt_mvp_share`, 10-15)을 이 저장소 규칙에 맞춰 옮겼다 — 경로 `/api/stt`, 인증 `deps.current_user`,
@@ -537,6 +586,7 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 | `POST /api/auth/login` | 사번·비밀번호 확인 → `user_session` 행 + **HttpOnly 쿠키** `wd_session` | 200 사용자 / 401 |
 | `POST /api/auth/logout` | 세션 `revoked_at` 기록 + 쿠키 삭제. 세션이 없어도 성공 | 204 |
 | `GET /api/auth/me` | 쿠키의 세션이 살아 있으면 사용자 | 200 / 401 |
+| `GET /api/auth/view/<키>` | 읽기 전용 접속 링크 (11-17) — 비밀번호 없이 읽기 전용 세션 쿠키를 주고 첫 화면으로 | 303 `/` / 404 |
 
 - 로그인 실패는 사번이 없든 비밀번호가 틀리든 **같은 401·같은 문구**다. 계정 존재 여부를
   응답으로 알 수 없게 한다.
@@ -545,6 +595,23 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 - 만료·폐기·위조 세션은 전부 같은 401 이다.
 - 쿠키는 `HttpOnly` · `SameSite=Lax`. 로컬 HTTP 라 `Secure` 는 기본 꺼져 있다.
   프론트와 같은 오리진에서 쓰거나, 개발 중엔 Vite 프록시로 `/api` 를 넘긴다.
+
+#### 읽기 전용 접속 링크 (11-17, 발표용 QR)
+
+`GET /api/auth/view/<키>` 로 들어오면 비밀번호 없이 **읽기 전용 세션**을 받고 첫 화면(`/`)으로 넘어간다.
+발표 때 청중이 QR 로 들어와 화면을 보되 아무것도 바꾸지 못하게 하려는 것이다 (11-13 보조강사님 피드백).
+
+- **켜는 법**: `.env` 에 `VIEW_LINK_KEY`(추측할 수 없는 값 — `python -c "import secrets; print(secrets.token_urlsafe(16))"`)와
+  `VIEW_LINK_LOGIN_ID`(보여 줄 계정의 사번)를 넣고 재시작한다. 하나라도 비면 꺼져 있고 주소는 404 다. 키가 틀려도 404.
+  키는 깃·문서에 적지 않는다 (BR-04).
+- **보이는 것**은 그 계정과 같다(관리자 사번이면 관리자 화면). 세션은 `user_session.read_only = true`, 만료는 일반 세션과 같다(`SESSION_TTL_HOURS`).
+- **바꾸는 요청(POST·PUT·PATCH·DELETE)은 전부 403** `읽기 전용 접속입니다. 내용을 바꿀 수 없습니다`. 막는 곳은 `api/deps.py` 의
+  `current_user` 하나다 — 로그인한 사람을 쓰는 API 가 전부 거친다. 로그아웃과 사번 로그인은 된다(세션 없이 받는 요청).
+  조회(GET)는 평소대로라, 조회가 만드는 기록(메모 번역 캐시 등)은 생긴다.
+- **응답**: 로그인·`/me` 에 `read_only` — 화면이 버튼을 숨길 때 쓴다(숨기지 않아도 서버가 막는다). 읽기 전용 세션은 `demo_enabled` 가 항상 false 다.
+- **주의**: 링크를 연 브라우저는 그 전 로그인 쿠키가 읽기 전용 세션으로 바뀐다 — 발표자 PC 에서는 열지 않는다.
+  끄려면 `VIEW_LINK_KEY` 를 비우고 재시작한다. 이미 만든 세션까지 끊으려면 `UPDATE user_session SET revoked_at = now() WHERE read_only;`
+- 테스트: `tests/test_view_link.py` — 쓰기 API 전부(OpenAPI 문서 기준)를 읽기 전용 세션으로 불러 403 을 확인한다. 새 쓰기 API 가 `current_user` 를 안 거치면 여기서 걸린다.
 
 환경 변수:
 
@@ -727,6 +794,9 @@ UPDATE notice SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM js
 UPDATE knowhow SET translations = COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(translations) AS t(k, v)
     WHERE k IN ('ko','en','id','th')), '{}'::jsonb);
 
+-- 11-17 · 읽기 전용 접속 링크 (설계서 v1.21) — 세션에 읽기 전용 표시. 기존 세션은 전부 false
+ALTER TABLE user_session ADD COLUMN IF NOT EXISTS read_only BOOLEAN NOT NULL DEFAULT false;
+
 -- 10-28 · 작업자 허용 언어 (API_REQUESTS.md 10절). 전체 공지(notice)는 새 테이블이라 create_all() 이 만든다
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS allowed_languages VARCHAR(5)[] NOT NULL DEFAULT '{ko}';
 UPDATE app_user SET allowed_languages = array_append(allowed_languages, language)
@@ -766,6 +836,19 @@ CREATE TABLE IF NOT EXISTS knowhow_photo (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ix_knowhow_photo_knowhow_id ON knowhow_photo (knowhow_id);
+
+-- 11-11 · Drive 수신함 (설계서 v1.18). 새 테이블이라 create_all()(seed.py)로도 생긴다
+CREATE TABLE IF NOT EXISTS drive_inbox_file (
+  file_id       VARCHAR(128) PRIMARY KEY,
+  name          VARCHAR(255) NOT NULL,
+  side          VARCHAR(2) NOT NULL CONSTRAINT ck_drive_inbox_side CHECK (side IN ('RH','LH')),
+  taken_at      TIMESTAMPTZ,
+  status        VARCHAR(10) NOT NULL CONSTRAINT ck_drive_inbox_status CHECK (status IN ('DONE','HOLD','ERROR')),
+  note          TEXT,
+  sample_id     VARCHAR(128),
+  inspection_id BIGINT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 -- 11-10 · 공정 RH/LH 전환(설계서 v1.17)은 SQL 이 아니라 스크립트다 — 판정을 부품 side 로 재배정한다:
 --   python scripts/migrate_rhlh.py   (위 「공정 RH / LH 전환」 절)

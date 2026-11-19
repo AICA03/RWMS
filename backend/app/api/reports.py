@@ -153,10 +153,10 @@ def create_quality_report(
     rows = rs.load_rows(
         db,
         rs.period_stmt(who.principal, payload.period_from, payload.period_to, payload.process_id),
-        who.user.language,
+        who.language,
     )
     reps = (
-        _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
+        _rows_by_ids(db, who.principal, payload.inspection_ids, who.language)
         if payload.inspection_ids
         else []
     )
@@ -168,7 +168,7 @@ def create_quality_report(
         period_from=payload.period_from,
         period_to=payload.period_to,
         place=place,
-        language=who.user.language,
+        language=who.language,
         knowhow=ks,
     )
     return _save(
@@ -197,10 +197,10 @@ def create_performance_report(
     rows = rs.load_rows(
         db,
         rs.period_stmt(who.principal, payload.period_from, payload.period_to, payload.process_id),
-        who.user.language,
+        who.language,
     )
     reps = (
-        _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
+        _rows_by_ids(db, who.principal, payload.inspection_ids, who.language)
         if payload.inspection_ids
         else []
     )
@@ -213,7 +213,7 @@ def create_performance_report(
         period_to=payload.period_to,
         place=place,
         target_rate=payload.params.target_rate,
-        language=who.user.language,
+        language=who.language,
         knowhow=ks,
     )
     params = {"target_rate": payload.params.target_rate}
@@ -244,9 +244,7 @@ def create_change_report(
     change_at = payload.params.change_at
     if change_at.tzinfo is None:
         change_at = change_at.replace(tzinfo=rs.KST)  # 화면의 datetime-local 은 현장 시각
-    before, after = rs.change_rows(
-        db, who.principal, change_at, payload.process_id, who.user.language
-    )
+    before, after = rs.change_rows(db, who.principal, change_at, payload.process_id, who.language)
     rows = before + after
     ks = rs.relevant_knowhow(db, rows)
     sections = rs.build_sections(
@@ -258,7 +256,7 @@ def create_change_report(
         change_note=payload.params.change_note,
         before=before,
         after=after,
-        language=who.user.language,
+        language=who.language,
         knowhow=ks,
     )
     days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
@@ -277,10 +275,10 @@ def create_change_report(
 
 def _issue_report(report_type: str, payload: IssueCreate, db: DbDep, who: CurrentUser) -> Report:
     _require_manager(who.principal)
-    rows = _rows_by_ids(db, who.principal, payload.inspection_ids, who.user.language)
+    rows = _rows_by_ids(db, who.principal, payload.inspection_ids, who.language)
     ks = rs.relevant_knowhow(db, rows)
     sections = rs.build_sections(
-        report_type, rows, db, writer=who.user.name, language=who.user.language, knowhow=ks
+        report_type, rows, db, writer=who.user.name, language=who.language, knowhow=ks
     )
     days = [r.inspected_at.astimezone(rs.KST).date() for r in rows]
     return _save(
@@ -330,7 +328,7 @@ def create_handover_report(
     sections, draft, citations, params = draft_handover(
         db,
         who.principal,
-        who.user.language,
+        who.language,
         period_from=payload.period_from,
         period_to=payload.period_to,
         process_id=process_id,

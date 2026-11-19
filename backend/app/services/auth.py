@@ -34,7 +34,7 @@ def authenticate(db: Session, login_id: str, password: str) -> AppUser | None:
     return user
 
 
-def create_session(db: Session, user: AppUser) -> UserSession:
+def create_session(db: Session, user: AppUser, *, read_only: bool = False) -> UserSession:
     """세션 행을 만든다. 담당 공정은 지금 값으로 고정한다."""
     now = _now()
     row = UserSession(
@@ -43,6 +43,7 @@ def create_session(db: Session, user: AppUser) -> UserSession:
         process_ids=list(user.process_ids or []),
         issued_at=now,
         expires_at=now + dt.timedelta(hours=SESSION_TTL_HOURS),
+        read_only=read_only,
     )
     db.add(row)
     db.commit()

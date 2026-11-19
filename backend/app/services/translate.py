@@ -48,8 +48,9 @@ GLOSSARY = (
     ("정상", "normal", "normal", "ปกติ"),
     ("기공", "porosity", "porositas", "รูพรุน"),
     ("크랙", "crack", "retak", "รอยร้าว"),
-    ("용락", "burn-through", "", ""),
-    ("과볼록", "excessive convexity", "", ""),
+    # 용락·과볼록 id·th 는 화면 사전(frontend/src/i18n/dict.ts)과 같은 말 (11-19) — 빈칸이면 소리 나는 대로 옮겨 「Yongrak」이 된다
+    ("용락", "burn-through", "tembus las", "เชื่อมทะลุ"),
+    ("과볼록", "excessive convexity", "cembung berlebih", "นูนเกิน"),
     ("스패터", "spatter", "percikan", "สะเก็ด"),
     ("그라인딩", "grind", "digerinda", "เจียร"),
     ("비드", "weld bead", "manik las", "แนวเชื่อม"),

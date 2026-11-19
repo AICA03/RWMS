@@ -269,6 +269,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `GET /api/inspections/{id}/similar` | 유사 사례·과거 조치 (FR-09, 11-03). 현장 지식 임베딩 검색(코드 필터 → 코사인) + 같은 결함의 다른 판정 조치 기록(효과 표시) + 추천 조치 후보 | 담당 공정 | 11-03 · 완료 |
 | `GET /api/shifts` · `POST` · `DELETE /{id}` | 근무 예정 (근무자 관리 캘린더). 겹침 409 | 관리자 / 본인 | 10-21 · 완료 |
 | `POST /api/stt/transcribe` | 조치 메모 받아쓰기(STT). 계정 언어로 듣고, 텍스트만 돌려줌(저장 안 함). `OPENAI_API_KEY` 없으면 503 | 로그인 | 10-26 · 완료 |
+| `GET /api/drive-inbox` · `POST /api/drive-inbox/poll` | Drive 수신함 (11-11, FR-12 입력 소스 어댑터). 휴대폰 → Google Drive `WeldingData/RH`·`LH` → 서버가 20초마다 가져와 **사진 5장을 샘플 1개**로 묶고 사진마다 비드를 잘라 세트 판정. 5장이 안 차거나 촬영 간격이 길거나 비드가 없는 사진이 끼면 판정하지 않고 보류. Drive 는 읽기 전용, 처리 기록은 `drive_inbox_file`. 설정이 다 있을 때만 켜진다 | 관리자 | 11-11 · 완료 (실제 Drive 읽기는 서비스 계정 키 대기) |
 | `POST /api/inspections/{id}/actions` · 조회의 `actions[]` | 조치 메모 다국어 (10-26). 영어로 저장(`source_language`), 보는 사람 계정 언어로 번역해 표시(`content_language`). 저장 때 번역 실패 502 · 키 없음 503 | 담당 공정 | 10-26 · 완료 |
 | `InspectionOut.beads[]` | 제품 1건 = 비드 5개 세트. 비드별 사진·판정·확률. 없으면 화면은 1장으로 동작 (11절, 10-28) | 로그인 · 담당 공정 | 완료 (10-30 PR #55, 세트 판정·`field/<part_no>` 적재) |
 

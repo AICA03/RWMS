@@ -1,6 +1,6 @@
 // 저장하지 않은 입력은 현재 화면의 저장 함수를 실행한 뒤에만 나간다.
 // 화면 안 버튼은 confirmDiscard, 링크·뒤로 버튼·브라우저 닫기는 useUnsavedGuard로 처리한다.
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { tr } from '../../i18n/domI18n'
 import '../SettingsPanel.css'
 
@@ -8,6 +8,13 @@ const MSG = '저장하지 않은 내용이 있습니다. 저장하시겠습니�
 type SaveChanges = () => Promise<boolean>
 let pending = false
 let replaying = false
+let historyGuard: ((event: PopStateEvent) => void) | null = null
+// 라우터의 popstate 처리보다 먼저 등록해야 화면이 사라지기 전에 복귀시킬 수 있다.
+const dispatchHistory = (event: PopStateEvent) => historyGuard?.(event)
+window.addEventListener('popstate', dispatchHistory, true)
+import.meta.hot?.dispose(() =>
+  window.removeEventListener('popstate', dispatchHistory, true),
+)
 
 function ask(
   msg: string,
@@ -65,11 +72,64 @@ export async function confirmDiscard(dirty: boolean, save: SaveChanges) {
 
 function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
   const current = useRef({ dirty, save })
-  current.current = { dirty, save }
+  const position = useRef<number | undefined>(window.history.state?.idx)
+  const traversal = useRef<{
+    from: number
+    to: number
+    phase: 'restore' | 'ask' | 'leave'
+    answer?: boolean
+  } | null>(null)
+  useLayoutEffect(() => {
+    current.current = { dirty, save }
+    if (!traversal.current) position.current = window.history.state?.idx
+  })
   useEffect(() => {
-    if (!dirty) return
+    let active = true
     const leave = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
+      if (current.current.dirty) e.preventDefault()
+    }
+    // popstate는 취소할 수 없다. 라우터가 화면을 바꾸기 전에 원래 위치로 복귀한다.
+    // 새 기록을 끼워 넣지 않아 앞으로가기 목록과 라우터의 key·idx를 유지한다.
+    const pop = (e: PopStateEvent) => {
+      const to: unknown = e.state?.idx
+      const from = position.current
+      if (typeof to !== 'number' || typeof from !== 'number') return
+      const move = traversal.current
+      if (move?.phase === 'leave') {
+        traversal.current = null
+        position.current = to
+        return
+      }
+      if (move) {
+        e.stopImmediatePropagation()
+        if (to !== move.from) {
+          window.history.go(move.from - to)
+          return
+        }
+        const finish = (ok: boolean) => {
+          if (!active || traversal.current !== move) return
+          move.answer = ok
+          if (window.history.state?.idx !== move.from) return
+          if (ok) {
+            move.phase = 'leave'
+            window.history.go(move.to - move.from)
+          } else traversal.current = null
+        }
+        if (move.phase === 'restore') {
+          move.phase = 'ask'
+          void confirmDiscard(current.current.dirty, () =>
+            current.current.save(),
+          ).then(finish, () => finish(false))
+        } else if (move.answer !== undefined) finish(move.answer)
+        return
+      }
+      if (!current.current.dirty || to === from) {
+        position.current = to
+        return
+      }
+      e.stopImmediatePropagation()
+      traversal.current = { from, to, phase: 'restore' }
+      window.history.go(from - to)
     }
     const click = (e: MouseEvent) => {
       if (replaying || !current.current.dirty) return
@@ -85,6 +145,7 @@ function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
       if (!el) return
       e.preventDefault()
       e.stopImmediatePropagation()
+      if (traversal.current) return
       void confirmDiscard(current.current.dirty, () =>
         current.current.save(),
       ).then((ok) => {
@@ -101,13 +162,20 @@ function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
         }
       })
     }
-    if (navigation) window.addEventListener('beforeunload', leave)
+    if (navigation) {
+      window.addEventListener('beforeunload', leave)
+      historyGuard = pop
+    }
     document.addEventListener('click', click, true)
     return () => {
-      if (navigation) window.removeEventListener('beforeunload', leave)
+      active = false
+      if (navigation) {
+        window.removeEventListener('beforeunload', leave)
+        if (historyGuard === pop) historyGuard = null
+      }
       document.removeEventListener('click', click, true)
     }
-  }, [dirty, navigation])
+  }, [navigation])
 }
 
 export function useUnsavedGuard(dirty: boolean, save: SaveChanges) {

@@ -116,13 +116,13 @@ def create_notice(
                 status.HTTP_422_UNPROCESSABLE_ENTITY, "게시 종료 시각은 지금 이후여야 합니다"
             )
     # 번역은 DB 쓰기 전에 — 번역이 느려도 "게시 중 하나" 규칙은 한 트랜잭션에서 지킨다
-    translations = _translations(content, who.user.language)
+    translations = _translations(content, who.language)
     for n in db.scalars(select(Notice).where(Notice.closed_at.is_(None))):
         if _is_active(n, now):
             n.closed_at = now
     notice = Notice(
         content=content,
-        source_language=who.user.language,
+        source_language=who.language,
         translations=translations,
         created_by=who.user.user_id,
         ends_at=ends_at,

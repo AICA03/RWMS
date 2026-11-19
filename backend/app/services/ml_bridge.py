@@ -14,11 +14,13 @@
 
 - `intel` — Intel 11클래스 모델. `Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음).
   ml/src/transforms.py 의 `native` 모드다.
-- `field` — 현장 비드 분류 모델 (10-30 팀장 확정 시연 모델, 8클래스). EXIF 회전 → (바운딩 박스
-  모델이 있으면) 박스 ×1.047 폭 · 4:3 크롭 → 800×800 왜곡 리사이즈(BILINEAR) → predict(imgsz=800).
-  `ml/field_cls/release/demo_1030/infer_field_demo.py` 와 같은 체인이며 상수도 같아야 한다
-  (`.pt` 에 전처리가 남지 않아 어기면 다른 모델이 된다). 바운딩 박스 가중치가 없으면 사진이
-  이미 4:3 크롭본(dataset_vN 규격)이라고 보고 그대로 왜곡 리사이즈한다.
+- `field` — 현장 비드 분류 모델. EXIF 회전 → (바운딩 박스 모델이 있으면) 박스 ×1.047 폭 · 4:3 크롭 →
+  입력 규격(`FIELD_INPUT`)으로 리사이즈 → 분류. 규격은 가중치 README 를 따른다:
+    "800"(demo_1030, 10-30 시연, 8클래스) — 800×800 왜곡(BILINEAR) → predict(imgsz=800)
+    "1493x1120"(rectS1120_1103, 11-03, 7클래스) — 4:3 비왜곡 직사각 → Resize→ToTensor→forward 직접
+      (predict 는 정사각 CenterCrop 이라 쓰면 안 된다 — infer_field_rect.py)
+  `.pt` 에 전처리가 남지 않아 어기면 다른 모델이 된다. 바운딩 박스 가중치가 없으면 사진이
+  이미 4:3 크롭본(dataset_vN 규격)이라고 보고 그대로 리사이즈한다.
 """
 
 from __future__ import annotations
@@ -51,6 +53,9 @@ def _weights_path(value: str | None) -> str | None:
 
 
 MODEL_WEIGHTS: str | None = _weights_path(env("MODEL_WEIGHTS"))
+FIELD_IMGSZ = 800  # demo_1030 정사각 학습 해상도 — 고정
+BBOX_IMGSZ = 480  # 바운딩 박스 채택본 규칙 — 고정
+CROP_ALPHA, CROP_BETA = 1.047, -0.02  # 크롭 폭 배수 · 세로 오프셋(박스 높이 배수)
 # 모델 계열 = 입력 체인. "intel"(기본, Intel 11클래스 224×480) 또는 "field"(현장 8클래스 800²).
 # 스트림 시연이 흘리는 샘플 풀도 이 값으로 고른다 (services/stream.py).
 MODEL_CHAIN = env("MODEL_CHAIN", "intel")
@@ -60,6 +65,22 @@ MODEL_DEVICE = env("MODEL_DEVICE", "cpu")
 # field 전용. 비드 바운딩 박스 검출 가중치(10/25 채택본 v4_s480_e30_seed2026_last.pt). 없으면
 # 사진을 이미 4:3 크롭본으로 본다.
 BBOX_WEIGHTS: str | None = _weights_path(env("BBOX_WEIGHTS"))
+
+
+def _field_input(value: str) -> tuple[int, int] | None:
+    """field 분류 입력. "800"(기본) 은 정사각 왜곡 800² (demo_1030) 이라 None, "1493x1120" 처럼 "너비x높이" 면
+    4:3 비왜곡 직사각(rectS, 11-03 묶음) — 이때는 ultralytics predict 를 쓰지 않고 직접 forward 한다."""
+    v = value.lower().strip()
+    if "x" not in v:
+        if int(v) != FIELD_IMGSZ:
+            raise ValueError(f"정사각 입력은 {FIELD_IMGSZ} 고정이다: FIELD_INPUT={value!r}")
+        return None
+    w, h = (int(t) for t in v.split("x"))
+    return w, h
+
+
+# field 전용. 가중치 README 의 입력 규격 그대로 — demo_1030 은 "800", rectS1120_1103 은 "1493x1120".
+FIELD_INPUT = env("FIELD_INPUT", "800")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
@@ -123,11 +144,13 @@ class YoloClassifier:
 
 
 # ── 현장 모델 입력 체인 ─────────────────────────────────────────────
-# 아래 상수·함수는 ml/field_cls/release/demo_1030/infer_field_demo.py 와 같다 (10-30 김대호).
-# 크롭 규칙 원본은 ml/field_dataset/prefill_boxes.py, 왜곡 사본 원본은 ml/field_cls/make_stretch_copies.py.
-FIELD_IMGSZ = 800  # 학습 해상도 — 고정
-BBOX_IMGSZ = 480  # 바운딩 박스 채택본 규칙 — 고정
-CROP_ALPHA, CROP_BETA = 1.047, -0.02  # 크롭 폭 배수 · 세로 오프셋(박스 높이 배수)
+# 아래 함수는 ml/field_cls/release/demo_1030/infer_field_demo.py · rectS1120_1103/infer_field_rect.py 와 같다
+# (김대호). 크롭 규칙 원본은 ml/field_dataset/prefill_boxes.py, 왜곡 사본 원본은 ml/field_cls/make_stretch_copies.py.
+# Drive 수신함(services/drive_inbox.py)이 비드별로 이미 잘라 둔 사진의 폴더. 이 아래 사진은 박스를 다시 찾지 않는다
+CROPPED_DIR = "uploads"
+# 이미 4:3 으로 잘린 사진이 놓이는 폴더 이름 — 수신함의 `uploads/<부품>/` 과 dataset_vN 의 `<분할>/images/`
+# (load_field.py, 라벨러 크롭본). 바운딩 박스 가중치가 켜져 있어도 이 사진들은 다시 자르지 않는다 (11-12)
+CROPPED_DIRS = frozenset({CROPPED_DIR, "images"})
 
 
 def derive_crop_n(box_xyxyn: Sequence[float], width: int, height: int) -> list[float]:
@@ -172,17 +195,51 @@ def select_bead_box(bb_model, im, device: str):
     )
 
 
-class FieldClassifier:
-    """현장 비드 분류 모델(yolo11n-cls · 800² 왜곡). 분류는 ultralytics `predict` 로 — 입력이 정사각이라
-    기본 전처리(CenterCrop)가 아무것도 자르지 않아 infer_field_demo.py 와 같은 결과다."""
+def bead_box(im) -> list[float] | None:
+    """사진 한 장의 비드 박스 1개(정규화 xyxy) — 판정 경로와 같은 채택 규칙(`select_bead_box`).
+    박스를 못 찾으면 None. 바운딩 박스 모델이 없으면 RuntimeError (Drive 수신함이 원본 사진을 자를 때 쓴다, 11-11)."""
+    clf = _get_classifier()
+    bb = getattr(clf, "_bb", None)
+    if bb is None:
+        raise RuntimeError("바운딩 박스 모델이 없습니다 (BBOX_WEIGHTS)")
+    return select_bead_box(bb, im, MODEL_DEVICE)
 
-    def __init__(self, weights: str, device: str, bbox_weights: str | None = None) -> None:
+
+class FieldClassifier:
+    """현장 비드 분류 모델(yolo11n-cls). 입력 두 가지:
+    - 정사각 800² 왜곡(demo_1030, `rect=None`): ultralytics `predict` — 정사각이라 기본 CenterCrop 이 무효
+    - 4:3 비왜곡 직사각(rectS1120_1103, `rect=(1493, 1120)`): `predict` 를 쓰면 CenterCrop 이 양옆을 잘라 다른
+      모델이 되므로 Resize→ToTensor→forward 를 직접 한다 (infer_field_rect.classify 와 같은 경로)."""
+
+    def __init__(
+        self,
+        weights: str,
+        device: str,
+        bbox_weights: str | None = None,
+        rect: tuple[int, int] | None = None,
+    ) -> None:
         from ultralytics import YOLO
 
         self._device = device
         self._cls = YOLO(weights)
         self.names = {int(k): str(v) for k, v in self._cls.names.items()}
         self._bb = YOLO(bbox_weights) if bbox_weights else None
+        self._rect = rect
+
+    def _forward_rect(self, im) -> list[float]:
+        """infer_field_rect.classify 그대로: Resize((H, W)) → ToTensor → model forward. 출력은 (확률, 로짓) 튜플."""
+        import torch
+        from torchvision import transforms as T
+
+        width, height = self._rect
+        tf = T.Compose([T.Resize((height, width)), T.ToTensor()])
+        dev = torch.device(self._device if self._device == "cpu" else f"cuda:{self._device}")
+        net = self._cls.model.eval().to(dev)
+        with torch.no_grad():
+            out = net(tf(im).unsqueeze(0).to(dev))
+        if isinstance(out, (list, tuple)):
+            out = out[0]
+        return [float(v) for v in out[0].cpu().tolist()]
 
     def predict(self, paths: Sequence[Path]) -> list[list[float] | None]:
         from PIL import Image, ImageOps
@@ -191,12 +248,15 @@ class FieldClassifier:
         for p in paths:
             with Image.open(p) as f:
                 im = ImageOps.exif_transpose(f).convert("RGB")
-            if self._bb is not None:
+            if self._bb is not None and not CROPPED_DIRS & set(Path(p).parts):
                 box = select_bead_box(self._bb, im, self._device)
                 if box is None:
                     rows.append(None)  # 사람이 박스를 그려야 하는 사진 — 여기서는 판단 보류
                     continue
                 im = crop_image(im, derive_crop_n(box, *im.size))
+            if self._rect is not None:
+                rows.append(self._forward_rect(im))
+                continue
             res = self._cls.predict(
                 stretch_square(im), imgsz=FIELD_IMGSZ, device=self._device, verbose=False
             )[0]
@@ -212,7 +272,9 @@ def _get_classifier() -> Classifier | None:
     global _classifier
     if _classifier is None and MODEL_WEIGHTS:
         if MODEL_CHAIN == "field":
-            _classifier = FieldClassifier(MODEL_WEIGHTS, MODEL_DEVICE, BBOX_WEIGHTS)
+            _classifier = FieldClassifier(
+                MODEL_WEIGHTS, MODEL_DEVICE, BBOX_WEIGHTS, rect=_field_input(FIELD_INPUT)
+            )
         elif MODEL_CHAIN == "intel":
             _classifier = YoloClassifier(MODEL_WEIGHTS, MODEL_IMGSZ, MODEL_DEVICE)
         else:

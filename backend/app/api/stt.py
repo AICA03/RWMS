@@ -60,7 +60,7 @@ def transcribe_memo(
 
     try:
         text = stt.transcribe(
-            data, audio.filename or "memo.webm", audio.content_type, language=who.user.language
+            data, audio.filename or "memo.webm", audio.content_type, language=who.language
         )
     except stt.SttError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
@@ -70,4 +70,4 @@ def transcribe_memo(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "음성 인식이 설정되지 않았습니다(OPENAI_API_KEY 없음) — 직접 입력해 주세요",
         )
-    return TranscriptOut(text=text, model=stt.STT_MODEL, language=who.user.language)
+    return TranscriptOut(text=text, model=stt.STT_MODEL, language=who.language)

@@ -47,7 +47,7 @@ export function VoiceInput({
   disabled?: boolean
   /** 대기 중 안내 문구. 없으면 조치 메모용 기본 문구 */
   hint?: string
-  /** 변환된 글. 호출한 쪽이 메모 뒤에 이어 붙인다 */
+  /** 변환된 글. 호출한 쪽이 칸의 글을 이것으로 바꾼다 — 이어 붙이면 글자 수 제한에서 잘린다 (이슈 180) */
   onText: (text: string) => void
 }) {
   const [phase, setPhase] = useState<Phase>('idle')

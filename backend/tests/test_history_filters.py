@@ -97,6 +97,33 @@ def test_code_matches_digits_only(five):
     assert _ids(w, "code=abc")[0] == set(), "숫자가 아닌 검색어는 0건"
 
 
+def test_ids_returns_exactly_those_inspections_in_one_call(five):
+    """11-12 소민 요청 — 작업 목록 화면이 판정 상세를 한 건씩 부르던 것을 한 번에."""
+    w, f = five
+    r = w.get(f"/api/inspections?ids={f['ng']},{f['more']},{f['auto']}&limit=1")
+    assert r.status_code == 200, r.text
+    got = {i["inspection_id"]: i for i in r.json()}
+    assert set(got) == {f["ng"], f["more"], f["auto"]}, "limit 에 잘리지 않는다"
+    assert len(got[f["ng"]]["actions"]) == 2, "상세와 같은 내용(조치 포함)"
+    assert got[f["ng"]] == w.get(f"/api/inspections/{f['ng']}").json()
+
+
+def test_ids_drops_missing_and_out_of_scope_without_error(people):
+    iid = _inspection(people)
+    mine = login_as(people, "worker").get(f"/api/inspections?ids={iid},999999999999")
+    assert [i["inspection_id"] for i in mine.json()] == [iid], "없는 id 는 빠진다"
+    other = login_as(people, "other").get(f"/api/inspections?ids={iid}")
+    assert other.status_code == 200 and other.json() == [], "담당 공정 밖은 오류 없이 빠진다"
+
+
+def test_ids_rejects_more_than_200_and_malformed(people):
+    w = login_as(people, "worker")
+    assert w.get("/api/inspections?ids=" + ",".join(map(str, range(1, 201)))).status_code == 200
+    assert w.get("/api/inspections?ids=" + ",".join(map(str, range(1, 202)))).status_code == 422
+    for bad in ("", "1,,2", "abc", "1;2"):
+        assert w.get(f"/api/inspections?ids={bad}").status_code == 422, bad
+
+
 def test_line_code_filter_is_gone_and_process_id_is_the_side(people):
     """11-10 소민 14절 R7 — `line_code` 삭제, 공정(RH·LH) 필터는 `process_id`."""
     w = login_as(people, "worker")

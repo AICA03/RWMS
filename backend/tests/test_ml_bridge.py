@@ -161,7 +161,7 @@ FIELD_NAMES = {
 def _field(cls, bb=None):
     """가중치 없이 FieldClassifier 를 만든다 — __init__ 이 ultralytics 를 올리므로 건너뛴다."""
     f = object.__new__(ml_bridge.FieldClassifier)
-    f._device, f._cls, f._bb, f.names = "cpu", cls, bb, FIELD_NAMES
+    f._device, f._cls, f._bb, f.names, f._rect = "cpu", cls, bb, FIELD_NAMES, None
     return f
 
 
@@ -256,3 +256,86 @@ def test_weights_path_relative_to_repo_root():
     assert ml_bridge._weights_path(None) is None
     absolute = str(Path.cwd() / "x.pt")
     assert ml_bridge._weights_path(absolute) == absolute
+
+
+# ── rectS 1120 묶음 (11-03) — 4:3 비왜곡 직사각 입력, predict 금지 ──────────────
+
+
+RECT_NAMES = {
+    0: "burnthrough",
+    1: "crack",
+    2: "good",
+    3: "missing",
+    4: "offweld",
+    5: "overconvex",
+    6: "porosity",
+}
+
+
+class FakeRectNet:
+    """infer_field_rect.classify 가 보는 모델: forward 가 (확률, 로짓) 튜플을 낸다."""
+
+    def __init__(self, probs):
+        import torch
+
+        self.probs, self.shapes = torch.tensor([probs]), []
+
+    def eval(self):
+        return self
+
+    def to(self, device):
+        return self
+
+    def __call__(self, x):
+        self.shapes.append(tuple(x.shape))
+        return self.probs, self.probs.log()
+
+
+class FakeRectYolo:
+    def __init__(self, probs):
+        self.model, self.names, self.predict_calls = FakeRectNet(probs), RECT_NAMES, 0
+
+    def predict(self, *a, **k):
+        self.predict_calls += 1
+        raise AssertionError("직사각 모델은 predict 를 쓰면 안 된다")
+
+
+def test_field_input_square_default_and_rect():
+    assert ml_bridge._field_input("800") is None
+    assert ml_bridge._field_input("1493x1120") == (1493, 1120)
+    with pytest.raises(ValueError):
+        ml_bridge._field_input("960")  # 정사각은 800 고정
+
+
+def test_rect_classifier_forwards_1493x1120_without_predict(tmp_path):
+    from PIL import Image
+
+    p = tmp_path / "crop.jpg"
+    Image.new("RGB", (1600, 1200), "gray").save(p)
+    yolo = FakeRectYolo([0.05, 0.05, 0.1, 0.0, 0.0, 0.0, 0.8])
+    f = object.__new__(ml_bridge.FieldClassifier)
+    f._device, f._cls, f._bb, f.names, f._rect = "cpu", yolo, None, RECT_NAMES, (1493, 1120)
+
+    row = f.predict([p])[0]
+
+    assert row == pytest.approx([0.05, 0.05, 0.1, 0.0, 0.0, 0.0, 0.8])
+    assert yolo.model.shapes == [(1, 3, 1120, 1493)], "Resize((H, W)) → NCHW"
+    assert yolo.predict_calls == 0
+
+
+def test_seven_class_model_has_no_overlap_score(monkeypatch, tmp_path):
+    from PIL import Image
+
+    p = tmp_path / "crop.jpg"
+    Image.new("RGB", (800, 600)).save(p)
+    yolo = FakeRectYolo([0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.9])
+    f = object.__new__(ml_bridge.FieldClassifier)
+    f._device, f._cls, f._bb, f.names, f._rect = "cpu", yolo, None, RECT_NAMES, (1493, 1120)
+    monkeypatch.setattr(ml_bridge, "_classifier", f)
+
+    r = ml_bridge.classify_image(p)
+
+    assert r.status == "DEFECT"
+    by_code = {d.defect_code: d.probability for d in r.defects}
+    assert by_code["C01"] == pytest.approx(0.9)
+    assert by_code["C04"] == 0.0, "오버랩 클래스가 없으면 0"

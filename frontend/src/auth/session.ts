@@ -19,6 +19,8 @@ export type SessionUser = {
   allowed_languages?: string[]
   /** 서버가 허용한 시연 권한. 구버전 서버에서 값이 없으면 사용하지 않는다. */
   demo_enabled?: boolean
+  /** 읽기 전용 접속 링크로 들어온 세션 (11-17). 바꾸는 요청은 서버가 403 으로 막는다. */
+  read_only?: boolean
 }
 type Session = {
   phase: 'checking' | 'ready' | 'error'
