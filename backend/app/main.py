@@ -6,12 +6,14 @@ API 스펙은 이 앱이 만드는 /docs (OpenAPI) 가 기준이다. 별도 계�
 from __future__ import annotations
 
 import asyncio
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app import config
 from app.api import (
     auth,
     calls,
@@ -32,7 +34,7 @@ from app.api import (
 )
 from app.db.access import AccessDenied
 from app.db.session import POOL_MAX
-from app.services import drive_inbox
+from app.services import drive_inbox, embeddings
 
 NO_CACHE = {"Cache-Control": "no-cache"}
 IMMUTABLE = "public, max-age=31536000, immutable"
@@ -71,8 +73,13 @@ class _ImmutableFiles(StaticFiles):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Weld Defect — 백엔드", version="0.1.0")
+    docs = {} if config.API_DOCS else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    app = FastAPI(title="Weld Defect — 백엔드", version="0.1.0", **docs)
     app.add_middleware(ApiGate, limit=API_CONCURRENCY)
+    if config.EMBED_WARMUP:
+        threading.Thread(
+            target=embeddings.embed_query, args=("warmup",), name="embed-warmup", daemon=True
+        ).start()
     app.include_router(auth.router)
     app.include_router(samples.router)
     app.include_router(inspections.router)

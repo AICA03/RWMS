@@ -287,7 +287,7 @@ def list_inspections(
     )
     # 번역은 목록 전체를 한 번에 — 저장된 번역은 한 번의 질의로, 없는 것만 묶어서 번역한다
     actions_by: dict[int, list[ActionOut]] = {}
-    for a in _actions_out(db, all_actions, who.user.language):
+    for a in _actions_out(db, all_actions, who.language):
         actions_by.setdefault(a.inspection_id, []).append(a)
     codes = part_side.process_codes(db)
 
@@ -331,7 +331,7 @@ def get_inspection(
         defects,
         db.get(WeldSample, inspection.sample_id),
         part_side.process_codes(db),
-        actions=_actions_out(db, actions, who.user.language),
+        actions=_actions_out(db, actions, who.language),
     )
 
 
@@ -364,7 +364,7 @@ def similar_cases_of(
         .order_by(ActionRecord.performed_at.desc())
         .limit(1)
     )
-    language = who.user.language
+    language = who.language
     knowhow = (
         similar_cases.find_knowhow(db, similar_cases.query_text_for(codes, latest), codes, limit)
         if codes
@@ -454,7 +454,7 @@ def update_severity(
         defects,
         db.get(WeldSample, inspection.sample_id),
         part_side.process_codes(db),
-        actions=_actions_out(db, actions, who.user.language),
+        actions=_actions_out(db, actions, who.language),
     )
 
 
@@ -473,7 +473,7 @@ def create_action(
     require_process(who.principal, inspection.process_id)
 
     # 메모는 영어로 저장한다 (11-16 팀 회의). 번역이 안 되면 저장하지 않는다 — 화면에 쓴 글이 남아 있어 다시 누르면 된다
-    language = who.user.language
+    language = who.language
     try:
         content = memo_translation.to_storage(payload.content, language)
     except translate.TranslateError as exc:

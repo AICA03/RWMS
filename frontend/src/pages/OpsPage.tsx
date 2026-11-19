@@ -246,15 +246,15 @@ export default function OpsPage() {
   else if (tab === 'errors')
     body = (
       <p className="mentor-muted">
-        서버에 저장·API 오류 수집 API 가 아직 없습니다 [확인 필요]. 화면의 저장
-        실패는 각 화면의 안내로만 보이고 여기에 모이지 않습니다.
+        저장·API 오류는 아직 서버에서 모으지 않습니다. 화면의 저장 실패는 각
+        화면의 안내로만 보이고 여기에 모이지 않습니다.
       </p>
     )
   else if (tab === 'events')
     body = (
       <p className="mentor-muted">
-        서버에 사용 기록(감사 로그) API 가 아직 없습니다 [확인 필요].
-        로그인·화면 조회 기록은 서버 쪽 수집이 필요합니다.
+        사용 기록(감사 로그)은 아직 서버에서 모으지 않습니다. 로그인·화면 조회
+        기록은 서버 쪽 수집이 필요합니다.
       </p>
     )
   else
@@ -288,9 +288,7 @@ export default function OpsPage() {
             </tr>
           ))}
         </Table>
-        <p className="mentor-muted">
-          대응 담당은 시연용 가정입니다 — 팀 확정 필요.
-        </p>
+        <p className="mentor-muted">대응 담당은 시연용 예시입니다.</p>
       </>
     )
 
@@ -300,7 +298,7 @@ export default function OpsPage() {
       <NoticeEditor />
       <p className="mentor-muted">
         미처리 호출과 판정 변경 이력은 서버 기록입니다. 오류·사용 기록 수집과
-        외부 푸시는 서버 연결 전입니다.
+        외부 푸시는 아직 지원하지 않습니다.
       </p>
       <div className="mentor-tabs" role="tablist">
         {TABS.map(([key, name]) => (

@@ -68,6 +68,15 @@ export async function apiRequestWithHeaders<T>(
       if (typeof body?.detail === 'string' && body.detail.trim())
         serverMessage = body.detail
     }
+    // 읽기 전용 접속(발표용 링크)의 저장 시도 — 「권한 없음」이 아니라 읽기 전용임을 알린다 (11-19)
+    if (response.status === 403) {
+      const body = await response.json().catch(() => null)
+      if (
+        typeof body?.detail === 'string' &&
+        body.detail.startsWith('읽기 전용')
+      )
+        serverMessage = '읽기 전용 접속입니다. 내용을 바꿀 수 없습니다.'
+    }
     throw new ApiError(
       response.status,
       serverMessage ??

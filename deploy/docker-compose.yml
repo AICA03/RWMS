@@ -45,6 +45,8 @@ services:
       FIELD_DATA_ROOT: /data/field
       KNOWHOW_MEDIA_ROOT: /data/knowhow
       MODEL_DEVICE: cpu
+      API_DOCS: "0" # /docs · /openapi.json 을 밖에 열지 않는다 (11-19)
+      EMBED_WARMUP: "1" # 임베딩 모델을 뜰 때 미리 읽는다 — 재시작 뒤 첫 「비슷한 사례」 14초 (11-19)
     volumes: &app-volumes
       - ${RWMS_DATA:-/srv/rwms}/field:/data/field
       - ${RWMS_DATA:-/srv/rwms}/knowhow:/data/knowhow
@@ -67,6 +69,7 @@ services:
       <<: *app-env
       DRIVE_POLL_SEC: "0" # Drive 주기 훑기는 app 한 곳에서만 — 여러 프로세스가 훑으면 같은 사진을 두 번 판정한다
       DB_POOL_MAX: "30" # 프로세스당 DB 연결 (app 은 기본 90)
+      EMBED_WARMUP: "0" # 임베딩을 쓰는 요청은 app 으로 간다 — 여기서 읽으면 프로세스마다 1.1GB
     volumes: *app-volumes
     # 프로세스 수: .env 의 API_WORKERS, 비우면 CPU 수 - 2 (최소 2) — t3.large 2개, c7i.2xlarge 6개
     command:

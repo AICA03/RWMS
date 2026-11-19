@@ -38,7 +38,8 @@ def _user_out(user: AppUser, session: UserSession) -> UserOut:
         demo_enabled=config.DEMO_MODE and user.role == "MANAGER" and not session.read_only,
         read_only=session.read_only,
         process_ids=list(session.process_ids or []),
-        language=user.language,
+        # 읽기 전용 접속은 계정 언어를 따르지 않는다 (deps.CurrentUser.language, 11-19)
+        language="ko" if session.read_only else user.language,
         allowed_languages=allowed_languages_of(user.role, user.allowed_languages),
     )
 
