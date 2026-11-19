@@ -140,8 +140,9 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
         ])
         setTasks(t)
         setCalls(cl)
+        // 관리자 패널은 호출만 보여 준다(TaskPanel) — 전 기간 TASK 의 판정을 한 건씩 읽지 않는다 (11-19, 약 250건 동시 조회)
         void ensure([
-          ...t.map((x) => x.inspection_id),
+          ...(manager ? [] : t.map((x) => x.inspection_id)),
           ...cl.flatMap((x) => (x.inspection_id ? [x.inspection_id] : [])),
         ])
       } catch {
@@ -152,7 +153,7 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
       window.clearInterval(timer)
       c.abort()
     }
-  }, [base, ensure])
+  }, [base, ensure, manager])
 
   const records = useMemo(() => {
     if (!base) return []
