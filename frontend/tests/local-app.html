@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><title>로컬 회귀 검증</title>
+  <div id="root"></div>
+  <script type="module">
+    // 로컬 모의 서버가 저장을 마친 뒤 응답만 끊어진 경우를 재현한다.
+    const originalFetch = window.fetch
+    window.fetch = async (...args) => {
+      const response = await originalFetch(...args)
+      if (response.headers.get('X-Test-Dropped-Response') === '1')
+        throw new TypeError('검증용 응답 중단')
+      return response
+    }
+    window.history.replaceState(null, '', '/')
+    await import('/src/main.tsx')
+  </script>
+</html>

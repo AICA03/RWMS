@@ -213,6 +213,7 @@ export function saveAction(
   return apiRequest<ActionOut>(`/api/inspections/${inspectionId}/actions`, {
     method: 'POST',
     showServerError: true,
+    timeoutMs: 40_000,
     body: JSON.stringify(body),
   })
 }
@@ -332,6 +333,7 @@ export const listKnowhow = (signal: AbortSignal) =>
 export const createKnowhow = (input: KnowhowCreate) =>
   apiRequest<KnowhowOut>('/api/knowhow', {
     method: 'POST',
+    timeoutMs: 40_000,
     body: JSON.stringify(input),
   })
 
@@ -362,10 +364,14 @@ export const getReport = (id: number) =>
 export const createQualityReport = (from: string, to: string) =>
   apiRequest<ReportOut>('/api/reports/quality', {
     method: 'POST',
+    timeoutMs: 130_000,
     body: JSON.stringify({ period_from: from, period_to: to }),
   })
 export const createHandoverReport = () =>
-  apiRequest<ReportOut>('/api/reports/handover', { method: 'POST' })
+  apiRequest<ReportOut>('/api/reports/handover', {
+    method: 'POST',
+    timeoutMs: 130_000,
+  })
 export const confirmReport = (id: number, finalContent: string) =>
   apiRequest<ReportOut>(`/api/reports/${id}/confirm`, {
     method: 'PATCH',
@@ -383,6 +389,7 @@ export const UNSUPPORTED_MESSAGE =
 export const updateKnowhow = (id: number, input: KnowhowCreate) =>
   apiRequest<KnowhowOut>(`/api/knowhow/${id}`, {
     method: 'PATCH',
+    timeoutMs: 40_000,
     body: JSON.stringify(input),
   })
 export const deleteKnowhow = (id: number) =>
@@ -442,6 +449,7 @@ export const createNotice = (input: {
 }) =>
   apiRequest<NoticeOut>('/api/notices', {
     method: 'POST',
+    timeoutMs: 40_000,
     body: JSON.stringify(input),
   })
 /** 관리자. 게시 중인 공지를 지금 내린다 */
@@ -514,6 +522,7 @@ export type ReportRequest = {
 export const createReport = (kind: ReportKind, body: ReportRequest) =>
   apiRequest<ReportOut>(`/api/reports/${kind}`, {
     method: 'POST',
+    timeoutMs: 130_000,
     body: JSON.stringify(body),
   })
 export const saveReportDraft = (id: number, draftContent: string) =>
@@ -565,5 +574,9 @@ export async function transcribeAudio(blob: Blob) {
     blob,
     'memo.' + (blob.type.includes('wav') ? 'wav' : 'webm'),
   )
-  return apiRequest<TranscriptOut>(STT_PATH, { method: 'POST', body: form })
+  return apiRequest<TranscriptOut>(STT_PATH, {
+    method: 'POST',
+    body: form,
+    timeoutMs: 40_000,
+  })
 }
