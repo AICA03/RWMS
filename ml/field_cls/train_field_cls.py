@@ -38,6 +38,7 @@ MULTILABEL = False  # --multilabel 지정 시: 학습 타깃 멀티-핫 + BCE (1
 POS_WEIGHT = None   # --pos-weight 지정 시: {클래스명: 배수} — 그 클래스 BCE 의 양성 항에 곱한다 (11/18 클래스 가중치 실험)
 NOMOVE = ()       # --nomove 지정 시: 크기를 0 으로 둘 RandAugment 변환 이름들 — 값 없이 주면 자리 옮기는 5종 전부 (11/18)
 NOERASE = False   # --noerase 지정 시: 무작위 지우기를 뺀다 (11/18)
+BRIGHT = None     # --bright LO HI 지정 시: 학습 중 무작위 밝기 — HLS 의 L 배율을 LO~HI 균등 난수로(사진마다 새로) (11/20 밝기 곡선 B 결과로 추가)
 MOVE_OPS = ("ShearX", "ShearY", "TranslateX", "TranslateY", "Rotate")
 
 
@@ -98,6 +99,25 @@ def make_trainer(data_root):
                 space[k] = (mags * 0, signed)
             return space
 
+    class _RandomBrightnessL:
+        """학습 중 무작위 밝기 — HLS 의 L 채널에 LO~HI 사이 균등 난수 배율을 곱한다(사진마다 새로). 11/20 밝기 곡선(B)의 변환과 같다.
+        크기 변환 바로 뒤(학습 화면 크기)에 건다 — 장수 · 학습 시간은 그대로다."""
+
+        def __init__(self, lo, hi):
+            self.lo, self.hi = float(lo), float(hi)
+
+        def __call__(self, img):
+            import cv2
+            import torch
+            from PIL import Image
+            k = float(torch.empty(1).uniform_(self.lo, self.hi))
+            hls = cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2HLS).astype(np.float32)
+            hls[..., 1] = np.clip(hls[..., 1] * k, 0, 255)
+            return Image.fromarray(cv2.cvtColor(hls.astype(np.uint8), cv2.COLOR_HLS2RGB))
+
+        def __repr__(self):
+            return "RandomBrightnessL(lo=%.2f, hi=%.2f)" % (self.lo, self.hi)
+
     class FieldClassificationTrainer(ClassificationTrainer):
         def build_dataset(self, img_path, mode="train", batch=None):
             ds = super().build_dataset(img_path, mode, batch)
@@ -124,11 +144,16 @@ def make_trainer(data_root):
                         continue
                     else:
                         tfs.append(t)
+                if BRIGHT and mode == "train":  # 크기 변환(첫 번째 Resize/RandomResizedCrop) 바로 뒤에 밝기 변환을 끼운다
+                    i = next(j for j, t in enumerate(tfs) if isinstance(t, (T.Resize, T.RandomResizedCrop)))
+                    tfs.insert(i + 1, _RandomBrightnessL(*BRIGHT))
                 ds.torch_transforms = T.Compose(tfs)
                 if mode == "train":
                     print("train transforms:", ds.torch_transforms)  # 증강이 실제로 걸렸는지 로그에 남긴다
                     if NOMOVE:
                         print("nomove ops:", list(NOMOVE))  # 크기를 0 으로 둔 변환
+                    if BRIGHT:
+                        print("bright:", BRIGHT)  # 실제로 걸린 밝기 범위를 로그에 남긴다
             return ds
 
         def get_dataloader(self, *a, **k):
@@ -182,6 +207,9 @@ def main():
                     help="RandAugment 의 자리 옮기는 변환을 끈다 (11/18). 값 없이 주면 5종 전부, 이름을 주면 그것만 "
                          "(%s). --rect 필수" % " · ".join(MOVE_OPS))
     ap.add_argument("--noerase", action="store_true", help="무작위 지우기를 뺀다 (11/18). --rect 필수")
+    ap.add_argument("--bright", type=float, nargs=2, default=None, metavar=("LO", "HI"),
+                    help="학습 중 무작위 밝기 (11/20): 사진마다 HLS 의 L 배율을 LO~HI 사이 균등 난수로 곱한다 — "
+                         "밝기 곡선(B)의 변환과 같다. 예: --bright 0.6 1.4. --rect 필수")
     ap.add_argument("--pos-weight", nargs="*", default=None, metavar="CLASS=W",
                     help="트랙 B 클래스 가중치 (11/18): 그 클래스가 있는 사진의 BCE 손실에 W 를 곱한다. "
                          "예: --pos-weight overconvex=10 (적지 않은 클래스는 1). --multilabel 필수")
@@ -202,13 +230,17 @@ def main():
 
     from ultralytics import YOLO  # 느린 import 를 인자 검증 뒤로
 
-    global MULTILABEL, NOCROP, POS_WEIGHT, NOMOVE, NOERASE
+    global MULTILABEL, NOCROP, POS_WEIGHT, NOMOVE, NOERASE, BRIGHT
     trainer = None
     assert args.rect or not args.nocrop, "--nocrop 은 --rect 와 함께 쓴다"
     assert args.rect or (args.nomove is None and not args.noerase), "--nomove · --noerase 는 --rect 와 함께 쓴다"
+    assert args.rect or args.bright is None, "--bright 는 --rect 와 함께 쓴다"
     NOCROP = args.nocrop
     NOMOVE = () if args.nomove is None else tuple(args.nomove or MOVE_OPS)
     NOERASE = args.noerase
+    if args.bright:
+        BRIGHT = (float(args.bright[0]), float(args.bright[1]))
+        assert 0 < BRIGHT[0] <= BRIGHT[1], "--bright 는 0 < LO <= HI"
     if args.pos_weight:
         assert args.multilabel, "--pos-weight 는 --multilabel 과 함께 쓴다"
         POS_WEIGHT = {kv.split("=", 1)[0]: float(kv.split("=", 1)[1]) for kv in args.pos_weight}
