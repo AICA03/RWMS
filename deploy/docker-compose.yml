@@ -1,0 +1,98 @@
+# RWMS 서버 한 대 구성 — DB(pgvector) · 앱(FastAPI + React + 모델) · HTTPS 프록시(Caddy).
+# 쓰는 법은 deploy/README.md. 이 폴더에서:
+#   docker compose up -d --build
+#
+# 값은 전부 deploy/.env 에서 온다 (deploy/.env.example 을 복사해 채운다. 깃에 올리지 않는다 — BR-04).
+# 데이터는 서버의 ${RWMS_DATA} 아래에만 둔다 — 현장 사진은 이미지·깃·공개 URL 에 넣지 않는다 (BR-01).
+#
+# 앱은 같은 이미지로 둘을 띄운다 (11-17, deploy/README.md 8절 「앱 둘로 나누기」). 무엇을 어디로 보낼지는 Caddyfile 이 정한다.
+#   app — 프로세스 1개. 바꾸는 요청 전부 + Drive 수신함·시연 스트림·모델(프로세스 안에 상태가 있는 것)
+#   api — 프로세스 여러 개. 나머지 조회(GET)와 화면 파일. CPU 를 코어 수만큼 쓴다
+name: rwms
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    # 연결 한도 300 (기본 100) — app 풀 90 + api 프로세스당 30 (11-17)
+    command: ["postgres", "-c", "max_connections=300"]
+    environment:
+      POSTGRES_DB: fp
+      POSTGRES_USER: fp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?deploy/.env 에 POSTGRES_PASSWORD 를 넣는다}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fp -d fp"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # 포트를 밖으로 열지 않는다 — 앱만 내부 네트워크로 붙는다
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: rwms-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment: &app-env
+      DATABASE_URL: postgresql+psycopg://fp:${POSTGRES_PASSWORD}@db:5432/fp
+      FIELD_DATA_ROOT: /data/field
+      KNOWHOW_MEDIA_ROOT: /data/knowhow
+      MODEL_DEVICE: cpu
+    volumes: &app-volumes
+      - ${RWMS_DATA:-/srv/rwms}/field:/data/field
+      - ${RWMS_DATA:-/srv/rwms}/knowhow:/data/knowhow
+      - ${RWMS_DATA:-/srv/rwms}/weights:/data/weights:ro
+      - ${RWMS_DATA:-/srv/rwms}/secrets:/data/secrets:ro # Drive 서비스 계정 키 (BR-04 — 서버에만)
+      - hf_cache:/var/cache/huggingface # 임베딩 모델(~1.1GB)을 재시작마다 다시 받지 않게
+    # 포트를 밖으로 열지 않는다 — 접속은 Caddy 로만
+
+  api:
+    image: rwms-app
+    pull_policy: never # app 이 빌드한 이미지를 쓴다
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    env_file: .env
+    environment:
+      <<: *app-env
+      DRIVE_POLL_SEC: "0" # Drive 주기 훑기는 app 한 곳에서만 — 여러 프로세스가 훑으면 같은 사진을 두 번 판정한다
+      DB_POOL_MAX: "30" # 프로세스당 DB 연결 (app 은 기본 90)
+    volumes: *app-volumes
+    # 프로세스 수: .env 의 API_WORKERS, 비우면 CPU 수 - 2 (최소 2) — t3.large 2개, c7i.2xlarge 6개
+    command:
+      - sh
+      - -c
+      - >-
+        exec python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+        --workers "$${API_WORKERS:-$$(python -c 'import os; print(max(2, (os.cpu_count() or 2) - 2))')}"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # 도메인(예: 3-35-1-2.sslip.io)을 주면 인증서를 자동으로 받아 HTTPS 로 서빙한다. 기본은 HTTP 80
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes:
+  pgdata:
+  hf_cache:
+  caddy_data:

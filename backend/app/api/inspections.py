@@ -38,6 +38,9 @@ from app.services.ml_bridge import DEFECT_NAMES
 
 router = APIRouter(prefix="/api/inspections", tags=["inspections"])
 
+# `GET /api/inspections?ids=` 가 한 번에 받는 판정 수 (프론트가 200개씩 끊어 보낸다)
+MAX_IDS = 200
+
 
 def _photo_of(inspection: Inspection, sample: WeldSample | None) -> list[str]:
     """근거 사진 주소. 세트 판정이면 비드 순서대로 전부, 단일 사진 판정이면 그 1장. 없으면 빈 목록."""
@@ -181,6 +184,7 @@ def list_inspections(
     final_judge: Annotated[str | None, Query(pattern="^(NORMAL|DEFECT|HOLD|NONE)$")] = None,
     action_status: Annotated[str | None, Query(pattern="^(wait|auto|more|done)$")] = None,
     code: Annotated[str | None, Query(max_length=20)] = None,
+    ids_: Annotated[str | None, Query(alias="ids", pattern=r"^\d{1,18}(,\d{1,18})*$")] = None,
 ) -> list[InspectionOut]:
     """목록 (FR-14). 기간·상태·결함 유형·공정(RH·LH)·확정 판정·처리 상태·작업 ID 로 거르고
     페이지로 자른다. 전체 건수는 `X-Total-Count` 헤더. `since_id` 를 주면 그 뒤에 생긴 판정만
@@ -193,7 +197,11 @@ def list_inspections(
       DEFECT · HOLD(추가 검사 필요) · NONE(조치 없는 결함·보류 = 판정 전)
     - `action_status` — wait(조치 없는 결함·보류 = 판정 대기) · auto(조치 없는 정상 = 자동 완료) ·
       more(추가 검사) · done(그 밖의 조치 있음 = 조치 완료)
-    - `code` — 작업 ID 부분 일치. `W-12`·`w12`·`12` 전부 같은 뜻(숫자만 본다)"""
+    - `code` — 작업 ID 부분 일치. `W-12`·`w12`·`12` 전부 같은 뜻(숫자만 본다)
+
+    `ids=1,2,3` 을 주면 그 판정들만 한 번에 (11-12 소민 요청 — 작업 목록 화면이 상세를 한 건씩 80여 번
+    불러 서버가 멈췄다). 최대 200개, 넘으면 422. `limit` 기본 50 에 잘리지 않는다. 없는 id 와 담당 공정
+    밖 id 는 오류 없이 빠진다. 순서는 다른 목록과 같이 최신순."""
     stmt = scope_inspections(select(Inspection), who.principal)
     day = local_date(Inspection.inspected_at)
     if date_from is not None:
@@ -204,6 +212,14 @@ def list_inspections(
         stmt = stmt.where(Inspection.status == status_)
     if process_id is not None:
         stmt = stmt.where(Inspection.process_id == process_id)
+    if ids_ is not None:
+        wanted = {int(x) for x in ids_.split(",")}
+        if len(wanted) > MAX_IDS:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY, f"ids 는 한 번에 {MAX_IDS}개까지입니다"
+            )
+        stmt = stmt.where(Inspection.inspection_id.in_(wanted))
+        limit = MAX_IDS
     if code is not None:
         digits = code.strip().upper().removeprefix("W-").removeprefix("W")
         if digits:

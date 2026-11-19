@@ -1,0 +1,32 @@
+# 이미지에 넣지 않는 것. 원칙: 데이터·비밀·실험 산출물은 전부 뺀다 (BR-01·BR-04).
+.git
+.claude
+**/.env
+**/.env.*
+
+# 데이터 — Intel 원본·현장 사진은 이미지가 아니라 서버 볼륨에만 둔다
+intel_weld_full
+intel_weld_sample
+**/data
+out
+work
+ml
+*.zip
+*.ipynb
+yolo*.pt
+
+# 가중치는 깃에 있는 것만 넣는다
+model/*
+!model/field_cls_demo_1030
+!model/field_cls_rectS1120_1103
+!model/field_bbox_v9_1110
+
+# 빌드 부산물·서버에 필요 없는 것
+**/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+backend/media
+backend/tests
+deploy

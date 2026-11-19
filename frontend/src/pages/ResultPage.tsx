@@ -927,11 +927,7 @@ export default function ResultPage() {
               {!readOnly && (
                 <VoiceInput
                   disabled={busy}
-                  onText={(t) =>
-                    setMemo(
-                      ((memo ? memo.trimEnd() + ' ' : '') + t).slice(0, 200),
-                    )
-                  }
+                  onText={(t) => setMemo(t.slice(0, 200))}
                 />
               )}
               <label className="rs-reason">
@@ -948,14 +944,7 @@ export default function ResultPage() {
                 <VoiceInput
                   disabled={busy}
                   hint="누른 뒤 말하고 다시 누르면 판정 변경 사유에 받아 적습니다"
-                  onText={(t) =>
-                    setReason(
-                      ((reason ? reason.trimEnd() + ' ' : '') + t).slice(
-                        0,
-                        500,
-                      ),
-                    )
-                  }
+                  onText={(t) => setReason(t.slice(0, 500))}
                 />
               )}
             </div>

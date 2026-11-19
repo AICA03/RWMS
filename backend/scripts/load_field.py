@@ -18,6 +18,10 @@ max_side 800)을 넣으면 리샘플이 한 번 더 들어가 판정 확률이 �
 - `category` 는 한글 라벨을 Intel 표기명(`judgement.DEFECT_CODES` 의 키)으로 옮긴 값이다.
   `MODEL_STUB=category` 더미와 스트림 정상 끼우기(`demo_order`)가 이 값을 본다. 보조 라벨(label2)은 싣지 않는다.
 - **test 분할은 봉인이라 적재하지 않는다** (시험셋 1회 사용 약속).
+- `--grouped-only`(11-12) 는 5장이 다 있는 부품만 넣고, `--append` 는 기존 현장 샘플을 지우지 않고 더한다 —
+  `--split val` 뒤에 `--split train --append` 로 두 분할을 같이 올릴 때 쓴다.
+- `--allow-resized`(11-12) 는 위 크기 검사를 건너뛴다. 원본 해상도 묶음이 없는 서버에서 화면을 채울 때만 쓴다 —
+  그 사진으로 낸 판정은 원본과 확률이 다르므로 성능 근거로 쓰지 않는다.
 - Intel 적재(`load_intel.py`)는 weld_sample 을 통째로 비우므로 **Intel 을 먼저, 현장을 나중에** 적재한다.
   이 스크립트는 `field/` 행만 지우고 다시 넣는다.
 - **현장 사진은 깃·공개 URL 에 올리지 않는다** (BR-01). 서버 PC 로컬 폴더만 가리킨다.
@@ -51,6 +55,10 @@ LABEL_TO_CATEGORY = {
     "편용접": "Off_Weld",
 }
 SPLITS = ("train", "val")  # test 는 봉인 — 받지 않는다
+SET_SIZE = 5  # 제품 1개 = 비드 사진 5장
+UPLOAD_SPLIT = (
+    "UPLOAD"  # Drive 수신함으로 들어온 샘플 (services/drive_inbox.py) — 여기서 지우지 않는다
+)
 
 
 def find_manifest(root: Path, split: str) -> Path:
@@ -122,27 +130,42 @@ def check_image_sizes(root: Path, manifest: Path, split: str) -> None:
 
 
 def clear() -> None:
+    """이 스크립트가 넣은 현장 샘플만 지운다. Drive 수신함으로 들어온 샘플(`split = 'UPLOAD'`)은 건드리지 않는다."""
+    loaded = WeldSample.sample_id.like(f"{FIELD_PREFIX}%") & WeldSample.split.is_distinct_from(
+        UPLOAD_SPLIT
+    )
     with SessionLocal() as s:
         n_insp = s.scalar(
             select(func.count())
             .select_from(Inspection)
-            .where(Inspection.sample_id.like(f"{FIELD_PREFIX}%"))
+            .join(WeldSample, WeldSample.sample_id == Inspection.sample_id)
+            .where(loaded)
         )
         if n_insp:
             sys.exit(
                 f"현장 샘플을 참조하는 판정이 {n_insp}건 있어 지우지 않는다. 판정을 먼저 정리한다"
             )
-        n = s.execute(
-            delete(WeldSample).where(WeldSample.sample_id.like(f"{FIELD_PREFIX}%"))
-        ).rowcount
+        n = s.execute(delete(WeldSample).where(loaded)).rowcount
         s.commit()
     print(f"현장 샘플 {n}행 삭제")
 
 
-def load(root: Path, split: str) -> None:
+def load(
+    root: Path,
+    split: str,
+    allow_resized: bool = False,
+    grouped_only: bool = False,
+    append: bool = False,
+) -> None:
     create_all()
     manifest = find_manifest(root, split)
     rows = rows_from_manifest(manifest, split)
+    if grouped_only:
+        n_all = len(rows)
+        rows = [r for r in rows if len(r["image_paths"]) == SET_SIZE]
+        print(
+            f"--grouped-only: {SET_SIZE}장이 다 있는 부품 {len(rows)}개만 넣는다 (나머지 {n_all - len(rows)}개 제외)"
+        )
     missing = [
         r["image_paths"][0]
         for r in rows
@@ -150,27 +173,31 @@ def load(root: Path, split: str) -> None:
     ]
     if missing:
         sys.exit(f"사진 파일이 없는 행 {len(missing)}건 (예: {missing[0]}). --root 를 확인한다")
-    check_image_sizes(root, manifest, split)
+    if allow_resized:
+        print(
+            "⚠ --allow-resized: 사진 크기를 검사하지 않는다. 줄인 사본이면 판정 확률이 원본과 다르다 (화면 채우기용)"
+        )
+    else:
+        check_image_sizes(root, manifest, split)
 
-    clear()
+    if not append:
+        clear()
     with SessionLocal() as s:
+        if append:  # 이미 있는 부품은 그대로 둔다
+            have = set(s.scalars(select(WeldSample.sample_id)))
+            rows = [r for r in rows if r["sample_id"] not in have]
         s.bulk_save_objects([WeldSample(**r) for r in rows])
         s.commit()
-        total = s.scalar(
-            select(func.count())
-            .select_from(WeldSample)
-            .where(WeldSample.sample_id.like(f"{FIELD_PREFIX}%"))
+        # Drive 로 올라온 샘플(UPLOAD)은 이 스크립트가 넣은 것이 아니다 — 라벨도 없다
+        loaded = (
+            WeldSample.sample_id.like(f"{FIELD_PREFIX}%"),
+            WeldSample.split != UPLOAD_SPLIT,
         )
+        total = s.scalar(select(func.count()).select_from(WeldSample).where(*loaded))
         by_cat = s.execute(
-            select(WeldSample.category, func.count())
-            .where(WeldSample.sample_id.like(f"{FIELD_PREFIX}%"))
-            .group_by(WeldSample.category)
+            select(WeldSample.category, func.count()).where(*loaded).group_by(WeldSample.category)
         ).all()
-        parts = s.scalar(
-            select(func.count(func.distinct(WeldSample.batch_id))).where(
-                WeldSample.sample_id.like(f"{FIELD_PREFIX}%")
-            )
-        )
+        parts = s.scalar(select(func.count(func.distinct(WeldSample.batch_id))).where(*loaded))
     print(
         f"적재 완료: 현장 샘플 {total}행 / 부품 {parts}개 / 분할 {split.upper()} / 매니페스트 {manifest}"
     )
@@ -187,10 +214,25 @@ if __name__ == "__main__":
     )
     ap.add_argument("--split", default="val", choices=SPLITS)
     ap.add_argument("--clear", action="store_true", help="현장 샘플만 삭제")
+    ap.add_argument(
+        "--grouped-only",
+        action="store_true",
+        help="5장이 다 있는 부품(그룹핑된 것)만 넣는다. 낱장·불완전 세트는 뺀다",
+    )
+    ap.add_argument(
+        "--append",
+        action="store_true",
+        help="기존 현장 샘플을 지우지 않고 더한다 (val 다음 train 을 넣을 때)",
+    )
+    ap.add_argument(
+        "--allow-resized",
+        action="store_true",
+        help="사진 크기 검사를 건너뛴다. 긴 변을 줄인 사본뿐일 때 화면을 채우려고 쓴다. 판정 확률은 원본과 다르다",
+    )
     a = ap.parse_args()
     if a.clear:
         clear()
         sys.exit(0)
     if not a.root:
         sys.exit("FIELD_DATA_ROOT 가 비어 있다. .env 를 채우거나 --root 를 넘긴다.")
-    load(Path(a.root), a.split)
+    load(Path(a.root), a.split, a.allow_resized, a.grouped_only, a.append)

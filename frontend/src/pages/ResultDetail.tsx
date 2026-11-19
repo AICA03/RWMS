@@ -139,11 +139,7 @@ export function ResultDetail(p: Props) {
           <span className="mono">{p.memo.length} / 200자</span>
           <VoiceInput
             disabled={p.busy}
-            onText={(t) =>
-              p.setMemo(
-                ((p.memo ? p.memo.trimEnd() + ' ' : '') + t).slice(0, 200),
-              )
-            }
+            onText={(t) => p.setMemo(t.slice(0, 200))}
           />
         </div>
         <label className="rs-reason">
