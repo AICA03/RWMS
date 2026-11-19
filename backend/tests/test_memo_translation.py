@@ -79,7 +79,13 @@ def test_instruction_has_domain_kind_and_glossary():
     assert translate.DOMAIN in text
     assert translate.KINDS["notice"] in text
     assert "grind = เจียร" in text
-    assert "burn-through" not in text  # 태국어 칸이 빈 용어는 넣지 않는다
+    assert "burn-through = เชื่อมทะลุ" in text  # 11-19 화면 사전과 같은 말로 채웠다
+
+
+def test_glossary_skips_terms_without_a_word_in_the_target_language(monkeypatch):
+    monkeypatch.setattr(translate, "GLOSSARY", (("용락", "burn-through", "", ""),))
+
+    assert translate._glossary_lines("en", "th") == []
 
 
 def test_glossary_pairs_the_two_languages():

@@ -91,6 +91,7 @@ def isolated_api(monkeypatch):
                 allowed_languages=["ko"],
             ),
             session=SimpleNamespace(session_id="test-session", process_ids=[1], read_only=False),
+            language="ko",
         )
         app.dependency_overrides[deps.current_user] = lambda: who
         return who

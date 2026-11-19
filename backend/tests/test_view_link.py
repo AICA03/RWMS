@@ -108,3 +108,21 @@ def test_password_login_is_not_read_only(link, people):
             s.scalars(select(UserSession).where(UserSession.user_id == people["ids"]["manager"]))
         )
         assert [row.read_only for row in rows] == [False]
+
+
+def test_read_only_session_ignores_the_account_language(link, people):
+    """계정 주인이 언어를 바꿔도 관람 화면은 한국어 (11-19) — 시연 서버에서 관리자 언어가 id 로 바뀌어
+    QR 로 들어온 사람 화면이 인도네시아어로 떴다."""
+    owner = login_as(people, "manager")
+    assert owner.patch("/api/users/me", json={"language": "id"}).status_code == 200
+    assert owner.get("/api/auth/me").json()["language"] == "id"
+    c, _ = _enter(link)
+    assert c.get("/api/auth/me").json()["language"] == "ko"
+
+
+def test_api_docs_can_be_turned_off(monkeypatch):
+    """밖에 여는 서버는 API 문서를 닫는다 (11-19)."""
+    assert create_app().openapi_url == "/openapi.json"
+    monkeypatch.setattr(config, "API_DOCS", False)
+    app = create_app()
+    assert (app.openapi_url, app.docs_url, app.redoc_url) == (None, None, None)

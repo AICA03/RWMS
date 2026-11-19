@@ -21,6 +21,13 @@ DEMO_MODE = env("DEMO_MODE", "0") == "1"
 VIEW_LINK_KEY = env("VIEW_LINK_KEY")
 VIEW_LINK_LOGIN_ID = env("VIEW_LINK_LOGIN_ID")
 
+# API 문서(/docs · /redoc · /openapi.json). 개발 PC 는 켠 채로 쓰고, 밖에 여는 서버는 끈다 (11-19) —
+# 로그인 없이 API 목록이 전부 보인다. deploy/docker-compose.yml 이 "0" 을 준다.
+API_DOCS = env("API_DOCS", "1") == "1"
+# 임베딩 모델을 서버가 뜰 때 미리 읽는다 (11-19). 안 읽어 두면 재시작 뒤 첫 「비슷한 사례」가 14초쯤 걸린다.
+# 모델(1.1GB)을 쓰는 프로세스(deploy 의 app)에서만 켠다.
+EMBED_WARMUP = env("EMBED_WARMUP", "0") == "1"
+
 # Intel 원본 폴더. weld_sample 의 미디어 경로가 이 아래 상대 경로다 (scripts/load_intel.py).
 # 없으면 사진 응답이 404 다 — 판정 자체는 된다.
 WELD_DATA_ROOT = env("WELD_DATA_ROOT")

@@ -30,6 +30,12 @@ class CurrentUser:
         self.user = user
         self.principal = auth_service.principal_of(db, session, user)
 
+    @property
+    def language(self) -> str:
+        """화면·번역에 쓸 언어. 읽기 전용 접속은 계정에 저장된 언어와 무관하게 한국어다 (11-19) —
+        여러 사람이 한 계정으로 들어오므로, 그 계정 주인이 언어를 바꿔도 관람 화면이 따라 바뀌지 않게 한다."""
+        return "ko" if self.session.read_only else self.user.language
+
 
 DbDep = Annotated[Session, Depends(get_db)]
 SessionCookie = Annotated[str | None, Cookie(alias=COOKIE_NAME)]

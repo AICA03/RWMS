@@ -1,6 +1,12 @@
 # SITE_ADDRESS 가 도메인이면 Caddy 가 인증서를 받아 HTTPS 로, ":80" 이면 HTTP 로 서빙한다.
 {$SITE_ADDRESS} {
 	encode gzip
+	# 브라우저 보안 헤더 (11-19). HSTS 는 HTTPS 응답에서만 뜻이 있다 — HTTP(:80) 로 띄우면 브라우저가 무시한다
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
 	# 현장 지식 사진(5MB × 5장)·음성 메모 업로드가 지나간다
 	request_body {
 		max_size 40MB
