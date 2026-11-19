@@ -82,16 +82,32 @@ export type UserOut = {
 }
 
 const PAGE = 200
-/** 담당 범위의 판정 전체(최신순). 서버가 200건씩 자르므로 최대 1,000건까지 이어 읽는다. */
+/** 전체 집계에 쓰는 목록은 서버의 전체 건수까지 200건씩 순서대로 읽는다. */
 export async function listInspections(signal: AbortSignal) {
   const rows: InspectionOut[] = []
-  for (let offset = 0; offset < PAGE * 5; offset += PAGE) {
-    const page = await apiRequest<InspectionOut[]>(
-      `/api/inspections?limit=${PAGE}&offset=${offset}`,
-      { signal },
-    )
+  for (let offset = 0; ; offset += PAGE) {
+    const { data: page, headers } = await apiRequestWithHeaders<
+      InspectionOut[]
+    >(`/api/inspections?limit=${PAGE}&offset=${offset}`, { signal })
     rows.push(...page)
-    if (page.length < PAGE) break
+    const total = headers.get('X-Total-Count')
+    if (page.length < PAGE || (total !== null && rows.length >= Number(total)))
+      break
+  }
+  return rows
+}
+/** TASK·호출이 가리키는 판정을 한 건씩 동시에 요청하지 않는다. */
+export async function getInspections(ids: number[], signal?: AbortSignal) {
+  const unique = [...new Set(ids)]
+  const rows: InspectionOut[] = []
+  for (let offset = 0; offset < unique.length; offset += PAGE) {
+    const batch = unique.slice(offset, offset + PAGE)
+    rows.push(
+      ...(await apiRequest<InspectionOut[]>(
+        `/api/inspections?ids=${batch.join(',')}&limit=${PAGE}`,
+        { signal },
+      )),
+    )
   }
   return rows
 }
