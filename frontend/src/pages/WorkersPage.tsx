@@ -1242,13 +1242,7 @@ export default function WorkersPage() {
               </label>
               <div className="wm-actions">
                 <span role="alert">{shiftError}</span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (await confirmDiscard(shiftDirty, submitShift))
-                      setShiftOpen(false)
-                  }}
-                >
+                <button type="button" onClick={() => setShiftOpen(false)}>
                   취소
                 </button>
                 <button className="wm-primary" type="submit">
