@@ -8,6 +8,9 @@
                          이 옵션으로 돌린다. 묶는 기준 = 가변 입력이 실제로 넣는 크기(박스 표의 tw · th 에 --max-pixels 적용)라,
                          **비교할 조건들에는 같은 --max-pixels 를 준다**(tight 가 아니면 사진은 안 줄이고 묶는 데만 쓴다).
   --max-pixels N         tight 에서 화소 수가 N 을 넘는 사진만 비율을 지켜 줄인다 — 배치 16 이 GPU 메모리에 들어가게 하는 상한.
+  --fit-box W H          tight 에서 가로·세로가 W×H 안에 들어가게만 비율을 지켜 줄인다(11/20 — 3단계). --group-batches 없이
+                         보통(무작위) 묶음으로 돌릴 때 쓴다: 묶음은 안에서 가장 큰 가로 × 가장 큰 세로로 검정을 채우므로
+                         한 묶음의 화소는 W×H×배치를 넘지 않는다.
   --tv-norm              torchvision 백본(ResNet · EfficientNet)용 — ImageNet 평균·표준편차 정규화를 백본 첫 층으로 넣는다
                          (사전학습 가중치가 그 입력으로 학습됐다. 모델 안에 들어가므로 평가 코드는 그대로다).
 나머지 인자는 전부 train_field_cls.py 로 넘어간다(--rect · --nocrop · --nomove · --noerase · --multilabel …).
@@ -55,7 +58,7 @@ def extend(base_cls, s):
         def __getitem__(self, i):
             f, j, fn, im = self.samples[i]
             im = Image.fromarray(cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2RGB))
-            im = bead_view(im, boxes[base_name(f)], s.box_mode, s.max_pixels)
+            im = bead_view(im, boxes[base_name(f)], s.box_mode, s.max_pixels, s.fit_box)
             return {"img": self.torch_transforms(im), "cls": j}
 
     class BucketBatchSampler:
@@ -102,18 +105,26 @@ def extend(base_cls, s):
                     ds.torch_transforms = T.Compose(
                         [t for t in ds.torch_transforms.transforms if not isinstance(t, T.Resize)])
                     print("train transforms(tight):", ds.torch_transforms)
+                    ds.collate_fn = pad_collate  # 보통(무작위) 묶음도 크기가 다른 사진을 검정으로 채워 쌓는다(build_dataloader 가 읽는다)
                 ds.__class__ = BeadDataset
-                print("bead view: mode=%s max_pixels=%d boxes=%d" % (s.box_mode, s.max_pixels, len(boxes)))
+                print("bead view: mode=%s max_pixels=%d fit_box=%s boxes=%d" % (s.box_mode, s.max_pixels, s.fit_box, len(boxes)))
             return ds
 
         def get_dataloader(self, dataset_path, batch_size=16, rank=0, mode="train"):
             loader = super().get_dataloader(dataset_path, batch_size=batch_size, rank=rank, mode=mode)
+            if mode == "train" and s.box_mode == "tight" and not s.group_batches:  # 보통 묶음 — 한계만 적어 둔다
+                sz = [tight_size(*boxes[base_name(x[0])][4:6], s.max_pixels, s.fit_box) for x in loader.dataset.samples]
+                raw = [boxes[base_name(x[0])][4:6] for x in loader.dataset.samples]
+                n_small = sum(1 for a, b in zip(sz, raw) if a != tuple(b))
+                print("random batches: 사진 %d · 묶음 %d(크기 %d) · 가장 큰 묶음 한계 %.1f백만 화소 · 줄어드는 사진 %d(%.1f%%)" % (
+                    len(sz), len(loader), batch_size, max(w for w, h in sz) * max(h for w, h in sz) * batch_size / 1e6,
+                    n_small, 100.0 * n_small / len(sz)))
             if mode != "train" or not s.group_batches:
                 return loader
             ds = loader.dataset
             # 묶는 기준 = 가변 입력(B)이 실제로 넣는 크기(박스 표의 tw · th 에 --max-pixels 상한을 적용) — 박스 입력을 쓰지 않는
             # 조건도 같은 --max-pixels 를 주면 같은 버킷 · 같은 묶음이 된다.
-            sizes = [tight_size(*boxes[base_name(x[0])][4:6], s.max_pixels) for x in ds.samples]
+            sizes = [tight_size(*boxes[base_name(x[0])][4:6], s.max_pixels, s.fit_box) for x in ds.samples]
             sampler = BucketBatchSampler(sizes, batch_size, self.args.seed)
             first = [i for b in copy.deepcopy(sampler) for i in b]  # 첫 에폭 묶음 계획(사본으로 — 난수 상태를 안 건드린다)
             bound = max(max(sizes[i][0] for i in b) * max(sizes[i][1] for i in b) for b in sampler.buckets) * batch_size
@@ -148,12 +159,16 @@ def main():
     ap.add_argument("--bead-boxes", default="", help="make_bead_boxes.py 가 만든 박스 표")
     ap.add_argument("--box-mode", choices=["mask", "tight"], default="")
     ap.add_argument("--max-pixels", type=int, default=0, help="tight 에서 이보다 큰 사진만 비율을 지켜 줄인다")
+    ap.add_argument("--fit-box", type=int, nargs=2, metavar=("W", "H"), default=None,
+                    help="tight 에서 가로·세로가 W×H 안에 들어가게만 줄인다 — 보통(무작위) 묶음의 메모리 상한")
     ap.add_argument("--group-batches", action="store_true")
     ap.add_argument("--tv-norm", action="store_true")
     s, rest = ap.parse_known_args()
     assert s.bead_boxes or not (s.box_mode or s.group_batches), "--box-mode · --group-batches 는 --bead-boxes 가 필요하다"
-    assert s.box_mode != "tight" or s.group_batches, "tight 는 사진 크기가 달라 --group-batches 와 함께 쓴다"
-    assert not s.max_pixels or s.group_batches, "--max-pixels 는 --group-batches 와 함께 쓴다(tight 가 아니면 묶는 기준으로만 쓰인다)"
+    assert s.box_mode != "tight" or s.group_batches or s.fit_box, \
+        "tight 를 보통 묶음으로 돌리려면 --fit-box 로 가로·세로 상한을 둔다(묶음을 가장 큰 가로 × 세로로 채운다) — 아니면 --group-batches"
+    assert not s.max_pixels or s.group_batches or s.box_mode == "tight", "--max-pixels 는 tight 거나 --group-batches 와 함께 쓴다"
+    assert not s.fit_box or s.box_mode == "tight", "--fit-box 는 tight 에서만 쓴다"
 
     base_make = tf.make_trainer
     tf.make_trainer = lambda data_root: extend(base_make(data_root), s)

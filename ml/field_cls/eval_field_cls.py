@@ -55,6 +55,8 @@ def main():
     ap.add_argument("--box-mode", choices=["mask", "tight"], default="",
                     help="학습과 같은 비드 박스 입력(bead_view.py): mask=박스 밖 검정 · tight=박스만 잘라 한 장씩. --rect 필수")
     ap.add_argument("--max-pixels", type=int, default=0, help="tight 에서 이보다 큰 사진만 줄인다 — 학습과 같은 값")
+    ap.add_argument("--fit-box", type=int, nargs=2, metavar=("W", "H"), default=None,
+                    help="tight 에서 가로·세로가 W×H 안에 들어가게만 줄인다 — 학습과 같은 값 (11/20)")
     ap.add_argument("--exclude", nargs="*", default=[],
                     help="평가에서 제외할 라벨(한글) — 예: --exclude '작업 누락' 편용접")
     ap.add_argument("--out", required=True, help="metrics.json 경로")
@@ -89,7 +91,7 @@ def main():
             boxes = load_boxes(args.bead_boxes)
 
             def view(pil, name):
-                return bead_view(pil, boxes[base_name(name)], args.box_mode, args.max_pixels)
+                return bead_view(pil, boxes[base_name(name)], args.box_mode, args.max_pixels, args.fit_box)
             if args.box_mode == "tight":  # 사진마다 크기가 달라 줄이지 않고 한 장씩 넣는다
                 tf = T.ToTensor()
                 args.batch = 1
@@ -202,7 +204,7 @@ def main():
     metrics = {
         "weights": args.weights,
         "mode": "multilabel" if args.multilabel else "softmax",
-        **({"box_mode": args.box_mode, "max_pixels": args.max_pixels} if args.box_mode else {}),
+        **({"box_mode": args.box_mode, "max_pixels": args.max_pixels, "fit_box": args.fit_box} if args.box_mode else {}),
         "split": args.split,
         "n_images": len(preds),
         "n_good": n_good,
