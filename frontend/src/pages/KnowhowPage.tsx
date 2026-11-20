@@ -23,6 +23,7 @@ import {
   type KnowhowText,
 } from '../api/inspections'
 import { useSession } from '../auth/session'
+import { WordList } from '../components/WordList'
 import '../components/NoticeText.css'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import {
@@ -582,10 +583,11 @@ export default function KnowhowPage() {
           <dd>{r.memo ? `최종 ${r.memo.judge}` : MODEL_LABEL[r.model]}</dd>
           <dt>결함</dt>
           <dd>
-            {r.probs
-              .filter(([, v]) => v >= r.cut)
-              .map(([n]) => n)
-              .join(', ') || '없음'}
+            <WordList
+              words={r.probs.filter(([, v]) => v >= r.cut).map(([n]) => n)}
+              sep=", "
+              empty="없음"
+            />
           </dd>
         </dl>
         <div className="mvp3-row end" style={{ marginTop: 12 }}>
@@ -691,7 +693,8 @@ export default function KnowhowPage() {
                     <strong>(제목 없음)</strong>
                   )}
                   <span>
-                    {defectsOf(k).join(', ') || '일반'} · {placeOf(k)}
+                    <WordList words={defectsOf(k)} sep=", " empty="일반" /> ·{' '}
+                    {placeOf(k)}
                     <br />
                     {authorOf(k).name} · {kst(k.created_at).join(' ')}
                   </span>
@@ -1095,7 +1098,13 @@ export default function KnowhowPage() {
                           <dt>공정</dt>
                           <dd>{placeOf(k)}</dd>
                           <dt>결함</dt>
-                          <dd>{defectsOf(k).join(', ') || '미지정'}</dd>
+                          <dd>
+                            <WordList
+                              words={defectsOf(k)}
+                              sep=", "
+                              empty="미지정"
+                            />
+                          </dd>
                         </dl>
                         <p className="mvp3-muted">
                           연결된 작업이 없어 작업 상세로 이동할 수 없습니다.
@@ -1110,7 +1119,9 @@ export default function KnowhowPage() {
                   {photoThumbs(photos)}
                   <div className="mvp3-k-block">
                     <h3>관련 결함</h3>
-                    <p>{defectsOf(k).join(', ') || '미지정'}</p>
+                    <p>
+                      <WordList words={defectsOf(k)} sep=", " empty="미지정" />
+                    </p>
                   </div>
                   <div className="mvp3-k-block">
                     <h3>작업 조건</h3>
