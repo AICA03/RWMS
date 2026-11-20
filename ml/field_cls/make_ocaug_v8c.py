@@ -29,7 +29,8 @@ import numpy as np
 from PIL import Image
 
 sys.stdout.reconfigure(encoding="utf-8")
-TARGET = "과볼록"
+TARGET = "과볼록"      # --target 으로 바꾼다 (11/20 크랙 격자: "크레이터 크랙")
+NO_QUALITY = False   # --no-quality: 화질 변형(흐림·손떨림·노이즈·JPEG·해상도)을 빼고 조명·음영만 — 작은 크랙이 흐림·축소에 지워지지 않게 (11/20)
 REF_W = 1493.0  # 모델 입력 가로 — 흐림·노이즈 크기를 이 해상도 기준 px 로 정한다
 
 GAMMA, TEMP = (0.70, 1.40), 0.08                         # 조명 세기: 감마 · 색온도(R/B 이득 ±)
@@ -127,9 +128,10 @@ def quality(rng, a):
 
 def make_variant(im, name, k):
     rng = np.random.default_rng(zlib.crc32(("%s|%d" % (name, k)).encode("utf-8")))
-    picks = [f for f in (lighting, shading, quality) if rng.random() < P_EACH]
+    pool = (lighting, shading) if NO_QUALITY else (lighting, shading, quality)
+    picks = [f for f in pool if rng.random() < P_EACH]
     if not picks:
-        picks = [(lighting, shading, quality)[int(rng.integers(0, 3))]]
+        picks = [pool[int(rng.integers(0, len(pool)))]]
     a, notes = im.copy(), []
     for f in picks:
         a, note = f(rng, a)
@@ -145,6 +147,7 @@ def thumb_b64(a, width=300):
 
 
 def main():
+    global TARGET, NO_QUALITY
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", default="C:/data")
     ap.add_argument("--roots", nargs="+", default=["C:/data/dataset_v8c_roots/dataset_v7c",
@@ -154,10 +157,13 @@ def main():
     ap.add_argument("--k", type=int, default=7, help="장당 변형본 수 (×8 까지 = 7)")
     ap.add_argument("--preview-only", type=int, default=0,
                     help="N>0 이면 태그가 서로 다른 N장만 처리하고 변형본 저장 없이 미리보기 HTML 만 만든다")
+    ap.add_argument("--target", default=TARGET, help="늘릴 주 라벨 (기본 과볼록 · 11/20 크랙 격자는 '크레이터 크랙')")
+    ap.add_argument("--no-quality", action="store_true", help="화질 변형을 빼고 조명·음영만 (11/20 크랙용)")
     args = ap.parse_args()
 
+    TARGET, NO_QUALITY = args.target, args.no_quality
     rows = load_rows(args.data_root, args.roots)
-    print("train 과볼록 %d장" % len(rows))
+    print("train %s %d장%s" % (TARGET, len(rows), " · 조명·음영만" if NO_QUALITY else ""))
     if args.preview_only:
         seen, pick = set(), []
         for r in rows:
@@ -189,12 +195,12 @@ def main():
     if args.preview_only:
         out = os.path.join(args.out, "preview.html")
         with open(out, "w", encoding="utf-8") as f:
-            f.write("<!doctype html><meta charset=utf-8><title>과볼록 증강 미리보기</title><style>"
+            f.write("<!doctype html><meta charset=utf-8><title>%s 증강 미리보기</title><style>"
                     "body{font-family:sans-serif;margin:16px;background:#fff;color:#111}"
                     ".row{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0;width:300px}"
                     "img{width:300px;display:block}figcaption{font-size:12px;line-height:1.35;margin:2px 0 10px}"
-                    "</style><h2>과볼록 증강 (나)안 미리보기 — 조명 세기·음영·화질, 장당 변형 %d개</h2>%s"
-                    % (args.k, "".join(html)))
+                    "</style><h2>%s 증강 (나)안 미리보기 — %s, 장당 변형 %d개</h2>%s"
+                    % (TARGET, TARGET, "조명 세기·음영만(화질 변형 없음)" if NO_QUALITY else "조명 세기·음영·화질", args.k, "".join(html)))
         print("미리보기:", out)
     else:
         with open(os.path.join(args.out, "variants.csv"), "w", encoding="utf-8-sig", newline="") as f:
