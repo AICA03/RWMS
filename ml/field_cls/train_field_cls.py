@@ -39,6 +39,7 @@ POS_WEIGHT = None   # --pos-weight 지정 시: {클래스명: 배수} — 그 �
 NOMOVE = ()       # --nomove 지정 시: 크기를 0 으로 둘 RandAugment 변환 이름들 — 값 없이 주면 자리 옮기는 5종 전부 (11/18)
 NOERASE = False   # --noerase 지정 시: 무작위 지우기를 뺀다 (11/18)
 BRIGHT = None     # --bright LO HI 지정 시: 학습 중 무작위 밝기 — HLS 의 L 배율을 LO~HI 균등 난수로(사진마다 새로) (11/20 밝기 곡선 B 결과로 추가)
+SCALE = None      # --scale LO HI 지정 시: 학습 중 무작위 크기 — 학습 화면을 LO~HI 배율로 줄여 회색으로 채우거나(1 미만 · 비드 전체 유지) 키워 가운데를 자른다(1 초과) (11/23 팀장 지시 "크기 흔들기")
 MOVE_OPS = ("ShearX", "ShearY", "TranslateX", "TranslateY", "Rotate")
 
 
@@ -118,6 +119,33 @@ def make_trainer(data_root):
         def __repr__(self):
             return "RandomBrightnessL(lo=%.2f, hi=%.2f)" % (self.lo, self.hi)
 
+    class _RandomScalePad:
+        """학습 중 무작위 크기 — 학습 화면(h×w)을 LO~HI 사이 균등 난수 배율로 바꾼다(사진마다 새로). 1 미만이면 전체를 줄여 회색(114)
+        바탕 가운데에 놓고(자르지 않음 · 결함이 작아진다 = 검증의 큰 크롭처럼), 1 초과면 키운 뒤 가운데 h×w 를 잘라 낸다.
+        크기 변환(Resize) 바로 뒤에 건다 — 장수 · 학습 시간은 그대로다. 난수는 torch 를 써서 시드에 묶인다."""
+
+        def __init__(self, lo, hi, size):
+            self.lo, self.hi = float(lo), float(hi)
+            self.h, self.w = int(size[0]), int(size[1])
+
+        def __call__(self, img):
+            import torch
+            from PIL import Image
+            s = float(torch.empty(1).uniform_(self.lo, self.hi))
+            nh, nw = max(1, int(round(self.h * s))), max(1, int(round(self.w * s)))
+            if nh == self.h and nw == self.w:
+                return img
+            im = img.resize((nw, nh), Image.BILINEAR)
+            if s < 1.0:
+                canvas = Image.new(im.mode, (self.w, self.h), (114, 114, 114) if im.mode == "RGB" else 114)
+                canvas.paste(im, ((self.w - nw) // 2, (self.h - nh) // 2))
+                return canvas
+            left, top = (nw - self.w) // 2, (nh - self.h) // 2
+            return im.crop((left, top, left + self.w, top + self.h))
+
+        def __repr__(self):
+            return "RandomScalePad(lo=%.2f, hi=%.2f, size=(%d, %d))" % (self.lo, self.hi, self.h, self.w)
+
     class FieldClassificationTrainer(ClassificationTrainer):
         def build_dataset(self, img_path, mode="train", batch=None):
             ds = super().build_dataset(img_path, mode, batch)
@@ -147,6 +175,9 @@ def make_trainer(data_root):
                 if BRIGHT and mode == "train":  # 크기 변환(첫 번째 Resize/RandomResizedCrop) 바로 뒤에 밝기 변환을 끼운다
                     i = next(j for j, t in enumerate(tfs) if isinstance(t, (T.Resize, T.RandomResizedCrop)))
                     tfs.insert(i + 1, _RandomBrightnessL(*BRIGHT))
+                if SCALE and mode == "train":  # 크기 변환 바로 뒤(밝기보다 앞)에 무작위 크기를 끼운다 — 학습 화면 크기(h, w)를 그대로 유지한다
+                    i = next(j for j, t in enumerate(tfs) if isinstance(t, (T.Resize, T.RandomResizedCrop)))
+                    tfs.insert(i + 1, _RandomScalePad(SCALE[0], SCALE[1], (h, w)))
                 ds.torch_transforms = T.Compose(tfs)
                 if mode == "train":
                     print("train transforms:", ds.torch_transforms)  # 증강이 실제로 걸렸는지 로그에 남긴다
@@ -154,6 +185,8 @@ def make_trainer(data_root):
                         print("nomove ops:", list(NOMOVE))  # 크기를 0 으로 둔 변환
                     if BRIGHT:
                         print("bright:", BRIGHT)  # 실제로 걸린 밝기 범위를 로그에 남긴다
+                    if SCALE:
+                        print("scale:", SCALE)  # 실제로 걸린 크기 배율 범위를 로그에 남긴다
             return ds
 
         def get_dataloader(self, *a, **k):
@@ -210,6 +243,10 @@ def main():
     ap.add_argument("--bright", type=float, nargs=2, default=None, metavar=("LO", "HI"),
                     help="학습 중 무작위 밝기 (11/20): 사진마다 HLS 의 L 배율을 LO~HI 사이 균등 난수로 곱한다 — "
                          "밝기 곡선(B)의 변환과 같다. 예: --bright 0.6 1.4. --rect 필수")
+    ap.add_argument("--scale", type=float, nargs=2, default=None, metavar=("LO", "HI"),
+                    help="학습 중 무작위 크기 배율 LO~HI (11/23). 1 미만은 줄여서 회색으로 채움(자르지 않음) · 1 초과는 키워 가운데 절단. "
+                         "예: --scale 0.75 1.0. --rect 필수")
+    ap.add_argument("--batch", type=int, default=16, help="배치 크기 (기본 16 = 지금까지 전 런과 같음 · 11/23 해상도 2240 용 추가)")
     ap.add_argument("--pos-weight", nargs="*", default=None, metavar="CLASS=W",
                     help="트랙 B 클래스 가중치 (11/18): 그 클래스가 있는 사진의 BCE 손실에 W 를 곱한다. "
                          "예: --pos-weight overconvex=10 (적지 않은 클래스는 1). --multilabel 필수")
@@ -230,17 +267,22 @@ def main():
 
     from ultralytics import YOLO  # 느린 import 를 인자 검증 뒤로
 
-    global MULTILABEL, NOCROP, POS_WEIGHT, NOMOVE, NOERASE, BRIGHT
+    global MULTILABEL, NOCROP, POS_WEIGHT, NOMOVE, NOERASE, BRIGHT, SCALE
     trainer = None
     assert args.rect or not args.nocrop, "--nocrop 은 --rect 와 함께 쓴다"
     assert args.rect or (args.nomove is None and not args.noerase), "--nomove · --noerase 는 --rect 와 함께 쓴다"
     assert args.rect or args.bright is None, "--bright 는 --rect 와 함께 쓴다"
+    assert args.rect or args.scale is None, "--scale 은 --rect 와 함께 쓴다"
+    assert args.batch >= 1, "--batch 는 1 이상"
     NOCROP = args.nocrop
     NOMOVE = () if args.nomove is None else tuple(args.nomove or MOVE_OPS)
     NOERASE = args.noerase
     if args.bright:
         BRIGHT = (float(args.bright[0]), float(args.bright[1]))
         assert 0 < BRIGHT[0] <= BRIGHT[1], "--bright 는 0 < LO <= HI"
+    if args.scale:
+        SCALE = (float(args.scale[0]), float(args.scale[1]))
+        assert 0 < SCALE[0] <= SCALE[1], "--scale 은 0 < LO <= HI"
     if args.pos_weight:
         assert args.multilabel, "--pos-weight 는 --multilabel 과 함께 쓴다"
         POS_WEIGHT = {kv.split("=", 1)[0]: float(kv.split("=", 1)[1]) for kv in args.pos_weight}
@@ -274,6 +316,7 @@ def main():
         **extra,
         data=os.path.abspath(args.data),
         epochs=args.epochs,
+        batch=args.batch,
         imgsz=args.imgsz,
         seed=args.seed,
         deterministic=True,
