@@ -53,7 +53,6 @@ const KO2CODE: Record<string, string> = {
   '융합 불량': 'C07',
   용락: 'C08',
   '크레이터 균열': 'C09',
-  '작업 누락': 'C10',
   편용접: 'C11',
 }
 const CODE2KO = Object.fromEntries(
@@ -243,7 +242,9 @@ export default function KnowhowPage() {
     )
   }
   const defectsOf = (k: KnowhowOut) =>
-    (k.defect_codes ?? []).map((c) => CODE2KO[c] ?? c)
+    (k.defect_codes ?? [])
+      .filter((c) => c !== 'C10')
+      .map((c) => CODE2KO[c] ?? c)
   const placeOf = (k: KnowhowOut) => recordOf(k)?.where ?? '공정 공통'
 
   // ── 필터·선택 ──
@@ -277,7 +278,7 @@ export default function KnowhowPage() {
       linked: !!c.source,
       source: c.source ?? '',
       title: k.title ?? '',
-      defects: (k.defect_codes ?? []).map((x) => CODE2KO[x] ?? x),
+      defects: defectsOf(k),
       material: c.material ?? '',
       thickness: c.thickness ?? '',
       current: c.current ?? '',

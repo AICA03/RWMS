@@ -2367,9 +2367,10 @@ function defectNames(r: Record_) {
     const cand = probs.filter(([k]) => k !== MODEL_LABEL.ok)
     const hit = cand.filter(([, v]) => v >= r.cut).map(([k]) => k)
     if (hit.length) hit.forEach((k) => names.add(k))
-    else {
+    // AI 결함인데 표시할 유형이 없으면 다른 결함으로 대체 집계하지 않는다.
+    else if (r.model === 'ok') {
       const top = [...cand].sort((a, b) => b[1] - a[1])[0]
-      if (top) names.add(top[0])
+      if (top && top[1] > 0) names.add(top[0])
     }
   }
   return [...names]
