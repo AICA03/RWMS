@@ -33,6 +33,7 @@ import {
   type Record_,
 } from './result-model'
 import {
+  confirmAsk,
   confirmDiscard,
   useUnsavedLogout,
 } from '../components/feedback/useUnsavedGuard'
@@ -115,6 +116,8 @@ export default function ReportsPage() {
   // 편집 중인 본문. 보고서가 바뀌면 그 보고서의 확정본(없으면 초안)으로 되돌린다
   const [edit, setEdit] = useState<{ id: number; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [generationUncertain, setGenerationUncertain] = useState(false)
+  const generating = useRef(false)
   const [notice, setNotice] = useNotice()
   // 최근 보고서 편집 모드(행 왼쪽 − 버튼)와 삭제 확인 중인 보고서
   const [editingList, setEditingList] = useState(false)
@@ -177,6 +180,7 @@ export default function ReportsPage() {
     setFormError('')
   }
   async function generate() {
+    if (busy || generating.current) return
     const body: ReportRequest = {}
     if (kind === 'quality' || kind === 'performance') {
       if (!from || !to || from > to) {
@@ -209,19 +213,43 @@ export default function ReportsPage() {
       body.inspection_ids = picked
     }
     setFormError('')
+    generating.current = true
     setBusy(true)
     try {
+      if (generationUncertain) {
+        setHistory(await listReports(new AbortController().signal))
+        if (
+          !(await confirmAsk(
+            '이전 요청의 초안이 이미 저장됐을 수 있습니다. 취소한 뒤 최근 보고서 목록을 먼저 확인해 주세요. 그래도 새 초안을 생성할까요?',
+          ))
+        )
+          return
+      }
       const r = await createReport(kind, body)
+      setGenerationUncertain(false)
       setHistory((h) => [r, ...(h ?? [])])
       setCurrent(r)
       setEdit(null)
       setNotice('초안을 생성했습니다. 내용을 검토한 뒤 확정하세요.', 'success')
     } catch (e) {
+      const uncertain = e instanceof ApiError && e.status === 0
+      if (uncertain) {
+        setGenerationUncertain(true)
+        // 연결이 끊겨도 서버가 만든 초안은 남을 수 있다. POST를 재시도하지 않는다.
+        try {
+          setHistory(await listReports(new AbortController().signal))
+        } catch {
+          /* 기존 목록 유지 */
+        }
+      }
       setNotice(
-        errorText(e, '초안 생성 실패'),
+        uncertain
+          ? '서버 응답을 받지 못했습니다. 서버에서는 초안이 생성됐을 수 있으니 최근 보고서 목록을 확인해 주세요.'
+          : errorText(e, '초안 생성 실패'),
         isUnsupported(e) ? 'warning' : 'error',
       )
     } finally {
+      generating.current = false
       setBusy(false)
     }
   }
@@ -648,7 +676,10 @@ export default function ReportsPage() {
                   {confirmed ? '확정' : '초안'} · 서버 초안
                 </span>
               </div>
-              <section className="mvp3-doc-section">
+              <section
+                className="mvp3-doc-section"
+                data-unsaved-region={dirty || undefined}
+              >
                 <div className="mvp3-doc-section-head">
                   <h3>본문</h3>
                   {!confirmed && (
@@ -2336,9 +2367,10 @@ function defectNames(r: Record_) {
     const cand = probs.filter(([k]) => k !== MODEL_LABEL.ok)
     const hit = cand.filter(([, v]) => v >= r.cut).map(([k]) => k)
     if (hit.length) hit.forEach((k) => names.add(k))
-    else {
+    // AI 결함인데 표시할 유형이 없으면 다른 결함으로 대체 집계하지 않는다.
+    else if (r.model === 'ok') {
       const top = [...cand].sort((a, b) => b[1] - a[1])[0]
-      if (top) names.add(top[0])
+      if (top && top[1] > 0) names.add(top[0])
     }
   }
   return [...names]

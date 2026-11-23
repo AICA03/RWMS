@@ -62,7 +62,6 @@ const DCODE = {
   '융합 불량': 'C07',
   용락: 'C08',
   '크레이터 균열': 'C09',
-  '작업 누락': 'C10',
   편용접: 'C11',
 }
 const ENAME = {
@@ -75,14 +74,12 @@ const ENAME = {
   C07: 'Lack_of_Fusion',
   C08: 'Burnthrough',
   C09: 'Crater_Cracks',
-  C10: 'Missing_Weld',
   C11: 'One_Side_Weld',
 }
-// 화면 표시 결함 5종(10-30). 고정 데이터의 9종 확률은 가장 가까운 5종으로 합친다(최댓값) — 시연 표시 확인용
-const MAP5 = {
+// 화면 표시 결함 4종. 고정 데이터의 확률을 표시용으로 합친다(최댓값) — 시연 표시 확인용
+const MAP4 = {
   기공: '기공',
   '융합 불량': '기공',
-  스패터: '작업 누락',
   언더컷: '크레이터 균열',
   '크레이터 균열': '크레이터 균열',
   오버랩: '과볼록',
@@ -90,10 +87,11 @@ const MAP5 = {
   과용입: '용락',
   용락: '용락',
 }
-function to5(p) {
+function to4(p) {
   const out = {}
   for (const [k, v] of Object.entries(p)) {
-    const t = MAP5[k] || k
+    if (k === '스패터' || !DCODE[k]) continue
+    const t = MAP4[k] || k
     out[t] = Math.max(out[t] || 0, v)
   }
   return out
@@ -166,7 +164,7 @@ for (const r of fixture.records) {
     sensor_missing: true,
     severity_grade: null,
     severity_note: null,
-    defects: Object.entries(to5(r.p)).map(([name, v]) => ({
+    defects: Object.entries(to4(r.p)).map(([name, v]) => ({
       defect_code: DCODE[name],
       name: ENAME[DCODE[name]],
       probability: v / 100,

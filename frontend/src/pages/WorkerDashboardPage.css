@@ -24,7 +24,7 @@
 }
 
 /* 폰 가로에서는 관리자 통계처럼 요약 카드 4개를 위에 한 줄로 두고 본문은 전체 폭을 쓴다. */
-@media (max-height: 900px) and (pointer: coarse) and (orientation: landscape) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   .v82-app #viewDashboard.wd div.dash-body {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -27,6 +27,7 @@ import { WordList } from '../components/WordList'
 import '../components/NoticeText.css'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import {
+  confirmAsk,
   confirmDiscard,
   useUnsavedGuard,
 } from '../components/feedback/useUnsavedGuard'
@@ -53,7 +54,6 @@ const KO2CODE: Record<string, string> = {
   '융합 불량': 'C07',
   용락: 'C08',
   '크레이터 균열': 'C09',
-  '작업 누락': 'C10',
   편용접: 'C11',
 }
 const CODE2KO = Object.fromEntries(
@@ -243,7 +243,9 @@ export default function KnowhowPage() {
     )
   }
   const defectsOf = (k: KnowhowOut) =>
-    (k.defect_codes ?? []).map((c) => CODE2KO[c] ?? c)
+    (k.defect_codes ?? [])
+      .filter((c) => c !== 'C10')
+      .map((c) => CODE2KO[c] ?? c)
   const placeOf = (k: KnowhowOut) => recordOf(k)?.where ?? '공정 공통'
 
   // ── 필터·선택 ──
@@ -277,7 +279,7 @@ export default function KnowhowPage() {
       linked: !!c.source,
       source: c.source ?? '',
       title: k.title ?? '',
-      defects: (k.defect_codes ?? []).map((x) => CODE2KO[x] ?? x),
+      defects: defectsOf(k),
       material: c.material ?? '',
       thickness: c.thickness ?? '',
       current: c.current ?? '',
@@ -718,7 +720,12 @@ export default function KnowhowPage() {
                   </div>
                 </div>
               </div>
-              <form ref={formRef} style={{ marginTop: 18 }} onSubmit={submit}>
+              <form
+                ref={formRef}
+                data-unsaved-region={dirty || undefined}
+                style={{ marginTop: 18 }}
+                onSubmit={submit}
+              >
                 <div className="kh-author">
                   <label>
                     등록 작성자
@@ -1007,7 +1014,21 @@ export default function KnowhowPage() {
                     className="mvp3-btn"
                     disabled={busy}
                     onClick={async () => {
-                      if (await confirmDiscard(dirty, submit)) setForm(null)
+                      if (
+                        !dirty ||
+                        (await confirmAsk(
+                          form.editId
+                            ? '현장 지식 수정을 취소할까요?'
+                            : '현장 지식 등록을 취소할까요?',
+                          form.editId
+                            ? { cancel: '계속 수정', confirm: '수정 취소' }
+                            : { cancel: '계속 작성', confirm: '등록 취소' },
+                          form.editId
+                            ? '변경한 내용은 저장되지 않습니다.\n기존에 등록된 현장 지식은 그대로 유지됩니다.'
+                            : '작성한 내용은 저장되지 않고 사라집니다.\n새 현장 지식은 등록되지 않습니다.',
+                        ))
+                      )
+                        setForm(null)
                     }}
                   >
                     취소
