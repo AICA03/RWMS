@@ -1,5 +1,7 @@
 // v82 원본의 순수 SVG 생성 함수. 입력은 집계 건수이며 원본의 좌표·색상을 유지합니다.
-export const statusPie = function (c, admin = false) {
+// label(선택): 글자(건수·%)에 쓸 건수. 원그래프 펼침(design/SweepPie)이 각도는 펼치는 중인 소수 건수로,
+// 글자는 실제 건수로 그리려고 따로 받는다 (11-19 QA 6번 — 펼치는 0.9초 동안 「결함 73.288…건」이 보이던 문제).
+export const statusPie = function (c, admin = false, label = c) {
   const cx = 235,
     cy = admin ? 160 : 142,
     R = admin ? 104 : 84,
@@ -24,7 +26,7 @@ export const statusPie = function (c, admin = false) {
     '" fill="var(--muted)" font-size="16">전체 작업</text><text x="544" y="' +
     textY +
     '" text-anchor="end" fill="var(--ink)" font-size="16" font-weight="600">' +
-    c.total +
+    label.total +
     '건</text>'
   if (!c.total)
     return (
@@ -44,6 +46,7 @@ export const statusPie = function (c, admin = false) {
       foot +
       '</svg>'
     )
+  const pct = (k) => ((label[k] / label.total) * 100).toFixed(1)
   const pt = (a, r, ox, oy) => [
     (cx + ox + r * Math.sin(a)).toFixed(1),
     (cy + oy - r * Math.cos(a)).toFixed(1),
@@ -67,8 +70,8 @@ export const statusPie = function (c, admin = false) {
     .map((s) => {
       const ox = s.k === 'ng' ? EX * Math.sin(s.mid) : 0,
         oy = s.k === 'ng' ? -EX * Math.cos(s.mid) : 0,
-        attrs = `class="pie-sector pie-${s.k}" tabindex="0" role="img" aria-label="${nm[s.k]} ${c[s.k]}건 · ${(s.fr * 100).toFixed(1)}%" style="transform-origin:${(cx + ox).toFixed(1)}px ${(cy + oy).toFixed(1)}px"`,
-        t = `<title>${nm[s.k]} ${c[s.k]}건 · ${(s.fr * 100).toFixed(1)}%</title>`
+        attrs = `class="pie-sector pie-${s.k}" tabindex="0" role="img" aria-label="${nm[s.k]} ${label[s.k]}건 · ${pct(s.k)}%" style="transform-origin:${(cx + ox).toFixed(1)}px ${(cy + oy).toFixed(1)}px"`,
+        t = `<title>${nm[s.k]} ${label[s.k]}건 · ${pct(s.k)}%</title>`
       if (s.fr >= 1)
         return `<circle ${attrs} cx="${(cx + ox).toFixed(1)}" cy="${(cy + oy).toFixed(1)}" r="${R}" fill="${fills[s.k]}">${t}</circle>`
       const p0 = pt(s.a0, R, ox, oy),
@@ -103,8 +106,8 @@ export const statusPie = function (c, admin = false) {
         tx = hx + m.side * 8,
         anchor = m.side > 0 ? 'start' : 'end'
       // 11-09: 조각에 마우스를 올리면 같은 상태의 수치 글자도 커지도록 묶음(class pie-tag)
-      return `<g class="pie-tag pie-${m.k}"><path d="M${m.ax} ${m.ay} L${m.ex} ${m.ey.toFixed(1)} H${hx.toFixed(1)}" fill="none" stroke="${lead[m.k]}" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${(m.ey - 4).toFixed(1)}" text-anchor="${anchor}" fill="${strong[m.k]}" font-size="17" font-weight="700">${nm[m.k]} ${c[m.k]}건</text><text x="${tx.toFixed(1)}" y="${(m.ey + 14).toFixed(1)}" text-anchor="${anchor}" fill="${weak[m.k]}" font-size="16">${(m.fr * 100).toFixed(1)}%</text></g>`
+      return `<g class="pie-tag pie-${m.k}"><path d="M${m.ax} ${m.ay} L${m.ex} ${m.ey.toFixed(1)} H${hx.toFixed(1)}" fill="none" stroke="${lead[m.k]}" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${(m.ey - 4).toFixed(1)}" text-anchor="${anchor}" fill="${strong[m.k]}" font-size="17" font-weight="700">${nm[m.k]} ${label[m.k]}건</text><text x="${tx.toFixed(1)}" y="${(m.ey + 14).toFixed(1)}" text-anchor="${anchor}" fill="${weak[m.k]}" font-size="16">${pct(m.k)}%</text></g>`
     })
     .join('')
-  return `<svg class="admin-pie" viewBox="0 0 560 ${viewHeight}" role="img" aria-label="전체 ${c.total}건: 정상 ${c.ok}건, 결함 ${c.ng}건, 판단 보류 ${c.hold}건"><desc>판정 현황 원그래프. 결함 조각을 살짝 띄워 강조했습니다.</desc>${wedges}${tags}${foot}</svg>`
+  return `<svg class="admin-pie" viewBox="0 0 560 ${viewHeight}" role="img" aria-label="전체 ${label.total}건: 정상 ${label.ok}건, 결함 ${label.ng}건, 판단 보류 ${label.hold}건"><desc>판정 현황 원그래프. 결함 조각을 살짝 띄워 강조했습니다.</desc>${wedges}${tags}${foot}</svg>`
 }

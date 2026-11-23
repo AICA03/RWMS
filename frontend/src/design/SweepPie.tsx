@@ -153,7 +153,8 @@ export function SweepPie({
           event.preventDefault()
       }}
       className={className + (t < 1 ? ' is-sweeping' : '')}
-      dangerouslySetInnerHTML={{ __html: statusPie(shown, admin) }}
+      // 각도는 펼치는 중인 건수(shown), 글자는 실제 건수(counts) — 소수 건수가 보이지 않게 (11-19 QA 6번)
+      dangerouslySetInnerHTML={{ __html: statusPie(shown, admin, counts) }}
     />
   )
 }

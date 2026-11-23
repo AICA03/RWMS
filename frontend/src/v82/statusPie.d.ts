@@ -1,2 +1,6 @@
 import type { Counts } from './data'
-export function statusPie(counts: Counts, admin: boolean): string
+export function statusPie(
+  counts: Counts,
+  admin: boolean,
+  label?: Counts,
+): string

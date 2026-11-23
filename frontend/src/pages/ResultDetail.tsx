@@ -2,6 +2,7 @@
 // 폼 상태(판정·메모·사유)와 저장은 ResultPage 것을 그대로 받아 쓴다.
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { VoiceInput } from '../components/VoiceInput'
+import { WordList } from '../components/WordList'
 import { getSimilar, type SimilarOut } from '../api/inspections'
 import {
   JUDGES,
@@ -314,8 +315,10 @@ export function ResultDetail(p: Props) {
             <div className="rs-dt-rsub">
               {similar && similar.defect_names.length > 0 ? (
                 <>
-                  <strong>{similar.defect_names.join(' · ')}</strong>와 비슷했던
-                  과거 건에서 실제로 한 조치 — 가까운 순{' '}
+                  <strong>
+                    <WordList words={similar.defect_names} sep=" · " empty="" />
+                  </strong>
+                  와 비슷했던 과거 건에서 실제로 한 조치 — 가까운 순{' '}
                   <strong>{similarCases.length}건</strong>
                   <br />
                   추천 조치 후보 ·{' '}

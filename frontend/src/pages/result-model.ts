@@ -131,7 +131,9 @@ function probsOf(defects: DefectOut[] | undefined): [string, number][] {
   for (const d of defects || []) {
     if (d.defect_code === 'C10') continue
     const ko = CODE2KO[d.defect_code] || d.name
-    const v = Math.round(d.probability * 100)
+    // 내림 — 반올림하면 0.7951 이 80% 가 돼 화면은 「기준 초과」, 서버(0.7951 >= 0.80 아님)는 정상으로 어긋났다.
+    // 내림이면 정수 기준값에서 「v >= cut」 과 서버 판정이 같다. 확률은 소수 4자리라 먼저 1만 배를 반올림해 떠돌이 소수 오차를 없앤다 (11-20 백엔드 2차 L7)
+    const v = Math.floor(Math.round(d.probability * 10000) / 100)
     // 표시 4종 밖의 코드(편용접 등)는 서버가 기준 초과로 표시했을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게.
     // 오버랩(C04)은 서버가 판정에서 빼서(10-30 팀 결정, is_over_threshold 항상 false) 확률이 높아도 안 붙는다
     if (ko in p || d.is_over_threshold) p[ko] = v
