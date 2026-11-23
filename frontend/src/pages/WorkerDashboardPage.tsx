@@ -525,7 +525,8 @@ export default function WorkerDashboardPage() {
                 <div className="empty-dashboard">
                   선택한 기간에 데이터가 없습니다.
                   <br />
-                  {spanFrom} — {base} 사이로 기간을 선택해 주세요.
+                  {/* 한 문장으로 그려야 화면 번역 패턴(dict.ts)이 날짜 자리를 잡는다 (11-20 QA 4-2) */}
+                  {`${spanFrom} — ${base} 사이로 기간을 선택해 주세요.`}
                 </div>
               )}
             </div>
