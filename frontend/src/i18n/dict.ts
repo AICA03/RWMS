@@ -513,7 +513,6 @@ export const R: Record<string, string> = {
 "최근 보고서":"Recent reports|Laporan terbaru|รายงานล่าสุด",
 "품질 현황 보고서":"Quality status report|Laporan status kualitas|รายงานสถานะคุณภาพ",
 "초안":"Draft|Draf|ร่าง",
-"인수인계 자료":"Handover notes|Catatan serah terima|เอกสารส่งมอบงาน",
 "바뀐 정보는 관리자에게 요청하세요 (여기서는 볼 수만 있음)":"Ask an admin to change this (view only here)|Minta admin untuk mengubah (hanya lihat)|ขอให้ผู้ดูแลเปลี่ยน (ดูได้อย่างเดียว)",
 "담당":"Assigned|Tugas|รับผิดชอบ",
 "교대":"Shift|Shift|กะ",
