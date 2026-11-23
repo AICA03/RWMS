@@ -1,4 +1,4 @@
-// 저장하지 않은 입력은 현재 화면의 저장 함수를 실행한 뒤에만 나간다.
+// 저장하지 않은 입력은 화면별 확인을 거친 뒤에만 나간다.
 // 화면 안 버튼은 confirmDiscard, 링크·뒤로 버튼·브라우저 닫기는 useUnsavedGuard로 처리한다.
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { tr } from '../../i18n/domI18n'
@@ -6,6 +6,11 @@ import '../SettingsPanel.css'
 
 const MSG = '저장하지 않은 내용이 있습니다. 저장하시겠습니까?'
 type SaveChanges = () => Promise<boolean>
+type ConfirmLabels = {
+  cancel: string
+  confirm: string
+  primary?: 'cancel' | 'confirm'
+}
 let pending = false
 let replaying = false
 let historyGuard: ((event: PopStateEvent) => void) | null = null
@@ -18,7 +23,8 @@ import.meta.hot?.dispose(() =>
 
 function ask(
   msg: string,
-  labels = { cancel: '취소', confirm: '확인' },
+  labels: ConfirmLabels = { cancel: '취소', confirm: '확인' },
+  description?: string,
 ): Promise<boolean> {
   return new Promise((resolve) => {
     const back = document.createElement('div')
@@ -33,9 +39,26 @@ function ask(
       /([.。])\s+/,
       '$1\n',
     )
+    if (description) {
+      const detail = document.createElement('p')
+      detail.id = 'unsavedDescription'
+      detail.style.cssText =
+        'white-space:pre-line;word-break:keep-all;line-height:1.6'
+      detail.textContent = description.split('\n').map(tr).join('\n')
+      back.querySelector('h2')!.after(detail)
+      back
+        .querySelector('.sp-confirm')!
+        .setAttribute('aria-describedby', detail.id)
+    }
     const [no, yes] = back.querySelectorAll('button')
     no.textContent = tr(labels.cancel)
     yes.textContent = tr(labels.confirm)
+    if (labels.primary === 'cancel') {
+      yes.classList.remove('primary')
+      yes.style.border = '1px solid var(--border)'
+      no.classList.add('primary')
+      yes.after(no)
+    }
     const done = (ok: boolean) => {
       back.remove()
       resolve(ok)
@@ -52,8 +75,12 @@ function ask(
 }
 
 /** 삭제 등 일반 확인창의 취소/확인 동작은 유지한다. */
-export function confirmAsk(msg: string) {
-  return ask(msg)
+export function confirmAsk(
+  msg: string,
+  labels?: ConfirmLabels,
+  description?: string,
+) {
+  return ask(msg, labels, description)
 }
 
 /** 저장 성공 또는 변경 없음일 때만 원래 동작을 계속한다. */
@@ -63,15 +90,26 @@ export async function confirmDiscard(dirty: boolean, save: SaveChanges) {
   if (!dirty) return true
   pending = true
   try {
-    if (!(await ask(MSG, { cancel: '돌아가기', confirm: '저장' }))) return false
+    if (!(await ask(MSG, { cancel: '돌아가기', confirm: '저장' }))) {
+      // 여러 영역이 미저장이면 화면 순서상 첫 번째 입력 영역으로 돌아간다.
+      document
+        .querySelector<HTMLElement>('[data-unsaved-region="true"]')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return false
+    }
     return (await save()) === true
   } finally {
     pending = false
   }
 }
 
-function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
-  const current = useRef({ dirty, save })
+function useGuard(
+  dirty: boolean,
+  save: SaveChanges,
+  navigation: boolean,
+  confirmLeave?: () => Promise<boolean>,
+) {
+  const current = useRef({ dirty, save, confirmLeave })
   const position = useRef<number | undefined>(window.history.state?.idx)
   const traversal = useRef<{
     from: number
@@ -80,11 +118,14 @@ function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
     answer?: boolean
   } | null>(null)
   useLayoutEffect(() => {
-    current.current = { dirty, save }
+    current.current = { dirty, save, confirmLeave }
     if (!traversal.current) position.current = window.history.state?.idx
   })
   useEffect(() => {
     let active = true
+    const checkLeave = () =>
+      current.current.confirmLeave?.() ??
+      confirmDiscard(current.current.dirty, () => current.current.save())
     const leave = (e: BeforeUnloadEvent) => {
       if (current.current.dirty) e.preventDefault()
     }
@@ -117,9 +158,7 @@ function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
         }
         if (move.phase === 'restore') {
           move.phase = 'ask'
-          void confirmDiscard(current.current.dirty, () =>
-            current.current.save(),
-          ).then(finish, () => finish(false))
+          void checkLeave().then(finish, () => finish(false))
         } else if (move.answer !== undefined) finish(move.answer)
         return
       }
@@ -146,9 +185,7 @@ function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
       e.preventDefault()
       e.stopImmediatePropagation()
       if (traversal.current) return
-      void confirmDiscard(current.current.dirty, () =>
-        current.current.save(),
-      ).then((ok) => {
+      void checkLeave().then((ok) => {
         if (!ok) return
         if (logout) {
           document.dispatchEvent(new Event('unsaved:logout'))
@@ -178,8 +215,12 @@ function useGuard(dirty: boolean, save: SaveChanges, navigation: boolean) {
   }, [navigation])
 }
 
-export function useUnsavedGuard(dirty: boolean, save: SaveChanges) {
-  useGuard(dirty, save, true)
+export function useUnsavedGuard(
+  dirty: boolean,
+  save: SaveChanges,
+  confirmLeave?: () => Promise<boolean>,
+) {
+  useGuard(dirty, save, true, confirmLeave)
 }
 
 /** 보고서는 기존 링크·뒤로·새로고침 동작을 유지하고 로그아웃만 연결한다. */
