@@ -385,12 +385,12 @@ export default function ResultPage() {
     io.observe(el)
     return () => io.disconnect()
   }, [bannerEl])
-  // 폰에서만 사진 칸의 여백을 빼고 실제 사진 모서리에 확대 버튼을 붙인다.
+  // PC와 폰 가로에서 사진 칸의 여백을 빼고 실제 사진 모서리에 표시와 확대 버튼을 붙인다.
   useEffect(() => {
     const el = photoStage.current
     if (!el) return
-    const mobile = window.matchMedia(
-      '(pointer: coarse) and (hover: none) and (orientation: landscape)',
+    const photoMedia = window.matchMedia(
+      '(pointer: fine), (pointer: coarse) and (hover: none) and (orientation: landscape)',
     )
     const clear = () => {
       el.style.removeProperty('--rs-photo-inset-x')
@@ -398,7 +398,7 @@ export default function ResultPage() {
     }
     const update = () => {
       const image = el.querySelector<HTMLImageElement>('img.in')
-      if (!mobile.matches || !image?.naturalWidth || !image.naturalHeight) {
+      if (!photoMedia.matches || !image?.naturalWidth || !image.naturalHeight) {
         clear()
         return
       }
@@ -418,12 +418,12 @@ export default function ResultPage() {
     const observer = new ResizeObserver(update)
     observer.observe(el)
     el.addEventListener('load', update, true)
-    mobile.addEventListener('change', update)
+    photoMedia.addEventListener('change', update)
     update()
     return () => {
       observer.disconnect()
       el.removeEventListener('load', update, true)
-      mobile.removeEventListener('change', update)
+      photoMedia.removeEventListener('change', update)
       clear()
     }
   }, [record?.id, beadNo, loadError])
