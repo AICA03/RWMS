@@ -507,14 +507,6 @@ function Knowhow() {
                 <span className="s3-muted">
                   노하우 저장은 판정·TASK 상태를 변경하지 않습니다.
                 </span>
-                {user?.role === 'MANAGER' && (
-                  <Link
-                    className="s3-primary"
-                    to={'/handover?knowledge=' + active.id}
-                  >
-                    인수인계에 활용 →
-                  </Link>
-                )}
               </div>
             </>
           ) : (
@@ -942,7 +934,6 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
       </div>
       <nav className="s3-tabs" aria-label="문서 종류">
         <NavLink to="/reports">품질 보고서</NavLink>
-        <NavLink to="/handover">공정 인수인계</NavLink>
       </nav>
       {kind === 'quality' && settings}
       <div

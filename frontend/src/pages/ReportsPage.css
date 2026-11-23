@@ -910,24 +910,6 @@
   font-weight: 400;
   line-height: 1.6;
 }
-.v82-app .rp-handover-notes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-.v82-app .rp-handover-notes h5 {
-  margin: 0 0 12px;
-  font-size: 14px;
-  color: var(--accent-text);
-}
-.v82-app .rp-handover-text {
-  max-height: 240px;
-  overflow: auto;
-  white-space: pre-line;
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.8;
-}
 .v82-app .rp-chart-details {
   margin-top: 20px;
   color: var(--secondary);
@@ -1028,9 +1010,6 @@
   .v82-app .rp-metric-cards,
   .v82-app .rp-issue-detail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .v82-app .rp-handover-notes {
-    grid-template-columns: 1fr;
   }
 }
 @container report-charts (max-width: 380px) {
@@ -1158,27 +1137,8 @@
   color: var(--rp-metric-accent);
   background: color-mix(in srgb, var(--rp-metric-accent) 10%, transparent);
 }
-.v82-app
-  .rp-metric-icon:is(
-    [data-kind='tasks'],
-    [data-kind='actions'],
-    [data-kind='knowledge']
-  ) {
-  color: var(--accent-text);
-  background: color-mix(in srgb, var(--accent-text) 12%, transparent);
-}
 .v82-app .rp-metric-hold .rp-metric-icon {
   background: color-mix(in srgb, var(--hold) 18%, transparent);
-}
-.v82-app .rp-handover-notes > section {
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-}
-.v82-app .rp-handover-notes h5 {
-  color: var(--ink);
-  font-size: 15px;
 }
 .v82-app .rp-distribution-bar {
   display: flex;
@@ -1543,25 +1503,13 @@
   }
 }
 
-.v82-app .rp-handover-summary .rp-metric-icon[data-kind='actions'] {
-  color: #287e86;
-  background: color-mix(in srgb, #287e86 12%, transparent);
-}
-.v82-app .rp-handover-summary .rp-metric-icon[data-kind='knowledge'] {
-  color: #5869c1;
-  background: color-mix(in srgb, #5869c1 12%, transparent);
-}
-
-/* 모바일에서는 인계·통보 카드 3개를 한 줄로 유지하고 카드 묶음만 넘긴다. */
+/* 모바일에서는 통보 카드 3개를 한 줄로 유지하고 카드 묶음만 넘긴다. */
 @media (pointer: coarse) and (hover: none) {
-  .v82-app :is(.rp-handover-summary, .rp-notice-summary) .rp-metric-cards {
+  .v82-app .rp-notice-summary .rp-metric-cards {
     grid-template-columns: repeat(3, minmax(160px, 1fr));
     gap: 12px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-  }
-  .v82-app .rp-handover-summary .rp-metric-cards > div {
-    padding: 16px 12px;
   }
 }
 

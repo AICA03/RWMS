@@ -82,14 +82,7 @@ function SessionRoutes() {
                 isPreview() ? <DocumentsPage kind="quality" /> : <ReportsPage />
               }
             />
-            {/* 인수인계 미리보기 화면은 가짜 데이터라 미리보기 모드에만 둔다.
-                실제 모드의 인수인계는 보고서 화면(/reports) 안에 있고, /handover 는 404 (11-19 QA 1번) */}
-            {isPreview() && (
-              <Route
-                path="handover"
-                element={<DocumentsPage kind="handover" />}
-              />
-            )}
+            {/* 보고서의 인수인계는 11-23 팀 회의로 없앴다 — /handover 는 404 */}
           </Route>
           <Route
             path="*"

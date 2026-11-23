@@ -319,16 +319,11 @@ export const createKnowhow = (input: KnowhowCreate) =>
     body: JSON.stringify(input),
   })
 
-// ── 보고서·인수인계 (backend/app/api/reports.py, 관리자만) ──
+// ── 보고서 (backend/app/api/reports.py, 관리자만) ──
 export type ReportOut = {
   report_id: number
   report_type:
-    | 'QUALITY'
-    | 'HANDOVER'
-    | 'PERFORMANCE'
-    | 'CHANGE'
-    | 'NONCONFORMANCE'
-    | 'NOTICE'
+    'QUALITY' | 'PERFORMANCE' | 'CHANGE' | 'NONCONFORMANCE' | 'NOTICE'
   period_from: string | null
   period_to: string | null
   draft_content: string
@@ -348,8 +343,6 @@ export const createQualityReport = (from: string, to: string) =>
     method: 'POST',
     body: JSON.stringify({ period_from: from, period_to: to }),
   })
-export const createHandoverReport = () =>
-  apiRequest<ReportOut>('/api/reports/handover', { method: 'POST' })
 export const confirmReport = (id: number, finalContent: string) =>
   apiRequest<ReportOut>(`/api/reports/${id}/confirm`, {
     method: 'PATCH',
@@ -482,12 +475,7 @@ export const createInspection = (body: {
   })
 
 export type ReportKind =
-  | 'quality'
-  | 'performance'
-  | 'change'
-  | 'nonconformance'
-  | 'notice'
-  | 'handover'
+  'quality' | 'performance' | 'change' | 'nonconformance' | 'notice'
 export type ReportRequest = {
   period_from?: string
   period_to?: string
