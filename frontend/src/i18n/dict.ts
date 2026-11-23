@@ -319,6 +319,13 @@ export const R: Record<string, string> = {
 "건 · 불량률":"cases · defect rate|kasus · tingkat cacat|รายการ · อัตราของเสีย",
 "단위: 건 · 그래프별 세로축 범위 상이":"Unit: cases · y-axis range differs by chart|Satuan: kasus · rentang sumbu Y berbeda per grafik|หน่วย: รายการ · ช่วงแกนตั้งต่างกันในแต่ละกราฟ",
 "기간 전체 불량률":"Period defect rate|Tingkat cacat periode|อัตราของเสียทั้งช่วง",
+// 11-20 QA: 외국어 화면에 남던 고정 문장 (통계·이력의 빈 결과 안내, 현장 지식 결함 미지정)
+"기간 전체 불량률 —":"Period defect rate —|Tingkat cacat periode —|อัตราของเสียทั้งช่วง —",
+"선택한 기간에 데이터가 없습니다.":"No data in the selected period.|Tidak ada data pada periode yang dipilih.|ไม่มีข้อมูลในช่วงที่เลือก",
+"기간을 넓히거나 필터를 줄여 보세요 ·":"Widen the period or loosen the filters ·|Perluas periode atau kurangi filter ·|ลองขยายช่วงเวลาหรือลดตัวกรอง ·",
+"미지정":"Unspecified|Belum ditentukan|ไม่ระบุ",
+// 아래 P 의 「확인 (이름)」 패턴에 걸리지 않게 사전에 먼저 둔다(보고서 양식 표 제목)
+"확인 결과":"Check result|Hasil pengecekan|ผลการตรวจสอบ",
 "기간 합계":"Period total|Total periode|รวมทั้งช่วง",
 "결함 일별 탐지 건수":"Daily defect detections|Deteksi cacat harian|จำนวนข้อบกพร่องที่ตรวจพบรายวัน",
 "판단 보류 일별 탐지 건수":"Daily on-hold detections|Deteksi ditunda harian|จำนวนรอพิจารณาที่ตรวจพบรายวัน",
@@ -803,6 +810,17 @@ export const R: Record<string, string> = {
 "읽기 전용 접속입니다. 내용을 바꿀 수 없습니다.":"Read-only access. Nothing can be changed.|Akses hanya-baca. Isi tidak dapat diubah.|เข้าถึงแบบอ่านอย่างเดียว ไม่สามารถแก้ไขได้",
 }
 export const P: [RegExp, string][] = [
+  // 11-20 QA 4-2: 코드가 값과 이어 붙인 문장. $1 은 다시 사전·패턴으로 번역된다(계정 이름은 로마자)
+  [/^주의 · (.+)$/, 'Caution · $1|Perhatian · $1|ข้อควรระวัง · $1'],
+  // TASK 패널 확인자 — 이름(앞 낱말)이나 #번호. 「확인 필요」 등 사전에 있는 문장은 사전이 먼저 잡는다
+  [
+    /^확인 (#\d+|[가-힣]{2,5})$/,
+    'Confirmed by $1|Dikonfirmasi oleh $1|ยืนยันโดย $1',
+  ],
+  [
+    /^(.+?) — (.+?) 사이로 기간을 선택해 주세요\.$/,
+    'Choose a period between $1 and $2.|Pilih periode antara $1 dan $2.|โปรดเลือกช่วงเวลาระหว่าง $1 ถึง $2',
+  ],
   // 11-19 보고서 날짜별 불량률 점의 설명 — 아래 「날짜 … N건」 패턴보다 먼저 걸려야 한다
   [
     /^(\d{4}-\d\d-\d\d) · 불량률 (.+) · 검사 (\d+)건 · 결함 (\d+)건?$/,
