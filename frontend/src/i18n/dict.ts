@@ -259,7 +259,6 @@ export const R: Record<string, string> = {
 "과볼록":"Excess convexity|Cembung berlebih|นูนเกิน",
 "크레이터 균열":"Crater crack|Retak krater|รอยร้าวหลุมปลายแนว",
 "융합 불량":"Lack of fusion|Fusi tidak sempurna|หลอมไม่สมบูรณ์",
-"작업 누락":"Missed weld|Las terlewat|เชื่อมตกหล่น",
 "작업자 사번별로 고를 수 있는 언어를 정해요. 작업자 ⚙ 팝업엔 여기서 고른 언어만 보여요":"Set which languages each worker ID can choose. The worker ⚙ popup shows only the languages chosen here|Tentukan bahasa yang bisa dipilih tiap ID pekerja. Popup ⚙ pekerja hanya menampilkan bahasa yang dipilih di sini|กำหนดภาษาที่พนักงานแต่ละรหัสเลือกได้ ป๊อปอัป ⚙ ของพนักงานจะแสดงเฉพาะภาษาที่เลือกที่นี่",
 "허용 언어":"Allowed languages|Bahasa yang diizinkan|ภาษาที่อนุญาต",
 "끄면 아래 소리가 모두 울리지 않아요":"When off, none of the sounds below will play|Jika dimatikan, semua suara di bawah tidak berbunyi|เมื่อปิด เสียงด้านล่างทั้งหมดจะไม่ดัง",

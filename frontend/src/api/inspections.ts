@@ -82,16 +82,32 @@ export type UserOut = {
 }
 
 const PAGE = 200
-/** 담당 범위의 판정 전체(최신순). 서버가 200건씩 자르므로 최대 1,000건까지 이어 읽는다. */
+/** 전체 집계에 쓰는 목록은 서버의 전체 건수까지 200건씩 순서대로 읽는다. */
 export async function listInspections(signal: AbortSignal) {
   const rows: InspectionOut[] = []
-  for (let offset = 0; offset < PAGE * 5; offset += PAGE) {
-    const page = await apiRequest<InspectionOut[]>(
-      `/api/inspections?limit=${PAGE}&offset=${offset}`,
-      { signal },
-    )
+  for (let offset = 0; ; offset += PAGE) {
+    const { data: page, headers } = await apiRequestWithHeaders<
+      InspectionOut[]
+    >(`/api/inspections?limit=${PAGE}&offset=${offset}`, { signal })
     rows.push(...page)
-    if (page.length < PAGE) break
+    const total = headers.get('X-Total-Count')
+    if (page.length < PAGE || (total !== null && rows.length >= Number(total)))
+      break
+  }
+  return rows
+}
+/** TASK·호출이 가리키는 판정을 한 건씩 동시에 요청하지 않는다. */
+export async function getInspections(ids: number[], signal?: AbortSignal) {
+  const unique = [...new Set(ids)]
+  const rows: InspectionOut[] = []
+  for (let offset = 0; offset < unique.length; offset += PAGE) {
+    const batch = unique.slice(offset, offset + PAGE)
+    rows.push(
+      ...(await apiRequest<InspectionOut[]>(
+        `/api/inspections?ids=${batch.join(',')}&limit=${PAGE}`,
+        { signal },
+      )),
+    )
   }
   return rows
 }
@@ -169,7 +185,13 @@ export type SimilarOut = {
 export const getSimilar = (id: number, limit: number, signal?: AbortSignal) =>
   apiRequest<SimilarOut>(`/api/inspections/${id}/similar?limit=${limit}`, {
     signal,
-  })
+  }).then((result) => ({
+    ...result,
+    defect_names: result.defect_names.filter(
+      (_, i) => result.defect_codes[i] !== 'C10',
+    ),
+    defect_codes: result.defect_codes.filter((code) => code !== 'C10'),
+  }))
 export const listProcesses = (signal: AbortSignal) =>
   apiRequest<ProcessOut[]>('/api/processes', { signal })
 export const listUsers = (signal: AbortSignal) =>
@@ -197,6 +219,7 @@ export function saveAction(
   return apiRequest<ActionOut>(`/api/inspections/${inspectionId}/actions`, {
     method: 'POST',
     showServerError: true,
+    timeoutMs: 40_000,
     body: JSON.stringify(body),
   })
 }
@@ -316,6 +339,7 @@ export const listKnowhow = (signal: AbortSignal) =>
 export const createKnowhow = (input: KnowhowCreate) =>
   apiRequest<KnowhowOut>('/api/knowhow', {
     method: 'POST',
+    timeoutMs: 40_000,
     body: JSON.stringify(input),
   })
 
@@ -346,10 +370,14 @@ export const getReport = (id: number) =>
 export const createQualityReport = (from: string, to: string) =>
   apiRequest<ReportOut>('/api/reports/quality', {
     method: 'POST',
+    timeoutMs: 130_000,
     body: JSON.stringify({ period_from: from, period_to: to }),
   })
 export const createHandoverReport = () =>
-  apiRequest<ReportOut>('/api/reports/handover', { method: 'POST' })
+  apiRequest<ReportOut>('/api/reports/handover', {
+    method: 'POST',
+    timeoutMs: 130_000,
+  })
 export const confirmReport = (id: number, finalContent: string) =>
   apiRequest<ReportOut>(`/api/reports/${id}/confirm`, {
     method: 'PATCH',
@@ -367,6 +395,7 @@ export const UNSUPPORTED_MESSAGE =
 export const updateKnowhow = (id: number, input: KnowhowCreate) =>
   apiRequest<KnowhowOut>(`/api/knowhow/${id}`, {
     method: 'PATCH',
+    timeoutMs: 40_000,
     body: JSON.stringify(input),
   })
 export const deleteKnowhow = (id: number) =>
@@ -426,6 +455,7 @@ export const createNotice = (input: {
 }) =>
   apiRequest<NoticeOut>('/api/notices', {
     method: 'POST',
+    timeoutMs: 40_000,
     body: JSON.stringify(input),
   })
 /** 관리자. 게시 중인 공지를 지금 내린다 */
@@ -498,6 +528,7 @@ export type ReportRequest = {
 export const createReport = (kind: ReportKind, body: ReportRequest) =>
   apiRequest<ReportOut>(`/api/reports/${kind}`, {
     method: 'POST',
+    timeoutMs: 130_000,
     body: JSON.stringify(body),
   })
 export const saveReportDraft = (id: number, draftContent: string) =>
@@ -549,5 +580,9 @@ export async function transcribeAudio(blob: Blob) {
     blob,
     'memo.' + (blob.type.includes('wav') ? 'wav' : 'webm'),
   )
-  return apiRequest<TranscriptOut>(STT_PATH, { method: 'POST', body: form })
+  return apiRequest<TranscriptOut>(STT_PATH, {
+    method: 'POST',
+    body: form,
+    timeoutMs: 40_000,
+  })
 }

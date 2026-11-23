@@ -25,21 +25,14 @@ const CODE2KO: Record<string, string> = {
   C07: '융합 불량',
   C08: '용락',
   C09: '크레이터 균열',
-  C10: '작업 누락',
   C11: '편용접',
 }
 /** 결함 이름 → 코드 (이력 서버 검색 `defect_code` 용, 11-06) */
 export const KO2CODE: Record<string, string> = Object.fromEntries(
   Object.entries(CODE2KO).map(([c, n]) => [n, c]),
 )
-/** 화면에 항상 보여 주는 결함 5종 (사용자 결정 10-30). 응답에 다른 코드가 오면 뒤에 덧붙여 숨기지 않는다 */
-export const DEFECT_ORDER = [
-  '기공',
-  '과볼록',
-  '용락',
-  '크레이터 균열',
-  '작업 누락',
-]
+/** 화면에 항상 보여 주는 결함 4종. 제외된 코드는 응답에 있어도 표시하지 않는다 */
+export const DEFECT_ORDER = ['기공', '과볼록', '용락', '크레이터 균열']
 export const CUT = 80 // 표시 기준 %. 응답 threshold 가 있으면 그 값을 쓴다
 const STATUS_MODEL: Record<InspectionOut['status'], Model> = {
   NORMAL: 'ok',
@@ -131,16 +124,17 @@ export type Lookup = {
   tasks: Record<number, TaskOut>
   calls: Record<number, CallOut>
 }
-/** 결함 확률 목록 → 표시 5종(+응답에만 있는 코드)을 높은 순으로 */
+/** 결함 확률 목록 → 표시 4종(+응답에만 있는 코드)을 높은 순으로 */
 function probsOf(defects: DefectOut[] | undefined): [string, number][] {
   const p: Record<string, number> = {}
   for (const d of DEFECT_ORDER) p[d] = 0
   for (const d of defects || []) {
+    if (d.defect_code === 'C10') continue
     const ko = CODE2KO[d.defect_code] || d.name
     // 내림 — 반올림하면 0.7951 이 80% 가 돼 화면은 「기준 초과」, 서버(0.7951 >= 0.80 아님)는 정상으로 어긋났다.
     // 내림이면 정수 기준값에서 「v >= cut」 과 서버 판정이 같다. 확률은 소수 4자리라 먼저 1만 배를 반올림해 떠돌이 소수 오차를 없앤다 (11-20 백엔드 2차 L7)
     const v = Math.floor(Math.round(d.probability * 10000) / 100)
-    // 표시 5종 밖의 코드(편용접 등)는 서버가 기준 초과로 표시했을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게.
+    // 표시 4종 밖의 코드(편용접 등)는 서버가 기준 초과로 표시했을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게.
     // 오버랩(C04)은 서버가 판정에서 빼서(10-30 팀 결정, is_over_threshold 항상 false) 확률이 높아도 안 붙는다
     if (ko in p || d.is_over_threshold) p[ko] = v
   }

@@ -76,7 +76,7 @@
 }
 /* 11-13 폰 가로(관리자 통계만): 요약 카드 4개를 "전체 운영 요약" 아래 가로 한 줄로 두고, 아래 통계는 전체 폭을 쓴다.
    위 950px 규칙(좌측 레일)을 폰에서만 되돌리는 것이라 그 규칙 뒤에 둔다. PC·작업자 화면은 그대로. */
-@media (max-height: 900px) and (pointer: coarse) and (orientation: landscape) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   .v82-app #adminPane div.dash-body {
     grid-template-columns: minmax(0, 1fr);
   }

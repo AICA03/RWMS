@@ -236,7 +236,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: none;
   color: var(--muted);
   font: inherit;

@@ -122,7 +122,6 @@ const CODE2KO: { [code: string]: string } = {
   C07: '융합 불량',
   C08: '용락',
   C09: '크레이터 균열',
-  C10: '작업 누락',
   C11: '편용접',
 }
 const ST_MAP = { NORMAL: 'ok', DEFECT: 'ng', HOLD: 'hold' } as const
