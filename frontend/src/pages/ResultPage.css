@@ -1078,6 +1078,23 @@
   overflow: auto;
 }
 
+/* PC 변경 이력의 짧은 정보는 한 줄로, 긴 사유·조치는 기존 줄바꿈을 유지한다. */
+@media (pointer: fine) {
+  .rs-audit th:nth-child(-n + 2),
+  .rs-audit td:nth-child(-n + 2) {
+    white-space: nowrap;
+  }
+  .rs-audit th:first-child {
+    min-width: 12em;
+  }
+  .rs-audit th:nth-child(2) {
+    min-width: 14em;
+  }
+  .rs-audit th:last-child {
+    min-width: 18em;
+  }
+}
+
 /* 최근 판정 */
 .rs-recent {
   margin-top: 32px;
