@@ -5,7 +5,7 @@
 // - 전체 작업·불량률 타일, 판정 현황(전체 범위), 주요 결함 유형(전체 범위), 오늘 결함 수·이전 30일 평균: GET /api/stats
 // - 라인·공정·작업자로 좁힌 판정 현황·결함 유형, 라인·공정별 품질 현황, 미처리 호출·조치 기록 타일, 브리핑의
 //   우선 확인 위치: 서버에 그 집계가 없어 GET /api/inspections(최대 1,000건)·/api/calls 를 화면에서 센다
-// - 기준일: 담당 범위의 가장 최근 판정 날짜(없으면 오늘). 원본의 "시연 기준일"과 같은 자리
+// - 기준일: 오늘(한국 시간). 11-23 전에는 가장 최근 판정 날짜였는데, 판정이 없는 날에는 지난 날짜에 멈춰 보였다
 import { CountUp } from '../design/CountUp'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -149,7 +149,7 @@ export default function DashboardPage() {
     () => (data ? data.inspections.map((x) => toRecord(x, look)) : []),
     [data, look],
   )
-  const base = records[0]?.date ?? todayKst()
+  const base = todayKst()
   const monthStart = dateOffset(base, -29),
     previousStart = dateOffset(monthStart, -30),
     previousEnd = dateOffset(monthStart, -1)
