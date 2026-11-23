@@ -61,7 +61,7 @@ def _fake_translate(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_llm(monkeypatch):
-    """보고서·인수인계 초안은 LLM 없이(근거 목록만으로) 만든다. LLM 자체를 보는 테스트는 다시 덮어쓴다."""
+    """보고서 초안은 LLM 없이(근거 목록만으로) 만든다. LLM 자체를 보는 테스트는 다시 덮어쓴다."""
     from app.services import llm
 
     monkeypatch.setattr(llm, "complete", lambda *a, **k: None)

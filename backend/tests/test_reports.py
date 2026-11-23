@@ -195,23 +195,19 @@ def test_nonconformance_uses_closest_knowhow_first(people):
 
 
 def test_draft_can_be_deleted_until_confirmed(people):
-    """DELETE /api/reports/{id} (11-11, 이슈 168) — 초안만, 확정본은 409. 권한은 조회·확정과 같다."""
+    """DELETE /api/reports/{id} (11-11, 이슈 168) — 초안만, 확정본은 409. 권한은 조회·확정과 같다(관리자만)."""
     _make(people)
-    m, w, o = _client(people, "manager"), _client(people, "worker"), _client(people, "other")
+    m, w = _client(people, "manager"), _client(people, "worker")
     body = {"period_from": TODAY, "period_to": TODAY}
     quality = _keep(people, m.post("/api/reports/quality", json=body))["report_id"]
     kept = _keep(people, m.post("/api/reports/quality", json=body))["report_id"]
-    handover = _keep(people, w.post("/api/reports/handover"))["report_id"]
 
-    # 작업자: 보고서 5종은 403, 다른 공정 인수인계는 404, 자기 공정 인수인계 초안은 지운다
+    # 작업자는 보고서를 지울 수 없다 (11-23 인수인계 제거 뒤 작업자가 볼 수 있는 보고서가 없다)
     assert w.delete(f"/api/reports/{quality}").status_code == 403
-    assert o.delete(f"/api/reports/{handover}").status_code == 404
-    r = w.delete(f"/api/reports/{handover}")
-    assert r.status_code == 204 and r.content == b""
-    assert w.get(f"/api/reports/{handover}").status_code == 404
 
     # 관리자: 초안 삭제 → 목록·상세에서 사라진다. 없는 것은 404
-    assert m.delete(f"/api/reports/{quality}").status_code == 204
+    r = m.delete(f"/api/reports/{quality}")
+    assert r.status_code == 204 and r.content == b""
     assert m.get(f"/api/reports/{quality}").status_code == 404
     assert quality not in {x["report_id"] for x in m.get("/api/reports").json()}
     assert m.delete(f"/api/reports/{quality}").status_code == 404

@@ -1,4 +1,4 @@
-"""보고서(FR-08·FR-17)·인수인계(FR-25) 요청·응답 모양.
+"""보고서(FR-08·FR-17) 요청·응답 모양.
 
 10-21: 최종 HTML 의 보고서 5종에 맞춰 종류별 요청 본문을 나눴다 (frontend/API_REQUESTS.md 2절).
 """
@@ -50,14 +50,6 @@ class IssueCreate(BaseModel):
     """불량·부적합 보고서 / 부적합 통보서 (발생 건) — 대상 판정 1건 이상."""
 
     inspection_ids: list[int] = Field(min_length=1, max_length=50)
-
-
-class HandoverCreate(BaseModel):
-    """교대 인수인계 (11-03). 본문 없이 보내면 어제~오늘·전체 범위 — 10-21 계약과 호환."""
-
-    period_from: dt.date | None = None
-    period_to: dt.date | None = None
-    process_id: int | None = None
 
 
 class ReportSection(BaseModel):
