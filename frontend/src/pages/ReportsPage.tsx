@@ -676,7 +676,10 @@ export default function ReportsPage() {
                   {confirmed ? '확정' : '초안'} · 서버 초안
                 </span>
               </div>
-              <section className="mvp3-doc-section">
+              <section
+                className="mvp3-doc-section"
+                data-unsaved-region={dirty || undefined}
+              >
                 <div className="mvp3-doc-section-head">
                   <h3>본문</h3>
                   {!confirmed && (
