@@ -274,6 +274,19 @@ export default function WorkersPage() {
     line: 'RH' as Side,
   })
   const [accountError, setAccountError] = useState('')
+  const accountFormRef = useRef<HTMLFormElement>(null)
+  const accountLeavePending = useRef(false)
+  const accountDirty =
+    accountOpen &&
+    (account.no !== '' ||
+      account.name !== '' ||
+      account.password !== '' ||
+      account.line !== 'RH')
+  function cancelAccount() {
+    setAccount({ no: '', name: '', password: '', line: 'RH' })
+    setAccountOpen(false)
+    setAccountError('')
+  }
   const [busy, setBusy] = useState(false)
   async function submitAccount(e: FormEvent) {
     e.preventDefault()
@@ -436,7 +449,36 @@ export default function WorkersPage() {
     if (!(await saveEdits())) return false
     return !shiftDirty || (await submitShift())
   }
-  useUnsavedGuard(dirty, saveChanges)
+  async function confirmLeave() {
+    if (accountLeavePending.current) return false
+    accountLeavePending.current = true
+    try {
+      if (
+        accountDirty &&
+        !(await confirmAsk(
+          '작성 중인 계정 정보가 있습니다.',
+          {
+            cancel: '계속 작성',
+            confirm: '저장하지 않고 이동',
+            primary: 'cancel',
+          },
+          '이동하면 입력한 내용이 사라지며, 계정은 생성되지 않습니다.',
+        ))
+      ) {
+        accountFormRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+        return false
+      }
+      if (!(await confirmDiscard(dirty, saveChanges))) return false
+      if (accountDirty) cancelAccount()
+      return true
+    } finally {
+      accountLeavePending.current = false
+    }
+  }
+  useUnsavedGuard(dirty || accountDirty, saveChanges, confirmLeave)
   // 등록 폼이 화면 아래에 떠서 안 보임 → 열리면 폼으로 스크롤.
   // 폰 가로모드는 화면이 낮아 폼 맨 위를 화면 위에 붙이고(기존 그대로), 웹은 상단바에 가리지 않게 화면 가운데로 (11-12 웹 추가)
   const shiftFormRef = useRef<HTMLFormElement>(null)
@@ -659,7 +701,12 @@ export default function WorkersPage() {
               </div>
             </div>
             {accountOpen && (
-              <form className="wm-form" onSubmit={submitAccount}>
+              <form
+                ref={accountFormRef}
+                className="wm-form"
+                data-unsaved-region={accountDirty || undefined}
+                onSubmit={submitAccount}
+              >
                 <h3>근무자 계정 추가</h3>
                 <div className="wm-fields">
                   <label>
@@ -724,13 +771,7 @@ export default function WorkersPage() {
                 </p>
                 <div className="wm-actions">
                   <span role="alert">{accountError}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAccountOpen(false)
-                      setAccountError('')
-                    }}
-                  >
+                  <button type="button" onClick={cancelAccount}>
                     취소
                   </button>
                   <button className="wm-primary" type="submit" disabled={busy}>
@@ -870,7 +911,10 @@ export default function WorkersPage() {
                 </dl>
               </div>
               {selected.role === 'WORKER' && (
-                <div className="wm-scope-edit">
+                <div
+                  className="wm-scope-edit"
+                  data-unsaved-region={scopeDirty || undefined}
+                >
                   {editScope ? (
                     <>
                       <div className="wm-scope-grid">
@@ -889,10 +933,7 @@ export default function WorkersPage() {
                       <div className="wm-actions">
                         <button
                           type="button"
-                          onClick={async () => {
-                            if (await confirmDiscard(scopeDirty, saveScope))
-                              setEditScope(null)
-                          }}
+                          onClick={() => setEditScope(null)}
                         >
                           취소
                         </button>
@@ -917,7 +958,10 @@ export default function WorkersPage() {
                 </div>
               )}
               {/* 관리자도 같은 블록 (11-02): 4개 전부 허용이라 수정 때는 기본 언어만 고른다 */}
-              <div className="wm-lang">
+              <div
+                className="wm-lang"
+                data-unsaved-region={langDirty || undefined}
+              >
                 <div className="wm-section-head wm-detail-sub">
                   <h4>화면 언어</h4>
                 </div>
@@ -956,13 +1000,7 @@ export default function WorkersPage() {
                       </select>
                     </label>
                     <div className="wm-actions">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (await confirmDiscard(langDirty, saveLang))
-                            setEditLang(null)
-                        }}
-                      >
+                      <button type="button" onClick={() => setEditLang(null)}>
                         취소
                       </button>
                       <button
@@ -1032,7 +1070,7 @@ export default function WorkersPage() {
                       type="button"
                       className="wm-task"
                       onClick={async () =>
-                        (await confirmDiscard(dirty, saveChanges)) &&
+                        (await confirmLeave()) &&
                         navigate(
                           '/result?inspection_id=' + encodeURIComponent(r.code),
                         )
@@ -1163,7 +1201,12 @@ export default function WorkersPage() {
           </div>
 
           {shiftOpen && (
-            <form className="wm-form" ref={shiftFormRef} onSubmit={submitShift}>
+            <form
+              className="wm-form"
+              ref={shiftFormRef}
+              data-unsaved-region={shiftDirty || undefined}
+              onSubmit={submitShift}
+            >
               <div className="wm-section-head">
                 <h3>근무 예정 등록</h3>
                 <span>실제 출퇴근 기록이 아닙니다.</span>
@@ -1242,7 +1285,19 @@ export default function WorkersPage() {
               </label>
               <div className="wm-actions">
                 <span role="alert">{shiftError}</span>
-                <button type="button" onClick={() => setShiftOpen(false)}>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (
+                      !shiftDirty ||
+                      (await confirmAsk(
+                        '입력 내용을 버리고 등록을 취소할까요?',
+                        { cancel: '계속 작성', confirm: '등록 취소' },
+                      ))
+                    )
+                      setShiftOpen(false)
+                  }}
+                >
                   취소
                 </button>
                 <button className="wm-primary" type="submit">
