@@ -37,9 +37,10 @@ def test_number_beyond_bigint_is_422(people, method, path, body):
     [
         ("/api/notices", {"content": "a\x00b"}),
         ("/api/knowhow", {"title": "t", "content": "a\x00b"}),
+        ("/api/knowhow", {"title": "가" * 201, "content": "칸(200자)보다 긴 제목"}),
     ],
 )
-def test_text_with_nul_is_422(people, path, body):
+def test_text_the_db_cannot_hold_is_422(people, path, body):
     r = login_as(people, "manager").post(path, json=body)
     assert r.status_code == 422, r.text
 
