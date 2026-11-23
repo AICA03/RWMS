@@ -808,6 +808,28 @@ export const R: Record<string, string> = {
 "대응 담당은 시연용 예시입니다.":"Responders shown are examples for the demo.|Penanggung jawab di sini adalah contoh untuk demo.|ผู้รับผิดชอบที่แสดงเป็นตัวอย่างสำหรับการสาธิต",
 "핸드폰을 가로로 돌려주세요":"Please rotate your phone to landscape|Putar ponsel ke posisi mendatar|กรุณาหมุนโทรศัพท์เป็นแนวนอน",
 "읽기 전용 접속입니다. 내용을 바꿀 수 없습니다.":"Read-only access. Nothing can be changed.|Akses hanya-baca. Isi tidak dapat diubah.|เข้าถึงแบบอ่านอย่างเดียว ไม่สามารถแก้ไขได้",
+// 11-23: 화면마다 로딩·불러오기 실패 문구가 한국어로 남던 것 (통계·판정 이력·보고서·운영 관리·근무자 관리 등)
+"통계를 불러오고 있습니다.":"Loading statistics…|Memuat statistik…|กำลังโหลดสถิติ…",
+"판정 이력을 불러오고 있습니다.":"Loading judgment history…|Memuat riwayat penilaian…|กำลังโหลดประวัติการตัดสิน…",
+"보고서를 불러오고 있습니다.":"Loading reports…|Memuat laporan…|กำลังโหลดรายงาน…",
+"운영 정보를 불러오고 있습니다.":"Loading operations info…|Memuat informasi operasi…|กำลังโหลดข้อมูลการดำเนินงาน…",
+"근무자 정보를 불러오고 있습니다.":"Loading worker info…|Memuat data pekerja…|กำลังโหลดข้อมูลพนักงาน…",
+"작업자 통계를 불러오고 있습니다.":"Loading worker statistics…|Memuat statistik pekerja…|กำลังโหลดสถิติพนักงาน…",
+"미리보기를 불러오는 중입니다.":"Loading the preview…|Memuat pratinjau…|กำลังโหลดตัวอย่าง…",
+"화면 준비 중":"Screen in preparation|Layar sedang disiapkan|กำลังเตรียมหน้าจอ",
+"통계를 불러오지 못했습니다.":"Could not load statistics.|Gagal memuat statistik.|โหลดสถิติไม่สำเร็จ",
+"판정 이력을 불러오지 못했습니다.":"Could not load judgment history.|Gagal memuat riwayat penilaian.|โหลดประวัติการตัดสินไม่สำเร็จ",
+"현장 지식을 불러오지 못했습니다.":"Could not load field knowledge.|Gagal memuat pengetahuan lapangan.|โหลดความรู้หน้างานไม่สำเร็จ",
+"보고서를 불러오지 못했습니다.":"Could not load reports.|Gagal memuat laporan.|โหลดรายงานไม่สำเร็จ",
+"운영 정보를 불러오지 못했습니다.":"Could not load operations info.|Gagal memuat informasi operasi.|โหลดข้อมูลการดำเนินงานไม่สำเร็จ",
+"근무자 정보를 불러오지 못했습니다.":"Could not load worker info.|Gagal memuat data pekerja.|โหลดข้อมูลพนักงานไม่สำเร็จ",
+"근무 예정을 불러오지 못했습니다.":"Could not load planned shifts.|Gagal memuat jadwal kerja.|โหลดกะที่วางแผนไม่สำเร็จ",
+"근무 예정을 서버에서 불러오지 못했습니다.":"Could not load planned shifts from the server.|Gagal memuat jadwal kerja dari server.|โหลดกะที่วางแผนจากเซิร์ฟเวอร์ไม่สำเร็จ",
+"근무 예정을 불러오지 못해 저장할 수 없습니다. 새로고침해 주세요.":"Planned shifts could not be loaded, so nothing can be saved. Please refresh.|Jadwal kerja gagal dimuat sehingga tidak dapat disimpan. Muat ulang halaman.|โหลดกะที่วางแผนไม่สำเร็จ จึงบันทึกไม่ได้ กรุณารีเฟรช",
+"공지를 불러오지 못했습니다.":"Could not load announcements.|Gagal memuat pengumuman.|โหลดประกาศไม่สำเร็จ",
+"알림을 불러오지 못했습니다.":"Could not load notifications.|Gagal memuat notifikasi.|โหลดการแจ้งเตือนไม่สำเร็จ",
+"판정 데이터를 불러오지 못했습니다.":"Could not load judgment data.|Gagal memuat data penilaian.|โหลดข้อมูลการตัดสินไม่สำเร็จ",
+"보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.":"Some inspection records behind this report have not loaded yet, so the summary is not shown.|Sebagian catatan inspeksi yang menjadi dasar laporan belum dimuat, sehingga ringkasan tidak ditampilkan.|ยังโหลดบันทึกการตรวจที่เป็นหลักฐานของรายงานไม่ครบ จึงไม่แสดงสรุป",
 }
 export const P: [RegExp, string][] = [
   // 11-20 QA 4-2: 코드가 값과 이어 붙인 문장. $1 은 다시 사전·패턴으로 번역된다(계정 이름은 로마자)

@@ -22,6 +22,9 @@ const NAMES: [string, string, string][] = [
 let cur: Language = 'ko'
 let user = ''
 let manager = false
+// 이 탭이 마지막으로 적어 둔 '사번|언어'. 값이 바뀔 때만 fp-lang.<사번> 에 적는다 — 0.4초마다 적으면 같은 사번으로
+// 연 다른 탭의 선택을 덮어써서, 새로고침할 때 어느 탭이 마지막에 적었느냐에 따라 언어가 달라졌다 (11-23)
+let saved = ''
 // 노드마다 한국어 원문과 마지막으로 넣은 번역을 기억한다. 화면이 글자를 바꾸면 그걸 새 원문으로 본다
 const texts = new WeakMap<Text, { orig: string; out: string }>()
 const attrs = new WeakMap<
@@ -154,10 +157,13 @@ function apply() {
       l = langFor(user)
       updateSettings({ language: l })
     }
-    try {
-      localStorage.setItem(`fp-lang.${user}`, l)
-    } catch {
-      /* 무시 */
+    if (saved !== `${user}|${l}`) {
+      saved = `${user}|${l}`
+      try {
+        localStorage.setItem(`fp-lang.${user}`, l)
+      } catch {
+        /* 무시 */
+      }
     }
   }
   if (l === cur) return
