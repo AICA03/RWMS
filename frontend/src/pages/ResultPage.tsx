@@ -25,6 +25,7 @@ import { useNotice } from '../components/feedback/useNotice'
 import { FadeImage } from '../design/FadeImage'
 import { useArrival } from '../design/useArrival'
 import {
+  confirmAsk,
   confirmDiscard,
   useUnsavedGuard,
 } from '../components/feedback/useUnsavedGuard'
@@ -317,7 +318,22 @@ export default function ResultPage() {
     }
   }
   async function cancel() {
-    if (!(await confirmDiscard(dirty, save))) return
+    const editing = !!record?.memo
+    if (
+      dirty &&
+      !(await confirmAsk(
+        editing
+          ? '판정·조치 수정을 취소할까요?'
+          : '판정·조치 입력을 취소할까요?',
+        editing
+          ? { cancel: '계속 수정', confirm: '수정 취소' }
+          : { cancel: '계속 작성', confirm: '입력 취소' },
+        editing
+          ? '변경한 내용은 저장되지 않습니다.\n기존 판정과 조치 기록은 그대로 유지됩니다.'
+          : '입력한 판정, 조치 메모, 변경 사유는\n저장되지 않고 사라집니다.',
+      ))
+    )
+      return
     setFormState(blankForm())
   }
   async function requestCall() {
@@ -422,7 +438,9 @@ export default function ResultPage() {
     if (!wanted || keepTop) return
     // 11-12: 폰 가로모드에서는 끌어내리지 않고 맨 위부터 보여준다 (웹은 그대로)
     if (
-      window.matchMedia('(max-height: 900px) and (pointer: coarse)').matches
+      window.matchMedia(
+        '(max-width: 900px) and (pointer: coarse) and (orientation: landscape)',
+      ).matches
     ) {
       window.scrollTo(0, 0)
       return
@@ -882,6 +900,7 @@ export default function ResultPage() {
         <div
           ref={judgePanel}
           id="result-judgement"
+          data-unsaved-region={dirty || undefined}
           className={'rs-judge' + (readOnly ? ' ro' : '')}
           tabIndex={-1}
           role="region"

@@ -7,7 +7,17 @@ export class ApiError extends Error {
   }
 }
 
-type ApiRequestOptions = RequestInit & { showServerError?: boolean }
+export class ApiTimeoutError extends ApiError {
+  constructor() {
+    super(0, '서버 응답 대기 시간이 초과되었습니다.')
+    this.name = 'ApiTimeoutError'
+  }
+}
+
+type ApiRequestOptions = RequestInit & {
+  showServerError?: boolean
+  timeoutMs?: number
+}
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 const expiredListeners = new Set<() => void>()
@@ -24,11 +34,11 @@ export async function apiRequestWithHeaders<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<{ data: T; headers: Headers }> {
-  const { showServerError, ...requestOptions } = options
+  const { showServerError, timeoutMs = 15_000, ...requestOptions } = options
   const headers = new Headers(options.headers)
   if (options.body && !(options.body instanceof FormData))
     headers.set('Content-Type', 'application/json')
-  const timeout = AbortSignal.timeout(15_000)
+  const timeout = AbortSignal.timeout(timeoutMs)
   const signal = options.signal
     ? AbortSignal.any([options.signal, timeout])
     : timeout
@@ -42,6 +52,7 @@ export async function apiRequestWithHeaders<T>(
     })
   } catch (error) {
     if (options.signal?.aborted) throw error
+    if (timeout.aborted) throw new ApiTimeoutError()
     throw new ApiError(
       0,
       '서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.',
@@ -88,7 +99,9 @@ export async function apiRequestWithHeaders<T>(
     return { data: undefined as T, headers: response.headers }
   try {
     return { data: (await response.json()) as T, headers: response.headers }
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error
+    if (timeout.aborted) throw new ApiTimeoutError()
     throw new ApiError(
       response.status,
       '서버 응답을 확인할 수 없습니다. 다시 시도해 주세요.',

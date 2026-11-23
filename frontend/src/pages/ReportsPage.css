@@ -1504,7 +1504,7 @@
 }
 
 /* 모바일에서는 통보 카드 3개를 한 줄로 유지하고 카드 묶음만 넘긴다. */
-@media (pointer: coarse) and (hover: none) {
+@media (max-width: 900px) and (pointer: coarse) and (hover: none) and (orientation: landscape) {
   .v82-app .rp-notice-summary .rp-metric-cards {
     grid-template-columns: repeat(3, minmax(160px, 1fr));
     gap: 12px;
@@ -1514,7 +1514,7 @@
 }
 
 /* 모바일 가로에서는 품질 요약 두 카드의 내용만 간결하게 배치한다. */
-@media (pointer: coarse) and (hover: none) and (orientation: landscape) {
+@media (max-width: 900px) and (pointer: coarse) and (hover: none) and (orientation: landscape) {
   @container report-charts (max-width: 620px) {
     .v82-app .rp-quality-summary .rp-chart-card:not(.rp-chart-wide) {
       padding: 16px;
@@ -1597,7 +1597,7 @@
 }
 
 /* 모바일 부적합 검토의 결함 막대만 한 줄씩 읽도록 정리한다. */
-@media (pointer: coarse) and (hover: none) {
+@media (max-width: 900px) and (pointer: coarse) and (hover: none) and (orientation: landscape) {
   .v82-app .rp-nonconformance-grid > .rp-chart-card:has(.rp-bars) {
     min-height: 0;
     padding: 16px;
@@ -1656,7 +1656,7 @@
 }
 
 /* 목표선과 비율 눈금은 유지하고 모바일 비교 카드의 여백만 줄인다. */
-@media (pointer: coarse) and (hover: none) {
+@media (max-width: 900px) and (pointer: coarse) and (hover: none) and (orientation: landscape) {
   .v82-app :is(.rp-performance-summary, .rp-change-summary) .rp-chart-card {
     padding: 16px;
   }
@@ -1722,7 +1722,7 @@
   }
 }
 
-@media (pointer: coarse) and (hover: none) {
+@media (max-width: 900px) and (pointer: coarse) and (hover: none) and (orientation: landscape) {
   .v82-app .rp-change-summary .rp-chart-grid {
     gap: 12px;
   }

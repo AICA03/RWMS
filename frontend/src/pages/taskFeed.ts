@@ -6,9 +6,8 @@ import { sidesText } from './side'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   acknowledgeTask,
-  getInspection,
+  getInspections,
   listCalls,
-  listInspections,
   listProcesses,
   listTasks,
   listUsers,
@@ -55,17 +54,27 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
   const [tasks, setTasks] = useState<TaskOut[]>([])
   const [calls, setCalls] = useState<CallOut[]>([])
   const [error, setError] = useState('')
+  const baseRef = useRef(base)
+  baseRef.current = base
+  const fetchingIds = useRef(new Set<number>())
   useEffect(() => {
     if (!user) return
     const c = new AbortController()
     ;(async () => {
       try {
-        const [inspections, processes, t, cl] = await Promise.all([
-          listInspections(c.signal),
+        const [processes, t, cl] = await Promise.all([
           listProcesses(c.signal),
           listTasks(c.signal),
           listCalls(c.signal),
         ])
+        // 관리자는 TASK 판정을 읽지 않는다(PR 194). 호출에 필요한 판정만 묶어서 조회한다.
+        const inspections = await getInspections(
+          [
+            ...(manager ? [] : t.map((x) => x.inspection_id)),
+            ...cl.flatMap((x) => (x.inspection_id ? [x.inspection_id] : [])),
+          ],
+          c.signal,
+        )
         const users: Record<number, string> = {
           [user.user_id]: `${user.login_id} ${user.name}`,
         }
@@ -85,31 +94,29 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
     return () => c.abort()
   }, [user, manager])
   // 새 TASK·호출이 모르는 판정을 가리키면 그 건만 더 읽는다
-  const ensure = useCallback(async (ids: number[]) => {
-    const missing = [...new Set(ids)]
-    setBase((b) => {
-      if (!b) return b
-      const known = new Set(b.inspections.map((x) => x.inspection_id))
-      const fetchIds = missing.filter((id) => !known.has(id))
-      if (fetchIds.length)
-        Promise.all(fetchIds.map((id) => getInspection(id).catch(() => null)))
-          .then((list) => {
-            const found = list.filter((x): x is InspectionOut => !!x)
-            // 같은 판정이 두 번 들어가면 배지가 한 번 더 올라 알림음이 다시 울린다
-            // (StrictMode 의 updater 2회 실행·폴링과 도착 이벤트가 겹칠 때) — 이미 있는 건 뺀다
-            if (found.length)
-              setBase((b2) => {
-                if (!b2) return b2
-                const have = new Set(b2.inspections.map((x) => x.inspection_id))
-                const add = found.filter((x) => !have.has(x.inspection_id))
-                return add.length
-                  ? { ...b2, inspections: [...add, ...b2.inspections] }
-                  : b2
-              })
-          })
-          .catch(() => {})
-      return b
-    })
+  const ensure = useCallback(async (ids: number[], signal: AbortSignal) => {
+    const b = baseRef.current
+    if (!b) return
+    const known = new Set(b.inspections.map((x) => x.inspection_id))
+    const missing = [...new Set(ids)].filter(
+      (id) => !known.has(id) && !fetchingIds.current.has(id),
+    )
+    if (!missing.length) return
+    missing.forEach((id) => fetchingIds.current.add(id))
+    try {
+      const found = await getInspections(missing, signal)
+      if (signal.aborted) return
+      setBase((current) => {
+        if (!current) return current
+        const have = new Set(current.inspections.map((x) => x.inspection_id))
+        const add = found.filter((x) => !have.has(x.inspection_id))
+        return add.length
+          ? { ...current, inspections: [...add, ...current.inspections] }
+          : current
+      })
+    } finally {
+      missing.forEach((id) => fetchingIds.current.delete(id))
+    }
   }, [])
   // 시연 「도착」 버튼이 만든 판정은 즉시 넣고 TASK 도 바로 다시 읽는다 (DemoControls)
   const hasBase = !!base
@@ -141,10 +148,13 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
         setTasks(t)
         setCalls(cl)
         // 관리자 패널은 호출만 보여 준다(TaskPanel) — 전 기간 TASK 의 판정을 한 건씩 읽지 않는다 (11-19, 약 250건 동시 조회)
-        void ensure([
-          ...(manager ? [] : t.map((x) => x.inspection_id)),
-          ...cl.flatMap((x) => (x.inspection_id ? [x.inspection_id] : [])),
-        ])
+        await ensure(
+          [
+            ...(manager ? [] : t.map((x) => x.inspection_id)),
+            ...cl.flatMap((x) => (x.inspection_id ? [x.inspection_id] : [])),
+          ],
+          c.signal,
+        )
       } catch {
         /* 다음 주기에 다시 */
       }

@@ -1021,7 +1021,7 @@
 }
 
 /* 폰 가로모드(납작한 화면): 로고 축소·카드 겹침 해소·스크롤 허용 (11-12) */
-@media (max-height: 900px) and (pointer: coarse) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   .v82-app #auth {
     position: static;
     min-height: 100dvh;
@@ -1214,8 +1214,8 @@
 }
 
 /* 11-12: 폰 가로모드 — 로그인 후 화면. 데스크톱 규칙은 그대로
-   11-13: 높이 한도 500 → 900px (폴드 펼친 화면 포함). 상단바는 한 줄 → 두 줄(윗줄 로고·오른쪽 버튼, 아랫줄 탭) */
-@media (max-height: 900px) and (pointer: coarse) {
+   11-23: 너비 900px 이하의 터치 가로 화면으로 시험 적용. 상단바는 두 줄(윗줄 로고·오른쪽 버튼, 아랫줄 탭) */
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   .v82-app #shell #frame .topbar {
     height: auto !important;
     min-height: 0 !important;
@@ -1789,7 +1789,7 @@
 }
 
 /* 11-12: 폰 가로모드 — 대시보드 브리핑·관리자 호출, 보고서 최근 목록 여백 정리 */
-@media (max-height: 900px) and (pointer: coarse) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   /* 브리핑: 420px 고정 높이를 풀어 내용만큼만 */
   .v82-app #adminPane .admin-daily-brief {
     height: auto !important;
@@ -1819,7 +1819,7 @@
 }
 
 /* 11-12: 폰 가로모드 — 보고서 버튼줄 한 줄(C안), 안내문은 두 줄로 */
-@media (max-height: 900px) and (pointer: coarse) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   .v82-app .mvp3-doc-actions {
     flex-wrap: nowrap !important;
     align-items: center;
@@ -1842,7 +1842,7 @@
 }
 
 /* ---- 11-12: 폰 가로모드 — 안내문 한 줄·최근 보고서 편집·차트 터치 막·기간 입력·조치 상태 열 ---- */
-@media (max-height: 900px) and (pointer: coarse) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   /* 보고서 버튼줄 안내문: 옆 여백이 남으니 한 줄로 */
   .v82-app .mvp3-doc-actions > .mvp3-muted {
     max-width: none;
@@ -1981,7 +1981,7 @@
 }
 
 /* 11-12: 폰 가로모드 — 판정 변경 이력 표 글자 꺾임·판정 이력 표 한 화면 */
-@media (max-height: 900px) and (pointer: coarse) {
+@media (max-width: 900px) and (pointer: coarse) and (orientation: landscape) {
   /* 운영 관리 표: 좁은 칸에서 글자가 한 글자씩 세로로 꺾이던 것 → 단어 단위로만 줄바꿈 */
   .v82-app .mentor-table {
     font-size: 13px;
