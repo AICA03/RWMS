@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import DataError
 
 from app import config
 from app.api import (
@@ -107,6 +108,16 @@ def create_app() -> FastAPI:
     def handle_access_denied(request: Request, exc: AccessDenied) -> JSONResponse:
         """담당 공정 밖 쓰기 시도(access.require_process) — FR-22·NFR-13."""
         return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+    # DB·날짜가 담을 수 없는 값 — 입력 검사는 지나고 DB·날짜 계산에서 터져 500 이었다 (11-20 백엔드 점검 L1·L2).
+    # bigint 를 넘는 숫자 · NUL 문자가 든 글 · 칸보다 긴 글은 DataError, 달력 끝 날짜에 하루를 더하고 빼면
+    # OverflowError 다. 경로마다 막지 않고 여기서 422 로 답한다 (세션은 get_db 가 닫으며 되돌린다)
+    @app.exception_handler(DataError)
+    @app.exception_handler(OverflowError)
+    def handle_value_out_of_range(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=422, content={"detail": "저장하거나 계산할 수 없는 값이 들어 있습니다"}
+        )
 
     # React 빌드 결과 (frontend/dist, `npm run build`) 를 같은 오리진에서 서빙한다 (10-13).
     # 배포·시연 때 포트 하나(8000)로 화면과 API 를 함께 낸다 — Vite 개발 프록시 없이도 쿠키가 먹는다.
