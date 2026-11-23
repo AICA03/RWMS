@@ -185,7 +185,13 @@ export type SimilarOut = {
 export const getSimilar = (id: number, limit: number, signal?: AbortSignal) =>
   apiRequest<SimilarOut>(`/api/inspections/${id}/similar?limit=${limit}`, {
     signal,
-  })
+  }).then((result) => ({
+    ...result,
+    defect_names: result.defect_names.filter(
+      (_, i) => result.defect_codes[i] !== 'C10',
+    ),
+    defect_codes: result.defect_codes.filter((code) => code !== 'C10'),
+  }))
 export const listProcesses = (signal: AbortSignal) =>
   apiRequest<ProcessOut[]>('/api/processes', { signal })
 export const listUsers = (signal: AbortSignal) =>
