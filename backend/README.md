@@ -564,6 +564,7 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 | 표시 | `actions[].content` = 보는 사람 언어(영어 계정이면 저장된 영어 그대로), `content_language` = 그 언어(번역 실패·키 없음이면 저장된 언어, 언어 모르는 기록은 `null`), `source_language` = 작업자 언어 |
 | 표시 문자열 | `[판정:…]`·`[변경 사유]`·`(메모 없음)` 은 **번역하지 않는다** — 화면의 `parseContent` 가 그대로 동작한다 |
 | 번역 저장 | `action_record_translation(action_id, language, content)` — 다른 언어로 처음 볼 때 만들고 다시 쓴다. 번역 모델을 바꾸면 이 테이블만 비운다 |
+| 번역 실패 | 저장하지 않고 원문으로 답한다. 실패한 (조치, 언어)는 10분 동안 다시 번역하지 않는다(`memo_translation.RETRY_AFTER_SEC`, 11-23) — 번역 서버가 죽어 있을 때 조회마다 기다리지 않게. 프로세스마다 따로 기억한다 |
 | 작업자 본인 | 저장된 영어를 계정 언어로 다시 번역한 문장이 보인다 (영어 계정이면 영어 그대로) |
 | 영어가 아닌 기록 | 11-02~11-16 에 쓴 언어 그대로 저장된 기록은 `content_language` 그 언어에서 바로 번역한다. 11-02 이전 영어 기록은 따라잡기 SQL 로 `content_language='en'` 을 채운다 (안 채우면 `null` = 원문 그대로) |
 
@@ -578,6 +579,15 @@ python scripts/migrate_rhlh.py             # 적용 (두 번 돌려도 안전). 
 - 시연 데이터(`make_demo_inspections.py`)의 한국어 조치는 `content_language` 가 비어 있어 번역 없이 그대로 보인다
 - 보고서 5종(`report_sections.py`)·인수인계 초안(`report_agent.py`)의 "최근 조치"는 **만드는 관리자 계정 언어**로 번역해 넣는다 (10-26, `memo_translation.localize`). 번역 실패 시 원문 그대로
 - 테스트: `tests/test_memo_translation.py`. conftest 의 `_fake_translate` 가 OpenAI 대신 `대상언어:원문` 을 돌려준다
+- **옛 용어집 번역 다시 만들기 (11-23)**: 11-19 전에 저장한 현장 지식·공지 번역에는 「Yongrak」 같은 음역이 남아 있다(용어집 인도네시아어·태국어 칸이 비어 있었다). 원문에 용락·과볼록이 든 한국어 글만 골라 다시 번역한다. 실패한 칸은 옛 번역을 둔다. 조치 메모 번역은 건드리지 않는다
+
+```bash
+# Git Bash · backend/
+python scripts/retranslate_glossary.py            # 대상만 센다
+python scripts/retranslate_glossary.py --apply    # 다시 번역해 저장 (OpenAI 호출)
+```
+
+- **담을 수 없는 값 (11-23)**: bigint 를 넘는 숫자 · NUL 문자가 든 글 · 칸보다 긴 글 · 달력 끝 날짜(0001-01-01 · 9999-12-31)는 어느 API 든 422 다(`main.py` 예외 처리 — DB `DataError` · `OverflowError`). 전에는 500 이었다
 
 ### 인증 — `/api/auth` (FR-20 · NFR-12)
 
