@@ -6,6 +6,8 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
+		# 다른 사이트가 이 화면을 틀 안에 끼워 넣지 못하게 (11-23)
+		X-Frame-Options SAMEORIGIN
 	}
 	# 현장 지식 사진(5MB × 5장)·음성 메모 업로드가 지나간다
 	request_body {
