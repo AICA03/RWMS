@@ -187,7 +187,7 @@ KNOWHOW = [
             "situation": "교대 직후 결함이 몰려 나온 날이 여러 번 있었음",
             "judgment": "앞 근무의 조건 변경·팁 마모가 인수인계에서 빠짐",
             "result": "첫 5개 확인을 정해 둔 뒤 초반 결함을 바로 잡음",
-            "caution": "인수인계 자료의 미처리 작업과 조건 변경을 먼저 읽는다",
+            "caution": "근무 시작 전 확인의 처리 필요 작업과 조건 변경을 먼저 읽는다",
         },
     },
 ]
@@ -478,7 +478,6 @@ def make_reports(password: str, days: int) -> None:
         ),
         ("nonconformance", {"inspection_ids": defects[:2]}),
         ("notice", {"inspection_ids": defects[:1]}),
-        ("handover", {"period_from": str(today - dt.timedelta(days=1)), "period_to": str(today)}),
     ]
     made = []
     for kind, body in jobs:

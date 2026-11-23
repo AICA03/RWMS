@@ -1,8 +1,9 @@
 """성우 11/9 RAG 리뷰 17지점 중 "맞음"으로 확인돼 고친 것들 (11-10).
 
-3 잘린 LLM 응답 · 4 인수인계 조치는 조치 시각 기준 · 5 다른 결함 글은 추천·주의사항에 안 씀 ·
-6 임베딩 없는 글도 코드로 찾음, 인코딩 실패는 500 이 아님 · 7·11 번역 · 8 작성자·공정 · 9 기간 검증 ·
-10 과거 조치는 판정당 1건 · 13 성공률은 판정 단위 · 15 draft_source · 16 재확정 409.
+3 잘린 LLM 응답 · 5 다른 결함 글은 추천·주의사항에 안 씀 ·
+6 임베딩 없는 글도 코드로 찾음, 인코딩 실패는 500 이 아님 · 7·11 번역 · 9 기간 검증 ·
+10 과거 조치는 판정당 1건 · 15 draft_source · 16 재확정 409.
+(4·8·13 인수인계 조치 시각 · 작성자·공정 · 판정 단위 성공률은 11-23 보고서 인수인계 제거와 함께 뺐다.)
 """
 
 from __future__ import annotations
@@ -10,11 +11,9 @@ from __future__ import annotations
 import datetime as dt
 
 import httpx
-import pytest
 from conftest import login_as
-from sqlalchemy import select, update
 
-from app.db.models import ActionRecord, Inspection, InspectionDefect
+from app.db.models import InspectionDefect
 from app.db.session import SessionLocal
 from app.services import embeddings, llm
 
@@ -88,49 +87,6 @@ def test_truncated_openai_response_is_dropped(monkeypatch):
     assert llm.DEFAULT_MAX_TOKENS >= 4000
 
 
-# ── 4·8·13. 인수인계 조치: 조치 시각 기준, 작성자·공정, 판정 단위 성공률 ─────
-
-
-def test_handover_actions_follow_performed_at_and_carry_performer_and_place(people):
-    w = login_as(people, "worker")
-    old = _inspection(people, w, ["C01"])  # 어제 판정, 오늘 조치 2건(결과 없음 → 정상)
-    a1 = _action(w, old, "[판정:결함] 1차 청소")
-    a2 = _action(w, old, "[판정:결함] 2차 청소 후 재용접", "NORMAL")
-    past = _inspection(people, w, ["C01"])  # 어제 판정, 어제 조치 → 기간 밖
-    a3 = _action(w, past, "[판정:결함] 어제 한 조치", "NORMAL")
-    yesterday = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)
-    with SessionLocal() as s:
-        s.execute(
-            update(Inspection)
-            .where(Inspection.inspection_id.in_([old, past]))
-            .values(inspected_at=yesterday)
-        )
-        s.execute(
-            update(ActionRecord).where(ActionRecord.action_id == a3).values(performed_at=yesterday)
-        )
-        s.commit()
-
-    out = _keep(
-        people,
-        login_as(people, "manager").post(
-            "/api/reports/handover",
-            json={
-                "period_from": TODAY.isoformat(),
-                "period_to": TODAY.isoformat(),
-                "process_id": people["p_mine"],
-            },
-        ),
-    )
-    text = {s["title"]: s["text"] for s in out["sections"]}
-
-    assert f"W-{old}" in text["04 조치 기록"], "기간 전 판정이라도 오늘 한 조치는 들어간다"
-    assert f"W-{past}" not in text["04 조치 기록"], "어제 한 조치는 오늘 인수인계에 없다"
-    assert "담당" in text["04 조치 기록"] and "RH" in text["04 조치 기록"], "작성자·공정"
-    assert "기공: 1/1건 (100%)" in text["05 효과 있었던 조치"], "조치 2건이지만 판정 1건 단위"
-    assert "2차 청소 후 재용접" in text["05 효과 있었던 조치"]
-    assert a1 and a2
-
-
 # ── 5·7. 추천은 같은 결함 글만, 보는 사람 언어로 ─────────────────────────────
 
 
@@ -201,18 +157,11 @@ def test_period_validation_and_draft_source_and_double_confirm(people):
     m = login_as(people, "manager")
     bad = {"period_from": "2026-11-10", "period_to": "2026-11-01"}
     assert m.post("/api/reports/quality", json=bad).status_code == 422
-    assert m.post("/api/reports/handover", json=bad).status_code == 422
     long = {"period_from": "2024-01-01", "period_to": "2026-11-01"}
     assert m.post("/api/reports/performance", json=long).status_code == 422
 
-    out = _keep(people, m.post("/api/reports/handover", json={"period_to": TODAY.isoformat()}))
-    assert out["period_from"] == (TODAY - dt.timedelta(days=1)).isoformat(), (
-        "한쪽만 주면 그 기준 하루"
-    )
-    assert out["params"]["draft_source"] == "sections"  # conftest 가 LLM 을 None 으로 둔다
-
     q = _keep(people, m.post("/api/reports/quality", json={}))
-    assert q["params"]["draft_source"] == "sections"
+    assert q["params"]["draft_source"] == "sections"  # conftest 가 LLM 을 None 으로 둔다
     rid = q["report_id"]
     assert m.patch(f"/api/reports/{rid}/confirm", json={"final_content": "확정"}).status_code == 200
     assert (
@@ -236,28 +185,3 @@ def test_past_actions_one_per_inspection(people):
 
     assert [a["inspection_id"] for a in acts].count(busy) == 1
     assert next(a for a in acts if a["inspection_id"] == busy)["content"].endswith("조치 3")
-
-
-@pytest.mark.parametrize("field", ["caution", "content"])
-def test_handover_caution_uses_viewer_language(people, field):
-    m = login_as(people, "manager")
-    kid = _knowhow(
-        m, "기공 주의", "원문 본문", ["C01"], caution="원문 주의" if field == "caution" else None
-    )
-    with SessionLocal() as s:
-        from app.db.models import Knowhow
-
-        s.get(Knowhow, kid).translations = {"en": {field: "translated text"}}
-        s.commit()
-    w = login_as(people, "worker")
-    _inspection(people, w, ["C01"])
-    with SessionLocal() as s:
-        from app.db.models import AppUser
-
-        s.get(AppUser, people["ids"]["manager"]).language = "en"
-        s.commit()
-
-    out = _keep(people, login_as(people, "manager").post("/api/reports/handover"))
-    text = {s["title"]: s["text"] for s in out["sections"]}
-    assert "translated text" in text["06 주의사항"]
-    assert select  # noqa: B018 — import 유지

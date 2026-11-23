@@ -766,7 +766,6 @@ http
           )
         const KINDS = {
           quality: 'QUALITY',
-          handover: 'HANDOVER',
           performance: 'PERFORMANCE',
           change: 'CHANGE',
           nonconformance: 'NONCONFORMANCE',
