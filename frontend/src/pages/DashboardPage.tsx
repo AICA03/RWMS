@@ -98,6 +98,22 @@ export default function DashboardPage() {
   const [data, setData] = useState<Loaded | null>(null)
   const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useNotice()
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body || typeof ResizeObserver === 'undefined') return
+    const heights = new Map<Element, number>()
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries)
+        heights.set(entry.target, entry.contentRect.height)
+      body.style.setProperty(
+        '--dash-heading-content-height',
+        `${Math.max(...heights.values())}px`,
+      )
+    })
+    body.querySelectorAll('.dash-scope-content').forEach((el) => ro.observe(el))
+    return () => ro.disconnect()
+  }, [data])
   // 3) 좌측 요약 레일 sticky — 레일이 뷰포트보다 길면 sticky 를 푼다
   const railRef = useRef<HTMLElement>(null)
   const [railTall, setRailTall] = useState(false)
@@ -448,18 +464,20 @@ export default function DashboardPage() {
           </div>
           <p>기준일 {base}</p>
         </header>
-        <div className="dash-body">
+        <div className="dash-body" ref={bodyRef}>
           <aside
             ref={railRef}
             className={'summary-rail' + (railTall ? ' is-tall' : '')}
             aria-labelledby="adminOverviewTitle"
           >
             <header className="dash-scope-heading">
-              <h2 id="adminOverviewTitle">전체 운영 요약</h2>
-              <p>전체 공정 · 최근 30일</p>
-              <p className="dash-scope-dates">
-                {monthStart} — {base}
-              </p>
+              <div className="dash-scope-content">
+                <h2 id="adminOverviewTitle">전체 운영 요약</h2>
+                <p>전체 공정 · 최근 30일</p>
+                <p className="dash-scope-dates">
+                  {monthStart} — {base}
+                </p>
+              </div>
             </header>
             {metrics.map((m) => (
               <section className={`summary-item tone-${m.tone}`} key={m.name}>
@@ -494,19 +512,21 @@ export default function DashboardPage() {
           </aside>
           <div className="dash-main">
             <header className="dash-scope-heading dash-analysis-heading">
-              <h2 id="adminAnalysisTitle">선택 조건 분석</h2>
-              <p id="adminScope" className="dash-applied-scope">
-                <strong>{line === 'all' ? '전체 공정' : line}</strong>
-                <span>
-                  {selectedWorker
-                    ? `${selectedWorker.name} 담당 범위`
-                    : '전체 작업자'}
-                </span>
-                <span className="dash-scope-dates">
-                  {start} — {end}
-                </span>
-              </p>
-              <p>판정 현황·주요 결함 유형·비드 품질에 적용</p>
+              <div className="dash-scope-content">
+                <h2 id="adminAnalysisTitle">선택 조건 분석</h2>
+                <p id="adminScope" className="dash-applied-scope">
+                  <strong>{line === 'all' ? '전체 공정' : line}</strong>
+                  <span>
+                    {selectedWorker
+                      ? `${selectedWorker.name} 담당 범위`
+                      : '전체 작업자'}
+                  </span>
+                  <span className="dash-scope-dates">
+                    {start} — {end}
+                  </span>
+                </p>
+                <p>판정 현황·주요 결함 유형·비드 품질에 적용</p>
+              </div>
             </header>
             <form className="period-form admin-filter" onSubmit={submit}>
               <label>
