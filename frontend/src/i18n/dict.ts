@@ -751,11 +751,11 @@ export const R: Record<string, string> = {
 "담당 공정의 미완료 작업과 최근 결함을 확인하세요.":"Review unfinished work and recent defects in your assigned processes.|Periksa pekerjaan yang belum selesai dan cacat terbaru pada proses yang menjadi tanggung jawab Anda.|ตรวจสอบงานที่ยังไม่เสร็จและข้อบกพร่องล่าสุดในกระบวนการที่คุณรับผิดชอบ",
 "전체 미완료 기준":"All unfinished work|Semua pekerjaan yang belum selesai|งานที่ยังไม่เสร็จทั้งหมด",
 "반복된 결함 유형":"Repeated defect types|Jenis cacat berulang|ประเภทข้อบกพร่องที่เกิดซ้ำ",
-"최근 기록일 기준 · 같은 유형 2건 이상":"Latest recorded day · 2+ cases of the same type|Hari tercatat terakhir · jenis yang sama minimal 2 kasus|วันที่บันทึกล่าสุด · ประเภทเดียวกันอย่างน้อย 2 รายการ",
+"마지막 기록부터 12시간 · 같은 유형 2건 이상":"12 hours up to the last record · 2+ cases of the same type|12 jam hingga catatan terakhir · jenis yang sama minimal 2 kasus|12 ชั่วโมงจนถึงบันทึกล่าสุด · ประเภทเดียวกันอย่างน้อย 2 รายการ",
 "반복된 유형 없음":"No repeated types|Tidak ada jenis berulang|ไม่มีประเภทที่เกิดซ้ำ",
 "오래된 작업부터 표시합니다.":"Oldest work is shown first.|Pekerjaan terlama ditampilkan lebih dulu.|แสดงงานเก่าที่สุดก่อน",
 "목록 접기":"Collapse list|Tutup daftar|ย่อรายการ",
-"최근 기록일에 2건 이상 반복된 결함 유형이 없습니다.":"No defect type occurred twice or more on the latest recorded day.|Tidak ada jenis cacat yang terjadi dua kali atau lebih pada hari tercatat terakhir.|ไม่มีข้อบกพร่องประเภทใดเกิดซ้ำตั้งแต่ 2 รายการขึ้นไปในวันที่บันทึกล่าสุด",
+"마지막 기록부터 12시간 안에 2건 이상 반복된 결함 유형이 없습니다.":"No defect type occurred twice or more in the 12 hours up to the last record.|Tidak ada jenis cacat yang terjadi dua kali atau lebih dalam 12 jam hingga catatan terakhir.|ไม่มีข้อบกพร่องประเภทใดเกิดซ้ำตั้งแต่ 2 รายการขึ้นไปใน 12 ชั่วโมงจนถึงบันทึกล่าสุด",
 "아직 판정 기록이 없습니다.":"No judgment records yet.|Belum ada catatan penilaian.|ยังไม่มีบันทึกการตัดสิน",
 "근무 요약 자동 표시":"Show shift summary automatically|Tampilkan ringkasan kerja otomatis|แสดงสรุปกะโดยอัตโนมัติ",
 "로그인할 때 표시합니다. 오늘 하루 숨겨도 다시 열 수 있습니다.":"Shown at login. You can reopen it even when hidden for today.|Ditampilkan saat masuk. Anda tetap dapat membukanya kembali meski disembunyikan untuk hari ini.|แสดงเมื่อเข้าสู่ระบบ แม้ซ่อนสำหรับวันนี้ก็สามารถเปิดอีกครั้งได้",
@@ -831,10 +831,7 @@ export const P: [RegExp, string][] = [
     /^전체 (\d+)건 보기$/,
     'View all $1 items|Lihat semua $1 item|ดูทั้งหมด $1 รายการ',
   ],
-  [
-    /^최근 기록일 (.+) 기준$/,
-    'Latest recorded day: $1|Hari tercatat terakhir: $1|วันที่บันทึกล่าสุด: $1',
-  ],
+  [/^(.+ ~ .+) 기록 기준$/, 'Records $1|Catatan $1|บันทึก $1'],
   [
     /^(.+) 담당 범위$/,
     '$1 assigned scope|Cakupan tugas $1|ขอบเขตที่รับผิดชอบของ $1',
@@ -968,6 +965,10 @@ export const P: [RegExp, string][] = [
   [
     /^(\S+)에 (\d+)건 확인$/,
     '$2 found on $1|$2 ditemukan pada $1|พบ $2 รายการใน $1',
+  ],
+  [
+    /^(.+ ~ .+)에 (\d+)건 확인$/,
+    '$2 found in $1|$2 ditemukan pada $1|พบ $2 รายการใน $1',
   ],
   [/^확인 (\d{8}.*)$/, 'Confirmed by $1|Dikonfirmasi oleh $1|ยืนยันโดย $1'],
   // 10-26 시연 상태 표시
