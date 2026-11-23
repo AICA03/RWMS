@@ -1827,6 +1827,57 @@
   cursor: default;
 }
 
+/* PC 상세 팝업은 실제 팝업 너비에 맞춰 재배치한다. 모바일 전용 배치는 유지한다. */
+@media (pointer: fine) {
+  .rs-dt {
+    container-type: inline-size;
+  }
+  .rs-dt-head {
+    height: auto;
+    min-height: 48px;
+  }
+  .rs-dt-head > div {
+    flex-wrap: wrap;
+  }
+  .rs-dt-foot button,
+  .rs-dt-verdict .rs-pick,
+  .rs-dt-row > span,
+  .rs-dt-link {
+    white-space: nowrap;
+  }
+  .rs-dt-row {
+    flex-wrap: wrap;
+  }
+  .v82-app:has(.rs-dt-ov) .st-top {
+    display: none;
+  }
+
+  @container (max-width: 920px) {
+    .rs-dt-cols,
+    .rs-dt-low {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rs-dt-hero,
+    .rs-dt-ph {
+      flex-wrap: wrap;
+    }
+    .rs-dt-panel,
+    .rs-dt-rag,
+    .rs-dt-mright {
+      min-width: 0;
+    }
+    .rs-dt-verdict {
+      gap: 12px;
+    }
+    .rs-dt-memo {
+      flex-direction: column;
+    }
+    .rs-dt-mleft {
+      width: auto;
+    }
+  }
+}
+
 /* 유사 사례 Top 3 — v4-3 dPast */
 .rs-dt-rag {
   flex: 1;
