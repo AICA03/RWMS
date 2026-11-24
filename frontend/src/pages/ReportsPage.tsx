@@ -1,5 +1,5 @@
 // 보고서(FR-08·FR-17). reference-v43.html 의 #viewReports 를 선언형 React 로 옮기고 /api/reports 에 연결했다.
-//   6종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
+//   5종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
 //   10-21 PR #15 로 요청(frontend/API_REQUESTS.md 2절)이 서버에 들어왔다. 구버전 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
 import { SIDES, sideOfProcess } from './side'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -71,6 +71,9 @@ const KIND_OF_TYPE: Record<ReportOut['report_type'], ReportKind> = {
   NONCONFORMANCE: 'nonconformance',
   NOTICE: 'notice',
 }
+// 삭제된 인수인계 등 과거 종류를 품질 보고서로 표시하지 않는다.
+const supportedReports = (reports: ReportOut[]) =>
+  reports.filter((r) => Object.hasOwn(KIND_OF_TYPE, r.report_type))
 const todayKst = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',
@@ -114,6 +117,7 @@ export default function ReportsPage() {
   const [busy, setBusy] = useState(false)
   const [generationUncertain, setGenerationUncertain] = useState(false)
   const generating = useRef(false)
+  const reportRequest = useRef(0)
   const [notice, setNotice] = useNotice()
   // 최근 보고서 편집 모드(행 왼쪽 − 버튼)와 삭제 확인 중인 보고서
   const [editingList, setEditingList] = useState(false)
@@ -126,7 +130,7 @@ export default function ReportsPage() {
       listProcesses(c.signal),
     ])
       .then(([reports, inspections, procs]) => {
-        setHistory(reports)
+        setHistory(supportedReports(reports))
         const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
         for (const p of procs) look.processes[p.process_id] = p
         setRecords(inspections.map((x) => toRecord(x, look)))
@@ -144,7 +148,10 @@ export default function ReportsPage() {
             e instanceof Error ? e.message : '보고서를 불러오지 못했습니다.',
           )
       })
-    return () => c.abort()
+    return () => {
+      c.abort()
+      reportRequest.current += 1
+    }
   }, [])
   // 읽기 전용 접속(발표용 링크, 11-17)은 초안을 만들 수 없다 — 빈 안내 대신 최근 보고서 목록의 맨 위 것을 열어 둔다
   const autoOpened = useRef(false)
@@ -166,6 +173,12 @@ export default function ReportsPage() {
     !!current && text !== (current.final_content ?? current.draft_content)
   useUnsavedGuard(dirty, saveDraft)
   const pickedRecords = picked
+    .map((id) => records.find((r) => r.id === id))
+    .filter((r): r is Record_ => !!r)
+
+  // 작성 조건을 바꿔도 열린 보고서와 인쇄는 저장된 조건을 유지한다.
+  const currentSettings = current ? readReportSettings(current) : null
+  const currentPickedRecords = (currentSettings?.picked ?? [])
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
 
@@ -210,10 +223,14 @@ export default function ReportsPage() {
     }
     setFormError('')
     generating.current = true
-    setBusy(true)
     try {
+      if (!(await confirmDiscard(dirty, saveDraft))) return
+      reportRequest.current += 1
+      setBusy(true)
       if (generationUncertain) {
-        setHistory(await listReports(new AbortController().signal))
+        setHistory(
+          supportedReports(await listReports(new AbortController().signal)),
+        )
         if (
           !(await confirmAsk(
             '이전 요청의 초안이 이미 저장됐을 수 있습니다. 취소한 뒤 최근 보고서 목록을 먼저 확인해 주세요. 그래도 새 초안을 생성할까요?',
@@ -233,7 +250,9 @@ export default function ReportsPage() {
         setGenerationUncertain(true)
         // 연결이 끊겨도 서버가 만든 초안은 남을 수 있다. POST를 재시도하지 않는다.
         try {
-          setHistory(await listReports(new AbortController().signal))
+          setHistory(
+            supportedReports(await listReports(new AbortController().signal)),
+          )
         } catch {
           /* 기존 목록 유지 */
         }
@@ -315,9 +334,12 @@ export default function ReportsPage() {
   }
 
   async function openReport(id: number) {
+    if (busy || generating.current) return
+    const request = ++reportRequest.current
     if (!(await confirmDiscard(dirty, saveDraft))) return
     try {
       const r = await getReport(id)
+      if (request !== reportRequest.current) return
       setCurrent(r)
       setEdit(null)
       const k = KIND_OF_TYPE[r.report_type] ?? 'quality'
@@ -332,12 +354,14 @@ export default function ReportsPage() {
       setChangeNote(saved.changeNote)
       setPicked(saved.picked)
     } catch (e) {
-      setNotice(errorText(e, '보고서 조회 실패'), 'error')
+      if (request === reportRequest.current)
+        setNotice(errorText(e, '보고서 조회 실패'), 'error')
     }
   }
   function print() {
-    if (!current) return
+    if (!current || !currentSettings) return
     const cur = current
+    const { place, target, changeAt, changeNote } = currentSettings
     const w = window.open('', '_blank', 'width=980,height=900')
     if (!w) {
       setNotice(
@@ -374,7 +398,7 @@ export default function ReportsPage() {
         confirmer,
         placeLabel,
         rows,
-        picked: pickedRecords,
+        picked: currentPickedRecords,
         processes,
         target,
         changeAt,
@@ -601,7 +625,7 @@ export default function ReportsPage() {
       </section>
       <div className="mvp3-report-work">
         <article className="mvp3-doc">
-          {!current || !currentKind ? (
+          {!current || !currentKind || !currentSettings ? (
             <div className="mvp3-empty">
               <div className="mvp3-empty-icon" aria-hidden="true">
                 {/* MUI Material Icons: Description */}
@@ -681,6 +705,7 @@ export default function ReportsPage() {
                 ) : (
                   <textarea
                     className="rp-editor"
+                    disabled={busy}
                     value={text}
                     onChange={(e) =>
                       setEdit({ id: current.report_id, text: e.target.value })
@@ -692,16 +717,17 @@ export default function ReportsPage() {
               <ReportCharts
                 report={current}
                 records={records}
-                place={place}
+                place={currentSettings.place}
                 placeLabel={
-                  place === 'all'
+                  currentSettings.place === 'all'
                     ? '전체'
-                    : (processes.find((p) => p.process_id === place)?.label ??
-                      '#' + place)
+                    : (processes.find(
+                        (p) => p.process_id === currentSettings.place,
+                      )?.label ?? '#' + currentSettings.place)
                 }
-                picked={pickedRecords}
-                target={target}
-                changeAt={changeAt}
+                picked={currentPickedRecords}
+                target={currentSettings.target}
+                changeAt={currentSettings.changeAt}
               />
               {citationLinks.length > 0 && (
                 <details className="mvp3-evidence">
@@ -834,6 +860,7 @@ export default function ReportsPage() {
                       type="button"
                       className="mvp3-history-item"
                       aria-pressed={current?.report_id === r.report_id}
+                      disabled={busy}
                       onClick={() => openReport(r.report_id)}
                     >
                       <strong>
