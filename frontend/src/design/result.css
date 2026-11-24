@@ -2173,7 +2173,14 @@
   .v82-app .rs-dt-verdict .rs-pick {
     font-size: 13.5px;
     padding: 11px 0;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    line-height: 1.4;
+  }
+  .v82-app .rs-dt-verdict .rs-pick:lang(th) {
+    word-break: break-all;
   }
   /* 왼쪽 상태(180px 고정)·오른쪽 설명 두 칸 → 위아래 두 줄 */
   .v82-app .rs-dt-memo {
