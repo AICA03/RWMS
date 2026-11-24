@@ -114,6 +114,7 @@ export default function ReportsPage() {
   const [busy, setBusy] = useState(false)
   const [generationUncertain, setGenerationUncertain] = useState(false)
   const generating = useRef(false)
+  const reportRequest = useRef(0)
   const [notice, setNotice] = useNotice()
   // 최근 보고서 편집 모드(행 왼쪽 − 버튼)와 삭제 확인 중인 보고서
   const [editingList, setEditingList] = useState(false)
@@ -144,7 +145,10 @@ export default function ReportsPage() {
             e instanceof Error ? e.message : '보고서를 불러오지 못했습니다.',
           )
       })
-    return () => c.abort()
+    return () => {
+      c.abort()
+      reportRequest.current += 1
+    }
   }, [])
   // 읽기 전용 접속(발표용 링크, 11-17)은 초안을 만들 수 없다 — 빈 안내 대신 최근 보고서 목록의 맨 위 것을 열어 둔다
   const autoOpened = useRef(false)
@@ -218,6 +222,7 @@ export default function ReportsPage() {
     generating.current = true
     try {
       if (!(await confirmDiscard(dirty, saveDraft))) return
+      reportRequest.current += 1
       setBusy(true)
       if (generationUncertain) {
         setHistory(await listReports(new AbortController().signal))
@@ -323,9 +328,11 @@ export default function ReportsPage() {
 
   async function openReport(id: number) {
     if (busy || generating.current) return
+    const request = ++reportRequest.current
     if (!(await confirmDiscard(dirty, saveDraft))) return
     try {
       const r = await getReport(id)
+      if (request !== reportRequest.current) return
       setCurrent(r)
       setEdit(null)
       const k = KIND_OF_TYPE[r.report_type] ?? 'quality'
@@ -340,7 +347,8 @@ export default function ReportsPage() {
       setChangeNote(saved.changeNote)
       setPicked(saved.picked)
     } catch (e) {
-      setNotice(errorText(e, '보고서 조회 실패'), 'error')
+      if (request === reportRequest.current)
+        setNotice(errorText(e, '보고서 조회 실패'), 'error')
     }
   }
   function print() {
