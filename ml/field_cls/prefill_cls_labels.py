@@ -48,8 +48,12 @@ def suggest(p, k):
     return labels[0], labels[1], labels[2], memo
 
 
-def run_model(weights, todo, orig_dir, batch):
-    """todo: [(id, file, crop[x,y,w,h])] → {id: {클래스: 시그모이드}}. 평가 하네스(eval_field_cls --rect --multilabel)와 같은 경로."""
+def run_model(weights, todo, orig_dir, batch, hflip=False):
+    """todo: [(id, file, crop[x,y,w,h])] → {id: {클래스: 시그모이드}}. 평가 하네스(eval_field_cls --rect --multilabel)와 같은 경로.
+
+    weights 가 여러 개면 시드 앙상블(모델별 확률의 평균), hflip 이면 원본 · 좌우 반전 두 뷰의 종류별 최댓값을 모델마다 먼저 취한다
+    (11/23 TTA · 11/24 비교표의 "앙상블 + 반전 TTA" 정의와 같다 — 12차 프리필부터).
+    """
     import cv2
     import numpy as np
     import torch
@@ -57,9 +61,10 @@ def run_model(weights, todo, orig_dir, batch):
     from PIL import Image, ImageOps
     from ultralytics import YOLO
 
-    model = YOLO(weights)
-    net = model.model.eval()
-    names = [model.names[i] for i in range(len(model.names))]
+    models = [YOLO(w) for w in weights]
+    nets = [m.model.eval() for m in models]
+    names = [models[0].names[i] for i in range(len(models[0].names))]
+    assert all([m.names[i] for i in range(len(m.names))] == names for m in models), "모델들의 클래스 이름이 다르다"
     tf = T.Compose([T.Resize((RECT[1], RECT[0])), T.ToTensor()])
 
     def load(file, c):
@@ -73,12 +78,23 @@ def run_model(weights, todo, orig_dir, batch):
         bgr = cv2.imdecode(np.frombuffer(buf.getvalue(), np.uint8), cv2.IMREAD_COLOR)
         return tf(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
 
+    def probs(net, x):
+        raw = net(x)
+        assert isinstance(raw, (list, tuple)) and len(raw) >= 2, "(probs, logits) 튜플 출력 전제"
+        return torch.sigmoid(raw[1])
+
     with torch.no_grad():
         for i in range(0, len(todo), batch):
             chunk = todo[i:i + batch]
-            raw = net(torch.stack([load(f, c) for _, f, c in chunk]))
-            assert isinstance(raw, (list, tuple)) and len(raw) >= 2, "(probs, logits) 튜플 출력 전제"
-            for (id_, _, _), p in zip(chunk, torch.sigmoid(raw[1]).tolist()):
+            x = torch.stack([load(f, c) for _, f, c in chunk])
+            per_model = []
+            for net in nets:
+                p = probs(net, x)
+                if hflip:
+                    p = torch.maximum(p, probs(net, torch.flip(x, dims=[3])))  # 두 뷰의 종류별 최댓값
+                per_model.append(p)
+            p_all = torch.stack(per_model).mean(dim=0).tolist()  # 모델 평균(하나면 그대로)
+            for (id_, _, _), p in zip(chunk, p_all):
                 yield id_, {names[j]: p[j] for j in range(len(p))}
 
 
@@ -87,7 +103,8 @@ def main():
     ap.add_argument("--package", required=True, help="라벨링 패키지 폴더(items.js·박스 프리필 CSV)")
     ap.add_argument("--orig", required=True, help="원본 사진 폴더")
     ap.add_argument("--prefill", default="", help="박스 프리필 CSV 이름 (미지정 = 패키지 안의 labels_model_*.csv 하나)")
-    ap.add_argument("--weights", required=True, help="트랙 B(--multilabel 학습) last.pt")
+    ap.add_argument("--weights", required=True, nargs="+", help="트랙 B(--multilabel 학습) last.pt — 여러 개면 시드 앙상블(확률 평균)")
+    ap.add_argument("--hflip", action="store_true", help="원본 · 좌우 반전 두 뷰의 종류별 최댓값(반전 TTA · 모델마다)")
     ap.add_argument("--name", required=True, help="분류 모델 표기 (예: v8cB_s2026) — labeler·파일명에 들어간다")
     ap.add_argument("--k", type=float, default=0.3, help="결함으로 올릴 시그모이드 하한 (주·보조 공통)")
     ap.add_argument("--batch", type=int, default=4)
@@ -120,7 +137,7 @@ def main():
         with open(probs_path, "a", encoding="utf-8" if exists else "utf-8-sig", newline="") as f:
             w = None
             files = {i: fn for i, fn, _ in todo}
-            for n, (id_, p) in enumerate(run_model(args.weights, todo, args.orig, args.batch), 1):
+            for n, (id_, p) in enumerate(run_model(args.weights, todo, args.orig, args.batch, args.hflip), 1):
                 if w is None:
                     w = csv.DictWriter(f, fieldnames=["id", "file"] + sorted(p))
                     if not exists:
