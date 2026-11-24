@@ -148,6 +148,8 @@ export default function HistoryPage() {
     }))
   const [sel, setSel] = useState<Set<number>>(() => new Set())
   const [page, setPage] = useState(1)
+  const [searching, setSearching] = useState(true)
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
   // 11-11: 공정은 RH/LH. 서버에는 그 공정의 process_id 로 보낸다 (line_code 는 11-10 백엔드 전환으로 없어짐)
   const lineOptions = useMemo(() => ['전체', ...SIDES], [])
@@ -167,7 +169,6 @@ export default function HistoryPage() {
   }
   const queryKey = JSON.stringify({ ...baseQuery, page })
   const [result, setResult] = useState<{
-    key: string
     rows: Record_[]
     total: number
     counts: { ok: number; ng: number; hold: number; wait: number }
@@ -189,6 +190,7 @@ export default function HistoryPage() {
     const c = new AbortController()
     // 입력 중 연타를 줄이려고 250ms 뒤에 보낸다
     const t = setTimeout(() => {
+      setSearching(true)
       const q = JSON.parse(queryKey) as InspectionQuery & { page: number }
       const { page: pg, ...base } = q
       const countOf = (s: 'NORMAL' | 'DEFECT' | 'HOLD') =>
@@ -216,7 +218,6 @@ export default function HistoryPage() {
           const pick = (n: number | null, s: 'NORMAL' | 'DEFECT' | 'HOLD') =>
             n !== null ? n : base.status === s ? main.total : 0
           setResult({
-            key: queryKey,
             rows: main.rows.map((x) => toRecord(x, look)),
             total: main.total,
             counts: {
@@ -241,13 +242,23 @@ export default function HistoryPage() {
               'error',
             )
         })
+        .finally(() => {
+          if (!c.signal.aborted) setSearching(false)
+        })
     }, 250)
     return () => {
       clearTimeout(t)
       c.abort()
     }
-  }, [queryKey, latest, processes, look, setNotice, arrival.version]) // 11-10: arrival.version
-  const searching = !result || result.key !== queryKey
+  }, [
+    queryKey,
+    latest,
+    processes,
+    look,
+    setNotice,
+    arrival.version,
+    refreshVersion,
+  ])
   const list = result?.rows ?? []
   const total = result?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE))
@@ -405,7 +416,10 @@ export default function HistoryPage() {
             <button
               type="button"
               className="hs-btn sm"
-              onClick={() => setPage(1)}
+              onClick={() => {
+                setPage(1)
+                setRefreshVersion((v) => v + 1)
+              }}
             >
               조회
             </button>

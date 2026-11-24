@@ -59,6 +59,8 @@
   border-top: 1px solid var(--border);
 }
 .mvp3-report-work {
+  --rp-doc-compact-padding: 16px;
+  container: report-work / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 24px;
@@ -66,6 +68,7 @@
   margin-top: 24px;
 }
 .mvp3-doc {
+  min-width: 0;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -163,6 +166,7 @@
 }
 .mvp3-doc-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 20px;
   align-items: flex-start;
@@ -288,13 +292,13 @@
 .mvp3-history-item span {
   display: block;
   margin-top: 5px;
-  color: var(--muted);
+  color: var(--secondary);
   font-size: 13px;
   line-height: 1.5;
 }
 @media (max-width: 1100px) {
   .mvp3-report-work {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mvp3-history {
     position: static;
@@ -544,6 +548,13 @@
 
 /* 보고서 본문 아래 화면용 시각화. 인쇄 문서는 별도 HTML 생성 흐름을 그대로 사용한다. */
 .v82-app .rp-visual-summary {
+  --rp-donut-size: 200px;
+  --rp-donut-label-size: 13px;
+  --rp-donut-value-size: 32px;
+  --rp-donut-label-line-height: 1.5;
+  --rp-donut-value-line-height: 1.3;
+  --rp-legend-compact-row-gap: 4px;
+  --rp-legend-compact-column-gap: 10px;
   --rp-chart-reference: var(--chart-tick);
   --rp-improvement: color-mix(in srgb, var(--ok) 30%, var(--ok-text));
   --rp-chart-neutral: color-mix(
@@ -628,9 +639,12 @@
   gap: 18px;
 }
 .v82-app .rp-donut {
+  container: report-donut / inline-size;
   position: relative;
-  width: 200px;
-  height: 200px;
+  width: var(--rp-donut-size);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .v82-app .rp-donut svg {
   display: block;
@@ -657,13 +671,13 @@
   align-items: center;
   justify-content: center;
   color: var(--secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--rp-donut-label-size);
+  line-height: var(--rp-donut-label-line-height);
 }
 .v82-app .rp-donut-total strong {
   color: var(--ink);
-  font-size: 32px;
-  line-height: 1.3;
+  font-size: var(--rp-donut-value-size);
+  line-height: var(--rp-donut-value-line-height);
   font-variant-numeric: tabular-nums;
 }
 .v82-app .rp-chart-legend,
@@ -672,6 +686,10 @@
   margin: 0;
   padding: 0;
   width: 100%;
+}
+.v82-app .rp-chart-legend {
+  container: report-legend / inline-size;
+  min-width: 0;
 }
 .v82-app .rp-chart-legend li {
   display: grid;
@@ -1747,5 +1765,63 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
     }
+  }
+}
+
+/* 태국어 건수 단위가 긴 경우 항목명 아래에 수치를 배치한다. */
+@container report-legend (max-width: 260px) {
+  html[lang='th'] .v82-app .rp-quality-summary .rp-chart-legend li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--rp-legend-compact-row-gap) var(--rp-legend-compact-column-gap);
+  }
+  html[lang='th'] .v82-app .rp-chart-legend .rp-chart-status {
+    grid-column: 1 / -1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html[lang='th'] .v82-app .rp-chart-legend strong {
+    text-align: left;
+  }
+}
+
+/* 실제 범례 너비가 부족하면 항목명과 수치를 분리해 큰 글자도 겹치지 않는다. */
+@container report-legend (max-width: 200px) {
+  .v82-app .rp-quality-summary .rp-chart-legend li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--rp-legend-compact-row-gap) var(--rp-legend-compact-column-gap);
+  }
+  .v82-app .rp-chart-legend .rp-chart-status {
+    grid-column: 1 / -1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .v82-app .rp-chart-legend strong {
+    text-align: left;
+  }
+}
+
+/* 작은 도넛에서는 중앙 글자의 네 모서리까지 원 안쪽에 들어오도록 함께 줄인다. */
+@container report-donut (max-width: 200px) {
+  .v82-app .rp-donut-total {
+    --rp-donut-label-size: min(13px, 6.5cqi);
+    --rp-donut-value-size: min(32px, 22cqi);
+    --rp-donut-label-line-height: 1.3;
+    --rp-donut-value-line-height: 1.2;
+  }
+}
+
+@container report-work (max-width: 360px) {
+  .v82-app .mvp3-doc {
+    padding: var(--rp-doc-compact-padding);
+  }
+}
+
+@container report-legend (max-width: 140px) {
+  .v82-app .rp-quality-summary .rp-chart-legend li,
+  html[lang='th'] .v82-app .rp-quality-summary .rp-chart-legend li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v82-app .rp-chart-percent {
+    text-align: left;
   }
 }
