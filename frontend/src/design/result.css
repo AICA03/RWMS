@@ -237,6 +237,9 @@
   background: var(--surface-2);
   overflow: visible;
 }
+.v82-app .rs-card-body .rs-bar .track {
+  height: 18px;
+}
 .v82-app .rs-bar .fill {
   border-radius: 0;
   background: var(--chart-neutral, #9aa8b8);
@@ -248,6 +251,10 @@
   width: 0;
   background: none;
   border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.v82-app .rs-card-body .rs-bar .cut {
+  top: -13px;
+  bottom: -13px;
 }
 .v82-app .rs-bar .val {
   width: 52px;
@@ -2166,7 +2173,14 @@
   .v82-app .rs-dt-verdict .rs-pick {
     font-size: 13.5px;
     padding: 11px 0;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    line-height: 1.4;
+  }
+  .v82-app .rs-dt-verdict .rs-pick:lang(th) {
+    word-break: break-all;
   }
   /* 왼쪽 상태(180px 고정)·오른쪽 설명 두 칸 → 위아래 두 줄 */
   .v82-app .rs-dt-memo {
