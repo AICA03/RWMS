@@ -222,3 +222,10 @@
 .v82-app #ovWorkers .wm-pager button:disabled {
   opacity: 0.4;
 }
+
+@media (pointer: fine) {
+  .v82-app #ovWorkers .wm-weekdays > span {
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+}
