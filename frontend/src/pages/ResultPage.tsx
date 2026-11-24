@@ -479,11 +479,7 @@ export default function ResultPage() {
   const headModel = r.memo ? r.st : r.model
   const headText = r.memo ? `최종 판정 · ${r.memo.judge}` : MODEL_LABEL[r.model]
   const bodyHead =
-    bead.model === 'ok'
-      ? '기준을 넘은 결함 0건'
-      : bead.model === 'ng'
-        ? `기준 초과 ${bead.over}건`
-        : `기준 초과 ${bead.over}건 — 여러 결함이 동시에 높음`
+    bead.model === 'ok' ? '기준을 넘은 결함 0건' : `기준 초과 ${bead.over}건`
   // 세트 배너 부제: 어느 비드 때문에 결함·보류인지
   const ngBeads = r.beads.filter((b) => b.model === 'ng').map((b) => b.no)
   const holdBeads = r.beads.filter((b) => b.model === 'hold').map((b) => b.no)
