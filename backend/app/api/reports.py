@@ -109,7 +109,13 @@ def _save(
         period_from=period_from,
         period_to=period_to,
         process_id=process_id,
-        params={**(params or {}), "draft_source": draft_source(llm_text), "basis": "final"},
+        params={
+            **(params or {}),
+            "draft_source": draft_source(llm_text),
+            "basis": "final",
+            # 만든 순간의 건수와 판정별 값 — 화면 그래프가 본문과 같은 값으로 그리게 (11-24)
+            "snapshot": rs.snapshot_of(rows),
+        },
         draft_content=llm_text or text,
         sections=sections,
         citations=rs.citations_of(

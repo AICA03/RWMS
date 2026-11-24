@@ -168,6 +168,41 @@ def rate_of(c: dict) -> float:
     return c["ng"] / c["total"] * 100 if c["total"] else 0.0
 
 
+def _action_status(r: Row) -> str:
+    """판정 처리 상태 — 목록 필터 `action_status` 와 같은 말(wait · auto · more · done)."""
+    if r.action is None:
+        return "auto" if r.status == "NORMAL" else "wait"
+    return "more" if r.status == "HOLD" else "done"
+
+
+def snapshot_of(rows: list[Row]) -> dict:
+    """보고서를 만든 순간의 값 (11-24, 프론트 요청). `report.params["snapshot"]` 에 남긴다.
+
+    본문은 만든 순간의 확정 판정으로 쓰이는데 화면 그래프는 지금 판정으로 다시 그려서, 그 사이 판정이 바뀌면
+    둘이 어긋났다(R-28: 본문 결함 258건 · 그래프 259건). 건수는 본문과 같은 `counts` · `rate_of` 에서 나오고,
+    `rows` 는 판정마다의 값이라 화면이 공정별 · 날짜별 · 결함 종류별 그래프를 같은 기준으로 다시 그릴 수 있다.
+    """
+    c = counts(rows)
+    return {
+        "total": c["total"],
+        "normal": c["ok"],
+        "defect": c["ng"],
+        "hold": c["hold"],
+        "defect_rate": round(rate_of(c), 1),
+        "rows": [
+            {
+                "inspection_id": r.inspection_id,
+                "status": r.status,
+                "date": r.inspected_at.astimezone(KST).date().isoformat(),
+                "side": r.place,
+                "defects": list(r.defects),
+                "action_status": _action_status(r),
+            }
+            for r in rows
+        ],
+    }
+
+
 def top_defects(rows: list[Row], limit: int = 5) -> list[tuple[str, int]]:
     """결함 판정 중 임계값을 넘은 결함 종류별 건수 (HTML: st==='ng' && p>=80)."""
     cnt = Counter(code for r in rows if r.status == "DEFECT" for code in r.defects)

@@ -55,7 +55,10 @@ def test_quality_report_has_html_sections_and_citations(people):
     assert iid in out["sections"][0]["evidence"]
     assert out["draft_content"].startswith("01 품질 현황 요약\n")
     assert any(c.get("inspection_id") == iid for c in out["citations"])
-    assert out["params"] == {"inspection_ids": [iid], "draft_source": "sections", "basis": "final"}
+    kept = {
+        k: v for k, v in out["params"].items() if k != "snapshot"
+    }  # snapshot 은 test_report_snapshot.py
+    assert kept == {"inspection_ids": [iid], "draft_source": "sections", "basis": "final"}
     assert m.get(f"/api/reports/{out['report_id']}").json()["sections"] == out["sections"]
 
 
@@ -115,7 +118,10 @@ def test_issue_reports_need_targets_in_scope(people):
     assert ncr["report_type"] == "NONCONFORMANCE" and len(ncr["sections"]) == 6
     assert f"W-{a}" in ncr["sections"][0]["text"] and "RH" in ncr["sections"][0]["text"]
     assert "조치 기록이 없는 건은 2건" in ncr["sections"][5]["text"]
-    assert ncr["params"] == {"inspection_ids": [a, b], "draft_source": "sections", "basis": "final"}
+    kept = {
+        k: v for k, v in ncr["params"].items() if k != "snapshot"
+    }  # snapshot 은 test_report_snapshot.py
+    assert kept == {"inspection_ids": [a, b], "draft_source": "sections", "basis": "final"}
 
     notice = _keep(people, m.post("/api/reports/notice", json={"inspection_ids": [a]}))
     assert notice["report_type"] == "NOTICE" and len(notice["sections"]) == 5
