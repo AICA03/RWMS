@@ -410,3 +410,12 @@ html:not([lang='ko']) .hs th {
 .hs-pager button:disabled {
   opacity: 0.4;
 }
+
+@media (pointer: coarse) {
+  html[lang='th'] .v82-app #shell .hs {
+    --hs-process-column-width: 7em;
+  }
+  html[lang='th'] .v82-app #shell .hs .c-line {
+    width: var(--hs-process-column-width);
+  }
+}
