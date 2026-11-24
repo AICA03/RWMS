@@ -348,7 +348,7 @@ export const R: Record<string, string> = {
 "건":"items|item|รายการ",
 "건 ·":"items ·|item ·|รายการ ·",
 "전체 결함 9종 확률 보기":"Show all 9 defect probabilities|Lihat probabilitas 9 jenis cacat|ดูความน่าจะเป็นข้อบกพร่องทั้ง 9 ชนิด",
-"추가 검사 필요":"Further inspection needed|Perlu pemeriksaan tambahan|ต้องตรวจเพิ่มเติม",
+"추가 검사 필요":"Recheck needed|Perlu cek ulang|ต้องตรวจซ้ำ",
 "자동 완료":"Auto-completed|Selesai otomatis|เสร็จอัตโนมัติ",
 "자동":"Auto|Otomatis|อัตโนมัติ",
 "작업 열기":"Open task|Buka tugas|เปิดงาน",
@@ -604,7 +604,7 @@ export const R: Record<string, string> = {
 // 10-28 소민님 QA: 결과 화면 배너 「최종 판정 · ○○」
 "최종 판정 · 정상":"Final · Normal|Akhir · Normal|ผลสุดท้าย · ปกติ",
 "최종 판정 · 결함":"Final · Defect|Akhir · Cacat|ผลสุดท้าย · ข้อบกพร่อง",
-"최종 판정 · 추가 검사 필요":"Final · Further inspection needed|Akhir · Perlu pemeriksaan tambahan|ผลสุดท้าย · ต้องตรวจเพิ่มเติม",
+"최종 판정 · 추가 검사 필요":"Final · Recheck needed|Akhir · Perlu cek ulang|ผลสุดท้าย · ต้องตรวจซ้ำ",
 // 10-28 결과 상세 패널·결과 화면 상태 문구 (정밀 점검에서 빠진 것)
 "✓ 작업자 판정 완료":"✓ Worker decision done|✓ Keputusan pekerja selesai|✓ ผู้ปฏิบัติงานตัดสินแล้ว",
 "확정 ·":"confirmed ·|dikonfirmasi ·|ยืนยันแล้ว ·",
@@ -695,7 +695,7 @@ export const R: Record<string, string> = {
 "실제 조치:":"Action taken:|Tindakan:|การแก้ไขจริง:",
 "최종 판정 · 판단 보류":"Final · On hold|Akhir · Ditunda|ผลสุดท้าย · รอตัดสิน",
 "최종 정상":"Final normal|Akhir normal|ผลสุดท้ายปกติ",
-"최종 추가 검사 필요":"Final: further inspection needed|Akhir: perlu pemeriksaan tambahan|ผลสุดท้าย: ต้องตรวจเพิ่ม",
+"최종 추가 검사 필요":"Final: recheck needed|Akhir: perlu cek ulang|ผลสุดท้าย: ต้องตรวจซ้ำ",
 "선택한 범위의 관리자 호출이 없습니다.":"No manager calls in the selected range.|Tidak ada panggilan manajer pada rentang ini.|ไม่มีการเรียกผู้จัดการในช่วงที่เลือก",
 "확인 가능한 조건만 입력하세요.":"Enter only conditions you can verify.|Isi hanya kondisi yang bisa dipastikan.|กรอกเฉพาะเงื่อนไขที่ตรวจสอบได้",
 "등록 작성자":"Author|Penulis|ผู้ลงทะเบียน",
