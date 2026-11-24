@@ -2415,7 +2415,8 @@ html[data-font='large'] .v82-app .topbar > div:last-child {
   min-width: 18px !important;
   height: 18px !important;
   font-size: 12px !important;
-  color: var(--ink-strong) !important;
+  background: var(--ng-text) !important;
+  color: var(--on-primary) !important;
   border-radius: 9px !important;
   box-shadow: 0 0 0 2px var(--bg);
 }
