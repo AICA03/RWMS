@@ -237,6 +237,9 @@
   background: var(--surface-2);
   overflow: visible;
 }
+.v82-app .rs-card-body .rs-bar .track {
+  height: 18px;
+}
 .v82-app .rs-bar .fill {
   border-radius: 0;
   background: var(--chart-neutral, #9aa8b8);
@@ -248,6 +251,10 @@
   width: 0;
   background: none;
   border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.v82-app .rs-card-body .rs-bar .cut {
+  top: -13px;
+  bottom: -13px;
 }
 .v82-app .rs-bar .val {
   width: 52px;
