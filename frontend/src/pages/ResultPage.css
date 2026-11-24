@@ -1885,6 +1885,13 @@
     .rs-dt-verdict {
       gap: 12px;
     }
+    .rs-dt-verdict .rs-pick {
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      line-height: 1.4;
+    }
     .rs-dt-memo {
       flex-direction: column;
     }
