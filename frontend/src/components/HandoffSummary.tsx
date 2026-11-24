@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import { getCurrentNotice, type NoticeOut } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import { NoticeText } from './NoticeText'
-import { kst, queueOf } from '../pages/result-model'
+import { kst, md, queueOf } from '../pages/result-model'
 import { useSettings } from '../settings/settings'
 import type { Record_ } from '../pages/result-model'
 import './HandoffSummary.css'
@@ -21,6 +21,10 @@ const todayKst = () =>
 const hideKey = (loginId: string) => `fp-handoff-hide-${loginId}`
 /** 로그인 직후 한 번만 — session.login() 이 sessionStorage 에 표시를 남긴다 */
 export const JUST_LOGGED_IN = 'fp-just-logged-in'
+/** 반복 결함을 세는 구간. 마지막 판정 시각부터 거슬러 이만큼 —
+ *  날짜로 자르면 22~06시 야간 근무가 자정에서 둘로 나뉘어 반복을 놓친다 (11-23). 로그인 기록은 쓰지 않는다 */
+const REPEAT_HOURS = 12
+const atKst = (r: Record_) => Date.parse(`${r.date}T${r.time}:00+09:00`)
 const topName = (r: Record_) =>
   [...r.probs].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '결함'
 
@@ -101,17 +105,26 @@ export function HandoffSummary({
   }
   if (!show) return null
 
-  const last =
-    records
-      .map((r) => r.date)
-      .sort()
-      .at(-1) ?? ''
-  const latestDay = records.filter((r) => r.date === last)
+  const lastRec = records.reduce<Record_ | null>(
+    (a, r) => (!a || atKst(r) > atKst(a) ? r : a),
+    null,
+  )
+  const lastAt = lastRec ? atKst(lastRec) : 0
+  const recent = records.filter(
+    (r) => atKst(r) > lastAt - REPEAT_HOURS * 3600_000,
+  )
+  const firstRec = recent.reduce<Record_ | null>(
+    (a, r) => (!a || atKst(r) < atKst(a) ? r : a),
+    null,
+  )
+  const stamp = (r: Record_) => `${md(r.date)} ${r.time}`
+  const range =
+    lastRec && firstRec ? `${stamp(firstRec)} ~ ${stamp(lastRec)}` : ''
   const remain = queueOf(records, false)
   const visible = expanded ? remain : remain.slice(0, 3)
   const calls = records.filter((r) => r.call && !r.call.completed_at)
   const cnt: Record<string, number> = {}
-  latestDay
+  recent
     .filter((r) => r.st !== 'ok')
     .forEach((r) => (cnt[topName(r)] = (cnt[topName(r)] || 0) + 1))
   const rep = Object.entries(cnt)
@@ -180,9 +193,7 @@ export function HandoffSummary({
               <h3>반복된 결함 유형</h3>
               <strong>{`${rep.length}종`}</strong>
             </div>
-            <p>
-              {last ? `최근 기록일 ${last} 기준` : '아직 판정 기록이 없습니다.'}
-            </p>
+            <p>{range ? `${range} 기록 기준` : '아직 판정 기록이 없습니다.'}</p>
             <p>
               {rep.length
                 ? rep.map(([name]) => (
@@ -262,18 +273,18 @@ export function HandoffSummary({
           <h3>반복된 결함 유형</h3>
           {rep.length ? (
             <>
-              <p>최근 기록일 기준 · 같은 유형 2건 이상</p>
+              <p>마지막 기록부터 12시간 · 같은 유형 2건 이상</p>
               {rep.map(([name, n]) => (
                 <div key={name} className="ho-issue">
                   <strong>{`${name} 반복 발생`}</strong>
-                  <p>{`${last}에 ${n}건 확인`}</p>
+                  <p>{`${range}에 ${n}건 확인`}</p>
                 </div>
               ))}
             </>
           ) : (
             <p>
-              {last
-                ? '최근 기록일에 2건 이상 반복된 결함 유형이 없습니다.'
+              {range
+                ? '마지막 기록부터 12시간 안에 2건 이상 반복된 결함 유형이 없습니다.'
                 : '아직 판정 기록이 없습니다.'}
             </p>
           )}

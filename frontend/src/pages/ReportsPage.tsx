@@ -35,7 +35,7 @@ import {
 import {
   confirmAsk,
   confirmDiscard,
-  useUnsavedLogout,
+  useUnsavedGuard,
 } from '../components/feedback/useUnsavedGuard'
 import { trapPopupTab } from '../components/feedback/popupFocus'
 import './mvp3.css'
@@ -43,14 +43,13 @@ import './ReportsPage.css'
 
 type Group = 'regular' | 'issue'
 const GROUP_KINDS: Record<Group, ReportKind[]> = {
-  regular: ['quality', 'performance', 'change', 'handover'],
+  regular: ['quality', 'performance', 'change'],
   issue: ['nonconformance', 'notice'],
 }
 const TITLE: Record<ReportKind, string> = {
   quality: '품질 현황 보고서',
   performance: '품질 목표 대비 실적 보고서',
   change: '변동점 관리 보고서',
-  handover: '인수인계 자료',
   nonconformance: '불량·부적합 보고서',
   notice: '부적합 통보서',
 }
@@ -60,8 +59,6 @@ const PURPOSE: Record<ReportKind, string> = {
     '선택 기간의 품질 목표와 실제 불량률을 비교하고 문제점·대응 계획을 검토합니다.',
   change:
     '설비·자재·작업 조건이 바뀐 시점 앞뒤 10건의 불량률과 판정 결과를 비교합니다.',
-  handover:
-    '미처리 TASK와 최근 조치·관련 현장 지식을 다음 근무자에게 넘깁니다.',
   nonconformance:
     '선택한 불량 작업의 발생 내용, 원인 후보와 조치 현황을 정리합니다.',
   notice:
@@ -69,7 +66,6 @@ const PURPOSE: Record<ReportKind, string> = {
 }
 const KIND_OF_TYPE: Record<ReportOut['report_type'], ReportKind> = {
   QUALITY: 'quality',
-  HANDOVER: 'handover',
   PERFORMANCE: 'performance',
   CHANGE: 'change',
   NONCONFORMANCE: 'nonconformance',
@@ -168,7 +164,7 @@ export default function ReportsPage() {
   const confirmed = !!current?.confirmed_at
   const dirty =
     !!current && text !== (current.final_content ?? current.draft_content)
-  useUnsavedLogout(dirty, saveDraft)
+  useUnsavedGuard(dirty, saveDraft)
   const pickedRecords = picked
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
@@ -502,14 +498,6 @@ export default function ReportsPage() {
                   />
                 </label>
               </>
-            ) : kind === 'handover' ? (
-              <label className="wide">
-                대상
-                <input
-                  value="현재 미처리 TASK · 최근 조치 · 관련 현장 지식 (서버가 집계)"
-                  readOnly
-                />
-              </label>
             ) : (
               <>
                 <label>
@@ -536,7 +524,7 @@ export default function ReportsPage() {
               <div />
             </>
           )}
-          {group === 'regular' && kind !== 'handover' ? (
+          {group === 'regular' ? (
             <label>
               공정
               <select
@@ -578,7 +566,7 @@ export default function ReportsPage() {
           ) : (
             <div />
           )}
-          {kind !== 'handover' && kind !== 'change' && (
+          {kind !== 'change' && (
             <label className="full">
               {group === 'issue' ? '대상 용접건' : '대표 불량 사례 (선택)'}
               <div className="mvp3-target-box">
@@ -731,11 +719,13 @@ export default function ReportsPage() {
                           <button
                             type="button"
                             className="mvp3-btn"
-                            onClick={() =>
+                            onClick={async () => {
+                              if (!(await confirmDiscard(dirty, saveDraft)))
+                                return
                               navigate(
                                 '/result?inspection_id=' + c.record!.code,
                               )
-                            }
+                            }}
                           >
                             상세보기
                           </button>
@@ -971,7 +961,7 @@ type ReportBar = {
   tone?: 'ok' | 'ng' | 'hold' | 'accent' | 'neutral'
   barColor?: string
   detail?: string
-  icon?: 'tasks' | 'actions' | 'knowledge' | 'records' | 'defect' | 'hold'
+  icon?: 'records' | 'defect' | 'hold'
 }
 
 function ReportChartCard({
@@ -1151,10 +1141,6 @@ function ReportDistribution({ rows }: { rows: ReportBar[] }) {
 
 function ReportMetricIcon({ kind }: { kind: NonNullable<ReportBar['icon']> }) {
   const paths = {
-    tasks: 'M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18h3',
-    actions: 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6M12 7v5l3 2',
-    knowledge:
-      'M12 5v15M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z',
     records: 'M7 3h14v16H7zM3 7v14h14M11 7h6M11 11h6M11 15h4',
     defect: 'M12 3 2 21h20L12 3ZM12 9v5M12 18h.01',
     hold: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 8v8M15 8v8',
@@ -1483,93 +1469,6 @@ function ReportActionChart({ rows }: { rows: Record_[] }) {
   )
 }
 
-function ReportHandoverSummary({ report }: { report: StoredReport }) {
-  const params = report.params ?? {}
-  const savedCount = (name: string) =>
-    typeof params[name] === 'number' &&
-    Number.isInteger(params[name]) &&
-    Number(params[name]) >= 0
-      ? Number(params[name])
-      : null
-  const knowledge =
-    report.citations == null
-      ? null
-      : new Set(
-          report.citations
-            .filter((c) => c.source_type === 'KNOWHOW')
-            .map((c) => String(c.source_id)),
-        ).size
-  const sections = report.sections ?? []
-  const notes = ['07 미처리 작업', '06 주의사항'].map((title) => ({
-    title: title.slice(3),
-    text: sections.find((section) => section.title === title)?.text,
-  }))
-  const missing = sections.find(
-    (section) => section.title === '08 데이터 부족 항목',
-  )?.text
-  return (
-    <>
-      <ReportChartCard
-        wide
-        title="인계 항목 요약"
-        description="보고서 작성 당시 기준"
-        note={
-          [savedCount('open_tasks'), savedCount('actions'), knowledge].includes(
-            null,
-          )
-            ? '미제공: 저장된 집계 없음'
-            : undefined
-        }
-      >
-        <ReportMetricCards
-          rows={[
-            {
-              label: '미처리 TASK',
-              icon: 'tasks',
-              value: savedCount('open_tasks'),
-              detail: '다음 근무 확인 대상',
-            },
-            {
-              label: '최근 조치',
-              icon: 'actions',
-              value: savedCount('actions'),
-              tone: 'neutral',
-              detail: '기간 내 조치 기록',
-            },
-            {
-              label: '관련 현장 지식',
-              icon: 'knowledge',
-              value: knowledge,
-              tone: 'neutral',
-              detail: '연결된 참고 자료',
-            },
-          ]}
-        />
-        <details className="rp-chart-details">
-          <summary>미처리 작업·주의사항 보기</summary>
-          <p className="rp-saved-note">작성 당시 내용 · 본문 수정 미반영</p>
-          <div className="rp-handover-notes">
-            {notes.map((note) => (
-              <section key={note.title}>
-                <h5>{note.title}</h5>
-                <div className="rp-handover-text" tabIndex={0}>
-                  {note.text?.trim() || '저장된 항목 없음 · 본문 확인'}
-                </div>
-              </section>
-            ))}
-          </div>
-        </details>
-        {missing?.trim() && (
-          <details className="rp-chart-details">
-            <summary>추가 확인이 필요한 정보</summary>
-            <p className="rp-saved-note">{missing}</p>
-          </details>
-        )}
-      </ReportChartCard>
-    </>
-  )
-}
-
 function ReportIssueDetail({ row }: { row: Record_ }) {
   return (
     <ReportChartCard wide title="대상 작업 상세" description="단일 작업 기준">
@@ -1677,9 +1576,7 @@ function ReportCharts({
     .filter((c) => c.inspection_id != null)
     .map((c) => Number(c.inspection_id))
     .filter((id) => Number.isInteger(id) && id > 0)
-  const incomplete =
-    report.report_type !== 'HANDOVER' &&
-    citeIds.some((id) => !records.some((r) => r.id === id))
+  const incomplete = citeIds.some((id) => !records.some((r) => r.id === id))
   const cited = periodRows.filter((r) => citeIds.includes(r.id))
   const rows = isIssue
     ? picked.length
@@ -1968,12 +1865,6 @@ function ReportCharts({
         </ReportChartCard>
       </>
     )
-  } else if (report.report_type === 'HANDOVER') {
-    title = '인수인계 요약'
-    metricLabel = '인계 기준'
-    metric = '작성 당시'
-    metricTone = 'neutral'
-    charts = <ReportHandoverSummary report={report as StoredReport} />
   } else if (isIssue) {
     title =
       report.report_type === 'NOTICE' ? '부적합 통보 대상' : '부적합 검토 요약'
@@ -2011,11 +1902,9 @@ function ReportCharts({
             ? ' rp-change-summary'
             : report.report_type === 'NOTICE'
               ? ' rp-notice-summary'
-              : report.report_type === 'HANDOVER'
-                ? ' rp-handover-summary'
-                : report.report_type === 'PERFORMANCE'
-                  ? ' rp-performance-summary'
-                  : '')
+              : report.report_type === 'PERFORMANCE'
+                ? ' rp-performance-summary'
+                : '')
       }
       aria-labelledby="rp-visual-title"
     >
@@ -2033,13 +1922,11 @@ function ReportCharts({
           </strong>
         </div>
       </div>
-      {!incomplete &&
-        report.report_type !== 'HANDOVER' &&
-        counts.total === 0 && (
-          <p className="rp-chart-empty" role="status">
-            조건에 맞는 검사 기록이 없습니다.
-          </p>
-        )}
+      {!incomplete && counts.total === 0 && (
+        <p className="rp-chart-empty" role="status">
+          조건에 맞는 검사 기록이 없습니다.
+        </p>
+      )}
       {incomplete ? (
         <p className="rp-chart-empty" role="status">
           보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지
@@ -2286,7 +2173,6 @@ const DOC_PREFIX: Record<ReportKind, string> = {
   quality: 'QR',
   performance: 'PR',
   change: 'CR',
-  handover: 'HO',
   nonconformance: 'NC',
   notice: 'NN',
 }
@@ -2385,8 +2271,6 @@ function defectCounts(rows: Record_[]): [string, number][] {
   const pos = (k: string) => (order.indexOf(k) < 0 ? 99 : order.indexOf(k))
   return [...counts.entries()].sort((a, b) => pos(a[0]) - pos(b[0]))
 }
-
-type OpenTask = { task: string; iid: string; rec: Record_ | null }
 
 function buildPrintHtml(d: PrintData) {
   const { r, kind } = d
@@ -2739,100 +2623,6 @@ function buildPrintHtml(d: PrintData) {
         cls: 'tall',
         widths: ['', '14%', '16%', '14%'],
       }),
-    )
-  } else if (kind === 'handover') {
-    signCols = ['인계', '인수', '확인']
-    withRev = false
-    info = [
-      ['문서번호', docNo],
-      ['인계 일자', cDate],
-      ['인계자', d.author],
-      ['인수자', ''],
-      ['대상 공정', d.placeLabel],
-      ['대상 기간', period],
-      ['근무조', ''],
-      ['상태', status],
-    ]
-    const cites = (r.citations ?? []).filter((c) => 'task_id' in c)
-    const open: OpenTask[] = cites.length
-      ? cites.map((c) => ({
-          task: String(c.task_id),
-          iid: String(c.inspection_id),
-          rec: d.rows.find((x) => x.id === Number(c.inspection_id)) ?? null,
-        }))
-      : d.rows.flatMap((x) =>
-          x.task && x.task.status !== 'COMPLETED'
-            ? [{ task: String(x.task.task_id), iid: String(x.id), rec: x }]
-            : [],
-        )
-    const acts = d.rows
-      .flatMap((x) => x.actions.map((a) => ({ x, a })))
-      .sort((p, q) => (p.a.performed_at < q.a.performed_at ? 1 : -1))
-      .slice(0, 10)
-    sec(
-      '인계 개요',
-      table(
-        ['구분', '내용'],
-        [
-          ['근무 중 특이 사항', ''],
-          ['설비 · 공정 상태', ''],
-          ['자재 · 소모품', ''],
-        ],
-        { cls: 'tall', widths: ['22%', ''] },
-      ),
-    )
-    sec('검사 실적 요약', summary() + byProcess())
-    sec(
-      '미처리 TASK',
-      table(
-        ['TASK', '검사', '공정', '위치', '일시', '상태', '판정'],
-        open.map((o) => [
-          `T-${o.task}`,
-          `W-${o.iid}`,
-          o.rec?.proc ?? '-',
-          o.rec?.where ?? '-',
-          o.rec ? `${o.rec.date} ${o.rec.time}` : '-',
-          o.rec?.task?.status ?? '-',
-          o.rec ? stLabel(o.rec.st) : '-',
-        ]),
-        { min: 3 },
-      ),
-    )
-    sec(
-      '최근 조치 내역',
-      table(
-        ['일시', '검사코드', '조치 내용', '결과'],
-        acts.map(({ x, a }) => [
-          kst(a.performed_at).join(' '),
-          x.code,
-          a.content,
-          a.result_status ?? '-',
-        ]),
-        { min: 3, widths: ['18%', '14%', '', '14%'] },
-      ),
-    )
-    sec(
-      '전달 사항',
-      table(
-        ['구분', '내용'],
-        [
-          ['주의 사항', ''],
-          ['진행 중 조치', ''],
-          ['기타', ''],
-        ],
-        { cls: 'tall', widths: ['22%', ''] },
-      ),
-    )
-    sec(
-      '인계 · 인수 확인',
-      table(
-        ['구분', '성명', '일시', '서명'],
-        [
-          ['인계자', d.author, cDate, ''],
-          ['인수자', '', '', ''],
-        ],
-        { cls: 'sign-row' },
-      ),
     )
   } else if (kind === 'nonconformance') {
     const ngCount = ngOf(targets).length || targets.length

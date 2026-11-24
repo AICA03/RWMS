@@ -202,6 +202,13 @@
   margin-top: 0 !important;
   flex: none;
 }
+/* PC 창이 좁으면 상세보기 버튼을 다음 줄로 보내 카드 밖으로 밀리지 않게 한다. */
+@media (pointer: fine) {
+  #viewKnowledge .mvp3-record-card > div:last-child {
+    flex-wrap: wrap;
+  }
+}
+
 .kh-author {
   margin-bottom: 14px;
 }

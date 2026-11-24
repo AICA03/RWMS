@@ -513,7 +513,6 @@ export const R: Record<string, string> = {
 "최근 보고서":"Recent reports|Laporan terbaru|รายงานล่าสุด",
 "품질 현황 보고서":"Quality status report|Laporan status kualitas|รายงานสถานะคุณภาพ",
 "초안":"Draft|Draf|ร่าง",
-"인수인계 자료":"Handover notes|Catatan serah terima|เอกสารส่งมอบงาน",
 "바뀐 정보는 관리자에게 요청하세요 (여기서는 볼 수만 있음)":"Ask an admin to change this (view only here)|Minta admin untuk mengubah (hanya lihat)|ขอให้ผู้ดูแลเปลี่ยน (ดูได้อย่างเดียว)",
 "담당":"Assigned|Tugas|รับผิดชอบ",
 "교대":"Shift|Shift|กะ",
@@ -751,11 +750,11 @@ export const R: Record<string, string> = {
 "담당 공정의 미완료 작업과 최근 결함을 확인하세요.":"Review unfinished work and recent defects in your assigned processes.|Periksa pekerjaan yang belum selesai dan cacat terbaru pada proses yang menjadi tanggung jawab Anda.|ตรวจสอบงานที่ยังไม่เสร็จและข้อบกพร่องล่าสุดในกระบวนการที่คุณรับผิดชอบ",
 "전체 미완료 기준":"All unfinished work|Semua pekerjaan yang belum selesai|งานที่ยังไม่เสร็จทั้งหมด",
 "반복된 결함 유형":"Repeated defect types|Jenis cacat berulang|ประเภทข้อบกพร่องที่เกิดซ้ำ",
-"최근 기록일 기준 · 같은 유형 2건 이상":"Latest recorded day · 2+ cases of the same type|Hari tercatat terakhir · jenis yang sama minimal 2 kasus|วันที่บันทึกล่าสุด · ประเภทเดียวกันอย่างน้อย 2 รายการ",
+"마지막 기록부터 12시간 · 같은 유형 2건 이상":"12 hours up to the last record · 2+ cases of the same type|12 jam hingga catatan terakhir · jenis yang sama minimal 2 kasus|12 ชั่วโมงจนถึงบันทึกล่าสุด · ประเภทเดียวกันอย่างน้อย 2 รายการ",
 "반복된 유형 없음":"No repeated types|Tidak ada jenis berulang|ไม่มีประเภทที่เกิดซ้ำ",
 "오래된 작업부터 표시합니다.":"Oldest work is shown first.|Pekerjaan terlama ditampilkan lebih dulu.|แสดงงานเก่าที่สุดก่อน",
 "목록 접기":"Collapse list|Tutup daftar|ย่อรายการ",
-"최근 기록일에 2건 이상 반복된 결함 유형이 없습니다.":"No defect type occurred twice or more on the latest recorded day.|Tidak ada jenis cacat yang terjadi dua kali atau lebih pada hari tercatat terakhir.|ไม่มีข้อบกพร่องประเภทใดเกิดซ้ำตั้งแต่ 2 รายการขึ้นไปในวันที่บันทึกล่าสุด",
+"마지막 기록부터 12시간 안에 2건 이상 반복된 결함 유형이 없습니다.":"No defect type occurred twice or more in the 12 hours up to the last record.|Tidak ada jenis cacat yang terjadi dua kali atau lebih dalam 12 jam hingga catatan terakhir.|ไม่มีข้อบกพร่องประเภทใดเกิดซ้ำตั้งแต่ 2 รายการขึ้นไปใน 12 ชั่วโมงจนถึงบันทึกล่าสุด",
 "아직 판정 기록이 없습니다.":"No judgment records yet.|Belum ada catatan penilaian.|ยังไม่มีบันทึกการตัดสิน",
 "근무 요약 자동 표시":"Show shift summary automatically|Tampilkan ringkasan kerja otomatis|แสดงสรุปกะโดยอัตโนมัติ",
 "로그인할 때 표시합니다. 오늘 하루 숨겨도 다시 열 수 있습니다.":"Shown at login. You can reopen it even when hidden for today.|Ditampilkan saat masuk. Anda tetap dapat membukanya kembali meski disembunyikan untuk hari ini.|แสดงเมื่อเข้าสู่ระบบ แม้ซ่อนสำหรับวันนี้ก็สามารถเปิดอีกครั้งได้",
@@ -807,6 +806,28 @@ export const R: Record<string, string> = {
 "대응 담당은 시연용 예시입니다.":"Responders shown are examples for the demo.|Penanggung jawab di sini adalah contoh untuk demo.|ผู้รับผิดชอบที่แสดงเป็นตัวอย่างสำหรับการสาธิต",
 "핸드폰을 가로로 돌려주세요":"Please rotate your phone to landscape|Putar ponsel ke posisi mendatar|กรุณาหมุนโทรศัพท์เป็นแนวนอน",
 "읽기 전용 접속입니다. 내용을 바꿀 수 없습니다.":"Read-only access. Nothing can be changed.|Akses hanya-baca. Isi tidak dapat diubah.|เข้าถึงแบบอ่านอย่างเดียว ไม่สามารถแก้ไขได้",
+// 11-23: 화면마다 로딩·불러오기 실패 문구가 한국어로 남던 것 (통계·판정 이력·보고서·운영 관리·근무자 관리 등)
+"통계를 불러오고 있습니다.":"Loading statistics…|Memuat statistik…|กำลังโหลดสถิติ…",
+"판정 이력을 불러오고 있습니다.":"Loading judgment history…|Memuat riwayat penilaian…|กำลังโหลดประวัติการตัดสิน…",
+"보고서를 불러오고 있습니다.":"Loading reports…|Memuat laporan…|กำลังโหลดรายงาน…",
+"운영 정보를 불러오고 있습니다.":"Loading operations info…|Memuat informasi operasi…|กำลังโหลดข้อมูลการดำเนินงาน…",
+"근무자 정보를 불러오고 있습니다.":"Loading worker info…|Memuat data pekerja…|กำลังโหลดข้อมูลพนักงาน…",
+"작업자 통계를 불러오고 있습니다.":"Loading worker statistics…|Memuat statistik pekerja…|กำลังโหลดสถิติพนักงาน…",
+"미리보기를 불러오는 중입니다.":"Loading the preview…|Memuat pratinjau…|กำลังโหลดตัวอย่าง…",
+"화면 준비 중":"Screen in preparation|Layar sedang disiapkan|กำลังเตรียมหน้าจอ",
+"통계를 불러오지 못했습니다.":"Could not load statistics.|Gagal memuat statistik.|โหลดสถิติไม่สำเร็จ",
+"판정 이력을 불러오지 못했습니다.":"Could not load judgment history.|Gagal memuat riwayat penilaian.|โหลดประวัติการตัดสินไม่สำเร็จ",
+"현장 지식을 불러오지 못했습니다.":"Could not load field knowledge.|Gagal memuat pengetahuan lapangan.|โหลดความรู้หน้างานไม่สำเร็จ",
+"보고서를 불러오지 못했습니다.":"Could not load reports.|Gagal memuat laporan.|โหลดรายงานไม่สำเร็จ",
+"운영 정보를 불러오지 못했습니다.":"Could not load operations info.|Gagal memuat informasi operasi.|โหลดข้อมูลการดำเนินงานไม่สำเร็จ",
+"근무자 정보를 불러오지 못했습니다.":"Could not load worker info.|Gagal memuat data pekerja.|โหลดข้อมูลพนักงานไม่สำเร็จ",
+"근무 예정을 불러오지 못했습니다.":"Could not load planned shifts.|Gagal memuat jadwal kerja.|โหลดกะที่วางแผนไม่สำเร็จ",
+"근무 예정을 서버에서 불러오지 못했습니다.":"Could not load planned shifts from the server.|Gagal memuat jadwal kerja dari server.|โหลดกะที่วางแผนจากเซิร์ฟเวอร์ไม่สำเร็จ",
+"근무 예정을 불러오지 못해 저장할 수 없습니다. 새로고침해 주세요.":"Planned shifts could not be loaded, so nothing can be saved. Please refresh.|Jadwal kerja gagal dimuat sehingga tidak dapat disimpan. Muat ulang halaman.|โหลดกะที่วางแผนไม่สำเร็จ จึงบันทึกไม่ได้ กรุณารีเฟรช",
+"공지를 불러오지 못했습니다.":"Could not load announcements.|Gagal memuat pengumuman.|โหลดประกาศไม่สำเร็จ",
+"알림을 불러오지 못했습니다.":"Could not load notifications.|Gagal memuat notifikasi.|โหลดการแจ้งเตือนไม่สำเร็จ",
+"판정 데이터를 불러오지 못했습니다.":"Could not load judgment data.|Gagal memuat data penilaian.|โหลดข้อมูลการตัดสินไม่สำเร็จ",
+"보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.":"Some inspection records behind this report have not loaded yet, so the summary is not shown.|Sebagian catatan inspeksi yang menjadi dasar laporan belum dimuat, sehingga ringkasan tidak ditampilkan.|ยังโหลดบันทึกการตรวจที่เป็นหลักฐานของรายงานไม่ครบ จึงไม่แสดงสรุป",
 }
 export const P: [RegExp, string][] = [
   // 11-20 QA 4-2: 코드가 값과 이어 붙인 문장. $1 은 다시 사전·패턴으로 번역된다(계정 이름은 로마자)
@@ -831,10 +852,7 @@ export const P: [RegExp, string][] = [
     /^전체 (\d+)건 보기$/,
     'View all $1 items|Lihat semua $1 item|ดูทั้งหมด $1 รายการ',
   ],
-  [
-    /^최근 기록일 (.+) 기준$/,
-    'Latest recorded day: $1|Hari tercatat terakhir: $1|วันที่บันทึกล่าสุด: $1',
-  ],
+  [/^(.+ ~ .+) 기록 기준$/, 'Records $1|Catatan $1|บันทึก $1'],
   [
     /^(.+) 담당 범위$/,
     '$1 assigned scope|Cakupan tugas $1|ขอบเขตที่รับผิดชอบของ $1',
@@ -968,6 +986,10 @@ export const P: [RegExp, string][] = [
   [
     /^(\S+)에 (\d+)건 확인$/,
     '$2 found on $1|$2 ditemukan pada $1|พบ $2 รายการใน $1',
+  ],
+  [
+    /^(.+ ~ .+)에 (\d+)건 확인$/,
+    '$2 found in $1|$2 ditemukan pada $1|พบ $2 รายการใน $1',
   ],
   [/^확인 (\d{8}.*)$/, 'Confirmed by $1|Dikonfirmasi oleh $1|ยืนยันโดย $1'],
   // 10-26 시연 상태 표시
