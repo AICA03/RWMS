@@ -169,6 +169,12 @@ export default function ReportsPage() {
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
 
+  // 작성 조건을 바꿔도 열린 보고서와 인쇄는 저장된 조건을 유지한다.
+  const currentSettings = current ? readReportSettings(current) : null
+  const currentPickedRecords = (currentSettings?.picked ?? [])
+    .map((id) => records.find((r) => r.id === id))
+    .filter((r): r is Record_ => !!r)
+
   function chooseGroup(g: Group) {
     setGroup(g)
     setKind(GROUP_KINDS[g][0])
@@ -338,8 +344,9 @@ export default function ReportsPage() {
     }
   }
   function print() {
-    if (!current) return
+    if (!current || !currentSettings) return
     const cur = current
+    const { place, target, changeAt, changeNote } = currentSettings
     const w = window.open('', '_blank', 'width=980,height=900')
     if (!w) {
       setNotice(
@@ -376,7 +383,7 @@ export default function ReportsPage() {
         confirmer,
         placeLabel,
         rows,
-        picked: pickedRecords,
+        picked: currentPickedRecords,
         processes,
         target,
         changeAt,
@@ -603,7 +610,7 @@ export default function ReportsPage() {
       </section>
       <div className="mvp3-report-work">
         <article className="mvp3-doc">
-          {!current || !currentKind ? (
+          {!current || !currentKind || !currentSettings ? (
             <div className="mvp3-empty">
               <div className="mvp3-empty-icon" aria-hidden="true">
                 {/* MUI Material Icons: Description */}
@@ -695,16 +702,17 @@ export default function ReportsPage() {
               <ReportCharts
                 report={current}
                 records={records}
-                place={place}
+                place={currentSettings.place}
                 placeLabel={
-                  place === 'all'
+                  currentSettings.place === 'all'
                     ? '전체'
-                    : (processes.find((p) => p.process_id === place)?.label ??
-                      '#' + place)
+                    : (processes.find(
+                        (p) => p.process_id === currentSettings.place,
+                      )?.label ?? '#' + currentSettings.place)
                 }
-                picked={pickedRecords}
-                target={target}
-                changeAt={changeAt}
+                picked={currentPickedRecords}
+                target={currentSettings.target}
+                changeAt={currentSettings.changeAt}
               />
               {citationLinks.length > 0 && (
                 <details className="mvp3-evidence">
