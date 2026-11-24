@@ -74,6 +74,40 @@
   color: var(--muted);
 }
 
+/* PC 창을 줄여도 열을 압축하지 않는다. 모바일 표 배치는 기존 규칙을 유지한다. */
+@media (pointer: fine) {
+  #viewOperations .mentor-tabs button,
+  #viewOperations .mentor-table th,
+  #viewOperations .mentor-table td,
+  #viewOperations .mentor-table button {
+    white-space: nowrap;
+  }
+  #viewOperations .mentor-table th {
+    min-width: 6em;
+  }
+  #viewOperations .mentor-table[data-kind='calls'] th:nth-child(1),
+  #viewOperations .mentor-table[data-kind='calls'] th:nth-child(5),
+  #viewOperations .mentor-table[data-kind='history'] th:nth-child(2) {
+    min-width: 8em;
+  }
+  #viewOperations .mentor-table[data-kind='calls'] th:nth-child(2),
+  #viewOperations .mentor-table[data-kind='history'] th:nth-child(1) {
+    min-width: 12em;
+  }
+  #viewOperations .mentor-table[data-kind='history'] th:nth-child(3) {
+    min-width: 11em;
+  }
+  #viewOperations .mentor-table[data-kind='history'] th:nth-child(4) {
+    min-width: 20em;
+  }
+  #viewOperations .mentor-table[data-kind='duty'] th:nth-child(1) {
+    min-width: 18em;
+  }
+  #viewOperations .mentor-table[data-kind='duty'] th:nth-child(2) {
+    min-width: 24em;
+  }
+}
+
 /* 전체 공지 입력 칸 */
 .ops-notice {
   margin: 18px 0 8px;

@@ -173,6 +173,7 @@ export default function OpsPage() {
   else if (tab === 'calls')
     body = (
       <Table
+        kind="calls"
         head={['작업 / 공정', '요청자 / 시각', '경과', '상태', '처리']}
         empty="미처리 호출이 없습니다."
       >
@@ -213,6 +214,7 @@ export default function OpsPage() {
   else if (tab === 'history')
     body = (
       <Table
+        kind="history"
         head={['시각 / 사용자', '작업', '변경 전 → 후', '사유 / 조치']}
         empty="판정 변경 기록이 없습니다."
       >
@@ -264,7 +266,7 @@ export default function OpsPage() {
           계정·권한은 근무자 관리에서, 호출 확인·완료는 미처리 호출 탭·알림
           종·작업물 화면에서 처리합니다.
         </p>
-        <Table head={['항목', '내용']} empty="">
+        <Table kind="duty" head={['항목', '내용']} empty="">
           {[
             [
               '호출·저장 오류 1차 대응',
@@ -323,10 +325,12 @@ export default function OpsPage() {
 }
 
 function Table({
+  kind,
   head,
   empty,
   children,
 }: {
+  kind: 'calls' | 'history' | 'duty'
   head: string[]
   empty: string
   children: React.ReactNode
@@ -338,7 +342,7 @@ function Table({
       : []
   return (
     <div className="mentor-table-wrap">
-      <table className="mentor-table">
+      <table className="mentor-table" data-kind={kind}>
         <thead>
           <tr>
             {head.map((h) => (

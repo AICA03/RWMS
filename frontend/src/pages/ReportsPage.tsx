@@ -35,7 +35,7 @@ import {
 import {
   confirmAsk,
   confirmDiscard,
-  useUnsavedLogout,
+  useUnsavedGuard,
 } from '../components/feedback/useUnsavedGuard'
 import { trapPopupTab } from '../components/feedback/popupFocus'
 import './mvp3.css'
@@ -164,7 +164,7 @@ export default function ReportsPage() {
   const confirmed = !!current?.confirmed_at
   const dirty =
     !!current && text !== (current.final_content ?? current.draft_content)
-  useUnsavedLogout(dirty, saveDraft)
+  useUnsavedGuard(dirty, saveDraft)
   const pickedRecords = picked
     .map((id) => records.find((r) => r.id === id))
     .filter((r): r is Record_ => !!r)
@@ -719,11 +719,13 @@ export default function ReportsPage() {
                           <button
                             type="button"
                             className="mvp3-btn"
-                            onClick={() =>
+                            onClick={async () => {
+                              if (!(await confirmDiscard(dirty, saveDraft)))
+                                return
                               navigate(
                                 '/result?inspection_id=' + c.record!.code,
                               )
-                            }
+                            }}
                           >
                             상세보기
                           </button>

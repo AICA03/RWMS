@@ -176,6 +176,22 @@
   white-space: nowrap;
 }
 
+/* PC 계정 표의 언어 표시와 상세 버튼은 좁은 창에서도 한 줄로 읽는다. */
+@media (pointer: fine) {
+  .v82-app #ovWorkers .wm-table th:nth-child(6),
+  .v82-app #ovWorkers .wm-table td:nth-child(6) {
+    min-width: 12em;
+    white-space: nowrap;
+  }
+  .v82-app #ovWorkers .wm-table th:last-child,
+  .v82-app #ovWorkers .wm-table td:last-child {
+    min-width: 6em;
+  }
+  .v82-app #ovWorkers .wm-table button {
+    white-space: nowrap;
+  }
+}
+
 /* 계정 표 페이지 넘김(11-05) — 이력 화면 .hs-pager 와 같은 모양 */
 .v82-app #ovWorkers .wm-pager {
   display: flex;

@@ -297,6 +297,15 @@ html:not([lang='ko']) .hs th {
 .hs td.id {
   font-weight: 600;
 }
+/* PC에서 작업 ID가 하이픈 뒤에서 갈라지지 않도록 열 폭을 확보한다. */
+@media (pointer: fine) {
+  .hs .c-id,
+  .hs td.id {
+    min-width: 6em;
+    white-space: nowrap;
+  }
+}
+
 .hs td.sub {
   color: var(--secondary);
 }

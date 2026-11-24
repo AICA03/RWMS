@@ -37,7 +37,7 @@ type Knowledge = {
 }
 type Draft = {
   id: string
-  kind: 'quality' | 'handover'
+  kind: 'quality'
   template?: ReportTemplate
   purpose?: string
   fields?: ReportFields
@@ -520,24 +520,9 @@ function Knowhow() {
     </Stage>
   )
 }
-function summarize(kind: Draft['kind'], rows: Row[], knowledge: Knowledge[]) {
-  const c = count(rows),
-    pending = rows.filter((r) => r.model !== 'ok' && !r.memo)
-  return kind === 'quality'
-    ? `선택 기간에 검사 ${c.total}건이 기록되었습니다. 정상 ${c.ok}건, 결함 ${c.ng}건, 판단 보류 ${c.hold}건입니다.\n\n${pending.length}건은 작업자의 조치 기록 확인이 필요합니다. 결함 발생 조건과 조치 내용은 오른쪽 원본 기록을 확인해 주세요.\n\n${knowledge.length ? `선택한 현장 노하우 ${knowledge.length}건을 참고 자료로 첨부했습니다.` : '관련 노하우가 선택되지 않았습니다.'}\n재검사 결과가 충분하지 않아 조치 성공률은 판단할 수 없습니다.`
-    : `조치 기록이 없는 확인 대상 ${pending.length}건을 다음 근무자가 확인해야 합니다.\n\n${
-        pending
-          .slice(0, 5)
-          .map(
-            (r) =>
-              `${r.id} · ${r.line} ${r.proc}공정 — ${labels[r.st]}, 원본 분석 결과 확인 필요`,
-          )
-          .join('\n') || '선택 범위에 조치 기록이 없는 확인 대상이 없습니다.'
-      }\n\n${knowledge.length ? '참고할 현장 노하우\n' + knowledge.map((k) => `${k.id} · ${k.title}\n${k.caution || k.content}`).join('\n\n') : '선택된 노하우가 없습니다. 현장 주의사항은 직접 확인해 작성해 주세요.'}\n\n인수인계 문서 확정과 TASK 완료는 별도입니다. 조치 기록만으로 실제 작업 완료를 판단하지 않습니다.`
-}
 function download(doc: Draft) {
   const c = count(doc.rows),
-    html = `<!doctype html><html lang="ko"><meta charset="UTF-8"><title>${escapeHtml(doc.title)}</title><style>body{font:16px/1.7 sans-serif;color:#17212b;max-width:850px;margin:50px auto;padding:24px}h1{font-size:28px}pre{white-space:pre-wrap;font:inherit}section{border-top:1px solid #bbb;margin-top:28px}small{color:#555}@media print{body{margin:0}}</style><h1>${escapeHtml(doc.title)}</h1><p>미리보기 예시 데이터 · 실제 품질 문서가 아닙니다.</p><p>${escapeHtml(doc.from)} ~ ${escapeHtml(doc.to)} · ${escapeHtml(doc.scope)}</p><p>검사 ${c.total}건 / 정상 ${c.ok} / 결함 ${c.ng} / 판단 보류 ${c.hold}</p>${doc.kind === 'quality' ? templateDownload(doc.template ?? 'quality', doc.fields ?? {}, doc.rows, doc.purpose ?? '') : ''}<pre>${escapeHtml(doc.body)}</pre><section><h2>근거 기록</h2><p>${doc.rows.map((r) => escapeHtml(r.id)).join(', ')}</p>${doc.knowledge.map((k) => `<h3>${escapeHtml(k.id + ' ' + k.title)}</h3><p>${escapeHtml(k.content)}</p>`).join('')}</section><small>확정: ${escapeHtml(doc.by)} · ${escapeHtml(doc.confirmed)}</small></html>`,
+    html = `<!doctype html><html lang="ko"><meta charset="UTF-8"><title>${escapeHtml(doc.title)}</title><style>body{font:16px/1.7 sans-serif;color:#17212b;max-width:850px;margin:50px auto;padding:24px}h1{font-size:28px}pre{white-space:pre-wrap;font:inherit}section{border-top:1px solid #bbb;margin-top:28px}small{color:#555}@media print{body{margin:0}}</style><h1>${escapeHtml(doc.title)}</h1><p>미리보기 예시 데이터 · 실제 품질 문서가 아닙니다.</p><p>${escapeHtml(doc.from)} ~ ${escapeHtml(doc.to)} · ${escapeHtml(doc.scope)}</p><p>검사 ${c.total}건 / 정상 ${c.ok} / 결함 ${c.ng} / 판단 보류 ${c.hold}</p>${templateDownload(doc.template ?? 'quality', doc.fields ?? {}, doc.rows, doc.purpose ?? '')}<pre>${escapeHtml(doc.body)}</pre><section><h2>근거 기록</h2><p>${doc.rows.map((r) => escapeHtml(r.id)).join(', ')}</p>${doc.knowledge.map((k) => `<h3>${escapeHtml(k.id + ' ' + k.title)}</h3><p>${escapeHtml(k.content)}</p>`).join('')}</section><small>확정: ${escapeHtml(doc.by)} · ${escapeHtml(doc.confirmed)}</small></html>`,
     url = URL.createObjectURL(
       new Blob([html], { type: 'text/html;charset=utf-8' }),
     ),
@@ -598,7 +583,6 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
     ),
     shown = current?.rows ?? filtered,
     c = count(shown),
-    pending = shown.filter((r) => r.model !== 'ok' && !r.memo),
     saved = store.docs.filter((d) => d.kind === kind),
     dirty =
       !!current &&
@@ -633,12 +617,11 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
       setError('선택한 기간·공정에 기록이 없습니다. 조건을 변경해 주세요.')
       return
     }
-    if (kind === 'quality' && !purpose.trim()) {
+    if (!purpose.trim()) {
       setError('작성 목적을 입력해 주세요.')
       return
     }
     if (
-      kind === 'quality' &&
       ['nonconformance', 'notice'].includes(template) &&
       !filtered.some((r) => r.st === 'ng')
     ) {
@@ -655,26 +638,16 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
         d: Draft = {
           id: 'DOC-' + crypto.randomUUID().slice(0, 8),
           kind,
-          title:
-            kind === 'quality'
-              ? reportTemplates[template].title
-              : '공정 인수인계',
-          ...(kind === 'quality'
-            ? {
-                template,
-                purpose: purpose.trim(),
-                fields: reportInitialFields(template, snapshot),
-              }
-            : {}),
+          title: reportTemplates[template].title,
+          template,
+          purpose: purpose.trim(),
+          fields: reportInitialFields(template, snapshot),
           from,
           to,
           scope,
           rows: snapshot,
           knowledge: structuredClone(knowledge),
-          body:
-            kind === 'quality'
-              ? reportBody(template, snapshot, purpose.trim())
-              : summarize(kind, snapshot, knowledge),
+          body: reportBody(template, snapshot, purpose.trim()),
           created: now(),
         }
       store.save(d)
@@ -729,51 +702,43 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
   }
   const settings = (
     <>
-      <section
-        className={
-          kind === 'quality' ? 's3-panel s3-report-settings' : 's3-panel'
-        }
-      >
+      <section className="s3-panel s3-report-settings">
         <div className="s3-section-title">
           <h2>작성 범위</h2>
-          {kind === 'quality' && (
-            <span>01 범위 선택 · 02 초안 검토 · 03 확정 및 내려받기</span>
-          )}
+          <span>01 범위 선택 · 02 초안 검토 · 03 확정 및 내려받기</span>
         </div>
         <div className="s3-settings-grid">
-          {kind === 'quality' && (
-            <>
-              <label>
-                보고서 종류
-                <select
-                  aria-label="보고서 종류"
-                  value={template}
-                  onChange={(e) => {
-                    const v = e.target.value as ReportTemplate
-                    setTemplate(v)
-                    setPurpose(reportTemplates[v].purpose)
-                  }}
-                >
-                  {Object.entries(reportTemplates).map(([key, t]) => (
-                    <option key={key} value={key}>
-                      {t.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
+          <>
+            <label>
+              보고서 종류
+              <select
+                aria-label="보고서 종류"
+                value={template}
+                onChange={(e) => {
+                  const v = e.target.value as ReportTemplate
+                  setTemplate(v)
+                  setPurpose(reportTemplates[v].purpose)
+                }}
+              >
+                {Object.entries(reportTemplates).map(([key, t]) => (
+                  <option key={key} value={key}>
+                    {t.title}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-              <label>
-                작성 목적
-                <textarea
-                  aria-label="작성 목적"
-                  rows={2}
-                  maxLength={500}
-                  value={purpose}
-                  onChange={(e) => setPurpose(e.target.value)}
-                />
-              </label>
-            </>
-          )}
+            <label>
+              작성 목적
+              <textarea
+                aria-label="작성 목적"
+                rows={2}
+                maxLength={500}
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value)}
+              />
+            </label>
+          </>
           <label>
             기간 설정
             <select
@@ -923,30 +888,16 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
     <Stage>
       <div className="s3-heading">
         <div>
-          <h1>{kind === 'quality' ? '보고서 작성' : '공정 인수인계'}</h1>
-          <p>
-            {kind === 'quality'
-              ? '누적된 품질 기록을 모아, 근거 있는 보고서로 정리합니다.'
-              : '다음 근무자가 확인할 작업과 현장의 경험을 함께 전달합니다.'}
-          </p>
+          <h1>보고서 작성</h1>
+          <p>누적된 품질 기록을 모아, 근거 있는 보고서로 정리합니다.</p>
         </div>
         <span className="s3-muted">생성·검토·확정</span>
       </div>
       <nav className="s3-tabs" aria-label="문서 종류">
         <NavLink to="/reports">품질 보고서</NavLink>
       </nav>
-      {kind === 'quality' && settings}
-      <div
-        className={
-          's3-doc-layout' + (kind === 'quality' ? ' s3-report-layout' : '')
-        }
-      >
-        {kind !== 'quality' && (
-          <aside className="s3-doc-controls">
-            {settings}
-            {history}
-          </aside>
-        )}
+      {settings}
+      <div className="s3-doc-layout s3-report-layout">
         <article className="s3-document" aria-busy={busy}>
           <div className="s3-doc-top">
             <span>{current?.id || '새 문서'}</span>
@@ -956,52 +907,42 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
               {current?.confirmed ? '확정' : current ? '검토 중' : '생성 전'}
             </span>
           </div>
-          <h2>
-            {kind === 'quality'
-              ? (current?.title ?? reportTemplates[template].title)
-              : '다음 근무자를 위한 인수인계'}
-          </h2>
+          <h2>{current?.title ?? reportTemplates[template].title}</h2>
           <p className="s3-muted">
             {current
               ? `${current.from} — ${current.to} · ${current.scope}`
-              : kind === 'quality'
-                ? '위에서 종류와 기간을 선택한 뒤 초안 만들기를 눌러 주세요.'
-                : '왼쪽에서 작성 범위를 선택하고 초안을 만들어 주세요.'}
+              : '위에서 종류와 기간을 선택한 뒤 초안 만들기를 눌러 주세요.'}
           </p>
-          {kind === 'quality' && (
-            <p className="s3-report-purpose">
-              {current?.purpose ?? reportTemplates[activeTemplate].purpose}
+          <p className="s3-report-purpose">
+            {current?.purpose ?? reportTemplates[activeTemplate].purpose}
+          </p>
+          <>
+            <dl className="s3-document-meta">
+              <div>
+                <dt>문서 번호</dt>
+                <dd>{current?.id || '초안 생성 시 부여'}</dd>
+              </div>
+              <div>
+                <dt>작성 일시</dt>
+                <dd>{current?.created || '생성 전'}</dd>
+              </div>
+              <div>
+                <dt>대상 기간</dt>
+                <dd>
+                  {current?.from ?? from} — {current?.to ?? to}
+                </dd>
+              </div>
+              <div>
+                <dt>대상 공정</dt>
+                <dd>{current?.scope ?? scope}</dd>
+              </div>
+            </dl>
+            <p className="s3-form-reference">
+              참고 양식 · {reportTemplates[activeTemplate].source}
             </p>
-          )}
-          {kind === 'quality' && (
-            <>
-              <dl className="s3-document-meta">
-                <div>
-                  <dt>문서 번호</dt>
-                  <dd>{current?.id || '초안 생성 시 부여'}</dd>
-                </div>
-                <div>
-                  <dt>작성 일시</dt>
-                  <dd>{current?.created || '생성 전'}</dd>
-                </div>
-                <div>
-                  <dt>대상 기간</dt>
-                  <dd>
-                    {current?.from ?? from} — {current?.to ?? to}
-                  </dd>
-                </div>
-                <div>
-                  <dt>대상 공정</dt>
-                  <dd>{current?.scope ?? scope}</dd>
-                </div>
-              </dl>
-              <p className="s3-form-reference">
-                참고 양식 · {reportTemplates[activeTemplate].source}
-              </p>
-            </>
-          )}
+          </>
           <div className="s3-rule" />
-          {kind === 'quality' && activeTemplate !== 'quality' ? (
+          {activeTemplate !== 'quality' ? (
             <ReportForm
               template={activeTemplate}
               fields={current ? fields : {}}
@@ -1012,7 +953,7 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
                 setReviewed(false)
               }}
             />
-          ) : kind === 'quality' ? (
+          ) : (
             <>
               <h3>품질 현황</h3>
               <dl className="s3-counts">
@@ -1099,44 +1040,12 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
               </div>
               <QualityDetail rows={shown} />
             </>
-          ) : (
-            <>
-              <div className="s3-section-title">
-                <h3>다음 근무자가 확인할 작업</h3>
-                <strong className="hold">{pending.length}건</strong>
-              </div>
-              <p className="s3-muted">
-                예시 데이터에서 조치 기록이 없는 결함·보류 작업입니다. 실제 TASK
-                완료 여부와는 다를 수 있습니다.
-              </p>
-              <div className="s3-pending">
-                {pending.length ? (
-                  pending.map((r) => <Source key={r.id} row={r} />)
-                ) : (
-                  <p className="s3-muted">현재 범위에 확인 대상이 없습니다.</p>
-                )}
-              </div>
-              <h3>최근 조치 기록</h3>
-              {shown
-                .filter((r) => r.memo)
-                .slice(0, 2)
-                .map((r) => (
-                  <div className="s3-action-record" key={r.id}>
-                    <Link to={'/result?inspection_id=' + r.id}>
-                      {r.id} · {r.line} {r.proc}공정
-                    </Link>
-                    <p>{r.memo!.text}</p>
-                  </div>
-                ))}
-            </>
           )}
           <div className="s3-section-title">
             <h3>
-              {kind === 'quality'
-                ? activeTemplate === 'quality'
-                  ? '주요 변화와 검토 의견'
-                  : '발생 내용·추가 검토 의견'
-                : '교대 전달 사항'}
+              {activeTemplate === 'quality'
+                ? '주요 변화와 검토 의견'
+                : '발생 내용·추가 검토 의견'}
             </h3>
             {current && (
               <span>
@@ -1149,7 +1058,7 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
               <span className="s3-sr-only">문서 내용</span>
               <textarea
                 className="s3-editor"
-                rows={kind === 'quality' ? 8 : 10}
+                rows={8}
                 maxLength={12000}
                 readOnly={!!current.confirmed}
                 value={body}
@@ -1220,39 +1129,36 @@ function Documents({ kind }: { kind: Draft['kind'] }) {
           )}
         </article>
         <aside className="s3-evidence">
-          {kind === 'quality' && (
-            <>
-              <section className="s3-review-guide">
-                <h2>보고서 작성 순서</h2>
-                <ol>
-                  <li>위에서 종류·기간·공정을 선택합니다.</li>
-                  <li>초안을 만들고 집계·조치 기록을 확인합니다.</li>
-                  <li>확인 필요한 항목과 검토 의견을 작성합니다.</li>
-                  <li>내용을 검토한 뒤 확정하고 내려받습니다.</li>
-                </ol>
-                {current &&
-                  reportTemplates[activeTemplate].fields.length > 0 && (
-                    <p className="s3-footnote">
-                      추가 작성 항목 ·{' '}
-                      {
-                        reportTemplates[activeTemplate].fields.filter(
-                          (f) => !fields[f.key]?.trim(),
-                        ).length
-                      }
-                      개 미입력
-                    </p>
-                  )}
-                <a
-                  href="https://app.notion.com/p/3df1122f259380b0b56bfc709c75a3e4"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  참고 양식 모음 ↗
-                </a>
-              </section>
-              <div className="s3-report-history">{history}</div>
-            </>
-          )}
+          <>
+            <section className="s3-review-guide">
+              <h2>보고서 작성 순서</h2>
+              <ol>
+                <li>위에서 종류·기간·공정을 선택합니다.</li>
+                <li>초안을 만들고 집계·조치 기록을 확인합니다.</li>
+                <li>확인 필요한 항목과 검토 의견을 작성합니다.</li>
+                <li>내용을 검토한 뒤 확정하고 내려받습니다.</li>
+              </ol>
+              {current && reportTemplates[activeTemplate].fields.length > 0 && (
+                <p className="s3-footnote">
+                  추가 작성 항목 ·{' '}
+                  {
+                    reportTemplates[activeTemplate].fields.filter(
+                      (f) => !fields[f.key]?.trim(),
+                    ).length
+                  }
+                  개 미입력
+                </p>
+              )}
+              <a
+                href="https://app.notion.com/p/3df1122f259380b0b56bfc709c75a3e4"
+                target="_blank"
+                rel="noreferrer"
+              >
+                참고 양식 모음 ↗
+              </a>
+            </section>
+            <div className="s3-report-history">{history}</div>
+          </>
           <h2>근거 기록</h2>
           <p className="s3-muted">
             {current
