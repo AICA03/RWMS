@@ -1,5 +1,5 @@
 // 보고서(FR-08·FR-17). reference-v43.html 의 #viewReports 를 선언형 React 로 옮기고 /api/reports 에 연결했다.
-//   6종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
+//   5종 생성(POST /api/reports/{kind})·목록·상세·초안 저장(PATCH /api/reports/{id})·확정(PATCH …/confirm).
 //   10-21 PR #15 로 요청(frontend/API_REQUESTS.md 2절)이 서버에 들어왔다. 구버전 서버가 404/405 를 주면 "아직 없는 기능" 안내만 띄운다.
 import { SIDES, sideOfProcess } from './side'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -71,6 +71,9 @@ const KIND_OF_TYPE: Record<ReportOut['report_type'], ReportKind> = {
   NONCONFORMANCE: 'nonconformance',
   NOTICE: 'notice',
 }
+// 삭제된 인수인계 등 과거 종류를 품질 보고서로 표시하지 않는다.
+const supportedReports = (reports: ReportOut[]) =>
+  reports.filter((r) => Object.hasOwn(KIND_OF_TYPE, r.report_type))
 const todayKst = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',
@@ -127,7 +130,7 @@ export default function ReportsPage() {
       listProcesses(c.signal),
     ])
       .then(([reports, inspections, procs]) => {
-        setHistory(reports)
+        setHistory(supportedReports(reports))
         const look: Lookup = { processes: {}, users: {}, tasks: {}, calls: {} }
         for (const p of procs) look.processes[p.process_id] = p
         setRecords(inspections.map((x) => toRecord(x, look)))
@@ -225,7 +228,9 @@ export default function ReportsPage() {
       reportRequest.current += 1
       setBusy(true)
       if (generationUncertain) {
-        setHistory(await listReports(new AbortController().signal))
+        setHistory(
+          supportedReports(await listReports(new AbortController().signal)),
+        )
         if (
           !(await confirmAsk(
             '이전 요청의 초안이 이미 저장됐을 수 있습니다. 취소한 뒤 최근 보고서 목록을 먼저 확인해 주세요. 그래도 새 초안을 생성할까요?',
@@ -245,7 +250,9 @@ export default function ReportsPage() {
         setGenerationUncertain(true)
         // 연결이 끊겨도 서버가 만든 초안은 남을 수 있다. POST를 재시도하지 않는다.
         try {
-          setHistory(await listReports(new AbortController().signal))
+          setHistory(
+            supportedReports(await listReports(new AbortController().signal)),
+          )
         } catch {
           /* 기존 목록 유지 */
         }
