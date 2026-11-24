@@ -141,10 +141,14 @@
 }
 .ops-notice-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   margin-top: 10px;
+}
+.ops-notice-foot > button {
+  margin-left: auto;
 }
 .ops-notice-actions {
   display: flex;

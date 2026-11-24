@@ -159,6 +159,8 @@
 }
 .v82-app #viewDashboard .admin-call-row {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
