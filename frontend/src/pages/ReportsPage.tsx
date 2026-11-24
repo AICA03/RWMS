@@ -210,8 +210,9 @@ export default function ReportsPage() {
     }
     setFormError('')
     generating.current = true
-    setBusy(true)
     try {
+      if (!(await confirmDiscard(dirty, saveDraft))) return
+      setBusy(true)
       if (generationUncertain) {
         setHistory(await listReports(new AbortController().signal))
         if (
@@ -315,6 +316,7 @@ export default function ReportsPage() {
   }
 
   async function openReport(id: number) {
+    if (busy || generating.current) return
     if (!(await confirmDiscard(dirty, saveDraft))) return
     try {
       const r = await getReport(id)
@@ -681,6 +683,7 @@ export default function ReportsPage() {
                 ) : (
                   <textarea
                     className="rp-editor"
+                    disabled={busy}
                     value={text}
                     onChange={(e) =>
                       setEdit({ id: current.report_id, text: e.target.value })
@@ -834,6 +837,7 @@ export default function ReportsPage() {
                       type="button"
                       className="mvp3-history-item"
                       aria-pressed={current?.report_id === r.report_id}
+                      disabled={busy}
                       onClick={() => openReport(r.report_id)}
                     >
                       <strong>
