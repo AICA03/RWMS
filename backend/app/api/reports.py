@@ -1,4 +1,4 @@
-"""보고서(FR-08·FR-17)·인수인계(FR-25). 3차 MVP 코드다.
+"""보고서(FR-08·FR-17). 3차 MVP 코드다.
 
 10-21: 최종 HTML(`reference-v43.html` #viewReports)의 보고서 5종을 그대로 둔다 (API_REQUESTS.md 2절).
   정기  POST /quality · /performance · /change     기간(또는 변경 시점) + 라인·공정 범위
@@ -8,10 +8,10 @@
 구역(sections)은 `services/report_sections.py` 가 HTML 과 같은 문장으로 만들고, 초안 전문은 그 구역을
 이은 것이다. LLM 키가 있으면 전문만 다듬는다 — 수치는 집계값 그대로다 (AIR-04).
 
-보고서 5종의 생성·조회는 관리자만 — HTML 도 작업자에게는 보고서 메뉴를 감춘다. `USER_SCENARIOS_v2.md`(US-15)의
+보고서 생성·조회·초안·확정·삭제는 관리자만 — 화면도 작업자에게는 보고서 메뉴를 감춘다. `USER_SCENARIOS_v2.md`(US-15)의
 "보고서 기능이 허용된 사용자"는 아직 열린 질문이라 팀 결정이 나오면 `_require_manager` 만 바꾼다.
-**인수인계(HANDOVER)만 해당 공정 작업자도** 만들고 보고 확정한다 (US-16, 11-10 결정 B) — 작업자는 담당
-공정 하나로 고정되고(`_handover_process`), 목록·상세도 담당 공정의 인수인계만 보인다(`_check_access`).
+**보고서의 인수인계(HANDOVER)는 11-23 팀 회의로 없앴다** — 작업자 로그인 팝업(근무 시작 전 확인)과 헷갈렸다.
+예전에 만든 HANDOVER 행은 DB 에 그대로 두되 목록·상세에서 감춘다(`HIDDEN_TYPES`).
 판정 기준은 통계 `basis=final` 과 같은 확정 판정이다 (11-10 결정 C, `services/final_status.py`).
 """
 
@@ -28,7 +28,6 @@ from app.db.access import Principal
 from app.db.models import Process, Report
 from app.schemas.reports import (
     ChangeCreate,
-    HandoverCreate,
     IssueCreate,
     PerformanceCreate,
     ReportConfirm,
@@ -37,7 +36,7 @@ from app.schemas.reports import (
     ReportOut,
 )
 from app.services import report_sections as rs
-from app.services.report_agent import draft_handover, draft_source, write_draft
+from app.services.report_agent import draft_source, write_draft
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -47,25 +46,8 @@ def _require_manager(principal: Principal) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "보고서 생성·조회는 관리자만 가능합니다")
 
 
-def _handover_process(principal: Principal, process_id: int | None) -> int | None:
-    """인수인계 범위. 관리자는 요청대로(없으면 전체), 작업자는 담당 공정 하나로 고정 (US-16, 11-10 결정 B)."""
-    if principal.is_manager:
-        return process_id
-    if not principal.process_ids:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "담당 공정이 없습니다")
-    if process_id is not None and process_id not in principal.process_ids:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "담당 공정 밖 인수인계입니다")
-    return principal.process_ids[0]
-
-
-def _check_access(principal: Principal, report: Report) -> None:
-    """조회·초안·확정·삭제 권한. 관리자는 전부, 작업자는 담당 공정의 인수인계만 (다른 공정 것은 404 로 감춘다)."""
-    if principal.is_manager:
-        return
-    if report.report_type != "HANDOVER":
-        _require_manager(principal)
-    if report.process_id not in principal.process_ids:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "보고서를 찾을 수 없거나 담당 공정 밖입니다")
+# 없앤 보고서 종류 — 예전 행은 DB 에 남아 있지만 목록·상세에서 감춘다 (11-23 인수인계 제거)
+HIDDEN_TYPES = ("HANDOVER",)
 
 
 def _place_of(db: DbDep, process_id: int | None) -> str:
@@ -313,61 +295,24 @@ def create_notice_report(
     return _issue_report("NOTICE", payload, db, who)
 
 
-@router.post("/handover", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
-def create_handover_report(
-    db: DbDep,
-    who: Annotated[CurrentUser, Depends(current_user)],
-    payload: HandoverCreate | None = None,
-) -> Report:
-    """교대 인수인계 (FR-25 · S-08, 11-03). 구역 8개 + 초안 + 인용. 본문 없이 보내면 어제~오늘,
-    관리자는 전체·작업자는 담당 공정 (11-10 결정 B)."""
-    payload = payload or HandoverCreate()
-    _check_period(payload.period_from, payload.period_to)
-    process_id = _handover_process(who.principal, payload.process_id)
-    place = _place_of(db, process_id)  # 없는 공정이면 422
-    sections, draft, citations, params = draft_handover(
-        db,
-        who.principal,
-        who.language,
-        period_from=payload.period_from,
-        period_to=payload.period_to,
-        process_id=process_id,
-    )
-    params["scope"] = place
-    report = Report(
-        report_type="HANDOVER",
-        period_from=dt.date.fromisoformat(params["period_from"]),
-        period_to=dt.date.fromisoformat(params["period_to"]),
-        process_id=process_id,
-        params=params,
-        draft_content=draft,
-        sections=sections,
-        citations=citations,
-    )
-    db.add(report)
-    db.commit()
-    db.refresh(report)
-    return report
-
-
 @router.get("", response_model=list[ReportOut])
 def list_reports(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> list[Report]:
-    """관리자는 전부, 작업자는 담당 공정의 인수인계만 (11-10 결정 B)."""
-    stmt = select(Report).order_by(Report.created_at.desc())
-    if not who.principal.is_manager:
-        stmt = stmt.where(
-            Report.report_type == "HANDOVER",
-            Report.process_id.in_(who.principal.process_ids),
-        )
+    """관리자만. 없앤 종류(인수인계)의 예전 행은 뺀다."""
+    _require_manager(who.principal)
+    stmt = (
+        select(Report)
+        .where(Report.report_type.not_in(HIDDEN_TYPES))
+        .order_by(Report.created_at.desc())
+    )
     return list(db.scalars(stmt))
 
 
 def _get(db: DbDep, report_id: int) -> Report:
     report = db.get(Report, report_id)
-    if report is None:
+    if report is None or report.report_type in HIDDEN_TYPES:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "보고서를 찾을 수 없습니다")
     return report
 
@@ -378,8 +323,8 @@ def get_report(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
+    _require_manager(who.principal)
     report = _get(db, report_id)
-    _check_access(who.principal, report)
     return report
 
 
@@ -391,8 +336,8 @@ def update_draft(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
     """확정 전 초안 저장 (10-21). 확정된 보고서는 고칠 수 없다 (409)."""
+    _require_manager(who.principal)
     report = _get(db, report_id)
-    _check_access(who.principal, report)
     if report.confirmed_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "확정된 보고서의 초안은 고칠 수 없습니다")
     report.draft_content = payload.draft_content
@@ -411,8 +356,8 @@ def confirm_report(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
     """확정. 이미 확정된 보고서를 다시 확정하면 409 — 확정본·확정자가 덮어써지지 않게 (성우 리뷰 16)."""
+    _require_manager(who.principal)
     report = _get(db, report_id)
-    _check_access(who.principal, report)
     if report.confirmed_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "이미 확정된 보고서입니다")
 
@@ -431,9 +376,9 @@ def delete_draft(
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Response:
     """확정 전 초안 삭제 (11-11, 이슈 168 · BACKEND_SHARE 20절). 확정본은 409 — 초안 수정과 같은 규칙.
-    권한은 조회·확정과 같다(`_check_access`): 관리자는 전부, 작업자는 담당 공정의 인수인계 초안만."""
+    권한은 조회·확정과 같다: 관리자만."""
+    _require_manager(who.principal)
     report = _get(db, report_id)
-    _check_access(who.principal, report)
     if report.confirmed_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "확정된 보고서는 삭제할 수 없습니다")
     db.delete(report)

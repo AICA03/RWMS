@@ -3,7 +3,7 @@
 마지막 조치의 `[판정:…]` 표시(정상 → NORMAL · 결함 → DEFECT · 그 밖(추가 검사 필요) → HOLD), 표시가
 없으면 `result_status`(NORMAL 이면 NORMAL, 아니면 DEFECT), 조치가 없으면 모델 판정 (10-28,
 API_REQUESTS.md 4절). 화면 `result-model.ts` 의 `toRecord`(`st`) 와 같은 규칙이라 서버·화면 숫자가 맞는다.
-통계 `basis=final` · 이력 필터 `final_judge` · 보고서·인수인계(11-10 결정 C) 가 같이 쓴다.
+통계 `basis=final` · 이력 필터 `final_judge` · 보고서(11-10 결정 C) 가 같이 쓴다.
 조치 표시는 번역하지 않으므로 영어로 저장된 메모에도 `[판정:…]` 이 그대로 있다 (memo_translation.MARKER).
 """
 

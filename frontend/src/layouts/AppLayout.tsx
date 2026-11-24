@@ -131,10 +131,7 @@ export default function AppLayout() {
               {isPreview() && manager ? (
                 <NavLink
                   className={({ isActive }) =>
-                    'navitem ' +
-                    (isActive || location.pathname === '/handover'
-                      ? 'active'
-                      : '')
+                    'navitem ' + (isActive ? 'active' : '')
                   }
                   to="/reports"
                 >

@@ -297,6 +297,22 @@
   justify-content: center;
   color: var(--secondary);
 }
+/* PC 사진에 여백이 생겨도 비드 표시와 확대 버튼은 실제 사진 모서리를 따른다. */
+@media (pointer: fine) {
+  .v82-app .rs .rs-stage .label {
+    left: calc(var(--rs-photo-inset-x, 0px) + 12px);
+    bottom: calc(var(--rs-photo-inset-y, 0px) + 10px);
+  }
+  .v82-app .rs .rs-stage .rs-zoom {
+    top: calc(var(--rs-photo-inset-y, 0px) + 10px);
+    right: calc(var(--rs-photo-inset-x, 0px) + 10px);
+    background: rgb(0 0 0 / 0.6);
+  }
+  .v82-app .rs .rs-stage .rs-zoom:hover {
+    background: rgb(0 0 0 / 0.75);
+  }
+}
+
 .rs-zoom:hover,
 .rs-btn2:hover,
 .rs-ghost:hover,
@@ -1078,6 +1094,23 @@
   overflow: auto;
 }
 
+/* PC 변경 이력의 짧은 정보는 한 줄로, 긴 사유·조치는 기존 줄바꿈을 유지한다. */
+@media (pointer: fine) {
+  .rs-audit th:nth-child(-n + 2),
+  .rs-audit td:nth-child(-n + 2) {
+    white-space: nowrap;
+  }
+  .rs-audit th:first-child {
+    min-width: 12em;
+  }
+  .rs-audit th:nth-child(2) {
+    min-width: 14em;
+  }
+  .rs-audit th:last-child {
+    min-width: 18em;
+  }
+}
+
 /* 최근 판정 */
 .rs-recent {
   margin-top: 32px;
@@ -1808,6 +1841,57 @@
 .rs-dt-main:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+/* PC 상세 팝업은 실제 팝업 너비에 맞춰 재배치한다. 모바일 전용 배치는 유지한다. */
+@media (pointer: fine) {
+  .rs-dt {
+    container-type: inline-size;
+  }
+  .rs-dt-head {
+    height: auto;
+    min-height: 48px;
+  }
+  .rs-dt-head > div {
+    flex-wrap: wrap;
+  }
+  .rs-dt-foot button,
+  .rs-dt-verdict .rs-pick,
+  .rs-dt-row > span,
+  .rs-dt-link {
+    white-space: nowrap;
+  }
+  .rs-dt-row {
+    flex-wrap: wrap;
+  }
+  .v82-app:has(.rs-dt-ov) .st-top {
+    display: none;
+  }
+
+  @container (max-width: 920px) {
+    .rs-dt-cols,
+    .rs-dt-low {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rs-dt-hero,
+    .rs-dt-ph {
+      flex-wrap: wrap;
+    }
+    .rs-dt-panel,
+    .rs-dt-rag,
+    .rs-dt-mright {
+      min-width: 0;
+    }
+    .rs-dt-verdict {
+      gap: 12px;
+    }
+    .rs-dt-memo {
+      flex-direction: column;
+    }
+    .rs-dt-mleft {
+      width: auto;
+    }
+  }
 }
 
 /* 유사 사례 Top 3 — v4-3 dPast */

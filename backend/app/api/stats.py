@@ -13,7 +13,7 @@ UTC 날짜가 된다.
 (정상 → NORMAL · 결함 → DEFECT · 그 밖(추가 검사 필요) → HOLD), 표시가 없으면
 `result_status`(NORMAL 이면 NORMAL, 아니면 DEFECT), 조치가 없으면 모델 판정. 화면의
 `result-model.ts` (`toRecord` 의 `st`) 와 같은 규칙이라 서버·화면 숫자가 맞는다. 규칙은
-`services/final_status.py` 한 곳이고 보고서·인수인계도 같은 기준이다 (11-10 결정 C).
+`services/final_status.py` 한 곳이고 보고서도 같은 기준이다 (11-10 결정 C).
 결함별 빈도와 확인 필요 TASK 는 모델 판정 기준 그대로다.
 """
 

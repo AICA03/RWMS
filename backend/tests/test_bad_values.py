@@ -57,9 +57,3 @@ def test_shift_on_calendar_edge_is_422(people, body):
         "/api/shifts", json={"user_id": people["ids"]["worker"], **body}
     )
     assert r.status_code == 422, r.text
-
-
-@pytest.mark.parametrize("body", [{"period_from": "9999-12-31"}, {"period_to": "0001-01-01"}])
-def test_handover_on_calendar_edge_is_422(people, body):
-    r = login_as(people, "worker").post("/api/reports/handover", json=body)
-    assert r.status_code == 422, r.text

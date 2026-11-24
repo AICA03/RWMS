@@ -1,4 +1,4 @@
-"""LLM 호출 한 곳 — 보고서·인수인계 문장 생성(ReportAgent)만 쓴다 (ARCHITECTURE "자동화 수준", AIR-04).
+"""LLM 호출 한 곳 — 보고서 문장 생성(ReportAgent)만 쓴다 (ARCHITECTURE "자동화 수준", AIR-04).
 
 프레임워크 없이 제공자 API 를 직접 부른다 (2026-09-17 결정). 제공자는 키로 고른다:
   LLM_PROVIDER=openai|anthropic — 비우면 OPENAI_API_KEY → ANTHROPIC_API_KEY 순으로 있는 것.
@@ -23,7 +23,7 @@ OPENAI_DEFAULT_MODEL = "gpt-4.1-mini"
 ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-4-5"
 TEMPERATURE = 0.2
 TIMEOUT = 120.0
-# 인수인계 초안이 한국어 3천 자를 넘기도 한다(11-06 실측 3,014자). 잘린 글은 쓰지 않으므로(아래) 넉넉히 둔다
+# 긴 초안은 한국어 3천 자를 넘기도 한다(11-06 옛 인수인계 실측 3,014자). 잘린 글은 쓰지 않으므로(아래) 넉넉히 둔다
 DEFAULT_MAX_TOKENS = 8000
 
 

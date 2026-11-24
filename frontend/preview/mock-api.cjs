@@ -766,7 +766,6 @@ http
           )
         const KINDS = {
           quality: 'QUALITY',
-          handover: 'HANDOVER',
           performance: 'PERFORMANCE',
           change: 'CHANGE',
           nonconformance: 'NONCONFORMANCE',
@@ -774,8 +773,7 @@ http
         }
         const kindKey = p.split('/')[3]
         if (m === 'POST' && KINDS[kindKey] && p.split('/').length === 4) {
-          const quality = kindKey !== 'handover'
-          const body = quality ? await readBody() : {}
+          const body = await readBody()
           const from = body.period_from ?? null,
             to = body.period_to ?? null
           const rows = inspections.filter(
@@ -784,48 +782,31 @@ http
               (!to || kstDate(x.inspected_at) <= to),
           )
           const n = (k) => rows.filter((x) => x.status === k).length
-          const open = tasks
-            .filter(
-              (t) =>
-                t.status !== 'COMPLETED' &&
-                !actions.some((a) => a.inspection_id === t.inspection_id),
-            )
-            .slice(0, 5)
           const NL = String.fromCharCode(10)
-          const draft = quality
-            ? '[ANTHROPIC_API_KEY 미설정 — 초안 생성 생략, 집계만 표시]' +
-              NL +
-              NL +
-              '기간 ' +
-              from +
-              ' ~ ' +
-              to +
-              NL +
-              '전체 ' +
-              rows.length +
-              '건 · 정상 ' +
-              n('NORMAL') +
-              '건 · 결함 ' +
-              n('DEFECT') +
-              '건 · 판단 보류 ' +
-              n('HOLD') +
-              '건' +
-              NL +
-              '불량률 ' +
-              (rows.length
-                ? ((n('DEFECT') / rows.length) * 100).toFixed(1)
-                : '0.0') +
-              '%'
-            : '[ANTHROPIC_API_KEY 미설정 — 초안 생성 생략, 목록만 표시]' +
-              NL +
-              NL +
-              '미처리 TASK ' +
-              open.length +
-              '건' +
-              NL +
-              open
-                .map((t) => '- W-' + t.inspection_id + ' (' + t.status + ')')
-                .join(NL)
+          const draft =
+            '[ANTHROPIC_API_KEY 미설정 — 초안 생성 생략, 집계만 표시]' +
+            NL +
+            NL +
+            '기간 ' +
+            from +
+            ' ~ ' +
+            to +
+            NL +
+            '전체 ' +
+            rows.length +
+            '건 · 정상 ' +
+            n('NORMAL') +
+            '건 · 결함 ' +
+            n('DEFECT') +
+            '건 · 판단 보류 ' +
+            n('HOLD') +
+            '건' +
+            NL +
+            '불량률 ' +
+            (rows.length
+              ? ((n('DEFECT') / rows.length) * 100).toFixed(1)
+              : '0.0') +
+            '%'
           const r = {
             report_id: reports.length + 1,
             report_type: KINDS[kindKey],
@@ -833,15 +814,10 @@ http
             period_to: to,
             draft_content: draft,
             final_content: null,
-            citations: quality
-              ? rows.slice(0, 3).map((x) => ({
-                  inspection_id: x.inspection_id,
-                  status: x.status,
-                }))
-              : open.map((t) => ({
-                  task_id: t.task_id,
-                  inspection_id: t.inspection_id,
-                })),
+            citations: rows.slice(0, 3).map((x) => ({
+              inspection_id: x.inspection_id,
+              status: x.status,
+            })),
             confirmed_by: null,
             confirmed_at: null,
             created_at: new Date().toISOString(),
