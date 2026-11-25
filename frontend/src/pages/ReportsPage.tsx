@@ -608,7 +608,7 @@ export default function ReportsPage() {
           )}
         </div>
         <div className="mvp3-config-footer">
-          <span className="mvp3-muted" role="alert">
+          <span className="mvp3-muted" role={formError ? 'alert' : undefined}>
             {formError ||
               (group === 'issue'
                 ? '1건 또는 여러 건 선택 가능 · 초안은 서버가 선택 작업의 판정·조치 기록으로 만듭니다'

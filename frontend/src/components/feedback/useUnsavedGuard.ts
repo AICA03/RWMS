@@ -68,7 +68,14 @@ function ask(
       if (b) done(b.dataset.ok === '1')
       else if (e.target === back) done(false)
     })
-    back.addEventListener('keydown', (e) => e.key === 'Escape' && done(false))
+    back.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') done(false)
+      if (e.key !== 'Tab') return
+      // Tab은 확인창 안 두 버튼 사이에서만 돈다.
+      e.preventDefault()
+      const other = document.activeElement === no ? yes : no
+      other.focus()
+    })
     document.body.append(back)
     no.focus()
   })
