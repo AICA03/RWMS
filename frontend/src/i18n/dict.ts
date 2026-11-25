@@ -827,6 +827,14 @@ export const R: Record<string, string> = {
 "공지를 불러오지 못했습니다.":"Could not load announcements.|Gagal memuat pengumuman.|โหลดประกาศไม่สำเร็จ",
 "알림을 불러오지 못했습니다.":"Could not load notifications.|Gagal memuat notifikasi.|โหลดการแจ้งเตือนไม่สำเร็จ",
 "판정 데이터를 불러오지 못했습니다.":"Could not load judgment data.|Gagal memuat data penilaian.|โหลดข้อมูลการตัดสินไม่สำเร็จ",
+"서버 응답 대기 시간이 초과되었습니다.":"The server took too long to respond.|Server terlalu lama merespons.|เซิร์ฟเวอร์ตอบกลับช้าเกินไป",
+"서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.":"Cannot connect to the server. Check your connection and try again.|Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.|เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+"사번 또는 비밀번호가 맞지 않습니다.":"Employee ID or password is incorrect.|Nomor karyawan atau kata sandi salah.|รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง",
+"로그인이 만료되었습니다. 다시 로그인해 주세요.":"Your session has expired. Please log in again.|Sesi login telah berakhir. Silakan login kembali.|เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง",
+"이 작업에 대한 권한이 없습니다.":"You do not have permission for this action.|Anda tidak memiliki izin untuk tindakan ini.|คุณไม่มีสิทธิ์ทำรายการนี้",
+"요청한 정보를 찾을 수 없습니다.":"The requested information could not be found.|Informasi yang diminta tidak ditemukan.|ไม่พบข้อมูลที่ร้องขอ",
+"요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.":"The request could not be processed. Please try again shortly.|Permintaan tidak dapat diproses. Coba lagi sebentar lagi.|ดำเนินการตามคำขอไม่สำเร็จ กรุณาลองอีกครั้งในอีกสักครู่",
+"서버 응답을 확인할 수 없습니다. 다시 시도해 주세요.":"The server response could not be read. Please try again.|Respons server tidak dapat dibaca. Silakan coba lagi.|อ่านการตอบกลับจากเซิร์ฟเวอร์ไม่ได้ กรุณาลองอีกครั้ง",
 "보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.":"Some inspection records behind this report have not loaded yet, so the summary is not shown.|Sebagian catatan inspeksi yang menjadi dasar laporan belum dimuat, sehingga ringkasan tidak ditampilkan.|ยังโหลดบันทึกการตรวจที่เป็นหลักฐานของรายงานไม่ครบ จึงไม่แสดงสรุป",
 }
 export const P: [RegExp, string][] = [
