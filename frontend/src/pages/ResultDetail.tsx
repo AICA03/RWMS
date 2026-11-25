@@ -432,32 +432,34 @@ export function ResultDetail(p: Props) {
           </div>
         </div>
 
-        <div className="rs-dt-notice">
-          ※ 분석 결과는 참고용이며, 최종 판단 및 조치는 작업자가 수행합니다.
-          <span>
-            이상 점수 {r.score.toFixed(2)} · 분석 시간 00:00:06 · 모델 v2.3.1 ·
-            표시 기준 {r.cut}%
-          </span>
-        </div>
-        <div className="rs-dt-foot">
-          <button type="button" className="rs-dt-ghost" onClick={p.onClose}>
-            닫기
-          </button>
-          {!autoOk &&
-            (editing ? (
-              <button
-                type="button"
-                className="rs-dt-main"
-                disabled={p.busy}
-                onClick={p.onSave}
-              >
-                저장하기
-              </button>
-            ) : (
-              <button type="button" className="rs-dt-main" onClick={startEdit}>
-                {r.memo ? '조치 기록 수정' : '조치 기록하기'}
-              </button>
-            ))}
+        <div className="rs-dt-bottom">
+          <div className="rs-dt-notice">
+            ※ 분석 결과는 참고용이며, 최종 판단 및 조치는 작업자가 수행합니다.
+          </div>
+          <div className="rs-dt-foot">
+            <button type="button" className="rs-dt-ghost" onClick={p.onClose}>
+              닫기
+            </button>
+            {!autoOk &&
+              (editing ? (
+                <button
+                  type="button"
+                  className="rs-dt-main"
+                  disabled={p.busy}
+                  onClick={p.onSave}
+                >
+                  저장하기
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="rs-dt-main"
+                  onClick={startEdit}
+                >
+                  {r.memo ? '조치 기록 수정' : '조치 기록하기'}
+                </button>
+              ))}
+          </div>
         </div>
       </div>
     </div>

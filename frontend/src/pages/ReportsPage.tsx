@@ -25,6 +25,7 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import {
   DEFECT_ORDER,
+  KO2CODE,
   actOf,
   kst,
   MODEL_LABEL,
@@ -607,7 +608,7 @@ export default function ReportsPage() {
           )}
         </div>
         <div className="mvp3-config-footer">
-          <span className="mvp3-muted" role="alert">
+          <span className="mvp3-muted" role={formError ? 'alert' : undefined}>
             {formError ||
               (group === 'issue'
                 ? '1건 또는 여러 건 선택 가능 · 초안은 서버가 선택 작업의 판정·조치 기록으로 만듭니다'
@@ -953,6 +954,97 @@ type StoredReport = ReportOut & {
   sections?: { title: string; text: string; evidence: number[] }[] | null
 }
 
+type ReportSnapshotRow = {
+  inspection_id: number
+  status: 'NORMAL' | 'DEFECT' | 'HOLD'
+  date: string
+  side: Record_['side']
+  defects: string[]
+  action_status: 'wait' | 'auto' | 'more' | 'done'
+}
+type ReportSnapshot = {
+  total: number
+  normal: number
+  defect: number
+  hold: number
+  defect_rate: number
+  rows: ReportSnapshotRow[]
+}
+type SnapshotRecord = Pick<
+  Record_,
+  | 'id'
+  | 'code'
+  | 'processId'
+  | 'proc'
+  | 'side'
+  | 'where'
+  | 'date'
+  | 'time'
+  | 'st'
+> & { snapshot: ReportSnapshotRow; source?: Record_ }
+type ReportRecord = Record_ | SnapshotRecord
+
+function readReportSnapshot(report: ReportOut): ReportSnapshot | null {
+  const snapshot = (report as StoredReport).params?.snapshot
+  if (!snapshot || typeof snapshot !== 'object' || !('rows' in snapshot))
+    return null
+  return Array.isArray(snapshot.rows) ? (snapshot as ReportSnapshot) : null
+}
+
+/** 판정·결함·처리 상태는 저장값, 작업 코드와 검사 시각만 원본에서 보완한다. */
+function snapshotRecords(
+  snapshot: ReportSnapshot,
+  records: Record_[],
+): SnapshotRecord[] {
+  const byId = new Map(records.map((row) => [row.id, row]))
+  return snapshot.rows.map((row) => {
+    const source = byId.get(row.inspection_id)
+    const processId =
+      records.find((record) => record.side === row.side)?.processId ??
+      (row.side === 'RH' ? -1 : -2)
+    return {
+      id: row.inspection_id,
+      code: source?.code ?? `#${row.inspection_id}`,
+      processId,
+      proc: row.side,
+      side: row.side,
+      where: row.side,
+      date: row.date,
+      time: source?.time ?? '',
+      st:
+        row.status === 'NORMAL'
+          ? 'ok'
+          : row.status === 'DEFECT'
+            ? 'ng'
+            : 'hold',
+      snapshot: row,
+      source,
+    }
+  })
+}
+
+function reportCounts(rows: ReportRecord[], snapshot: ReportSnapshot | null) {
+  return snapshot
+    ? {
+        total: snapshot.total,
+        ok: snapshot.normal,
+        ng: snapshot.defect,
+        hold: snapshot.hold,
+        rate: snapshot.total ? snapshot.defect_rate : null,
+      }
+    : tally(rows)
+}
+
+function missingChangeTime(rows: ReportRecord[], changeAt: string) {
+  return (
+    changeAt.length > 10 &&
+    rows.some(
+      (row) =>
+        'snapshot' in row && row.date === changeAt.slice(0, 10) && !row.time,
+    )
+  )
+}
+
 /** 서버에 저장된 보고서 조건을 복원해 화면과 기존 인쇄가 같은 입력을 사용한다. */
 function readReportSettings(report: ReportOut): {
   place: number | 'all'
@@ -1189,8 +1281,14 @@ function ReportMetricIcon({ kind }: { kind: NonNullable<ReportBar['icon']> }) {
   )
 }
 
-function ReportStatusChart({ rows }: { rows: Record_[] }) {
-  const counts = tally(rows)
+function ReportStatusChart({
+  rows,
+  snapshot = null,
+}: {
+  rows: ReportRecord[]
+  snapshot?: ReportSnapshot | null
+}) {
+  const counts = reportCounts(rows, snapshot)
   const statuses = [
     { key: 'ok', label: '정상', count: counts.ok },
     { key: 'ng', label: '결함', count: counts.ng },
@@ -1249,7 +1347,9 @@ function ReportStatusChart({ rows }: { rows: Record_[] }) {
               </span>
               <strong>{status.count.toLocaleString('ko-KR')}건</strong>
               <span className="rp-chart-percent">
-                {pct(status.count, counts.total)}
+                {status.key === 'ng' && counts.rate !== null
+                  ? `${counts.rate.toFixed(1)}%`
+                  : pct(status.count, counts.total)}
               </span>
             </li>
           ))}
@@ -1259,7 +1359,7 @@ function ReportStatusChart({ rows }: { rows: Record_[] }) {
   )
 }
 
-function ReportDefectChart({ rows }: { rows: Record_[] }) {
+function ReportDefectChart({ rows }: { rows: ReportRecord[] }) {
   const counts = new Map(defectCounts(rows))
   const defects: ReportBar[] = [...new Set([...DEFECT_ORDER, ...counts.keys()])]
     .map((label) => ({
@@ -1315,8 +1415,8 @@ function ReportMetricCards({ rows }: { rows: ReportBar[] }) {
   )
 }
 
-function ReportDailyTrend({ rows }: { rows: Record_[] }) {
-  const grouped = new Map<string, Record_[]>()
+function ReportDailyTrend({ rows }: { rows: ReportRecord[] }) {
+  const grouped = new Map<string, ReportRecord[]>()
   for (const row of rows)
     grouped.set(row.date, [...(grouped.get(row.date) ?? []), row])
   const days = [...grouped]
@@ -1461,7 +1561,14 @@ function ReportDailyTrend({ rows }: { rows: Record_[] }) {
   )
 }
 
-function reportActionLabel(row: Record_) {
+function reportActionLabel(row: ReportRecord) {
+  if ('snapshot' in row)
+    return {
+      wait: '판정 대기',
+      auto: '자동 판정 완료',
+      more: '추가 검사',
+      done: '판정 기록 있음',
+    }[row.snapshot.action_status]
   const action = actOf(row)
   return action === '조치 완료'
     ? '판정 기록 있음'
@@ -1470,7 +1577,7 @@ function reportActionLabel(row: Record_) {
       : action
 }
 
-function ReportActionChart({ rows }: { rows: Record_[] }) {
+function ReportActionChart({ rows }: { rows: ReportRecord[] }) {
   const states: ReportBar[] = [
     { label: '판정 대기', value: 0, tone: 'accent' },
     { label: '추가 검사', value: 0, tone: 'accent' },
@@ -1480,7 +1587,11 @@ function ReportActionChart({ rows }: { rows: Record_[] }) {
   return (
     <ReportChartCard
       title="판정 처리 현황"
-      description="대상 작업의 현재 판정 기록 기준"
+      description={
+        rows.some((row) => 'snapshot' in row)
+          ? '보고서 작성 시점의 판정 기록 기준'
+          : '대상 작업의 현재 판정 기록 기준'
+      }
       note="재작업·수리 완료 여부와 별개"
     >
       <ReportDistribution
@@ -1496,7 +1607,7 @@ function ReportActionChart({ rows }: { rows: Record_[] }) {
   )
 }
 
-function ReportIssueDetail({ row }: { row: Record_ }) {
+function ReportIssueDetail({ row }: { row: ReportRecord }) {
   return (
     <ReportChartCard wide title="대상 작업 상세" description="단일 작업 기준">
       <dl className="rp-issue-detail">
@@ -1535,7 +1646,7 @@ function ReportIssueDetail({ row }: { row: Record_ }) {
   )
 }
 
-function ReportNoticeSummary({ rows }: { rows: Record_[] }) {
+function ReportNoticeSummary({ rows }: { rows: ReportRecord[] }) {
   const counts = tally(rows)
   return (
     <ReportChartCard
@@ -1590,6 +1701,8 @@ function ReportCharts({
   target?: string
   changeAt?: string
 }) {
+  const snapshot = readReportSnapshot(report)
+  const frozenRows = snapshot ? snapshotRecords(snapshot, records) : null
   const periodRows = records.filter(
     (r) =>
       (!report.period_from ||
@@ -1603,16 +1716,21 @@ function ReportCharts({
     .filter((c) => c.inspection_id != null)
     .map((c) => Number(c.inspection_id))
     .filter((id) => Number.isInteger(id) && id > 0)
-  const incomplete = citeIds.some((id) => !records.some((r) => r.id === id))
+  const incomplete = snapshot
+    ? report.report_type === 'CHANGE' &&
+      missingChangeTime(frozenRows ?? [], changeAt)
+    : citeIds.some((id) => !records.some((r) => r.id === id))
   const cited = periodRows.filter((r) => citeIds.includes(r.id))
-  const rows = isIssue
-    ? picked.length
-      ? picked
-      : cited.length
-        ? cited
-        : periodRows.filter((r) => r.st === 'ng')
-    : periodRows
-  const counts = tally(rows)
+  const rows =
+    frozenRows ??
+    (isIssue
+      ? picked.length
+        ? picked
+        : cited.length
+          ? cited
+          : periodRows.filter((r) => r.st === 'ng')
+      : periodRows)
+  const counts = reportCounts(rows, snapshot)
   const period = report.period_from
     ? report.period_from + ' — ' + (report.period_to ?? report.period_from)
     : '전체 기간'
@@ -1621,7 +1739,7 @@ function ReportCharts({
     : period + ' · ' + (placeLabel === '전체' ? '전체 공정' : placeLabel)
   let title = '검사 결과 요약'
   let metricLabel = '불량률'
-  let metric = pct(counts.ng, counts.total)
+  let metric = counts.rate === null ? '-' : `${counts.rate.toFixed(1)}%`
   let metricTone = 'ng'
   let charts: ReactNode
   const bySide = SIDES.map((side) => ({
@@ -1722,9 +1840,9 @@ function ReportCharts({
     )
   } else if (report.report_type === 'CHANGE') {
     title = '변경 전후 비교'
-    const key = (r: Record_) =>
+    const key = (r: ReportRecord) =>
       changeAt.length > 10 ? r.date + 'T' + r.time : r.date
-    const sample = (citeIds.length ? cited : rows)
+    const sample = (frozenRows ?? (citeIds.length ? cited : rows))
       .slice()
       .sort((a, b) => key(a).localeCompare(key(b)) || a.id - b.id)
     const before = changeAt
@@ -1912,7 +2030,7 @@ function ReportCharts({
   } else {
     charts = (
       <>
-        <ReportStatusChart rows={rows} />
+        <ReportStatusChart rows={rows} snapshot={snapshot} />
         <ReportDefectChart rows={rows} />
         <ReportDailyTrend rows={rows} />
       </>
@@ -1938,7 +2056,10 @@ function ReportCharts({
       <div className="rp-visual-heading">
         <div>
           <h3 id="rp-visual-title">{title}</h3>
-          <p>{scope}</p>
+          <p>
+            {scope}
+            {snapshot ? ' · 작성 시점 기준' : ''}
+          </p>
         </div>
         <div className="rp-defect-rate">
           <span>{metricLabel}</span>
@@ -1956,8 +2077,9 @@ function ReportCharts({
       )}
       {incomplete ? (
         <p className="rp-chart-empty" role="status">
-          보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지
-          않습니다.
+          {snapshot
+            ? '변동 시점 당일의 검사 시각을 불러오지 못해 전후 비교를 표시하지 않습니다.'
+            : '보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.'}
         </p>
       ) : (
         <div
@@ -2256,7 +2378,7 @@ function table(
   return `<table class="${opts.cls ?? ''}">${cols}<thead>${tr(head, 'th')}</thead><tbody>${body.map((b) => tr(b, 'td')).join('')}${blanks}</tbody></table>`
 }
 
-function tally(rows: Record_[]) {
+function tally(rows: ReportRecord[]) {
   const ok = rows.filter((r) => r.st === 'ok').length
   const ng = rows.filter((r) => r.st === 'ng').length
   return {
@@ -2272,7 +2394,11 @@ function stLabel(st: Record_['st']) {
   return MODEL_LABEL[st as keyof typeof MODEL_LABEL] ?? String(st)
 }
 
-function defectNames(r: Record_) {
+function defectNames(r: ReportRecord) {
+  if ('snapshot' in r)
+    return DEFECT_ORDER.filter((name) =>
+      r.snapshot.defects.includes(KO2CODE[name]),
+    )
   const beads = r.beads.filter((b) => b.model === 'ng')
   const lists = beads.length ? beads.map((b) => b.probs) : [r.probs]
   const names = new Set<string>()
@@ -2289,7 +2415,7 @@ function defectNames(r: Record_) {
   return [...names]
 }
 
-function defectCounts(rows: Record_[]): [string, number][] {
+function defectCounts(rows: ReportRecord[]): [string, number][] {
   const counts = new Map<string, number>()
   for (const r of rows)
     if (r.st === 'ng')
@@ -2301,6 +2427,10 @@ function defectCounts(rows: Record_[]): [string, number][] {
 
 function buildPrintHtml(d: PrintData) {
   const { r, kind } = d
+  const snapshot = readReportSnapshot(r)
+  const rows: ReportRecord[] = snapshot
+    ? snapshotRecords(snapshot, d.rows)
+    : d.rows
   const cDate = String(kst(r.created_at)[0])
   const confirmedAt = r.confirmed_at ? kst(r.confirmed_at).join(' ') : ''
   const docNo = `${DOC_PREFIX[kind]}-${cDate.slice(0, 7).replace('-', '')}-${String(r.report_id).padStart(3, '0')}`
@@ -2308,10 +2438,11 @@ function buildPrintHtml(d: PrintData) {
     ? `${r.period_from} ~ ${r.period_to ?? r.period_from}`
     : cDate
   const status = d.confirmed ? '확정' : '초안'
-  const t = tally(d.rows)
+  const t = reportCounts(rows, snapshot)
   const signed = (v: number, unit = '') =>
     `${v > 0 ? '+' : ''}${Number.isInteger(v) ? v : v.toFixed(1)}${unit}`
-  const rateTxt = (x: { ng: number; total: number }) => pct(x.ng, x.total)
+  const rateTxt = (x: ReturnType<typeof tally>) =>
+    x.rate === null ? '-' : `${x.rate.toFixed(1)}%`
   let n = 0
   const parts: string[] = []
   const sec = (title: string, html: string) => {
@@ -2335,31 +2466,32 @@ function buildPrintHtml(d: PrintData) {
     `<div class="box" style="min-height:${h}px">${escHtml(text)}</div>`
   const procLabel = (id: number) =>
     d.processes.find((p) => p.process_id === id)?.label ??
-    d.rows.find((x) => x.processId === id)?.proc ??
+    rows.find((x) => x.processId === id)?.proc ??
     `#${id}`
-  const procIds = (rows: Record_[]) => [
+  const procIds = (rows: ReportRecord[]) => [
     ...new Set(rows.map((x) => x.processId)),
   ]
-  const ngOf = (rows: Record_[]) => rows.filter((x) => x.st === 'ng')
-  const when = (rows: Record_[], fallback = '-') => {
+  const ngOf = (rows: ReportRecord[]) => rows.filter((x) => x.st === 'ng')
+  const when = (rows: ReportRecord[], fallback = '-') => {
     const dates = rows.map((x) => x.date).sort()
     const first = dates[0]
     const last = dates[dates.length - 1]
     return first ? (first === last ? first : `${first} ~ ${last}`) : fallback
   }
-  const where = (rows: Record_[]) =>
+  const where = (rows: ReportRecord[]) =>
     [...new Set(rows.map((x) => x.proc))].join(', ') || d.placeLabel
-  const summary = (rows = d.rows) => {
-    const s = tally(rows)
+  const allRows = rows
+  const summary = (rows = allRows) => {
+    const s = rows === allRows ? t : tally(rows)
     return table(
       ['전체 검사', '정상', '결함', '판단 보류', '불량률', '등급'],
       [[s.total, s.ok, s.ng, s.hold, rateTxt(s), grade(s.rate)]],
     )
   }
   const daily = () => {
-    const dates = [...new Set(d.rows.map((x) => x.date))].sort()
+    const dates = [...new Set(rows.map((x) => x.date))].sort()
     const body: unknown[][] = dates.map((dt) => {
-      const s = tally(d.rows.filter((x) => x.date === dt))
+      const s = tally(rows.filter((x) => x.date === dt))
       return [dt, s.total, s.ok, s.ng, s.hold, rateTxt(s)]
     })
     body.push(['합계', t.total, t.ok, t.ng, t.hold, rateTxt(t)])
@@ -2369,7 +2501,7 @@ function buildPrintHtml(d: PrintData) {
       { min: 4 },
     )
   }
-  const defects = (rows: Record_[], notice = false) => {
+  const defects = (rows: ReportRecord[], notice = false) => {
     const counts = defectCounts(rows)
     const sum = counts.reduce((s, c) => s + c[1], 0)
     const body: unknown[][] = counts.map((c, i) => [
@@ -2387,7 +2519,7 @@ function buildPrintHtml(d: PrintData) {
       { min: 4, widths: ['8%', '', '18%', '24%'] },
     )
   }
-  const byProcess = (rows = d.rows) => {
+  const byProcess = (rows = allRows) => {
     const body: unknown[][] = []
     for (const id of procIds(rows)) {
       for (const side of SIDES) {
@@ -2411,7 +2543,7 @@ function buildPrintHtml(d: PrintData) {
       '<p class="note">등급 기준: 불량률 1% 미만 상 · 3% 미만 중 · 5% 미만 하 · 5% 이상 미달</p>'
     )
   }
-  const recs = (list: Record_[], min = 3) =>
+  const recs = (list: ReportRecord[], min = 3) =>
     table(
       [
         'NO',
@@ -2433,19 +2565,21 @@ function buildPrintHtml(d: PrintData) {
         `${x.date} ${x.time}`,
         stLabel(x.st),
         defectNames(x).join(', ') || '-',
-        x.score,
+        'snapshot' in x ? (x.source?.score ?? '-') : x.score,
       ]),
       { min },
     )
   const citeIds = (r.citations ?? [])
     .map((c) => Number(c.inspection_id))
     .filter((x) => Number.isFinite(x))
-  const targets = d.picked.length
-    ? d.picked
-    : (() => {
-        const hit = d.rows.filter((x) => citeIds.includes(x.id))
-        return hit.length ? hit : ngOf(d.rows)
-      })()
+  const targets = snapshot
+    ? rows
+    : d.picked.length
+      ? d.picked
+      : (() => {
+          const hit = rows.filter((x) => citeIds.includes(x.id))
+          return hit.length ? hit : ngOf(rows)
+        })()
 
   let info: [string, string][] = [
     ['문서번호', docNo],
@@ -2466,8 +2600,8 @@ function buildPrintHtml(d: PrintData) {
     sec('검사 실적 요약', summary())
     sec('일자별 검사 추이', daily())
     sec('공정·사이드별 현황', byProcess())
-    sec('결함 유형별 집계', defects(d.rows))
-    sec('주요 결함 검사 (최대 10건)', recs(ngOf(d.rows).slice(0, 10)))
+    sec('결함 유형별 집계', defects(rows))
+    sec('주요 결함 검사 (최대 10건)', recs(ngOf(rows).slice(0, 10)))
     sec(
       '특이 사항 및 조치 계획',
       table(['NO', '특이 사항', '조치 계획', '담당', '기한'], [], {
@@ -2479,7 +2613,9 @@ function buildPrintHtml(d: PrintData) {
     const tgt = d.target.trim() === '' ? null : Number(d.target)
     const tgtTxt = tgt === null ? '' : `${tgt}%`
     const diff = tgt !== null && t.rate !== null ? t.rate - tgt : null
-    const tasked = d.rows.filter((x) => x.task)
+    const tasked = rows.filter(
+      (x): x is Record_ => !('snapshot' in x) && !!x.task,
+    )
     const done = tasked.filter((x) => x.task?.status === 'COMPLETED')
     const holdRate = rateOf(t.hold, t.total)
     const doneRate = rateOf(done.length, tasked.length)
@@ -2519,8 +2655,8 @@ function buildPrintHtml(d: PrintData) {
       '공정별 목표 달성 현황',
       table(
         ['공정', '검사', '결함', '불량률', '목표', '달성 여부'],
-        procIds(d.rows).map((id) => {
-          const s = tally(d.rows.filter((x) => x.processId === id))
+        procIds(rows).map((id) => {
+          const s = tally(rows.filter((x) => x.processId === id))
           return [
             procLabel(id),
             s.total,
@@ -2537,7 +2673,7 @@ function buildPrintHtml(d: PrintData) {
         { min: 2 },
       ),
     )
-    sec('결함 유형별 집계', defects(d.rows))
+    sec('결함 유형별 집계', defects(rows))
     sec(
       '당월 문제점 및 대응 계획',
       table(['NO', '문제점', '대응 계획', '담당', '기한'], [], {
@@ -2552,12 +2688,17 @@ function buildPrintHtml(d: PrintData) {
         widths: ['7%', '', '', '', '16%'],
       }),
     )
+  } else if (kind === 'change' && missingChangeTime(rows, d.changeAt)) {
+    sec(
+      '변동 전·후 비교',
+      '<p>변동 시점 당일의 검사 시각을 불러오지 못해 전후 비교를 표시하지 않습니다.</p>',
+    )
   } else if (kind === 'change') {
     const ca = d.changeAt
-    const key = (x: Record_) =>
+    const key = (x: ReportRecord) =>
       ca.length > 10 ? `${x.date}T${x.time}` : x.date
-    const before = ca ? d.rows.filter((x) => key(x) < ca) : []
-    const after = ca ? d.rows.filter((x) => key(x) >= ca) : d.rows
+    const before = ca ? rows.filter((x) => key(x) < ca) : []
+    const after = ca ? rows.filter((x) => key(x) >= ca) : rows
     const tb = tally(before)
     const ta = tally(after)
     const dRate =

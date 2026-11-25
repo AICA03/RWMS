@@ -4,6 +4,7 @@ import { SIDES, sideOfProcess } from './side'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
+  getInspections,
   listProcesses,
   searchInspections,
   type InspectionQuery,
@@ -72,6 +73,34 @@ type Filter = {
 }
 
 /** 판정 칩 — 원본 judgeChip(). 확정 판정이 없는 정상 자동 건은 '정상 자동' */
+/** 표와 같은 컬럼의 CSV. 엑셀에서 한글이 깨지지 않게 BOM을 붙인다. */
+function toCsv(rows: Record_[]) {
+  const cell = (v: string) => '"' + v.replace(/"/g, '""') + '"'
+  const lines = rows.map((r) =>
+    [
+      r.code,
+      r.date + ' ' + r.time,
+      r.where,
+      MODEL_LABEL[r.model],
+      r.memo ? r.memo.judge : r.model === 'ok' ? '정상(자동)' : '판정 전',
+      r.probs
+        .slice(0, 3)
+        .map(([name, v]) => `${name} ${v}%`)
+        .join(' / '),
+      actOf(r),
+    ]
+      .map((v) => cell(String(v)))
+      .join(','),
+  )
+  return (
+    '﻿' +
+    [
+      '작업 ID,판정 시각,공정,모델 판정,확정 판정,감지 결함·확률(상위 3건),조치 상태',
+      ...lines,
+    ].join('\r\n')
+  )
+}
+
 function JudgeChip({ judge, auto }: { judge: string | null; auto?: boolean }) {
   if (!judge && auto)
     return (
@@ -148,6 +177,8 @@ export default function HistoryPage() {
     }))
   const [sel, setSel] = useState<Set<number>>(() => new Set())
   const [page, setPage] = useState(1)
+  const [searching, setSearching] = useState(true)
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
   // 11-11: 공정은 RH/LH. 서버에는 그 공정의 process_id 로 보낸다 (line_code 는 11-10 백엔드 전환으로 없어짐)
   const lineOptions = useMemo(() => ['전체', ...SIDES], [])
@@ -167,7 +198,6 @@ export default function HistoryPage() {
   }
   const queryKey = JSON.stringify({ ...baseQuery, page })
   const [result, setResult] = useState<{
-    key: string
     rows: Record_[]
     total: number
     counts: { ok: number; ng: number; hold: number; wait: number }
@@ -189,6 +219,7 @@ export default function HistoryPage() {
     const c = new AbortController()
     // 입력 중 연타를 줄이려고 250ms 뒤에 보낸다
     const t = setTimeout(() => {
+      setSearching(true)
       const q = JSON.parse(queryKey) as InspectionQuery & { page: number }
       const { page: pg, ...base } = q
       const countOf = (s: 'NORMAL' | 'DEFECT' | 'HOLD') =>
@@ -216,7 +247,6 @@ export default function HistoryPage() {
           const pick = (n: number | null, s: 'NORMAL' | 'DEFECT' | 'HOLD') =>
             n !== null ? n : base.status === s ? main.total : 0
           setResult({
-            key: queryKey,
             rows: main.rows.map((x) => toRecord(x, look)),
             total: main.total,
             counts: {
@@ -241,13 +271,23 @@ export default function HistoryPage() {
               'error',
             )
         })
+        .finally(() => {
+          if (!c.signal.aborted) setSearching(false)
+        })
     }, 250)
     return () => {
       clearTimeout(t)
       c.abort()
     }
-  }, [queryKey, latest, processes, look, setNotice, arrival.version]) // 11-10: arrival.version
-  const searching = !result || result.key !== queryKey
+  }, [
+    queryKey,
+    latest,
+    processes,
+    look,
+    setNotice,
+    arrival.version,
+    refreshVersion,
+  ])
   const list = result?.rows ?? []
   const total = result?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE))
@@ -264,12 +304,44 @@ export default function HistoryPage() {
   function go(r: Record_) {
     navigate('/result?inspection_id=' + r.code)
   }
-  function exportCsv() {
-    const n = sel.size || total
-    setNotice(
-      `CSV 내보내기 — ${n}건` +
-        (sel.size ? ' (선택 항목)' : ' (조회 결과 전체)'),
-    )
+  // 선택한 행이 있으면 그 행만, 없으면 조회 결과 전체를 200건씩 받아 파일로 내려준다
+  async function exportCsv() {
+    try {
+      let raw
+      if (sel.size) raw = await getInspections([...sel])
+      else {
+        const c = new AbortController()
+        raw = []
+        for (;;) {
+          const r = await searchInspections(
+            { ...baseQuery, limit: 200, offset: raw.length },
+            c.signal,
+          )
+          raw.push(...r.rows)
+          if (!r.rows.length || raw.length >= r.total) break
+        }
+      }
+      if (!raw.length) {
+        setNotice('내보낼 판정 이력이 없습니다.')
+        return
+      }
+      const url = URL.createObjectURL(
+        new Blob([toCsv(raw.map((x) => toRecord(x, look)))], {
+          type: 'text/csv;charset=utf-8',
+        }),
+      )
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `판정이력_${kst(new Date().toISOString())[0]}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+      setNotice(
+        `CSV 내보내기 — ${raw.length}건` +
+          (sel.size ? ' (선택 항목)' : ' (조회 결과 전체)'),
+      )
+    } catch {
+      setNotice('CSV 내보내기에 실패했습니다.', 'error')
+    }
   }
   const field = (name: keyof Filter) => (e: { target: { value: string } }) => {
     setFilter({ [name]: e.target.value })
@@ -405,7 +477,10 @@ export default function HistoryPage() {
             <button
               type="button"
               className="hs-btn sm"
-              onClick={() => setPage(1)}
+              onClick={() => {
+                setPage(1)
+                setRefreshVersion((v) => v + 1)
+              }}
             >
               조회
             </button>
