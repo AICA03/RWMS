@@ -4,7 +4,9 @@
   python ml/field_cls/make_abl12_roots.py --out C:/data/abl12_roots
 산출(매니페스트만 · 이미지는 서버에서 링크 — srv_build_abl12.sh):
   abl12_all/train_manifest.csv  2~11차 12,183행(811c 의 train · val · test 추출본 행 + round 열) · abl12_all/image_src.tsv(파일 → 서버 원래 이미지 경로)
-  abl12_r{2,3,4,5}/train_manifest.csv  round ≥ r 인 행 · val_manifest.csv 는 머리만
+  abl12_r{2..7}/train_manifest.csv  round ≥ r 인 행 · val_manifest.csv 는 머리만 (6 · 7 은 11-25 18:5x 팀장 추가)
+  abl12_sub{50,75}/train_manifest.csv  학습 곡선(11-25 팀장 승인) — 2~11차를 차수별로 부품 단위 무작위 50% · 75%(시드 42 · 부품 번호 없는
+      낱장은 사진 하나가 한 묶음) · 차수 · 기기 비율은 그대로 두고 양만 줄인다
   abl12_val12/val_manifest.csv  12차 1,620행(dataset_v12add 추출본 행 · split=val · part_no = 11-25 확정 그룹) · train_manifest.csv 는 머리만
 검사: 추출본 행이 깃 manifests_v12_val12 와 (package, id) 1:1 이고 라벨 · 원본 파일 이름이 같다.
 """
@@ -30,7 +32,9 @@ SOURCES = [
     ("C:/data/dataset_v11add/811/test_manifest.csv", "dataset_v11add/images"),
 ]
 V12 = "C:/data/dataset_v12add/all/train_manifest.csv"
-ROUNDS = (2, 3, 4, 5)
+ROUNDS = (2, 3, 4, 5, 6, 7)
+SUBSETS = (50, 75)
+SUB_SEED = 42
 
 
 def read(p):
@@ -69,6 +73,29 @@ def main():
         write(os.path.join(out, "abl12_r%d" % r0, "train_manifest.csv"), cols, sub)
         write(os.path.join(out, "abl12_r%d" % r0, "val_manifest.csv"), cols, [])
         print("abl12_r%d (%d-11차) train %d · 주 라벨 %s" % (r0, r0, len(sub), dict(Counter(r["label"] for r in sub).most_common())))
+
+    import random
+    for pctn in SUBSETS:
+        rng = random.Random(SUB_SEED)
+        sub = []
+        for rd in sorted({r["round"] for r in rows}, key=lambda s: int(s.rstrip("차"))):
+            rs = [r for r in rows if r["round"] == rd]
+            parts = {}
+            for r in rs:  # 부품 단위로 뽑는다 — 같은 부품 사진이 반만 들어가는 일이 없게
+                parts.setdefault(r["part_no"].strip() or "single:" + r["file"], []).append(r)
+            keys = sorted(parts)
+            rng.shuffle(keys)
+            want, got = len(rs) * pctn / 100.0, 0
+            for k in keys:
+                if got >= want:
+                    break
+                sub += parts[k]
+                got += len(parts[k])
+        write(os.path.join(out, "abl12_sub%d" % pctn, "train_manifest.csv"), cols, sub)
+        write(os.path.join(out, "abl12_sub%d" % pctn, "val_manifest.csv"), cols, [])
+        print("abl12_sub%d (2~11차 %d%%) train %d · 차수별 %s · 주 라벨 %s" % (
+            pctn, pctn, len(sub), dict(sorted(Counter(r["round"] for r in sub).items(), key=lambda kv: int(kv[0].rstrip("차")))),
+            dict(Counter(r["label"] for r in sub).most_common())))
 
     vgit = {(r["package"], r["id"]): r for r in read(os.path.join(MAN, "val_manifest.csv"))}
     val = []
