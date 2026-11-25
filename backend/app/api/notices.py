@@ -5,8 +5,11 @@ GET   /api/notices               전체 목록(지난 공지 포함), 최신순.
 POST  /api/notices               관리자만. {content(1~500자), ends_at|null}. 201. 게시 중이던 공지는 내려간다
 PATCH /api/notices/{id}/close    관리자만. 게시 중인 공지를 지금 내린다. 이미 내려갔으면 409
 
-번역: 저장할 때 쓴 사람 계정 언어에서 나머지 지원 언어(ko·en·id·th 중 원문 제외)로 외부
+번역: 저장할 때 한국어(SOURCE_LANGUAGE)에서 나머지 지원 언어(en·id·th)로 외부
 번역 API(services/translate.py, 메모 다국어와 같은 모듈·키)를 불러 `translations` 에 담는다.
+원문 언어는 쓴 사람의 화면 언어를 따르지 않는다 — 관리자가 화면만 인도네시아어로 두고 한국어로 쓰면
+인도네시아어 번역이 안 만들어져 그 언어 작업자가 원문만 봤다 (11-25 점검 1-4). 화면(NoticeText)도
+원문을 한국어로 보고 그린다.
 실패한 언어는 "" — 화면은 번역이 있으면 번역문을 크게·원문을 작게, 없으면 원문만 보인다.
 `OPENAI_API_KEY` 가 없으면 전부 "" 이고 공지는 그대로 올라간다. 읽음 처리는 서버에 두지 않는다.
 """
@@ -27,6 +30,8 @@ from app.services import translate
 from app.services.languages import SUPPORTED_LANGUAGES
 
 router = APIRouter(prefix="/api/notices", tags=["notices"])
+
+SOURCE_LANGUAGE = "ko"  # 공지 원문 언어 — 모듈 설명 「번역」
 
 
 def _now() -> dt.datetime:
@@ -116,13 +121,13 @@ def create_notice(
                 status.HTTP_422_UNPROCESSABLE_ENTITY, "게시 종료 시각은 지금 이후여야 합니다"
             )
     # 번역은 DB 쓰기 전에 — 번역이 느려도 "게시 중 하나" 규칙은 한 트랜잭션에서 지킨다
-    translations = _translations(content, who.language)
+    translations = _translations(content, SOURCE_LANGUAGE)
     for n in db.scalars(select(Notice).where(Notice.closed_at.is_(None))):
         if _is_active(n, now):
             n.closed_at = now
     notice = Notice(
         content=content,
-        source_language=who.language,
+        source_language=SOURCE_LANGUAGE,
         translations=translations,
         created_by=who.user.user_id,
         ends_at=ends_at,

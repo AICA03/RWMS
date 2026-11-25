@@ -100,10 +100,14 @@ def _save(
     process_id: int | None = None,
     params: dict | None = None,
     knowhow: list | None = None,
+    reps: list[rs.Row] | None = None,
 ) -> Report:
     text = rs.sections_text(sections)
+    # 대표 불량 사례는 보고서 기간·공정 밖에서도 고를 수 있다 — 근거·인용에는 넣고 집계(snapshot)에는 넣지 않는다
+    seen = {r.inspection_id for r in rows}
+    cited = rows + [r for r in reps or [] if r.inspection_id not in seen]
     # LLM 이 다듬은 글. 근거 검증(report_agent.grounded)에 걸리면 전문 그대로. 출처는 params 에 남긴다
-    llm_text = write_draft(report_type, sections, {r.inspection_id for r in rows})
+    llm_text = write_draft(report_type, sections, {r.inspection_id for r in cited})
     report = Report(
         report_type=report_type,
         period_from=period_from,
@@ -119,7 +123,7 @@ def _save(
         draft_content=llm_text or text,
         sections=sections,
         citations=rs.citations_of(
-            rows, knowhow if knowhow is not None else rs.relevant_knowhow(db, rows)
+            cited, knowhow if knowhow is not None else rs.relevant_knowhow(db, rows)
         ),
     )
     db.add(report)
@@ -134,7 +138,7 @@ def create_quality_report(
     db: DbDep,
     who: Annotated[CurrentUser, Depends(current_user)],
 ) -> Report:
-    """품질 현황 (정기). 대표 불량 사례(inspection_ids, 최대 5건)는 params 에 남긴다."""
+    """품질 현황 (정기). 대표 불량 사례(inspection_ids, 최대 5건)는 02 구역 끝과 params 에 남긴다."""
     _require_manager(who.principal)
     _check_period(payload.period_from, payload.period_to)
     place = _place_of(db, payload.process_id)
@@ -158,6 +162,7 @@ def create_quality_report(
         place=place,
         language=who.language,
         knowhow=ks,
+        reps=reps,
     )
     return _save(
         db,
@@ -169,6 +174,7 @@ def create_quality_report(
         process_id=payload.process_id,
         params={"inspection_ids": [r.inspection_id for r in reps]} if reps else None,
         knowhow=ks,
+        reps=reps,
     )
 
 
@@ -203,6 +209,7 @@ def create_performance_report(
         target_rate=payload.params.target_rate,
         language=who.language,
         knowhow=ks,
+        reps=reps,
     )
     params = {"target_rate": payload.params.target_rate}
     if reps:
@@ -217,6 +224,7 @@ def create_performance_report(
         process_id=payload.process_id,
         params=params,
         knowhow=ks,
+        reps=reps,
     )
 
 

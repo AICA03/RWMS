@@ -75,6 +75,21 @@ def _translations(k: Knowhow, source: str) -> dict[str, dict[str, str]]:
     return out
 
 
+def _kept(new: dict[str, dict[str, str]], k: Knowhow, before: tuple) -> dict[str, dict[str, str]]:
+    """수정 때 번역에 실패한 칸은 고치기 전 번역을 지킨다 — 실패하면 있던 번역이 통째로 지워졌다
+    (OpenAI 장애 때, 11-25 점검 1-5). 원문이 그대로인 칸만이다. 바뀐 칸의 옛 번역을 남기면 고친 글 옆에
+    옛 글의 번역이 보인다. `before` 는 고치기 전의 (원문 언어, 칸별 원문, 번역)."""
+    old_source, old_texts, old = before
+    if old_source != k.source_language:
+        return new
+    for lang, fields in new.items():
+        for field, text in _texts(k).items():
+            was = (old.get(lang) or {}).get(field)
+            if field not in fields and was and old_texts.get(field) == text:
+                fields[field] = was
+    return new
+
+
 def _photo_url(p: KnowhowPhoto) -> str:
     return f"/api/knowhow/{p.knowhow_id}/photos/{p.photo_id}"
 
@@ -200,6 +215,7 @@ def update_knowhow(
 ) -> KnowhowOut:
     knowhow = _editable(db, knowhow_id, who)
     author = _selected_author(db, who, payload.author_id, knowhow.author_id)
+    before = (knowhow.source_language, _texts(knowhow), knowhow.translations or {})
     knowhow.author_id = author.user_id
     knowhow.title = payload.title
     knowhow.content = payload.content
@@ -207,7 +223,7 @@ def update_knowhow(
     knowhow.defect_codes = payload.defect_codes
     # 원문 언어는 선택된 작성자 계정 기준을 유지한다 (API_REQUESTS.md 12절).
     knowhow.source_language = author.language
-    knowhow.translations = _translations(knowhow, knowhow.source_language)
+    knowhow.translations = _kept(_translations(knowhow, knowhow.source_language), knowhow, before)
     similar_cases.embed_knowhow(knowhow)
     db.commit()
     db.refresh(knowhow)

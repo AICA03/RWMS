@@ -239,6 +239,20 @@ def _knowhow_action(k: Knowhow, language: str | None = None) -> str:
     )
 
 
+def _defects_text(r: Row) -> str:
+    """판정 한 건의 결함 이름. 확정 판정이 정상이면 모델이 낸 결함 이름을 붙이지 않는다 —
+    정상으로 고친 건이 「정상 · 기공」으로 나왔다 (11-25 점검 1-3)."""
+    return (", ".join(r.defect_names) if r.status != "NORMAL" else "") or "-"
+
+
+def _reps_line(reps: list[Row]) -> str:
+    """관리자가 고른 대표 불량 사례 한 줄 (11-25 점검 1-1 — params 에만 남고 초안에는 없었다)."""
+    return "대표 불량 사례: " + " / ".join(
+        f"{r.label} ({r.place} · {STATUS_KO.get(r.status, r.status)} · {_defects_text(r)})"
+        for r in reps
+    )
+
+
 def build_sections(
     report_type: str,
     rows: list[Row],
@@ -255,9 +269,11 @@ def build_sections(
     writer: str = "관리자",
     language: str | None = None,
     knowhow: list[Knowhow] | None = None,
+    reps: list[Row] | None = None,
 ) -> list[dict]:
     """최종 HTML 의 buildSections 와 같은 구역 목록. 문장도 같게 둔다.
-    `knowhow` 를 주면 다시 검색하지 않는다 — 인용(citations)과 한 번만 검색 (성우 리뷰 14)."""
+    `knowhow` 를 주면 다시 검색하지 않는다 — 인용(citations)과 한 번만 검색 (성우 리뷰 14).
+    `reps` 는 정기 보고서(품질 현황 · 실적)에서 고른 대표 불량 사례 — 결함을 다루는 구역 끝에 한 줄로 붙인다."""
     c = counts(rows)
     rate = rate_of(c)
     td = top_defects(rows)
@@ -267,6 +283,9 @@ def build_sections(
     ks = relevant_knowhow(db, rows) if knowhow is None else knowhow
     base = [r.inspection_id for r in rows[:8]]
     issue_ids = [r.inspection_id for r in issues[:8]]
+    reps = reps or []
+    reps_text = "\n" + _reps_line(reps) if reps else ""
+    reps_ids = list(dict.fromkeys([r.inspection_id for r in reps] + issue_ids))
 
     if report_type == "QUALITY":
         return [
@@ -290,8 +309,9 @@ def build_sections(
                     + " 순으로 확인됩니다."
                     if tp
                     else "공정별 비교 대상이 없습니다."
-                ),
-                "evidence": issue_ids,
+                )
+                + reps_text,
+                "evidence": reps_ids,
             },
             {
                 "title": "03 기간별 품질 추세",
@@ -339,15 +359,16 @@ def build_sections(
                 )
                 + " "
                 + (
-                    f"관련 현장 지식 「{ks[0].title or '(제목없음)'}」을 참고해 작업 조건과 조치 경험을 검토할 수 있습니다."
+                    f"관련 현장 지식 「{similar_cases.localized(ks[0], 'title', language) or '(제목없음)'}」을 참고해 작업 조건과 조치 경험을 검토할 수 있습니다."
                     if ks
                     else "관련 현장 지식이 충분하지 않습니다."
-                ),
-                "evidence": issue_ids,
+                )
+                + reps_text,
+                "evidence": reps_ids,
             },
             {
                 "title": "04 전기 대응 실적",
-                "text": f"현재 선택 기간의 조치 기록은 {len(actions)}건입니다. 전기 대비 완료 실적은 별도 기간 비교 데이터가 없어 [확인 필요]입니다.",
+                "text": f"현재 선택 기간에 조치 기록이 있는 작업은 {len(actions)}건입니다. 전기 대비 완료 실적은 별도 기간 비교 데이터가 없어 [확인 필요]입니다.",
                 "evidence": [r.inspection_id for r in actions[:8]],
             },
         ]
@@ -424,7 +445,10 @@ def build_sections(
                 )
                 + " 시스템은 원인을 확정하지 않으며, 과거 조치 기록과 현장 지식을 바탕으로 작업 조건·토치 상태·가스 조건 등 원인 후보를 작업자가 검토해야 합니다."
                 + (
-                    " 관련 현장 지식: " + " / ".join(k.title or "(제목없음)" for k in ks)
+                    " 관련 현장 지식: "
+                    + " / ".join(
+                        similar_cases.localized(k, "title", language) or "(제목없음)" for k in ks
+                    )
                     if ks
                     else ""
                 ),
@@ -471,7 +495,7 @@ def build_sections(
             {
                 "title": "03 불량 내용·대상 목록",
                 "text": "\n".join(
-                    f"{r.label}: {STATUS_KO.get(r.status, r.status)} · {', '.join(r.defect_names) or '-'}"
+                    f"{r.label}: {STATUS_KO.get(r.status, r.status)} · {_defects_text(r)}"
                     for r in rows
                 ),
                 "evidence": base,
