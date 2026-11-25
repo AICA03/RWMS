@@ -1815,9 +1815,17 @@
   font-size: 15px;
   color: var(--muted);
 }
-.rs-dt-notice span {
-  margin-left: 14px;
-  color: var(--disabled, #a0a0a0);
+.rs-dt-bottom {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.rs-dt-bottom .rs-dt-notice {
+  flex: 1;
+  min-width: 0;
+}
+.rs-dt-bottom .rs-dt-foot {
+  background: none;
 }
 .rs-dt-foot {
   height: 60px;
