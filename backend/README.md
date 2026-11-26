@@ -124,9 +124,11 @@ yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo
 | 2 | 현장 모델에만 있는 `missing`·`offweld` | **코드 2개 추가** | `C10` Missing_Weld 작업 누락 · `C11` Off_Weld 편용접 (설계서 v1.12 4장). 아래 SQL 로 CHECK 갱신 |
 | 3 | argmax vs 임계값 | **일단 보류** | 기존 규칙 유지 — 라벨별 임계값 `DISPLAY_THRESHOLD`(0.80) 이상이면 DEFECT. 결함 점수는 1−P(good) |
 
-**입력 체인이 `.pt` 에 남지 않는다** — 대호 README 대로 "EXIF 회전 → (바운딩 박스 ×1.047 폭 · 4:3 크롭) →
+**입력 체인이 `.pt` 에 남지 않는다** — 대호 README 대로 "EXIF 회전 → (바운딩 박스 폭 + 편측 50px · 4:3 크롭) →
 800×800 BILINEAR 왜곡 리사이즈 → `predict(imgsz=800)`" 을 `ml_bridge.FieldClassifier` 가 그대로 한다
-(`derive_crop_n`·`crop_image`·`stretch_square`·`select_bead_box` 는 `infer_field_demo.py` 와 같은 코드·상수).
+(`crop_image`·`stretch_square`·`select_bead_box` 는 `infer_field_demo.py` 와 같은 코드·상수. `derive_crop_n` 의 크롭 폭은
+11/4 팀장 결정대로 `ml/field_dataset/prefill_boxes.py` 와 같은 "박스 폭 + 편측 50px" 이다 — 11-26 에 종전 ×1.047 에서 바꿨다.
+`infer_field_demo.py` 는 10/30 시연 모델의 당시 규칙(×1.047) 그대로다).
 정사각이 아닌 이미지를 바로 `predict` 에 넣으면 CenterCrop 이 걸려 다른 모델이 된다. 같은 사진·같은 가중치로
 `infer_field_demo.classify` 와 `FieldClassifier.predict` 의 확률이 일치함을 확인했다 (10-30, 아래 검증).
 

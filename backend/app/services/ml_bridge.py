@@ -14,7 +14,7 @@
 
 - `intel` — Intel 11클래스 모델. `Resize((높이, 너비))` + `ToTensor` (0~1, 정규화 없음).
   ml/src/transforms.py 의 `native` 모드다.
-- `field` — 현장 비드 분류 모델. EXIF 회전 → (바운딩 박스 모델이 있으면) 박스 ×1.047 폭 · 4:3 크롭 →
+- `field` — 현장 비드 분류 모델. EXIF 회전 → (바운딩 박스 모델이 있으면) 박스 폭 + 편측 50px · 4:3 크롭 →
   입력 규격(`FIELD_INPUT`)으로 리사이즈 → 분류. 규격은 가중치 README 를 따른다:
     "800"(demo_1030, 10-30 시연, 8클래스) — 800×800 왜곡(BILINEAR) → predict(imgsz=800)
     "1493x1120"(rectS1120_1103, 11-03, 7클래스) — 4:3 비왜곡 직사각 → Resize→ToTensor→forward 직접
@@ -55,7 +55,7 @@ def _weights_path(value: str | None) -> str | None:
 MODEL_WEIGHTS: str | None = _weights_path(env("MODEL_WEIGHTS"))
 FIELD_IMGSZ = 800  # demo_1030 정사각 학습 해상도 — 고정
 BBOX_IMGSZ = 480  # 바운딩 박스 채택본 규칙 — 고정
-CROP_ALPHA, CROP_BETA = 1.047, -0.02  # 크롭 폭 배수 · 세로 오프셋(박스 높이 배수)
+CROP_MARGIN_PX, CROP_BETA = 50, -0.02  # 크롭 편측 여백(회전 반영 원본 px · 11/4 팀장 결정) · 세로 오프셋(박스 높이 배수)
 # 모델 계열 = 입력 체인. "intel"(기본, Intel 11클래스 224×480) 또는 "field"(현장 8클래스 800²).
 # 스트림 시연이 흘리는 샘플 풀도 이 값으로 고른다 (services/stream.py).
 MODEL_CHAIN = env("MODEL_CHAIN", "intel")
@@ -154,10 +154,11 @@ CROPPED_DIRS = frozenset({CROPPED_DIR, "images"})
 
 
 def derive_crop_n(box_xyxyn: Sequence[float], width: int, height: int) -> list[float]:
-    """예측 박스(정규화 xyxy) → 라벨러식 4:3 크롭 [x, y, w, h] (0~1). prefill_boxes.derive_crop_n 그대로."""
+    """예측 박스(정규화 xyxy) → 라벨러식 4:3 크롭 [x, y, w, h] (0~1). ml/field_dataset/prefill_boxes.derive_crop_n 그대로 —
+    크롭 폭 = 박스 폭 + 편측 50px(원본 px 기준 더하기, 11/4 팀장 결정 · 종전 ×1.047 폐지) · 세로 오프셋 −0.02bh."""
     bx, by = box_xyxyn[0], box_xyxyn[1]
     bw, bh = box_xyxyn[2] - box_xyxyn[0], box_xyxyn[3] - box_xyxyn[1]
-    cw = min(CROP_ALPHA * bw, 1.0)
+    cw = min(bw + 2 * CROP_MARGIN_PX / width, 1.0)
     ch = min((cw * width) * 3 / 4 / height, 1.0)
     ccx = bx + bw / 2
     ccy = by + bh / 2 + CROP_BETA * bh
