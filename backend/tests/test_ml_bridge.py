@@ -79,10 +79,10 @@ def test_composite_flags_two_codes(monkeypatch):
 
 
 def test_field_crop_rule_matches_release_script():
-    """derive_crop_n — 박스 폭 ×1.047 · 4:3 · 세로 오프셋 −0.02bh (infer_field_demo.py 와 같은 값)."""
+    """derive_crop_n — 박스 폭 + 편측 50px · 4:3 · 세로 오프셋 −0.02bh (ml/field_dataset/prefill_boxes.py 와 같은 값, 11/4 결정)."""
     crop = ml_bridge.derive_crop_n([0.3, 0.3, 0.5, 0.5], 4032, 3024)
-    # bw=bh=0.2 → cw=0.2094, ch=0.2094×4032×0.75/3024=0.2094, 중심 (0.4, 0.396)
-    assert crop == [0.2953, 0.2913, 0.2094, 0.2094]
+    # bw=bh=0.2 → cw=0.2+100/4032=0.2248, ch=0.2248×4032×0.75/3024=0.2248, 중심 (0.4, 0.396)
+    assert crop == [0.2876, 0.2836, 0.2248, 0.2248]
     # 가장자리는 0~1 안으로 민다
     assert ml_bridge.derive_crop_n([0.0, 0.0, 0.2, 0.2], 4032, 3024)[:2] == [0.0, 0.0]
     assert ml_bridge.derive_crop_n([0.0, 0.0, 1.0, 1.0], 4032, 3024) == [0.0, 0.0, 1.0, 1.0]
