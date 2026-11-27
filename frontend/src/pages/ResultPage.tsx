@@ -369,6 +369,24 @@ export default function ResultPage() {
   const [bannerEl, setBannerEl] = useState<HTMLDivElement | null>(null)
   const [stuck, setStuck] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [callTimeline, setCallTimeline] = useState<HTMLDivElement | null>(null)
+  const [callMotion, setCallMotion] = useState(false)
+  useEffect(() => {
+    if (!callTimeline) return
+    let visible = false
+    const updateMotion = () => setCallMotion(visible && !document.hidden)
+    // 화면 밖이나 다른 탭에서는 대기 표시를 움직이지 않는다.
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      updateMotion()
+    })
+    observer.observe(callTimeline)
+    document.addEventListener('visibilitychange', updateMotion)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', updateMotion)
+    }
+  }, [callTimeline])
   // 비드 5개 세트 중 지금 보고 있는 비드 (1-based). 다른 판정으로 넘어가면 처음 결함·보류 비드부터
   const [beadPick, setBeadPick] = useState<{ id: number; no: number } | null>(
     null,
@@ -514,6 +532,7 @@ export default function ResultPage() {
   const prevSet = setIdx > 0 ? records[setIdx - 1] : null
   const nextSet = setIdx >= 0 ? (records[setIdx + 1] ?? null) : null
   const call = r.call
+  const activeCallStage = callPending(call) ? (call?.seen_at ? 1 : 0) : -1
   const callState = call
     ? call.completed_at
       ? '처리 완료'
@@ -1014,15 +1033,50 @@ export default function ResultPage() {
           )}
         </div>
         {call ? (
-          <div className="rs-tl">
+          <div
+            className="rs-tl"
+            ref={setCallTimeline}
+            data-moving={callMotion}
+            data-completed={!!call.completed_at}
+          >
             {stages.map(([name, v], i) => (
               <div
                 key={name}
+                aria-current={i === activeCallStage ? 'step' : undefined}
                 className={
                   'rs-st' + (v ? ' done' : '') + (i === 2 ? ' last' : '')
                 }
               >
-                <div className="rs-st-dot">{v && i === 2 ? '✓' : ''}</div>
+                {i < stages.length - 1 && (
+                  <span
+                    className={
+                      'rs-st-connector' + (stages[i + 1][1] ? ' done' : '')
+                    }
+                    aria-hidden="true"
+                  >
+                    {i === activeCallStage && (
+                      <span className="rs-call-flow">
+                        <span className="rs-call-flow-train">
+                          {[0, 1, 2, 3, 4].map((dot) => (
+                            <span className="rs-call-flow-dot" key={dot} />
+                          ))}
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                )}
+                <div className="rs-st-dot" aria-hidden="true">
+                  {v && i !== activeCallStage && (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    </svg>
+                  )}
+                </div>
                 <strong>{name}</strong>
                 <small>{v ?? '대기'}</small>
               </div>

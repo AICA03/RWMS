@@ -345,11 +345,13 @@
   border-top: 1px solid var(--hair);
   background: var(--surface-soft);
 }
-.v82-app .rs .rs-jfoot > .rs-btn {
+.v82-app .rs .rs-jfoot > .rs-btn,
+.v82-app .rs .rs-jro .rs-btn {
   background: var(--primary);
   color: var(--on-primary);
 }
-.v82-app .rs .rs-jfoot > .rs-btn:hover {
+.v82-app .rs .rs-jfoot > .rs-btn:hover,
+.v82-app .rs .rs-jro .rs-btn:hover {
   filter: brightness(1.15);
 }
 
@@ -367,24 +369,122 @@
   border-radius: var(--r);
 }
 .v82-app .rs-tl::before {
-  height: 1px;
-  background: var(--hair-2);
+  content: none;
 }
 .v82-app .rs-st-dot {
-  width: 20px;
-  height: 20px;
+  position: relative;
+  width: 28px;
+  height: 28px;
   border-color: var(--hair-2);
   background: var(--surface);
 }
 .v82-app .rs-st.done .rs-st-dot {
-  background: var(--arc);
-  border-color: var(--arc);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.v82-app .rs-st[aria-current='step'] .rs-st-dot {
+  background: var(--surface);
+}
+.v82-app .rs-st[aria-current='step'] .rs-st-dot::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.v82-app .rs-st-connector {
+  position: absolute;
+  top: 13px;
+  left: calc(50% + 20px);
+  width: calc(100% - 40px);
+  height: 2px;
+  background: var(--hair-2);
+  pointer-events: none;
+}
+.v82-app .rs-st-connector.done {
+  background: var(--primary);
+}
+.v82-app .rs-tl[data-completed='true'] .rs-st.done .rs-st-dot {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--surface);
+}
+.v82-app .rs-tl[data-completed='true'] .rs-st-connector {
+  background: var(--ok);
 }
 .v82-app .rs-st strong {
   font-size: 14px;
 }
 .v82-app .rs-st small {
   font-size: 13px;
+}
+.v82-app .rs-call-flow {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  color: var(--primary);
+}
+.v82-app .rs-call-flow-train {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  animation: rs-call-flow 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-play-state: paused;
+}
+.v82-app .rs-call-flow-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.v82-app .rs-call-flow-dot:nth-child(1) {
+  width: 3px;
+  height: 3px;
+  opacity: 0.28;
+}
+.v82-app .rs-call-flow-dot:nth-child(2) {
+  width: 4px;
+  height: 4px;
+  opacity: 0.44;
+}
+.v82-app .rs-call-flow-dot:nth-child(3) {
+  width: 5px;
+  height: 5px;
+  opacity: 0.65;
+}
+.v82-app .rs-call-flow-dot:nth-child(4) {
+  opacity: 0.85;
+}
+.v82-app .rs-tl[data-moving='true'] .rs-call-flow-train {
+  animation-play-state: running;
+}
+@keyframes rs-call-flow {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  14%,
+  78% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: translateX(calc(100% - 40px));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .rs-call-flow-train {
+    animation: none;
+    transform: translateX(calc(50% - 20px));
+    opacity: 1;
+  }
 }
 .v82-app .rs-call-actions button {
   border-radius: var(--r);
