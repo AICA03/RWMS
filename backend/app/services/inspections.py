@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.config import media_file
 from app.db.models import Inspection, InspectionDefect, Task, WeldSample
 from app.services.ml_bridge import classify_image
+from app.services.repeat_calls import record_repeat_calls
 
 
 @dataclass
@@ -40,7 +41,12 @@ def set_status(bead_statuses: list[str]) -> str:
 
 
 def judge_sample(
-    db: Session, sample: WeldSample, process_id: int, image_no: int | None = None
+    db: Session,
+    sample: WeldSample,
+    process_id: int,
+    image_no: int | None = None,
+    *,
+    historical: bool = False,
 ) -> Judged:
     """샘플을 판정하고 커밋한다. 결함·판단 보류면 TASK 도 만든다 (설계서 3.5, FR-24).
 
@@ -125,6 +131,8 @@ def judge_sample(
         for code, prob, over in code_rows
     ]
     db.add_all(defects)
+    if not historical:
+        record_repeat_calls(db, inspection, defects)
     db.commit()
     db.refresh(inspection)
     return Judged(inspection=inspection, defects=defects, note=note)

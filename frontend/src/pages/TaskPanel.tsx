@@ -6,7 +6,13 @@ import { useNavigate } from 'react-router'
 import type { CallOut } from '../api/inspections'
 import { ApiError } from '../api/client'
 import type { SessionUser } from '../auth/session'
-import { kst, md, MODEL_LABEL, type Record_ } from './result-model'
+import {
+  callRequester,
+  kst,
+  md,
+  MODEL_LABEL,
+  type Record_,
+} from './result-model'
 import { taskState, type TaskFeed } from './taskFeed'
 import './TaskPanel.css'
 
@@ -36,9 +42,13 @@ export function TaskPanel({
       document.removeEventListener('keydown', key)
     }
   }, [close])
-  const go = (r: Record_) => {
+  const go = (r: Record_, callId?: number) => {
     close()
-    navigate('/result?inspection_id=' + encodeURIComponent(r.code))
+    navigate(
+      '/result?inspection_id=' +
+        encodeURIComponent(r.code) +
+        (callId ? '&call_id=' + callId : ''),
+    )
   }
   const fail = (e: unknown, what: string) =>
     setMsg(
@@ -172,7 +182,7 @@ export function TaskPanel({
                     type="button"
                     className="call-notify-link"
                     disabled={!r}
-                    onClick={() => r && go(r)}
+                    onClick={() => r && go(r, c.call_id)}
                   >
                     <span className="call-notify-dot" />
                     <span>
@@ -181,8 +191,9 @@ export function TaskPanel({
                       </strong>
                       <small>
                         {r ? r.where : `공정 ${c.process_id}`} ·{' '}
-                        {feed.users[c.requested_by] || `#${c.requested_by}`}
+                        {callRequester(c, feed.users)}
                       </small>
+                      {c.reason && <small>{c.reason}</small>}
                     </span>
                     <time>{kst(c.requested_at).join(' ').slice(5)}</time>
                   </button>

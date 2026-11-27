@@ -39,6 +39,9 @@ export type InspectionOut = {
   status: 'NORMAL' | 'DEFECT' | 'HOLD'
   threshold: number | null
   inspected_at: string
+  /** 단일 사진 검사일 때 서버가 기록한 0부터 시작하는 사진 순번. */
+  image_no?: number | null
+  image_missing?: boolean
   image_score: number | null
   image_urls: string[]
   stub_note: string | null
@@ -58,7 +61,10 @@ export type TaskOut = {
 }
 export type CallOut = {
   call_id: number
-  requested_by: number
+  requested_by: number | null
+  reason?: string | null
+  bead_no?: number | null
+  defect_code?: string | null
   inspection_id: number | null
   process_id: number
   requested_at: string

@@ -2,6 +2,12 @@
 /* eslint-disable */
 // prettier-ignore
 export const R: Record<string, string> = {
+"비드별 결함 통계":"Defects by bead|Statistik cacat per manik las|สถิติข้อบกพร่องแยกตามแนวเชื่อม",
+"비드 위치별 결함 검출 건수":"Defect detections by bead position|Jumlah deteksi cacat per posisi manik las|จำนวนครั้งที่ตรวจพบข้อบกพร่องแยกตามตำแหน่งแนวเชื่อม",
+"판정 가능":"Evaluated|Dinilai|ตรวจประเมินแล้ว",
+"진한 칸일수록 검출 건수가 많습니다.":"Darker cells indicate more detections.|Sel yang lebih gelap menunjukkan lebih banyak deteksi.|ช่องที่มีสีเข้มกว่าหมายถึงตรวจพบมากครั้งกว่า",
+"선택한 기간과 공정에 판정 가능한 비드 기록이 없습니다.":"No evaluated beads for this period and process.|Tidak ada manik las yang dinilai untuk periode dan proses ini.|ไม่มีแนวเชื่อมที่ได้รับการประเมินในช่วงเวลาและกระบวนการที่เลือก",
+"검출률은 해당 비드의 정상·결함 판정 건수 대비 비율입니다. 한 비드에서 여러 결함이 검출되면 종류별로 한 번씩 셉니다.":"Detection rates use normal and defective bead inspections as the denominator. Multiple defects on a bead count once per type.|Tingkat deteksi dihitung dari pemeriksaan manik las yang dinilai normal atau cacat. Jika ada beberapa jenis cacat, tiap jenis dihitung sekali.|อัตราการตรวจพบคำนวณจากจำนวนครั้งที่ตรวจแนวเชื่อมแล้วตัดสินว่าปกติหรือมีข้อบกพร่อง หากพบข้อบกพร่องหลายประเภทจะนับประเภทละหนึ่งครั้ง",
 "작업 현황":"Work status|Status kerja|สถานะงาน",
 "품질 현황":"Quality status|Status kualitas|สถานะคุณภาพ",
 "운영 관리":"Operations|Manajemen operasi|การจัดการการดำเนินงาน",
@@ -97,6 +103,12 @@ export const R: Record<string, string> = {
 "오늘의 브리핑":"Today's briefing|Ringkasan hari ini|สรุปประจำวัน",
 "전체 공지":"Announcements|Pengumuman|ประกาศ",
 "관리자 호출":"Call admin|Panggil admin|เรียกผู้ดูแล",
+"동일 결함 5건 발생":"5 occurrences of the same defect|5 kejadian cacat yang sama|พบข้อบกพร่องชนิดเดียวกัน 5 ครั้ง",
+"자동 호출":"Automatic call|Panggilan otomatis|เรียกอัตโนมัติ",
+"호출 사유":"Reason for call|Alasan panggilan|เหตุผลที่เรียก",
+"호출자":"Caller|Pemanggil|ผู้เรียก",
+"나중에":"Later|Nanti|ภายหลัง",
+"호출 목록에 추가됨 · 종 알림에서 「확인」으로 접수합니다":"Added to the call list. Select Acknowledge in the notification panel.|Ditambahkan ke daftar panggilan. Pilih Konfirmasi pada panel notifikasi.|เพิ่มในรายการเรียกแล้ว กดรับทราบในแผงแจ้งเตือน",
 "작업자 언어":"Worker languages|Bahasa pekerja|ภาษาของพนักงาน",
 "내 정보":"My info|Info saya|ข้อมูลของฉัน",
 "계정":"Account|Akun|บัญชี",
@@ -913,6 +925,16 @@ export const R: Record<string, string> = {
 "보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.":"Some inspection records behind this report have not loaded yet, so the summary is not shown.|Sebagian catatan inspeksi yang menjadi dasar laporan belum dimuat, sehingga ringkasan tidak ditampilkan.|ยังโหลดบันทึกการตรวจที่เป็นหลักฐานของรายงานไม่ครบ จึงไม่แสดงสรุป",
 }
 export const P: [RegExp, string][] = [
+  [
+    /^(\d+)번 비드 검출률$/,
+    'Bead $1 detection rates|Tingkat deteksi manik las $1|อัตราการตรวจพบของแนวเชื่อม $1',
+  ],
+  [
+    /^(\d+)번 비드 선택$/,
+    'Select bead $1|Pilih manik las $1|เลือกแนวเชื่อม $1',
+  ],
+  [/^(\d+)번 비드$/, 'Bead $1|Manik las $1|แนวเชื่อม $1'],
+  [/^(\d+)번$/, '$1|$1|$1'],
   [/^(RH|LH) 공정$/, '$1 process|Proses $1|กระบวนการ $1'],
   [/^(RH|LH) 담당$/, '$1 workers|Petugas $1|ผู้รับผิดชอบ $1'],
   [

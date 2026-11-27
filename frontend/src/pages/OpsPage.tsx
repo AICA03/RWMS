@@ -36,7 +36,7 @@ import {
 } from '../api/inspections'
 import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
-import { kst, parseContent, type Lookup } from './result-model'
+import { callRequester, kst, parseContent, type Lookup } from './result-model'
 import './mvp3.css'
 import './OpsPage.css'
 
@@ -201,17 +201,25 @@ export default function OpsPage() {
             <td>
               <div className="ops-cell">
                 {c.inspection_id !== null ? (
-                  <button type="button" onClick={() => open(c.inspection_id!)}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        `/result?inspection_id=W-${c.inspection_id}&call_id=${c.call_id}`,
+                      )
+                    }
+                  >
                     W-{c.inspection_id}
                   </button>
                 ) : (
                   '작업 없음'
                 )}
                 <span className="ops-cell-sub">{placeOf(c.process_id)}</span>
+                {c.reason && <span>{c.reason}</span>}
               </div>
             </td>
             <td>
-              {nameOf(c.requested_by)}
+              {callRequester(c, look.users)}
               <br />
               {kst(c.requested_at).join(' ')}
             </td>

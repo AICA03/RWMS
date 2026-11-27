@@ -268,6 +268,7 @@ function feedHarness(role = 'WORKER', announce = true) {
     ),
     '../settings/alertSound': { playAlert: (kind) => sounds.push(kind) },
     './result-model': {
+      callsByInspection: () => ({}),
       toRecord: (item) => ({
         id: item.inspection_id,
         memo: item.actions?.at(-1) ?? null,
@@ -406,6 +407,65 @@ test('실제 taskFeed: 관리자 판정음은 없고 새 호출음은 한 번 �
     await h.tick(5000)
     await h.tick(5000)
     assert.deepEqual(h.sounds, ['alert'])
+  } finally {
+    h.close()
+  }
+})
+
+test('관리자 팝업은 로그인 후 새 호출만 순서대로 표시하고 닫은 호출을 다시 열지 않는다', async () => {
+  const h = feedHarness('MANAGER')
+  const manual = {
+    call_id: 1,
+    requested_by: 7,
+    seen_at: null,
+    completed_at: null,
+  }
+  try {
+    h.state.calls = [manual]
+    await h.flush()
+    assert.equal(h.result.popupCall, null)
+    h.state.calls = [
+      { ...manual, call_id: 3 },
+      {
+        ...manual,
+        call_id: 2,
+        requested_by: null,
+        reason: '동일 결함 5건 발생',
+      },
+      manual,
+    ]
+    await h.tick(5000)
+    assert.equal(h.result.popupCall.reason, '동일 결함 5건 발생')
+    h.result.dismissCallPopup(2)
+    await h.flush()
+    assert.equal(h.result.popupCall.call_id, 3)
+    h.state.calls = h.state.calls.map((c) =>
+      c.call_id === 3 ? { ...c, seen_at: '2026-11-27T09:00:00Z' } : c,
+    )
+    await h.tick(5000)
+    assert.equal(h.result.popupCall, null)
+    assert.deepEqual(h.sounds, ['alert'])
+  } finally {
+    h.close()
+  }
+})
+
+test('작업자가 담당 공정의 자동 호출을 조회해도 관리자 팝업이나 호출음은 뜨지 않는다', async () => {
+  const h = feedHarness('WORKER')
+  try {
+    await h.flush()
+    h.state.calls = [
+      {
+        call_id: 2,
+        requested_by: null,
+        reason: '동일 결함 5건 발생',
+        seen_at: null,
+        completed_at: null,
+      },
+    ]
+    await h.tick(5000)
+    assert.equal(h.result.popupCall, null)
+    assert.deepEqual(h.sounds, [])
   } finally {
     h.close()
   }

@@ -238,7 +238,7 @@ export default function ProcessManagementPage() {
           <div className="pm-scope">
             <h3 id="pm-scope-title">대상 공정</h3>
             <div
-              className="pm-scope-buttons"
+              className="shift-picker process-picker"
               role="group"
               aria-labelledby="pm-scope-title"
             >

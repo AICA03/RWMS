@@ -27,10 +27,13 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import { BeadQuality, Defects, Spark, TrendBadge } from '../v82/Charts'
 import { SweepPie } from '../design/SweepPie'
-import { SIDES, sideOfProcess } from './side'
+import { SIDES, asSide, sideOfProcess } from './side'
+import { BeadDefectHeatmap } from './BeadDefectHeatmap'
 import './DashboardPage.css'
 import {
   callPending,
+  callRequester,
+  callsByInspection,
   DEFECT_ORDER,
   kst,
   MODEL_LABEL,
@@ -114,23 +117,6 @@ export default function DashboardPage() {
     body.querySelectorAll('.dash-scope-content').forEach((el) => ro.observe(el))
     return () => ro.disconnect()
   }, [data])
-  // 3) 좌측 요약 레일 sticky — 레일이 뷰포트보다 길면 sticky 를 푼다
-  const railRef = useRef<HTMLElement>(null)
-  const [railTall, setRailTall] = useState(false)
-  useEffect(() => {
-    const el = railRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const check = () => setRailTall(el.offsetHeight + 48 > window.innerHeight)
-    check()
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    window.addEventListener('resize', check)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('resize', check)
-    }
-    // data 가 오기 전에는 로딩 화면이라 레일이 없다 — 레일이 생긴 뒤 다시 건다
-  }, [data])
   useEffect(() => {
     const c = new AbortController()
     Promise.all([
@@ -156,8 +142,7 @@ export default function DashboardPage() {
     if (!data) return l
     for (const p of data.processes) l.processes[p.process_id] = p
     for (const u of data.users) l.users[u.user_id] = `${u.login_id} ${u.name}`
-    for (const c of data.calls)
-      if (c.inspection_id) l.calls[c.inspection_id] = c
+    l.calls = callsByInspection(data.calls)
     return l
   }, [data])
   const records = useMemo(
@@ -260,6 +245,8 @@ export default function DashboardPage() {
       allows(r.line),
   )
   const rows = scoped.filter((r) => r.date >= start && r.date <= end)
+  // 표시용 레코드는 옛 단일 사진에 비드 1을 부여한다. 히트맵은 같은 조회 범위의 원본 비드 번호를 쓴다.
+  const scopedIds = new Set(rows.map((r) => r.id))
   const month = records.filter((r) => r.date >= monthStart && r.date <= base)
   const previous = records.filter(
     (r) => r.date >= previousStart && r.date <= previousEnd,
@@ -436,8 +423,10 @@ export default function DashboardPage() {
     setFormError('')
     setRange({ start: fromValue, end: toValue })
   }
-  const open = (r: Record_) =>
-    navigate('/result?inspection_id=' + encodeURIComponent(r.code))
+  const open = (r: Record_, callId: number) =>
+    navigate(
+      `/result?inspection_id=${encodeURIComponent(r.code)}&call_id=${callId}`,
+    )
 
   if (loadError)
     return (
@@ -464,11 +453,7 @@ export default function DashboardPage() {
           <p>기준일 {base}</p>
         </header>
         <div className="dash-body" ref={bodyRef}>
-          <aside
-            ref={railRef}
-            className={'summary-rail' + (railTall ? ' is-tall' : '')}
-            aria-labelledby="adminOverviewTitle"
-          >
+          <aside className="summary-rail" aria-labelledby="adminOverviewTitle">
             <header className="dash-scope-heading">
               <div className="dash-scope-content">
                 <h2 id="adminOverviewTitle">전체 운영 요약</h2>
@@ -753,15 +738,14 @@ export default function DashboardPage() {
                     calls.map((c) => {
                       const r = recordOf(c.inspection_id)
                       const pr = look.processes[c.process_id]
-                      const by =
-                        look.users[c.requested_by] || `#${c.requested_by}`
+                      const by = callRequester(c, look.users)
                       return (
                         <div key={c.call_id} className="admin-call-card">
                           <button
                             type="button"
                             className="admin-work admin-call-main"
                             disabled={!r}
-                            onClick={() => r && open(r)}
+                            onClick={() => r && open(r, c.call_id)}
                           >
                             <span className="admin-call-row">
                               <span>
@@ -789,6 +773,7 @@ export default function DashboardPage() {
                                 {r && <ChevronRightIcon />}
                               </span>
                             </span>
+                            {c.reason && <span>{c.reason}</span>}
                           </button>
                           {/* 11-10 완료 정보·완료 버튼을 카드 안 구분선 아래로 */}
                           <div className="admin-call-foot">
@@ -835,6 +820,15 @@ export default function DashboardPage() {
               key={`${line}-${proc}-${worker}-${start}-${end}`}
               records={rows}
               available
+            />
+            <BeadDefectHeatmap
+              inspections={data.inspections.filter((r) =>
+                scopedIds.has(r.inspection_id),
+              )}
+              processes={data.processes.filter((p) => allows(p.code))}
+              scope={asSide(line) ?? 'all'}
+              start={start}
+              end={end}
             />
           </div>
         </div>

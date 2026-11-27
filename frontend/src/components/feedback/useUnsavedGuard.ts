@@ -69,14 +69,20 @@ function ask(
       else if (e.target === back) done(false)
     })
     back.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') done(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        done(false)
+      }
       if (e.key !== 'Tab') return
       // Tab은 확인창 안 두 버튼 사이에서만 돈다.
       e.preventDefault()
       const other = document.activeElement === no ? yes : no
       other.focus()
     })
-    document.body.append(back)
+    // 호출 팝업에서 분석 결과로 이동할 때도 저장 확인을 최상단에서 조작할 수 있어야 한다.
+    const host =
+      document.activeElement?.closest('dialog[open]') ?? document.body
+    host.append(back)
     no.focus()
   })
 }
