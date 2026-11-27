@@ -95,6 +95,18 @@ def test_anomaly_falls_back_to_max_label_without_good_head():
     assert scores_from_softmax(names, probs).anomaly == pytest.approx(0.7)
 
 
+def test_multilabel_anomaly_is_max_defect_score_not_one_minus_good():
+    """트랙 B 멀티라벨(11-27 모델, 5클래스 시그모이드): 점수 합이 1 이 아니라 결함 점수 = 결함 라벨 최댓값."""
+    names = {0: "burnthrough", 1: "crack", 2: "good", 3: "overconvex", 4: "porosity"}
+    probs = [0.05, 0.62, 0.90, 0.01, 0.33]  # good 0.90 인데 크랙 0.62 — 단일 라벨이면 1−0.90=0.10 이 됐을 것
+    s = scores_from_softmax(names, probs, multilabel=True)
+    assert s.anomaly == pytest.approx(0.62)
+    assert s.labels["Crater_Cracks"] == pytest.approx(0.62) and s.labels["Missing_Weld"] == 0.0
+    assert decide(s, threshold=0.5).status == "DEFECT"  # 결함 점수 ≥ k 와 같은 규칙
+    assert decide(s, threshold=0.8).status == "NORMAL"
+    assert scores_from_softmax(names, probs).anomaly == pytest.approx(0.10)  # 기본(softmax 해석)은 그대로
+
+
 def test_defect_when_any_label_reaches_threshold():
     j = decide(scores_from_softmax(NAMES, _probs(Undercut=0.85)), threshold=0.80)
     assert j.status == "DEFECT"
