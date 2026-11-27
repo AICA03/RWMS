@@ -66,7 +66,12 @@ def write_draft(report_type: str, sections: list[dict], allowed_ids: set[int]) -
     text = rs.sections_text(sections)
     ask = (
         f"다음은 용접 품질 {REPORT_KO.get(report_type, report_type)} 보고서의 구역별 초안이다. "
-        "구역 제목은 그대로 두고 문장만 자연스러운 보고서 문체로 다듬어라.\n\n"
+        "구역 제목은 그대로 두고 문장만 자연스러운 보고서 문체로 다듬어라.\n"
+        # 시스템 프롬프트만으로는 '[확인 필요]입니다' 를 '확인이 필요합니다' 로 풀어 써서 grounded ② 에 걸렸다 —
+        # 실적 보고서(02·04 에 표시가 있음)는 LLM 글이 매번 버려지고 구역 전문이 저장됐다 (11-25 시연 서버 5/5 실패,
+        # 이 문단을 넣으면 3/3 통과). 품질 현황처럼 표시가 없는 보고서는 영향 없음
+        "규칙: '[확인 필요]'와 '[관리자 입력 필요]'는 화면이 찾아 표시하는 꼬리표다. 대괄호를 포함해 글자 그대로, "
+        "같은 횟수로 남겨라. '확인이 필요합니다'처럼 풀어 쓰지 않는다. (예: '…없어 [확인 필요]입니다.' → 그대로)\n\n"
     )
     out = llm.complete(f"{ask}<자료>\n{text}\n</자료>", system=SYSTEM)
     if not out or not grounded(out, allowed_ids, sections):

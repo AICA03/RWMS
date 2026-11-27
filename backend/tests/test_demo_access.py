@@ -16,7 +16,7 @@ from app import config
 from app.api import auth, deps, inspections, stream
 from app.db.access import Principal
 from app.main import create_app
-from app.services import memo_translation, part_side
+from app.services import defect_thresholds, memo_translation, part_side
 from app.services.stream import StreamRunner, StreamStatus
 
 
@@ -66,6 +66,8 @@ def isolated_api(monkeypatch):
     monkeypatch.setattr(inspections, "judge_sample", judge)
     # 응답의 `side` 는 공정 표(RH·LH, 11-10)에서 온다 — DB 대신 고정 대역
     monkeypatch.setattr(part_side, "process_codes", lambda _db: {1: "RH", 2: "LH"})
+    # 공정별 임계값 조회(11-27)는 DB 를 읽는다 — 격리 테스트라 빈 값으로 둔다
+    monkeypatch.setattr(defect_thresholds, "thresholds_for", lambda _db, _ids: {})
     runner = Mock(spec=StreamRunner)
     runner.start.return_value = StreamStatus(running=True)
     runner.stop.return_value = StreamStatus(running=False)

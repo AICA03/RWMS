@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy import select
@@ -31,6 +32,12 @@ MARKER = re.compile(r"(\[[^\]\n]*\]|\(메모 없음\))")
 
 # 목록 화면에서 번역이 한꺼번에 필요할 때 동시에 보내는 수.
 MAX_PARALLEL = 8
+
+# 번역에 실패한 (조치, 언어)를 다시 번역해 보기까지 기다리는 시간. 실패는 저장하지 않으므로, 이게 없으면 번역
+# 서버가 죽어 있는 동안 그 메모를 여는 조회마다 번역을 다시 불렀다(건당 최대 30초, 11-20 백엔드 점검 M5).
+# 프로세스마다 따로 기억한다 — 재시작하면 잊는다.
+RETRY_AFTER_SEC = 600
+_failed_at: dict[tuple[int, str], float] = {}
 
 
 class TranslationUnavailable(Exception):
@@ -104,7 +111,13 @@ def localize(
             )
         )
     }
-    missing = [a for a in need if a.action_id not in cached]
+    now = time.monotonic()
+    missing = [
+        a
+        for a in need
+        if a.action_id not in cached
+        and now - _failed_at.get((a.action_id, language), -RETRY_AFTER_SEC) >= RETRY_AFTER_SEC
+    ]
     if missing:
         # 번역은 스레드에서(HTTP 만), DB 쓰기는 여기서 — 세션은 스레드 간에 나누지 않는다
         with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
@@ -115,6 +128,9 @@ def localize(
             if text is not None:
                 _save(db, a.action_id, language, text)
                 cached[a.action_id] = text
+                _failed_at.pop((a.action_id, language), None)
+            else:
+                _failed_at[(a.action_id, language)] = now
         db.commit()
 
     for a in need:

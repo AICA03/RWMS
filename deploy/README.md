@@ -183,6 +183,17 @@ docker compose down                                                    # 내리�
 
 스키마가 바뀐 릴리스는 `backend/README.md` 의 「따라잡기」 절을 본다 — 이 프로젝트는 마이그레이션 도구가 없다.
 
+**매일 백업 (11-23)**: 그전에는 작업 전에 손으로 뜬 백업뿐이었다. `deploy/backup_db.sh` 가 `~/backup/daily_<UTC 날짜>.dump`
+(`pg_dump -Fc`)를 남기고 14일 넘은 `daily_` 파일만 지운다(손으로 뜬 백업은 그대로). 서버에는 `ubuntu` 계정 cron 으로 걸려 있다 —
+매일 03:10(한국 시간), 기록은 `~/backup/daily.log`. 서버를 새로 만들면 다시 건다:
+
+```bash
+( crontab -l 2>/dev/null | grep -v backup_db.sh; echo "10 18 * * * bash $HOME/FP/deploy/backup_db.sh >> $HOME/backup/daily.log 2>&1" ) | crontab -
+```
+
+되살릴 때는 `sudo docker compose exec -T db sh -c 'pg_restore --clean -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/backup/daily_<날짜>.dump`.
+백업은 서버 디스크 안에만 있다 — 서버(디스크)가 통째로 없어지는 경우는 막지 못한다.
+
 ## 8. 앱 둘로 나누기 · 서버 크기 (11-17)
 
 앱은 같은 이미지로 둘이 뜬다. 조회가 몰릴 때 CPU 를 코어 수만큼 쓰게 하려는 것이다 — 프로세스 하나는 CPU 1개밖에 못 쓴다.

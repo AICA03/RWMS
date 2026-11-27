@@ -28,6 +28,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, Sequence
@@ -58,7 +59,10 @@ def _weights_path(value: str | None) -> str | None:
 MODEL_WEIGHTS: str | None = _weights_path(env("MODEL_WEIGHTS"))
 FIELD_IMGSZ = 800  # demo_1030 정사각 학습 해상도 — 고정
 BBOX_IMGSZ = 480  # 바운딩 박스 채택본 규칙 — 고정
-CROP_MARGIN_PX, CROP_BETA = 50, -0.02  # 크롭 편측 여백(회전 반영 원본 px · 11/4 팀장 결정) · 세로 오프셋(박스 높이 배수)
+CROP_MARGIN_PX, CROP_BETA = (
+    50,
+    -0.02,
+)  # 크롭 편측 여백(회전 반영 원본 px · 11/4 팀장 결정) · 세로 오프셋(박스 높이 배수)
 # 모델 계열 = 입력 체인. "intel"(기본, Intel 11클래스 224×480) 또는 "field"(현장 8클래스 800²).
 # 스트림 시연이 흘리는 샘플 풀도 이 값으로 고른다 (services/stream.py).
 MODEL_CHAIN = env("MODEL_CHAIN", "intel")
@@ -89,6 +93,27 @@ FIELD_INPUT = env("FIELD_INPUT", "800")
 FIELD_OUTPUT = env("FIELD_OUTPUT", "softmax")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
+
+
+def _parse_thresholds(value: str) -> dict[str, float]:
+    """`"C08=0.14,C09=0.19,C05=0.3,C01=0.3"` → {코드: 임계값}. 빈 값이면 {}. 모르는 코드·0~1 밖은 ValueError(기동 때 바로 멈춘다)."""
+    out: dict[str, float] = {}
+    for item in filter(None, (s.strip() for s in value.split(","))):
+        code, _, num = item.partition("=")
+        code = code.strip().upper()
+        if code not in DEFECT_NAMES:
+            raise ValueError(f"DISPLAY_THRESHOLDS 의 코드를 모른다: {code!r} (C01~C11)")
+        k = float(num)
+        if not 0.0 <= k <= 1.0:
+            raise ValueError(f"DISPLAY_THRESHOLDS 의 {code} 값이 0~1 밖이다: {num!r}")
+        out[code] = k
+    return out
+
+
+# 결함 코드별 임계값 (11-27 팀장 결정 — 노션 11/26 클래스별 값: 용락 C08 0.14 · 크랙 C09 0.19 · 과볼록 C05 0.3 · 기공 C01 0.3).
+# 백엔드에 공정별 임계값 저장 기능이 생기기 전까지의 설정값이다. 적힌 코드는 이 값으로, 없는 코드는 DISPLAY_THRESHOLD 로 가른다.
+# 화면(api/settings.py)도 같은 값을 읽어 "기준" 선을 그린다.
+DISPLAY_THRESHOLDS: dict[str, float] = _parse_thresholds(env("DISPLAY_THRESHOLDS", ""))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
 # 그럴듯한 확률을 지어낸다 (scripts/make_demo_inspections.py 와 같은 규칙). 시연 영상용이며
 # **모델 결과가 아니다** — 성능 근거로 쓰면 안 된다 (BR-13).
@@ -220,7 +245,9 @@ class FieldClassifier:
     - 트랙 B 멀티라벨(v11_811_Bocaug2nocrop_1127, `output="sigmoid"`): 직사각 경로에서 로짓(out[1])에 시그모이드
       (infer_field_multilabel.classify 와 같은 경로). 정사각 predict 경로는 softmax 확률만 주므로 함께 쓸 수 없다."""
 
-    _output = "softmax"  # 기본 해석. 테스트는 __init__ 없이 인스턴스를 만들므로 클래스 기본값을 둔다
+    _output = (
+        "softmax"  # 기본 해석. 테스트는 __init__ 없이 인스턴스를 만들므로 클래스 기본값을 둔다
+    )
 
     def __init__(
         self,
@@ -235,7 +262,9 @@ class FieldClassifier:
         if output not in ("softmax", "sigmoid"):
             raise ValueError(f"FIELD_OUTPUT 은 softmax 또는 sigmoid 다: {output!r}")
         if output == "sigmoid" and rect is None:
-            raise ValueError("FIELD_OUTPUT=sigmoid 는 직사각 입력(FIELD_INPUT=너비x높이)에서만 쓴다")
+            raise ValueError(
+                "FIELD_OUTPUT=sigmoid 는 직사각 입력(FIELD_INPUT=너비x높이)에서만 쓴다"
+            )
         self._device = device
         self._cls = YOLO(weights)
         self.names = {int(k): str(v) for k, v in self._cls.names.items()}
@@ -257,7 +286,9 @@ class FieldClassifier:
             out = net(tf(im).unsqueeze(0).to(dev))
         if self._output == "sigmoid":
             if not isinstance(out, (list, tuple)) or len(out) < 2:
-                raise RuntimeError("멀티라벨 모델 출력에 로짓(out[1])이 없다 — ultralytics 버전을 확인한다")
+                raise RuntimeError(
+                    "멀티라벨 모델 출력에 로짓(out[1])이 없다 — ultralytics 버전을 확인한다"
+                )
             return [float(v) for v in torch.sigmoid(out[1])[0].cpu().tolist()]
         if isinstance(out, (list, tuple)):
             out = out[0]
@@ -308,7 +339,9 @@ def _get_classifier() -> Classifier | None:
     return _classifier
 
 
-def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
+def _stub_by_category(
+    category: str | None, seed_key: str, per_code: Mapping[str, float] | None = None
+) -> ChannelResult:
     """정답 라벨에서 확률을 지어낸다. 같은 샘플이면 같은 값 (시드 고정, BR-09)."""
     import random
 
@@ -323,7 +356,11 @@ def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
         else round(rng.uniform(0.005, 0.22), 4)
         for name in DEFECT_CODES
     }
-    j = decide(ImageScores(labels=labels, anomaly=max(labels.values())), DISPLAY_THRESHOLD)
+    j = decide(
+        ImageScores(labels=labels, anomaly=max(labels.values())),
+        DISPLAY_THRESHOLD,
+        DISPLAY_THRESHOLDS if per_code is None else per_code,
+    )
     return ChannelResult(
         status=j.status,
         image_score=j.image_score,
@@ -334,14 +371,19 @@ def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
     )
 
 
-def classify_image(image_path: Path | None, category_hint: str | None = None) -> ChannelResult:
+def classify_image(
+    image_path: Path | None,
+    category_hint: str | None = None,
+    per_code: Mapping[str, float] | None = None,
+) -> ChannelResult:
     """사진 1장으로 이미지 채널을 판정한다. `None` 이면 사진이 없는 것 → HOLD.
 
     `category_hint` 는 더미 방식 "category" 에서만 쓴다. 실제 모델은 보지 않는다.
+    `per_code` 는 공정별 결함 임계값(services/defect_thresholds.py, 11-27) — 주지 않으면 서버 설정 `DISPLAY_THRESHOLDS`.
     """
     model = _get_classifier()
     if model is None and MODEL_STUB == "category" and image_path is not None:
-        return _stub_by_category(category_hint, str(image_path))
+        return _stub_by_category(category_hint, str(image_path), per_code)
     if model is None:
         return ChannelResult(
             status="HOLD",
@@ -372,6 +414,7 @@ def classify_image(image_path: Path | None, category_hint: str | None = None) ->
     j = decide(
         scores_from_softmax(model.names, row, multilabel=FIELD_OUTPUT == "sigmoid"),
         DISPLAY_THRESHOLD,
+        DISPLAY_THRESHOLDS if per_code is None else per_code,
     )
     return ChannelResult(
         status=j.status,

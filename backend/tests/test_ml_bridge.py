@@ -377,6 +377,27 @@ def test_multilabel_classifier_uses_sigmoid_of_logits_not_softmax(monkeypatch, t
     assert by_code["C10"] == 0.0 and by_code["C11"] == 0.0, "5클래스 — 작업 누락·편용접 자리는 0"
     monkeypatch.setattr(ml_bridge, "DISPLAY_THRESHOLD", 0.8)
     assert ml_bridge.classify_image(p).status == "NORMAL"
+    # 11-27 코드별 임계값: 크랙 0.62 는 C09 기준 0.19 를 넘어 결함 — 공통값 0.8 과 무관
+    monkeypatch.setattr(ml_bridge, "DISPLAY_THRESHOLDS", {"C08": 0.14, "C09": 0.19, "C05": 0.3, "C01": 0.3})
+    r = ml_bridge.classify_image(p)
+    assert r.status == "DEFECT" and r.threshold == 0.8
+    assert [d.defect_code for d in r.defects if d.is_over_threshold] == ["C09"]
+    monkeypatch.setattr(ml_bridge, "DISPLAY_THRESHOLDS", {"C09": 0.7})
+    assert ml_bridge.classify_image(p).status == "NORMAL"
+
+
+def test_display_thresholds_env_parsing():
+    assert ml_bridge._parse_thresholds("") == {}
+    assert ml_bridge._parse_thresholds("C08=0.14, c09=0.19,C05=0.3,C01=0.3") == {
+        "C08": 0.14,
+        "C09": 0.19,
+        "C05": 0.3,
+        "C01": 0.3,
+    }
+    with pytest.raises(ValueError):
+        ml_bridge._parse_thresholds("C99=0.5")  # 모르는 코드
+    with pytest.raises(ValueError):
+        ml_bridge._parse_thresholds("C08=1.5")  # 0~1 밖
 
 
 def test_multilabel_output_needs_rect_input_and_known_mode():
