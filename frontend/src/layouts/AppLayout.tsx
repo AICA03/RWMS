@@ -14,6 +14,8 @@ import { SettingsPanel } from '../components/SettingsPanel'
 import { HandoffSummary } from '../components/HandoffSummary'
 import { BrandMark } from '../design/BrandMark'
 import { NoticeBanner } from '../components/NoticeBanner'
+import { AdminCallPopup } from '../components/AdminCallPopup'
+import { callRequester } from '../pages/result-model'
 
 export default function AppLayout() {
   const { user } = useSession(),
@@ -30,6 +32,7 @@ export default function AppLayout() {
     isPreview() ? null : user,
     location.pathname !== '/result',
   )
+  const popupCall = feed.popupCall
   const account = preview.data?.users.find((u) => u.no === user?.login_id)
   const calls =
     preview.data?.records.filter((r) =>
@@ -279,6 +282,19 @@ export default function AppLayout() {
             </div>
           </header>
           {error && <p role="alert">{error}</p>}
+          {manager && !isPreview() && popupCall && (
+            <AdminCallPopup
+              key={popupCall.call_id}
+              call={popupCall}
+              processName={
+                feed.processes.find(
+                  (p) => p.process_id === popupCall.process_id,
+                )?.code ?? `공정 ${popupCall.process_id}`
+              }
+              requester={callRequester(popupCall, feed.users)}
+              dismiss={() => feed.dismissCallPopup(popupCall.call_id)}
+            />
+          )}
           <main className="workspace" style={{ position: 'relative' }}>
             <ScrollTop />
             {user && !isPreview() && !manager && (

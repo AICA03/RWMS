@@ -182,7 +182,11 @@ def people(monkeypatch):
     with SessionLocal() as s:
         uids = list(ctx["ids"].values())
         iids = ctx["inspections"]
-        s.execute(delete(SupervisorCall).where(SupervisorCall.requested_by.in_(uids)))
+        s.execute(
+            delete(SupervisorCall).where(
+                SupervisorCall.requested_by.in_(uids) | SupervisorCall.inspection_id.in_(iids)
+            )
+        )
         s.execute(delete(Shift).where(Shift.user_id.in_(uids)))
         s.execute(delete(Report).where(Report.report_id.in_(ctx["reports"])))
         s.execute(delete(Knowhow).where(Knowhow.author_id.in_(uids)))

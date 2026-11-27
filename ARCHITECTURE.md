@@ -253,7 +253,7 @@ intel_weld_full/raid/intel_robotic_welding_dataset/   ← 원본, 읽기 전용
 | `POST /api/inspections` · `GET` 목록·상세 | 판정 생성(모델 호출)·조회. 공정은 부품 side(RH·LH)로 서버가 정하고(11-10) 응답에 `side`. 목록은 기간·상태·결함 코드·공정 필터와 페이지, `X-Total-Count` (FR-14) | 생성: `DEMO_MODE=1`의 관리자(기본 끔, 2026-11-10). 조회: 로그인 · 담당 공정 | 1차 · 완료 |
 | `PATCH /api/inspections/{id}/severity` · `POST …/actions` | 심각도 입력 · 조치·재검사 기록 | 담당 공정 | 1차 · 완료 |
 | `GET /api/tasks` · `PATCH …/acknowledge` · `…/complete` | 공정 단위 TASK. 확인된 TASK만 완료 가능 | 담당 공정 | 1차 · 완료 |
-| `POST /api/calls` · `GET` · `PATCH …/seen` | 관리자 호출 | 담당 공정 / 관리자 | 1차 · 완료 |
+| `POST /api/calls` · `GET` · `PATCH …/seen` | 수동 관리자 호출 및 호출 조회·접수. 자동 호출은 판정 저장 시 한국 날짜·공정·비드·결함별로 서로 다른 제품 5건마다 생성 | 담당 공정 / 관리자 | 수동·자동 호출은 같은 목록과 접수·완료 절차 사용 |
 | `GET /api/samples/{id}/images/{n}` | 근거 사진 파일 (FR-04). 판정·샘플 응답의 `image_urls`가 이 주소 | 로그인 | 1차 · 완료 |
 | `POST /api/stream/start` · `stop` · `GET …/status` | 스트림 시뮬레이션 (FR-05). N초마다 다음 샘플을 판정 | `DEMO_MODE=1`의 관리자(기본 끔, 2026-11-10). 비로그인 401, 조건 불충족 403 | 1차 · 완료 |
 | `GET /api/inspections?since_id=` | 새 판정 폴링 (FR-11 알림 재료). 그 id 뒤에 생긴 판정만 오래된 순 | 담당 공정 | 1차 · 완료 |
