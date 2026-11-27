@@ -10,10 +10,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import media_file
-from app.db.models import Inspection, InspectionDefect, Task, WeldSample
+from app.db.models import Inspection, InspectionDefect, Process, Task, WeldSample
 from app.services.ml_bridge import classify_image
 from app.services.repeat_calls import record_repeat_calls
 
@@ -109,6 +110,13 @@ def judge_sample(
         ]
         image_missing = False
 
+    if not historical:
+        # 판정 번호를 발급하기 전에 같은 공정의 저장 순서를 정한다. 추론은 잠금 밖에서 끝낸다.
+        db.execute(
+            select(Process.process_id)
+            .where(Process.process_id == process_id)
+            .with_for_update(key_share=True)
+        )
     inspection = Inspection(
         sample_id=sample.sample_id,
         process_id=process_id,

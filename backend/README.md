@@ -142,8 +142,9 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 - 새 판정은 `judge_sample` 이 그 공정의 값(`per_code_for`)으로 가른다. 판정 응답의 `defects[].threshold` · `beads[].defects[].threshold`
   에 적용한 기준이 실린다 — 화면의 확률은 반올림될 수 있으니 판정은 `is_over_threshold` 를 따른다.
 - 표 `process_defect_threshold`(공정 · 코드 · 값 · 바꾼 사람 · 시각). 서버는 기동 때 표를 만들지 않으므로 **이미 있는 DB 에는
-  한 번 만들어 준다**(없으면 GET·PATCH 가 500): `python -c "from app.db.session import create_all; create_all()"`
-  (배포 서버는 `sudo docker compose exec -T -w /app/backend app python -c "…"`). 없는 표만 만들고 있는 표는 건드리지 않는다.
+  새 코드를 올리기 전에** `scripts/migrate_thresholds_notice_targets.sql` 을 한 번 돌린다(없으면 판정 목록·공지 조회가 500 ·
+  공지 대상 열도 같이 만든다 · 여러 번 돌려도 된다). 배포 서버:
+  `sudo docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/FP/backend/scripts/migrate_thresholds_notice_targets.sql`
 
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
@@ -365,7 +366,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 전체·LH 공지는 그대로다. `GET /api/notices/scoped`(관리자만)는 전체 목록, `GET /api/notices/scoped/current` 는 로그인한 사람에게
 보이는 게시 중 공지 전부(전체 + 담당 공정, 최신순 · 관리자는 전부)다. 옛 `POST /api/notices` 는 전체 공지와 같고(게시 중이던 전체
 공지만 내림), `GET /api/notices/current` 는 보이는 것 중 최신 하나다. 응답마다 `target_process_ids` 가 실린다(옛 공지는 null).
-이미 있는 DB 는 `ALTER TABLE notice ADD COLUMN IF NOT EXISTS target_process_ids BIGINT[];` 를 한 번 돌린다(「따라잡기」).
+이미 있는 DB 는 `scripts/migrate_thresholds_notice_targets.sql` 을 한 번 돌린다(「따라잡기」).
 
 응답 `translations` 는 한국어를 뺀 나머지 지원 언어(en·id·th)의 번역이다. **원문 언어는 한국어로 고정**이다
 (11-25 — 쓴 사람의 화면 언어를 따르면, 관리자가 화면만 인도네시아어로 두고 한국어로 쓴 공지에 인도네시아어
@@ -778,10 +779,11 @@ python scripts/make_demo_inspections.py --clear      # 지울 때
 
 ### 이미 만든 DB 를 최신 스키마로 따라잡기
 
-11-27 동일 결함 자동 호출을 적용할 때는 판정 생성 서비스를 멈추고 기존 DB에서
-[`scripts/migrate_repeat_calls.sql`](scripts/migrate_repeat_calls.sql)을 실행한 뒤 새 서버를 시작한다.
-이 스크립트는 기존 수동 호출을 보존하고, 한국 시간 오늘의 결함을 제품별로 한 번씩 집계한다.
-새 판정이 들어와 같은 공정·비드·결함이 5의 배수에 도달하면 관리자 호출이 생성된다.
+11-27 동일 결함 **연속** 자동 호출로 전환할 때는 판정을 생성하는 서비스를 멈춘 뒤 아래 순서로 적용한다.
+
+1. 기존 DB에 자동 호출 컬럼을 추가한 적이 없다면 [`scripts/migrate_repeat_calls.sql`](scripts/migrate_repeat_calls.sql)을 먼저 적용한다.
+2. 새 버전의 `backend` 디렉터리에서 [`python scripts/migrate_consecutive_calls.py`](scripts/migrate_consecutive_calls.py)를 실행한다. 기존 검사에서 한국 시간 당일의 유효 판정 순서를 복원한다. 이 단계에서는 관리자 호출을 보내지 않는다.
+3. 새 서버를 시작한다. 공정·비드별로 서로 다른 제품에서 같은 결함이 연속 검출되면 5·10·15번째마다 호출한다. 정상 또는 해당 결함이 없는 유효 판정은 그 결함의 횟수를 끊는다. 판단 보류와 사진 누락은 건너뛰고 직전 횟수를 유지한다.
 
 `create_all()`은 **없는 테이블만 만든다.** 이미 있는 테이블의 컬럼·제약은 손대지
 않으므로, `models.py`가 바뀌어도 돌아가는 DB에는 안 반영된다. `smoke_test.py`가
@@ -927,7 +929,7 @@ CREATE TABLE IF NOT EXISTS drive_inbox_file (
 
 -- 11-27 · 공지 대상 공정 (노션 11/27 B안) — NULL = 전체, 배열 = 그 공정 담당자만
 ALTER TABLE notice ADD COLUMN IF NOT EXISTS target_process_ids BIGINT[];
--- 11-27 · 공정별 결함 임계값 표 — create_all() 로 만든다 (python -c "from app.db.session import create_all; create_all()")
+-- 11-27 · 공정별 결함 임계값 표 — scripts/migrate_thresholds_notice_targets.sql (위 ALTER 도 들어 있다)
 ```
 
 ```bash

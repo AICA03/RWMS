@@ -59,27 +59,11 @@
   font-size: 14px;
   font-weight: 600;
 }
-.pm-scope-buttons,
 .pm-bulk-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-.pm-page .pm-scope-buttons button {
-  padding-inline: 18px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 400;
-}
-.pm-scope-buttons button[aria-pressed='true'] {
-  border-bottom-color: var(--ink);
-  font-weight: 600;
-}
-.pm-bulk-row {
   margin-bottom: 8px;
   font-size: 13px;
 }

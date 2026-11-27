@@ -279,7 +279,11 @@ export function BeadQuality({
         </div>
       </div>
       <div className="bead-quality-ctrl">
-        <div className="bead-side-seg" role="group" aria-label="공정">
+        <div
+          className="shift-picker process-picker"
+          role="group"
+          aria-label="공정"
+        >
           {SIDES.map((s) => (
             <button
               key={s}
