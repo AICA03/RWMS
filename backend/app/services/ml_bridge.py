@@ -89,6 +89,27 @@ FIELD_INPUT = env("FIELD_INPUT", "800")
 FIELD_OUTPUT = env("FIELD_OUTPUT", "softmax")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
+
+
+def _parse_thresholds(value: str) -> dict[str, float]:
+    """`"C08=0.14,C09=0.19,C05=0.3,C01=0.3"` → {코드: 임계값}. 빈 값이면 {}. 모르는 코드·0~1 밖은 ValueError(기동 때 바로 멈춘다)."""
+    out: dict[str, float] = {}
+    for item in filter(None, (s.strip() for s in value.split(","))):
+        code, _, num = item.partition("=")
+        code = code.strip().upper()
+        if code not in DEFECT_NAMES:
+            raise ValueError(f"DISPLAY_THRESHOLDS 의 코드를 모른다: {code!r} (C01~C11)")
+        k = float(num)
+        if not 0.0 <= k <= 1.0:
+            raise ValueError(f"DISPLAY_THRESHOLDS 의 {code} 값이 0~1 밖이다: {num!r}")
+        out[code] = k
+    return out
+
+
+# 결함 코드별 임계값 (11-27 팀장 결정 — 노션 11/26 클래스별 값: 용락 C08 0.14 · 크랙 C09 0.19 · 과볼록 C05 0.3 · 기공 C01 0.3).
+# 백엔드에 공정별 임계값 저장 기능이 생기기 전까지의 설정값이다. 적힌 코드는 이 값으로, 없는 코드는 DISPLAY_THRESHOLD 로 가른다.
+# 화면(api/settings.py)도 같은 값을 읽어 "기준" 선을 그린다.
+DISPLAY_THRESHOLDS: dict[str, float] = _parse_thresholds(env("DISPLAY_THRESHOLDS", ""))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
 # 그럴듯한 확률을 지어낸다 (scripts/make_demo_inspections.py 와 같은 규칙). 시연 영상용이며
 # **모델 결과가 아니다** — 성능 근거로 쓰면 안 된다 (BR-13).
@@ -323,7 +344,9 @@ def _stub_by_category(category: str | None, seed_key: str) -> ChannelResult:
         else round(rng.uniform(0.005, 0.22), 4)
         for name in DEFECT_CODES
     }
-    j = decide(ImageScores(labels=labels, anomaly=max(labels.values())), DISPLAY_THRESHOLD)
+    j = decide(
+        ImageScores(labels=labels, anomaly=max(labels.values())), DISPLAY_THRESHOLD, DISPLAY_THRESHOLDS
+    )
     return ChannelResult(
         status=j.status,
         image_score=j.image_score,
@@ -372,6 +395,7 @@ def classify_image(image_path: Path | None, category_hint: str | None = None) ->
     j = decide(
         scores_from_softmax(model.names, row, multilabel=FIELD_OUTPUT == "sigmoid"),
         DISPLAY_THRESHOLD,
+        DISPLAY_THRESHOLDS,
     )
     return ChannelResult(
         status=j.status,

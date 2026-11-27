@@ -122,6 +122,10 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 > 판정 규칙 "라벨 하나라도 임계값 이상이면 결함"은 "결함 점수 ≥ k" 와 같다. **가중치 · `FIELD_OUTPUT` · `DISPLAY_THRESHOLD`(k) 를
 > 한 묶음으로 바꾼다** — 가중치만 바꾸면 softmax 로 읽어 다른 모델이 되고, 기본 k 0.80 은 이 모델에 너무 높다(미검 70장대 · 묶음 README 의 임계값 표).
 > C10·C11 은 이 모델에 없어 확률 0 으로 내려간다.
+>
+> **결함 코드별 임계값(11-27 팀장 결정)**: `.env` `DISPLAY_THRESHOLDS=C08=0.14,C09=0.19,C05=0.3,C01=0.3`(노션 11/26 클래스별 값). `judgement.decide(..., per_code)`
+> 가 적힌 코드는 그 값으로, 없는 코드는 `DISPLAY_THRESHOLD` 로 가른다. `inspection.threshold` 열(값 하나)에는 공통값이 남는다. 공정 관리·판정 화면의 "기준" 선은
+> `GET /api/settings/defect-thresholds/processes`(`api/settings.py`)로 같은 값을 받고, 화면에서 바꿔 저장하는 PATCH 는 공정별 저장 기능이 들어올 때까지 501 이다.
 
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로

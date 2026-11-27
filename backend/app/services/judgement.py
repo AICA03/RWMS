@@ -117,16 +117,26 @@ def scores_from_softmax(
     return ImageScores(labels=labels, anomaly=anomaly)
 
 
-def decide(scores: ImageScores | None, threshold: float) -> Judgement:
-    """사진 1장의 점수를 판정으로. `scores` 가 None 이면 이미지가 없는 것 → HOLD."""
+def decide(
+    scores: ImageScores | None,
+    threshold: float,
+    per_code: Mapping[str, float] | None = None,
+) -> Judgement:
+    """사진 1장의 점수를 판정으로. `scores` 가 None 이면 이미지가 없는 것 → HOLD.
+
+    `per_code`(결함 코드 → 임계값, 11-27 팀장 결정 — 용락 0.14 · 크랙 0.19 · 과볼록 0.3 · 기공 0.3)가 있으면 그 코드는
+    그 값으로, 없는 코드는 `threshold` 로 가른다. `Judgement.threshold`(= inspection.threshold 열, 값 하나)에는 공통값이 남는다.
+    """
     if scores is None:
         return Judgement(status="HOLD", image_score=None, threshold=threshold)
+    cuts = per_code or {}
     defects = [
         DefectProbability(
             defect_code=DEFECT_CODES[name],
             name=name,
             probability=round(scores.labels[name], 4),
-            is_over_threshold=name not in NOT_JUDGED and scores.labels[name] >= threshold,
+            is_over_threshold=name not in NOT_JUDGED
+            and scores.labels[name] >= cuts.get(DEFECT_CODES[name], threshold),
         )
         for name in DEFECT_CODES
     ]
