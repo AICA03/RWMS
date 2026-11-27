@@ -19,6 +19,9 @@
     "800"(demo_1030, 10-30 시연, 8클래스) — 800×800 왜곡(BILINEAR) → predict(imgsz=800)
     "1493x1120"(rectS1120_1103, 11-03, 7클래스) — 4:3 비왜곡 직사각 → Resize→ToTensor→forward 직접
       (predict 는 정사각 CenterCrop 이라 쓰면 안 된다 — infer_field_rect.py)
+    "1493x1120" + `FIELD_OUTPUT=sigmoid`(v11_811_Bocaug2nocrop_1127, 11-27, 5클래스 · 트랙 B 멀티라벨) — 같은 직사각
+      입력이지만 BCE 로 학습한 모델이라 softmax(out[0]) 를 버리고 로짓(out[1])에 시그모이드를 씌운다. 결함 점수 =
+      결함 라벨 점수의 최댓값 (ml/field_cls/release/v11_811_Boc6_1113/infer_field_multilabel.py 와 같은 경로)
   `.pt` 에 전처리가 남지 않아 어기면 다른 모델이 된다. 바운딩 박스 가중치가 없으면 사진이
   이미 4:3 크롭본(dataset_vN 규격)이라고 보고 그대로 리사이즈한다.
 """
@@ -81,6 +84,9 @@ def _field_input(value: str) -> tuple[int, int] | None:
 
 # field 전용. 가중치 README 의 입력 규격 그대로 — demo_1030 은 "800", rectS1120_1103 은 "1493x1120".
 FIELD_INPUT = env("FIELD_INPUT", "800")
+# 현장 모델 출력 해석 — 가중치와 짝이 맞아야 한다. "softmax"(기본 · 단일 라벨: demo_1030 · rectS1120_1103) 또는
+# "sigmoid"(트랙 B 멀티라벨 · 11-27: BCE 로 학습해 softmax 쪽은 뜻이 없고 로짓에 시그모이드를 씌운다). 검사는 FieldClassifier.
+FIELD_OUTPUT = env("FIELD_OUTPUT", "softmax")
 # 표시 임계값. 팀 미확정이라 환경 변수로 연다 (설계서 inspection.threshold 기본값 0.800).
 DISPLAY_THRESHOLD = float(env("DISPLAY_THRESHOLD", "0.80"))
 # 가중치가 없을 때의 더미 방식. "hold"(기본) 는 항상 판단 보류, "category" 는 원본 정답 라벨에서
@@ -107,7 +113,7 @@ class Classifier(Protocol):
     names: dict[int, str]
 
     def predict(self, paths: Sequence[Path]) -> list[list[float] | None]:
-        """이미지마다 softmax 한 줄 (모델 클래스 순서). 입력을 만들 수 없는 장은 None."""
+        """이미지마다 클래스 점수 한 줄 (모델 클래스 순서 · softmax 또는 시그모이드 — `FIELD_OUTPUT`). 입력을 만들 수 없는 장은 None."""
 
 
 class YoloClassifier:
@@ -210,7 +216,11 @@ class FieldClassifier:
     """현장 비드 분류 모델(yolo11n-cls). 입력 두 가지:
     - 정사각 800² 왜곡(demo_1030, `rect=None`): ultralytics `predict` — 정사각이라 기본 CenterCrop 이 무효
     - 4:3 비왜곡 직사각(rectS1120_1103, `rect=(1493, 1120)`): `predict` 를 쓰면 CenterCrop 이 양옆을 잘라 다른
-      모델이 되므로 Resize→ToTensor→forward 를 직접 한다 (infer_field_rect.classify 와 같은 경로)."""
+      모델이 되므로 Resize→ToTensor→forward 를 직접 한다 (infer_field_rect.classify 와 같은 경로).
+    - 트랙 B 멀티라벨(v11_811_Bocaug2nocrop_1127, `output="sigmoid"`): 직사각 경로에서 로짓(out[1])에 시그모이드
+      (infer_field_multilabel.classify 와 같은 경로). 정사각 predict 경로는 softmax 확률만 주므로 함께 쓸 수 없다."""
+
+    _output = "softmax"  # 기본 해석. 테스트는 __init__ 없이 인스턴스를 만들므로 클래스 기본값을 둔다
 
     def __init__(
         self,
@@ -218,17 +228,24 @@ class FieldClassifier:
         device: str,
         bbox_weights: str | None = None,
         rect: tuple[int, int] | None = None,
+        output: str = "softmax",
     ) -> None:
         from ultralytics import YOLO
 
+        if output not in ("softmax", "sigmoid"):
+            raise ValueError(f"FIELD_OUTPUT 은 softmax 또는 sigmoid 다: {output!r}")
+        if output == "sigmoid" and rect is None:
+            raise ValueError("FIELD_OUTPUT=sigmoid 는 직사각 입력(FIELD_INPUT=너비x높이)에서만 쓴다")
         self._device = device
         self._cls = YOLO(weights)
         self.names = {int(k): str(v) for k, v in self._cls.names.items()}
         self._bb = YOLO(bbox_weights) if bbox_weights else None
         self._rect = rect
+        self._output = output
 
     def _forward_rect(self, im) -> list[float]:
-        """infer_field_rect.classify 그대로: Resize((H, W)) → ToTensor → model forward. 출력은 (확률, 로짓) 튜플."""
+        """infer_field_rect.classify 그대로: Resize((H, W)) → ToTensor → model forward. 출력은 (확률, 로짓) 튜플 —
+        softmax 모델은 확률(out[0]), 멀티라벨 모델은 로짓(out[1])에 시그모이드."""
         import torch
         from torchvision import transforms as T
 
@@ -238,6 +255,10 @@ class FieldClassifier:
         net = self._cls.model.eval().to(dev)
         with torch.no_grad():
             out = net(tf(im).unsqueeze(0).to(dev))
+        if self._output == "sigmoid":
+            if not isinstance(out, (list, tuple)) or len(out) < 2:
+                raise RuntimeError("멀티라벨 모델 출력에 로짓(out[1])이 없다 — ultralytics 버전을 확인한다")
+            return [float(v) for v in torch.sigmoid(out[1])[0].cpu().tolist()]
         if isinstance(out, (list, tuple)):
             out = out[0]
         return [float(v) for v in out[0].cpu().tolist()]
@@ -274,7 +295,11 @@ def _get_classifier() -> Classifier | None:
     if _classifier is None and MODEL_WEIGHTS:
         if MODEL_CHAIN == "field":
             _classifier = FieldClassifier(
-                MODEL_WEIGHTS, MODEL_DEVICE, BBOX_WEIGHTS, rect=_field_input(FIELD_INPUT)
+                MODEL_WEIGHTS,
+                MODEL_DEVICE,
+                BBOX_WEIGHTS,
+                rect=_field_input(FIELD_INPUT),
+                output=FIELD_OUTPUT,
             )
         elif MODEL_CHAIN == "intel":
             _classifier = YoloClassifier(MODEL_WEIGHTS, MODEL_IMGSZ, MODEL_DEVICE)
@@ -344,7 +369,10 @@ def classify_image(image_path: Path | None, category_hint: str | None = None) ->
             is_stub=False,
             note="바운딩 박스 무검출 — 비드 박스를 못 찾아 판단 보류. 사람이 박스를 그려야 한다",
         )
-    j = decide(scores_from_softmax(model.names, row), DISPLAY_THRESHOLD)
+    j = decide(
+        scores_from_softmax(model.names, row, multilabel=FIELD_OUTPUT == "sigmoid"),
+        DISPLAY_THRESHOLD,
+    )
     return ChannelResult(
         status=j.status,
         image_score=j.image_score,

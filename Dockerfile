@@ -28,10 +28,12 @@ COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision \
     && pip install -r backend/requirements.txt
 COPY backend/ backend/
-# 깃에 있는 가중치 — 분류 2종(10-30 시연 · 11-03 직사각 1120)과 비드 박스 v9. 무엇을 쓸지는 .env 가 정한다.
+# 깃에 있는 가중치 — 분류 3종(10-30 시연 · 11-03 직사각 1120 · 11-27 데이터셋 811 변형본 ×2 자르기 끔 멀티라벨)과 비드 박스 v9.
+# 무엇을 쓸지는 .env 가 정한다(MODEL_WEIGHTS · FIELD_INPUT · FIELD_OUTPUT · DISPLAY_THRESHOLD 를 한 묶음으로).
 # 깃에 없는 가중치는 /data/weights 볼륨에 두고 .env 로 가리킨다
 COPY model/field_cls_demo_1030/ model/field_cls_demo_1030/
 COPY model/field_cls_rectS1120_1103/ model/field_cls_rectS1120_1103/
+COPY model/field_cls_v11_811_Bocaug2nocrop_1127/ model/field_cls_v11_811_Bocaug2nocrop_1127/
 COPY model/field_bbox_v9_1110/ model/field_bbox_v9_1110/
 COPY frontend/prototype/ frontend/prototype/
 COPY --from=web /src/frontend/dist/ frontend/dist/

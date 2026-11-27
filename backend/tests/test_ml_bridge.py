@@ -273,12 +273,13 @@ RECT_NAMES = {
 
 
 class FakeRectNet:
-    """infer_field_rect.classify 가 보는 모델: forward 가 (확률, 로짓) 튜플을 낸다."""
+    """infer_field_rect.classify 가 보는 모델: forward 가 (확률, 로짓) 튜플을 낸다. `logits` 를 주면 그 값(멀티라벨 시험용)."""
 
-    def __init__(self, probs):
+    def __init__(self, probs, logits=None):
         import torch
 
         self.probs, self.shapes = torch.tensor([probs]), []
+        self.logits = torch.tensor([logits]) if logits is not None else self.probs.log()
 
     def eval(self):
         return self
@@ -288,12 +289,12 @@ class FakeRectNet:
 
     def __call__(self, x):
         self.shapes.append(tuple(x.shape))
-        return self.probs, self.probs.log()
+        return self.probs, self.logits
 
 
 class FakeRectYolo:
-    def __init__(self, probs):
-        self.model, self.names, self.predict_calls = FakeRectNet(probs), RECT_NAMES, 0
+    def __init__(self, probs, logits=None, names=RECT_NAMES):
+        self.model, self.names, self.predict_calls = FakeRectNet(probs, logits), names, 0
 
     def predict(self, *a, **k):
         self.predict_calls += 1
@@ -339,3 +340,47 @@ def test_seven_class_model_has_no_overlap_score(monkeypatch, tmp_path):
     by_code = {d.defect_code: d.probability for d in r.defects}
     assert by_code["C01"] == pytest.approx(0.9)
     assert by_code["C04"] == 0.0, "오버랩 클래스가 없으면 0"
+
+
+# ── 11-27 기준 모델 — 트랙 B 멀티라벨(5클래스 · 시그모이드), FIELD_OUTPUT=sigmoid ──────────
+
+MULTI_NAMES = {0: "burnthrough", 1: "crack", 2: "good", 3: "overconvex", 4: "porosity"}
+
+
+def test_multilabel_classifier_uses_sigmoid_of_logits_not_softmax(monkeypatch, tmp_path):
+    """infer_field_multilabel.classify 와 같은 경로: (확률, 로짓) 중 로짓에 시그모이드 — softmax 열은 버린다.
+    결함 점수 = 결함 라벨 최댓값(1−P(good) 아님) · 판정은 결함 점수 ≥ k."""
+    import math
+
+    from PIL import Image
+
+    sig = lambda v: 1 / (1 + math.exp(-v))  # noqa: E731
+    p = tmp_path / "crop.jpg"
+    Image.new("RGB", (1600, 1200), "gray").save(p)
+    logits = [-3.0, 0.5, 2.0, -4.0, -1.0]  # 크랙 0.62 · good 0.88 — softmax 였다면 good 이 압도
+    yolo = FakeRectYolo([0.01, 0.1, 0.8, 0.01, 0.08], logits=logits, names=MULTI_NAMES)
+    f = object.__new__(ml_bridge.FieldClassifier)
+    f._device, f._cls, f._bb, f.names, f._rect, f._output = "cpu", yolo, None, MULTI_NAMES, (1493, 1120), "sigmoid"
+
+    row = f.predict([p])[0]
+    assert row == pytest.approx([sig(v) for v in logits], abs=1e-6)
+    assert yolo.model.shapes == [(1, 3, 1120, 1493)] and yolo.predict_calls == 0
+
+    monkeypatch.setattr(ml_bridge, "_classifier", f)
+    monkeypatch.setattr(ml_bridge, "FIELD_OUTPUT", "sigmoid")
+    monkeypatch.setattr(ml_bridge, "DISPLAY_THRESHOLD", 0.5)
+    r = ml_bridge.classify_image(p)
+    assert r.status == "DEFECT"
+    assert r.image_score == pytest.approx(round(sig(0.5), 4)), "결함 점수 = 결함 라벨 최댓값(크랙), 1−P(good)=0.12 가 아니다"
+    by_code = {d.defect_code: d.probability for d in r.defects}
+    assert by_code["C09"] == pytest.approx(round(sig(0.5), 4))
+    assert by_code["C10"] == 0.0 and by_code["C11"] == 0.0, "5클래스 — 작업 누락·편용접 자리는 0"
+    monkeypatch.setattr(ml_bridge, "DISPLAY_THRESHOLD", 0.8)
+    assert ml_bridge.classify_image(p).status == "NORMAL"
+
+
+def test_multilabel_output_needs_rect_input_and_known_mode():
+    with pytest.raises(ValueError):
+        ml_bridge.FieldClassifier("nowhere.pt", "cpu", rect=None, output="sigmoid")  # 정사각 predict 경로는 불가
+    with pytest.raises(ValueError):
+        ml_bridge.FieldClassifier("nowhere.pt", "cpu", rect=(1493, 1120), output="argmax")

@@ -114,6 +114,15 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 > (`infer_field_rect.classify` 와 같은 경로). 오버랩(C04)은 확률 0 으로 내려간다. 시연 채택본 교체 여부는 팀 결정.
 > 이 가중치는 BB 크롭 체인 대조(200장)를 아직 안 했다(대호 권고).
 
+> **11-27 기준 모델 묶음** (`model/field_cls_v11_811_Bocaug2nocrop_1127/` — 데이터셋 811 · 과볼록 변형본 ×2 · 학습 자르기 끔 ·
+> yolo26s-cls · 1493×1120 · **5클래스**(작업 누락·편용접 없음) · **트랙 B 멀티라벨**): 11-03 묶음과 다른 점은 출력 해석이다.
+> BCE 로 학습해 softmax(`out[0]`)는 뜻이 없고 로짓(`out[1]`)에 시그모이드를 씌운다 — `.env` 의 **`FIELD_OUTPUT=sigmoid`**
+> (`FieldClassifier(output="sigmoid")`, `ml/field_cls/release/v11_811_Boc6_1113/infer_field_multilabel.py` 와 같은 경로).
+> 결함 점수(`image_score`)는 1−P(good) 이 아니라 **결함 라벨 점수의 최댓값**(`judgement.scores_from_softmax(..., multilabel=True)`)이고,
+> 판정 규칙 "라벨 하나라도 임계값 이상이면 결함"은 "결함 점수 ≥ k" 와 같다. **가중치 · `FIELD_OUTPUT` · `DISPLAY_THRESHOLD`(k) 를
+> 한 묶음으로 바꾼다** — 가중치만 바꾸면 softmax 로 읽어 다른 모델이 되고, 기본 k 0.80 은 이 모델에 너무 높다(미검 70장대 · 묶음 README 의 임계값 표).
+> C10·C11 은 이 모델에 없어 확률 0 으로 내려간다.
+
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
 확정했고, 같은 날 팀이 세 가지를 정했다.
