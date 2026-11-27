@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { canUseDemo, logout, useSession } from '../auth/session'
 import { usePreview } from '../v82/previewState'
 import { DemoArrival } from '../v82/DemoArrival'
@@ -18,6 +18,7 @@ import { NoticeBanner } from '../components/NoticeBanner'
 export default function AppLayout() {
   const { user } = useSession(),
     navigate = useNavigate(),
+    location = useLocation(),
     preview = usePreview()
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -25,7 +26,10 @@ export default function AppLayout() {
   const [handoffOpen, setHandoffOpen] = useState(false)
   const manager = user?.role === 'MANAGER'
   // 일반 모드의 TASK·호출 알림은 실제 API(useTaskFeed), 미리보기 모드는 기존 고정 데이터를 쓴다
-  const feed = useTaskFeed(isPreview() ? null : user)
+  const feed = useTaskFeed(
+    isPreview() ? null : user,
+    location.pathname !== '/result',
+  )
   const account = preview.data?.users.find((u) => u.no === user?.login_id)
   const calls =
     preview.data?.records.filter((r) =>
@@ -274,7 +278,7 @@ export default function AppLayout() {
             <ScrollTop />
             {user && !isPreview() && !manager && <NoticeBanner />}
             <StageThreeProvider key={user?.login_id}>
-              <Outlet />
+              <Outlet context={feed} />
             </StageThreeProvider>
           </main>
           {user && !isPreview() && !manager && (

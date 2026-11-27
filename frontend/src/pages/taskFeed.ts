@@ -8,10 +8,12 @@ import {
   acknowledgeTask,
   getInspections,
   listCalls,
+  listNewInspections,
   listProcesses,
   listTasks,
   listUsers,
   markCallSeen,
+  searchInspections,
   type CallOut,
   type InspectionOut,
   type ProcessOut,
@@ -20,8 +22,25 @@ import {
 import type { SessionUser } from '../auth/session'
 import { playAlert } from '../settings/alertSound'
 import { toRecord, type Lookup, type Record_ } from './result-model'
+import {
+  takeInspectionArrival,
+  type InspectionArrival,
+} from './inspectionArrival'
 
 const POLL_MS = 5000
+const ARRIVAL_POLL_MS = 2000
+
+/** TASK가 없는 정상 판정도 포함해, 로그인 시점의 마지막 ID부터 새 판정을 받는다. */
+async function latestInspectionId(signal: AbortSignal) {
+  // since_id 목록은 ID 오름차순이다. 첫 조회의 건수를 기준으로 마지막 한 건만 읽는다.
+  const query = { since_id: 0, limit: 1 }
+  const first = await searchInspections(query, signal)
+  const last =
+    first.total > 1
+      ? await searchInspections({ ...query, offset: first.total - 1 }, signal)
+      : first
+  return last.rows[0]?.inspection_id ?? 0
+}
 
 export type TaskFeed = {
   records: Record_[]
@@ -33,6 +52,8 @@ export type TaskFeed = {
   badge: number
   /** 상단 담당 범위 칩 — 'RH' · 'LH' · 'RH · LH' (공정 목록을 읽기 전엔 '') */
   scopeText: string
+  arrival: InspectionArrival | null
+  arrivals: InspectionArrival[]
   acknowledge: (task: TaskOut) => Promise<void>
   seen: (call: CallOut) => Promise<void>
 }
@@ -44,7 +65,10 @@ export const taskState = (r: Record_) =>
       : '새 알림'
 
 /** TASK·호출 목록을 읽고 5초마다 새로 받는다 (일반 모드 전용). */
-export function useTaskFeed(user: SessionUser | null): TaskFeed {
+export function useTaskFeed(
+  user: SessionUser | null,
+  announceInspectionSound = true,
+): TaskFeed {
   const manager = user?.role === 'MANAGER'
   const [base, setBase] = useState<{
     inspections: InspectionOut[]
@@ -57,15 +81,21 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
   const baseRef = useRef(base)
   baseRef.current = base
   const fetchingIds = useRef(new Set<number>())
+  const [arrivals, setArrivals] = useState<InspectionArrival[]>([])
+  const arrival = arrivals.at(-1) ?? null
+  const arrivalIds = useRef(new Set<number>())
+  const arrivalSequence = useRef(0)
+  const cursor = useRef({ initial: 0, latest: 0 })
   useEffect(() => {
     if (!user) return
     const c = new AbortController()
     ;(async () => {
       try {
-        const [processes, t, cl] = await Promise.all([
+        const [processes, t, cl, initialId] = await Promise.all([
           listProcesses(c.signal),
           listTasks(c.signal),
           listCalls(c.signal),
+          latestInspectionId(c.signal),
         ])
         // 관리자는 TASK 판정을 읽지 않는다(PR 194). 호출에 필요한 판정만 묶어서 조회한다.
         const inspections = await getInspections(
@@ -81,6 +111,10 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
         if (manager)
           for (const u of await listUsers(c.signal))
             users[u.user_id] = `${u.login_id} ${u.name}`
+        if (c.signal.aborted) return
+        arrivalIds.current.clear()
+        cursor.current = { initial: initialId, latest: initialId }
+        setArrivals([])
         setBase({ inspections, processes, users })
         setTasks(t)
         setCalls(cl)
@@ -118,26 +152,79 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
       missing.forEach((id) => fetchingIds.current.delete(id))
     }
   }, [])
+  const receiveInspections = useCallback((inspections: InspectionOut[]) => {
+    const next = takeInspectionArrival(
+      inspections,
+      arrivalIds.current,
+      arrivalSequence.current + 1,
+    )
+    if (!next) return
+    arrivalSequence.current = next.id
+    setBase((b) => {
+      if (!b) return b
+      const known = new Set(b.inspections.map((x) => x.inspection_id))
+      const added = next.inspections.filter((x) => !known.has(x.inspection_id))
+      return added.length
+        ? { ...b, inspections: [...added, ...b.inspections] }
+        : b
+    })
+    // 화면의 초기 조회가 늦거나 React가 갱신을 묶어도 중간 도착이 사라지지 않게 한다.
+    setArrivals((previous) => [...previous, next])
+  }, [])
   // 시연 「도착」 버튼이 만든 판정은 즉시 넣고 TASK 도 바로 다시 읽는다 (DemoControls)
   const hasBase = !!base
   useEffect(() => {
     if (!hasBase) return
     const onNew = (e: Event) => {
       const insp = (e as CustomEvent<InspectionOut>).detail
-      setBase((b) =>
-        b && !b.inspections.some((x) => x.inspection_id === insp.inspection_id)
-          ? { ...b, inspections: [insp, ...b.inspections] }
-          : b,
-      )
+      if (insp.inspection_id > cursor.current.initial)
+        receiveInspections([insp])
       listTasks()
         .then(setTasks)
         .catch(() => {})
     }
     window.addEventListener('wd:inspection', onNew)
     return () => window.removeEventListener('wd:inspection', onNew)
-  }, [hasBase])
+  }, [hasBase, receiveInspections])
+  // 팝업과 소리는 이 도착 정보를 함께 쓴다. 정상에는 TASK가 없으므로 판정 자체를 조회한다.
   useEffect(() => {
-    if (!base) return
+    if (!hasBase) return
+    const c = new AbortController()
+    let running = false
+    const timer = window.setInterval(async () => {
+      if (running) return
+      running = true
+      try {
+        const inspections = await listNewInspections(
+          cursor.current.latest,
+          c.signal,
+        )
+        if (c.signal.aborted || !inspections.length) return
+        cursor.current.latest = inspections.reduce(
+          (max, x) => Math.max(max, x.inspection_id),
+          cursor.current.latest,
+        )
+        receiveInspections(inspections)
+      } catch {
+        /* 다음 주기에 다시 */
+      } finally {
+        running = false
+      }
+    }, ARRIVAL_POLL_MS)
+    return () => {
+      window.clearInterval(timer)
+      c.abort()
+    }
+  }, [hasBase, receiveInspections])
+  const soundedArrival = useRef(0)
+  useEffect(() => {
+    if (!arrival || soundedArrival.current === arrival.id) return
+    soundedArrival.current = arrival.id
+    // 분석 결과 화면은 NoticeToast가 팝업을 여는 순간 재생한다.
+    if (!manager && announceInspectionSound) playAlert(arrival.sound)
+  }, [arrival, manager, announceInspectionSound])
+  useEffect(() => {
+    if (!hasBase) return
     const c = new AbortController()
     const timer = window.setInterval(async () => {
       try {
@@ -163,7 +250,7 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
       window.clearInterval(timer)
       c.abort()
     }
-  }, [base, ensure, manager])
+  }, [hasBase, ensure, manager])
 
   const records = useMemo(() => {
     if (!base) return []
@@ -181,18 +268,13 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
   const badge = manager
     ? calls.filter((c) => !c.seen_at && !c.completed_at).length
     : records.filter((r) => r.model !== 'ok' && !r.memo).length
-  // 새 결과 도착(작업자)·관리자 호출(관리자)로 배지가 늘면 알림음. 첫 로드와 설정 「알림 소리」 끔은 제외
+  // 관리자 호출만 이 목록으로 알린다. 작업자 판정음은 위의 공통 도착 정보에서 처리한다.
   // 숫자가 아니라 처음 보는 id 로 판단 — 폴링 중 배지가 잠깐 줄었다 다시 늘어도 또 울리지 않게
   const pendingIds = manager
     ? calls.filter((c) => !c.seen_at && !c.completed_at).map((c) => c.call_id)
-    : records.filter((r) => r.model !== 'ok' && !r.memo).map((r) => r.id)
-  const okIds = manager
-    ? []
-    : records.filter((r) => r.model === 'ok').map((r) => r.id)
+    : []
   const seenPending = useRef<Set<number> | null>(null)
-  const seenOk = useRef<Set<number> | null>(null)
   const pendingKey = pendingIds.join(',')
-  const okKey = okIds.join(',')
   useEffect(() => {
     if (!base) return
     const fresh = (seen: { current: Set<number> | null }, ids: number[]) => {
@@ -204,12 +286,9 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
       return !first && added.length > 0
     }
     const newPending = fresh(seenPending, pendingIds)
-    // 정상 결과는 배지를 안 올리므로 따로 본다 — 새로 오면 정상음(띵). 작업자만
-    const newOk = fresh(seenOk, okIds)
     if (newPending) playAlert('alert')
-    else if (newOk) playAlert('ok')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingKey, okKey, base])
+  }, [pendingKey, base])
   const acknowledge = useCallback(async (task: TaskOut) => {
     const next = await acknowledgeTask(task.task_id)
     setTasks((ts) => ts.map((t) => (t.task_id === next.task_id ? next : t)))
@@ -235,6 +314,8 @@ export function useTaskFeed(user: SessionUser | null): TaskFeed {
     users: base?.users ?? {},
     error,
     badge,
+    arrival,
+    arrivals,
     acknowledge,
     seen,
   }

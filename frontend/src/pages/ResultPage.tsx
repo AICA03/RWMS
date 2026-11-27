@@ -1,13 +1,17 @@
 // S-03 분석 결과. reference-v43.html 의 #viewResult 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router'
 import { ApiError } from '../api/client'
 import {
   createCall,
   getInspection,
   listCalls,
   listInspections,
-  listNewInspections,
   listProcesses,
   listTasks,
   listUsers,
@@ -45,9 +49,10 @@ import {
   type Lookup,
 } from './result-model'
 import { ResultDetail } from './ResultDetail'
+import type { TaskFeed } from './taskFeed'
+import { takeInspectionArrival } from './inspectionArrival'
 import './ResultPage.css'
 
-const POLL_MS = 2000
 const AI_LABEL = { ok: '정상', ng: '결함', hold: '추가 검사 필요' } as const
 const ACT_CLASS: Record<string, string> = {
   '판정 대기': 'wait',
@@ -81,6 +86,9 @@ export default function ResultPage() {
     location = useLocation(),
     [params] = useSearchParams()
   const manager = user?.role === 'MANAGER'
+  const { arrival, arrivals } = useOutletContext<TaskFeed>()
+  // 다른 화면에서 이미 받은 도착을 재진입할 때 다시 알리지 않는다.
+  const lastArrival = useRef(arrival?.id ?? 0)
   const who = user ? `${user.login_id} ${user.name}` : '-'
   const [data, setData] = useState<Loaded | null>(null),
     [loadError, setLoadError] = useState(''),
@@ -88,7 +96,6 @@ export default function ResultPage() {
     [formState, setFormState] = useState<Form | null>(null),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useNotice()
-  const maxId = useRef(0)
   const judgePanel = useRef<HTMLDivElement>(null)
   const photoStage = useRef<HTMLDivElement>(null)
 
@@ -109,10 +116,6 @@ export default function ResultPage() {
         if (manager)
           for (const u of await listUsers(c.signal))
             users[u.user_id] = `${u.login_id} ${u.name}`
-        maxId.current = inspections.reduce(
-          (m, x) => Math.max(m, x.inspection_id),
-          0,
-        )
         setData({ inspections, processes, users, tasks, calls })
       } catch (e) {
         if (!c.signal.aborted)
@@ -129,45 +132,42 @@ export default function ResultPage() {
     setData((d) => (d ? { ...d, tasks } : d))
   }, [])
 
-  // ── 새 판정 폴링 (since_id) ──
+  // ── 상단 TASK와 공유하는 새 판정 도착 ──
   useEffect(() => {
-    if (!data) return
-    const c = new AbortController()
-    let running = false
-    const timer = window.setInterval(async () => {
-      if (running) return
-      running = true
-      try {
-        const list = await listNewInspections(maxId.current, c.signal)
-        if (!list.length) return
-        list.sort((a, b) => a.inspection_id - b.inspection_id)
-        maxId.current = list[list.length - 1].inspection_id
-        setData((d) =>
-          d ? { ...d, inspections: [...list.reverse(), ...d.inspections] } : d,
-        )
-        if (list.some((x) => x.status !== 'NORMAL')) await refreshTasks()
-        // 내용을 누르면 가장 최근 도착 건으로 이동, X 는 닫기만 (11-02)
-        const latest = list[0].inspection_id
-        setNotice(
-          `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
-          'info',
-          {
-            // 11-09: 팝업에서 들어오면 판정 폼으로 내려가지 않고 맨 위(배너 도착 강조)에 머문다
-            onClick: () => go(latest),
-            hint: list.length > 1 ? `눌러서 W-${latest} 보기` : '눌러서 보기',
-          },
-        )
-      } catch {
-        /* 폴링 실패는 다음 주기에 다시 시도 */
-      } finally {
-        running = false
-      }
-    }, POLL_MS)
-    return () => {
-      window.clearInterval(timer)
-      c.abort()
-    }
-  }, [data !== null, refreshTasks, setNotice, navigate]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!data || !arrival || lastArrival.current === arrival.id) return
+    const pending = takeInspectionArrival(
+      arrivals
+        .filter((item) => item.id > lastArrival.current)
+        .flatMap((item) => item.inspections),
+      new Set(),
+      arrival.id,
+    )
+    lastArrival.current = arrival.id
+    if (!pending) return
+    const list = pending.inspections
+    setData((d) => {
+      if (!d) return d
+      const known = new Set(d.inspections.map((x) => x.inspection_id))
+      const added = list.filter((x) => !known.has(x.inspection_id))
+      return added.length
+        ? { ...d, inspections: [...added, ...d.inspections] }
+        : d
+    })
+    // TASK 조회 지연·실패 때문에 팝업과 소리가 늦어지지 않게 한다.
+    if (list.some((x) => x.status !== 'NORMAL'))
+      void refreshTasks().catch(() => {})
+    const target = pending.representativeId
+    setNotice(
+      `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
+      'info',
+      {
+        // 주의가 필요한 건을 우선 열고, X는 알림만 닫는다.
+        onClick: () => go(target),
+        hint: list.length > 1 ? `눌러서 W-${target} 보기` : '눌러서 보기',
+      },
+      manager ? undefined : pending.sound,
+    )
+  }, [arrival, arrivals, data !== null, manager, refreshTasks, setNotice]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const records = useMemo(() => {
     if (!data) return []
