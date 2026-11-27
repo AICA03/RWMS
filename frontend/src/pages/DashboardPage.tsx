@@ -277,9 +277,8 @@ export default function DashboardPage() {
   const ranked: [string, number][] = DEFECT_ORDER.map((name) => [
     name,
     clientOnly || !live
-      ? rows.filter(
-          (r) => (r.probs.find(([n]) => n === name)?.[1] ?? 0) >= r.cut,
-        ).length
+      ? rows.filter((r) => r.probs.some(([n, , , over]) => n === name && over))
+          .length
       : (live.range.defects.find((d) => CODE2KO[d.defect_code] === name)
           ?.count ?? 0),
   ])
@@ -365,8 +364,8 @@ export default function DashboardPage() {
   todayRows
     .filter((r) => r.st === 'ng')
     .forEach((r) =>
-      r.probs.forEach(([n, v]) => {
-        if (v >= r.cut) typeCounts[n] = (typeCounts[n] || 0) + 1
+      r.probs.forEach(([n, , , over]) => {
+        if (over) typeCounts[n] = (typeCounts[n] || 0) + 1
       }),
     )
   const topCount = Math.max(0, ...Object.values(typeCounts))

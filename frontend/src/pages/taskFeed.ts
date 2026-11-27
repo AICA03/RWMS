@@ -3,6 +3,7 @@
 // 관리자: 관리자 호출 목록 + 「확인」(PATCH /api/calls/{id}/seen, FR-27)
 // 배지 숫자도 같은 데이터를 쓰므로 AppLayout 에서 한 번 만들고 패널에 넘긴다.
 import { sidesText } from './side'
+import { useInspectionThresholdRefresh } from './useInspectionThresholdRefresh'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   acknowledgeTask,
@@ -75,6 +76,7 @@ export function useTaskFeed(
     processes: ProcessOut[]
     users: Record<number, string>
   } | null>(null)
+  useInspectionThresholdRefresh(base, setBase, user?.user_id)
   const [tasks, setTasks] = useState<TaskOut[]>([])
   const [calls, setCalls] = useState<CallOut[]>([])
   const [error, setError] = useState('')

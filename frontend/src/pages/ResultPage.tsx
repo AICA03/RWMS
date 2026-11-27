@@ -1,5 +1,6 @@
 // S-03 분석 결과. reference-v43.html 의 #viewResult 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import {
   useLocation,
   useNavigate,
@@ -7,6 +8,10 @@ import {
   useSearchParams,
 } from 'react-router'
 import { ApiError } from '../api/client'
+import {
+  DEFAULT_DEFECT_THRESHOLDS,
+  useDefectThresholds,
+} from '../api/defectThresholds'
 import {
   createCall,
   getInspection,
@@ -45,12 +50,14 @@ import {
   queueOf,
   stampNow,
   toRecord,
+  type DefectProbability,
   type Judge,
   type Lookup,
 } from './result-model'
 import { ResultDetail } from './ResultDetail'
 import type { TaskFeed } from './taskFeed'
 import { takeInspectionArrival } from './inspectionArrival'
+import { useInspectionThresholdRefresh } from './useInspectionThresholdRefresh'
 import './ResultPage.css'
 
 const AI_LABEL = { ok: '정상', ng: '결함', hold: '추가 검사 필요' } as const
@@ -86,6 +93,9 @@ export default function ResultPage() {
     location = useLocation(),
     [params] = useSearchParams()
   const manager = user?.role === 'MANAGER'
+  const { thresholds, status: thresholdStatus } = useDefectThresholds(
+    user?.user_id ?? null,
+  )
   const { arrival, arrivals } = useOutletContext<TaskFeed>()
   // 다른 화면에서 이미 받은 도착을 재진입할 때 다시 알리지 않는다.
   const lastArrival = useRef(arrival?.id ?? 0)
@@ -96,6 +106,7 @@ export default function ResultPage() {
     [formState, setFormState] = useState<Form | null>(null),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useNotice()
+  useInspectionThresholdRefresh(data, setData, user?.user_id)
   const judgePanel = useRef<HTMLDivElement>(null)
   const photoStage = useRef<HTMLDivElement>(null)
 
@@ -181,8 +192,16 @@ export default function ResultPage() {
     for (const t of data.tasks) look.tasks[t.inspection_id] = t
     for (const c of data.calls)
       if (c.inspection_id) look.calls[c.inspection_id] = c
-    return data.inspections.map((x) => toRecord(x, look))
-  }, [data])
+    return data.inspections.map((x) =>
+      toRecord(
+        x,
+        look,
+        look.processes[x.process_id]
+          ? (thresholds?.[x.process_id] ?? DEFAULT_DEFECT_THRESHOLDS)
+          : null,
+      ),
+    )
+  }, [data, thresholds])
   const queue = useMemo(() => queueOf(records, manager), [records, manager])
 
   // 현재 작업: ?inspection_id= 가 있으면 그 건, 없으면 큐 맨 앞, 큐가 비면 최신 건
@@ -500,8 +519,16 @@ export default function ResultPage() {
   const top3 = bead.probs.slice(0, 3)
   const headModel = r.memo ? r.st : r.model
   const headText = r.memo ? `최종 판정 · ${r.memo.judge}` : MODEL_LABEL[r.model]
-  const bodyHead =
-    bead.model === 'ok' ? '기준을 넘은 결함 0건' : `기준 초과 ${bead.over}건`
+  const knownProcess = data.processes.some((p) => p.process_id === r.processId)
+  const thresholdNote = !knownProcess
+    ? null
+    : thresholds?.[r.processId]
+      ? thresholdStatus === 'error'
+        ? '점선은 판정 당시 기준 · 기록이 없으면 마지막 조회값'
+        : null
+      : thresholdStatus === 'error' || thresholdStatus === 'ready'
+        ? '설정 조회 실패 · 기록이 없는 기준선은 초기값'
+        : '설정 조회 중 · 기록이 없는 기준선은 초기값'
   // 세트 배너 부제: 어느 비드 때문에 결함·보류인지
   const ngBeads = r.beads.filter((b) => b.model === 'ng').map((b) => b.no)
   const holdBeads = r.beads.filter((b) => b.model === 'hold').map((b) => b.no)
@@ -569,12 +596,20 @@ export default function ResultPage() {
     }
   })
 
-  const bar = ([name, v]: [string, number]) => (
-    <div key={name} className={'rs-bar' + (v >= r.cut ? ' over' : '')}>
+  const bar = ([name, v, threshold, over]: DefectProbability) => (
+    <div key={name} className={'rs-bar' + (over ? ' over' : '')}>
       <span className="name">{name}</span>
-      <div className="track">
+      <div
+        className="track"
+        style={{ '--rs-threshold': threshold } as CSSProperties}
+        role="img"
+        aria-label={`기준 ${threshold}% · ${over ? '충족' : '미충족'}`}
+      >
         <div className="fill" style={{ width: v + '%' }} />
-        <div className="cut" style={{ left: r.cut + '%' }} />
+        <div className="cut" />
+        <span className="cut-label" aria-hidden="true">
+          {threshold}%
+        </span>
       </div>
       <span className="val mono">{v}%</span>
     </div>
@@ -867,27 +902,19 @@ export default function ResultPage() {
           <div className="rs-card-body">
             {/* 11-05: 눈금 안내를 머리글 오른쪽으로 (사용자 배치 요청) */}
             <div className="rs-card-headrow">
-              <div className="head">{bodyHead}</div>
-              <div className="rs-cut-note">
-                막대 위 눈금 = 표시 기준 {r.cut}%
-              </div>
+              <div className="head">표시 기준 충족 {bead.over}종</div>
+              {thresholdNote && (
+                <div className="rs-cut-note">{thresholdNote}</div>
+              )}
             </div>
             {bead.probs.map(bar)}
           </div>
           <div className="rs-card-note">
-            {bead.model === 'ok' ? (
-              '알림 없이 이력 저장 · 사람이 할 일 없음'
-            ) : bead.model === 'ng' ? (
-              <>
-                <strong>기준 초과 {bead.over}건</strong> — AI가 결함으로
-                분석했습니다
-              </>
-            ) : (
-              <>
-                <strong>{bead.over}건이 동시에 기준을 넘어</strong> 모델이
-                하나로 좁히지 못했습니다
-              </>
-            )}
+            {bead.model === 'ok'
+              ? '알림 없이 이력 저장 · 사람이 할 일 없음'
+              : bead.model === 'ng'
+                ? 'AI가 결함으로 판정했습니다.'
+                : 'AI가 판정을 보류했습니다. 작업자 확인이 필요합니다.'}
           </div>
           {/* 11-05: 사용자 배치 요청 — 작업자 최종 판정을 오른쪽 열 안내문 아래로 */}
           <section className="rs-final">
@@ -908,7 +935,7 @@ export default function ResultPage() {
               </>
             ) : (
               <p className="rs-muted">
-                AI 확률과 기준 초과 개수는 최종 판정 저장 후에도 유지됩니다.
+                최종 판정을 저장해도 AI 확률과 원래 AI 판정은 유지됩니다.
               </p>
             )}
           </section>
@@ -1254,6 +1281,7 @@ export default function ResultPage() {
           r={r}
           bead={bead}
           top3={top3}
+          thresholdNote={thresholdNote}
           bar={bar}
           autoOk={autoOk}
           judge={judge}
@@ -1272,7 +1300,7 @@ export default function ResultPage() {
           similarCount={(k) =>
             records.filter(
               (x) =>
-                (x.probs.find(([n]) => n === k)?.[1] ?? 0) >= x.cut &&
+                x.probs.some(([name, , , over]) => name === k && over) &&
                 actOf(x) === '조치 완료',
             ).length
           }

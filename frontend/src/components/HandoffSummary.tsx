@@ -29,8 +29,7 @@ export const JUST_LOGGED_IN = 'fp-just-logged-in'
  *  날짜로 자르면 22~06시 야간 근무가 자정에서 둘로 나뉘어 반복을 놓친다 (11-23). 로그인 기록은 쓰지 않는다 */
 const REPEAT_HOURS = 12
 const atKst = (r: Record_) => Date.parse(`${r.date}T${r.time}:00+09:00`)
-const topName = (r: Record_) =>
-  [...r.probs].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '결함'
+const topName = (r: Record_) => r.probs[0]?.[0] ?? '결함'
 
 export function HandoffSummary({
   user,

@@ -158,9 +158,14 @@ export default function AppLayout() {
                 </NavLink>
               )}
               {!isPreview() && manager && (
-                <NavLink className="navitem" to="/operations">
-                  운영 관리
-                </NavLink>
+                <>
+                  <NavLink className="navitem" to="/operations">
+                    운영 관리
+                  </NavLink>
+                  <NavLink className="navitem" to="/process-management">
+                    공정 관리
+                  </NavLink>
+                </>
               )}
             </nav>
             <div

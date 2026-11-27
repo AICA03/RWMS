@@ -259,6 +259,13 @@ function feedHarness(role = 'WORKER', announce = true) {
     react,
     './side': { sidesText: () => '' },
     '../api/inspections': api,
+    './useInspectionThresholdRefresh': loadSource(
+      'src/pages/useInspectionThresholdRefresh.ts',
+      {
+        react,
+        '../api/inspections': api,
+      },
+    ),
     '../settings/alertSound': { playAlert: (kind) => sounds.push(kind) },
     './result-model': {
       toRecord: (item) => ({
@@ -399,6 +406,66 @@ test('실제 taskFeed: 관리자 판정음은 없고 새 호출음은 한 번 �
     await h.tick(5000)
     await h.tick(5000)
     assert.deepEqual(h.sounds, ['alert'])
+  } finally {
+    h.close()
+  }
+})
+
+test('공정별 임계값 저장 시 해당 공정의 기존 검사만 다시 읽는다', async () => {
+  const h = feedHarness()
+  try {
+    h.state.inspections[0].process_id = 1
+    h.state.inspections[1].process_id = 2
+    h.state.tasks.push({ inspection_id: 100, task_id: 2 })
+    await h.flush()
+    const requests = []
+    h.api.getInspections = async (ids) => {
+      requests.push(ids)
+      return h.state.inspections.filter((row) =>
+        ids.includes(row.inspection_id),
+      )
+    }
+    h.dispatch('wd:defect-thresholds-applied', [2])
+    await h.flush()
+    h.dispatch('wd:defect-thresholds-applied', [1, 2])
+    await h.flush()
+    assert.deepEqual(requests, [[100], [99, 100]])
+  } finally {
+    h.close()
+  }
+})
+
+test('기준 저장 후 기존 TASK의 AI만 갱신하고 재시도 중 도착한 검사와 작업자 조치를 보존한다', async () => {
+  const h = feedHarness()
+  try {
+    const saved = { action_id: 4, content: '작업자 조치' }
+    h.state.inspections[0] = { ...h.state.inspections[0], actions: [saved] }
+    await h.flush()
+    const requests = []
+    let finish
+    h.api.getInspections = async (ids) => {
+      requests.push(ids)
+      if (requests.length === 1) throw new Error('일시적 조회 실패')
+      return new Promise((resolve) => {
+        finish = resolve
+      })
+    }
+    h.dispatch('wd:defect-thresholds-applied')
+    await h.flush()
+    h.dispatch('focus')
+    await h.flush()
+    h.state.inspections.push({ inspection_id: 101, status: 'NORMAL' })
+    await h.tick(2000)
+    finish([{ inspection_id: 99, status: 'NORMAL', actions: [] }])
+    await h.flush()
+    assert.deepEqual(requests, [[99], [99]])
+    assert.deepEqual(
+      h.result.records.map((r) => r.id),
+      [101, 99],
+    )
+    assert.deepEqual(h.result.records[1], { id: 99, model: 'ok', memo: saved })
+    assert.deepEqual(h.sounds, ['ok'])
+    assert.equal(h.result.arrivals.length, 1)
   } finally {
     h.close()
   }

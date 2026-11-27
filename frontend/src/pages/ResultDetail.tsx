@@ -12,6 +12,7 @@ import {
   stampNow,
   type Judge,
   type Bead,
+  type DefectProbability,
   type Record_,
 } from './result-model'
 
@@ -19,8 +20,9 @@ type Props = {
   r: Record_
   /** 오른쪽 패널에서 고른 비드 — 판정·사진·결함 수는 이 비드 기준 */
   bead: Bead
-  top3: [string, number][]
-  bar: (p: [string, number]) => ReactNode
+  top3: DefectProbability[]
+  thresholdNote: string | null
+  bar: (p: DefectProbability) => ReactNode
   autoOk: boolean
   judge: Judge | null
   setJudge: (j: Judge | null) => void
@@ -114,7 +116,7 @@ export function ResultDetail(p: Props) {
   ) : autoOk ? (
     <div className="rs-dt-note ok">
       <b>✓ 정상 · 자동 확정</b>
-      <span>기준을 넘은 결함 0건</span>
+      <span>저장된 AI 판정 · 정상</span>
     </div>
   ) : (
     <div className="rs-dt-note hold">
@@ -199,7 +201,7 @@ export function ResultDetail(p: Props) {
           <span className="mono">시스템 자동 기록</span>
         </div>
         <div className="rs-dt-mright">
-          <p>기준을 넘은 결함 0건. 사람 조치 없이 이력만 저장했습니다.</p>
+          <p>AI가 정상으로 판정해 이력에 자동 저장했습니다.</p>
         </div>
       </>
     )
@@ -330,7 +332,7 @@ export function ResultDetail(p: Props) {
               ) : simState === 'error' ? (
                 '유사 사례를 불러오지 못했습니다.'
               ) : (
-                '기준을 넘은 결함이 없어 유사 사례를 찾지 않습니다.'
+                '저장된 AI 판정에서 유사 사례 검색 대상 결함을 찾지 못했습니다.'
               )}
             </div>
             <div className="rs-dt-past">
@@ -397,11 +399,13 @@ export function ResultDetail(p: Props) {
             <div className="rs-dt-ph">
               주요 감지 결함
               <span>
-                기준 초과 {bead.over}건 / 전체 {bead.probs.length}종
+                표시 기준 충족 {bead.over}종 / 전체 {bead.probs.length}종
               </span>
             </div>
             <div className="rs-dt-bars">
-              <span className="cutnote">판단 기준 {r.cut}%</span>
+              {p.thresholdNote && (
+                <span className="cutnote">{p.thresholdNote}</span>
+              )}
               <div className="list">{bead.probs.map(p.bar)}</div>
             </div>
           </div>

@@ -212,9 +212,6 @@
   padding: 18px 24px 10px;
   gap: 18px;
 }
-.v82-app .rs-bar {
-  min-height: 44px;
-}
 .v82-app .rs-card-headrow > .head {
   font-size: 17px;
   font-weight: 600;
@@ -223,14 +220,15 @@
   font-size: 12px;
 }
 
-/* 확률 막대: 얇게, 기준선은 점선이 세로로 이어져 하나로 보이게 */
 .v82-app .rs-bar {
+  min-height: 44px;
   gap: 14px;
 }
 .v82-app .rs-bar .name {
   font-size: 16px;
 }
 .v82-app .rs-bar .track {
+  container-type: inline-size;
   height: 12px;
   border: 0;
   border-radius: 0;
@@ -246,15 +244,27 @@
   transform-origin: left center;
 }
 .v82-app .rs-bar .cut {
-  top: -16px;
-  bottom: -16px;
+  left: calc(var(--rs-threshold) * 1%);
+  top: -4px;
+  bottom: -2px;
   width: 0;
   background: none;
   border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.v82-app .rs-card-body .rs-bar .cut {
-  top: -13px;
-  bottom: -13px;
+.v82-app .rs-bar .cut-label,
+.v82-app .pm-track .cut-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max-content;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  /* 점선에 가운데를 맞추되 0%와 100%에서도 글자는 트랙 안에 둔다. */
+  transform: translateX(
+    clamp(0px, calc(var(--rs-threshold) * 1cqw - 50%), calc(100cqw - 100%))
+  );
 }
 .v82-app .rs-bar .val {
   width: 52px;

@@ -9,6 +9,8 @@ export type DefectOut = {
   name: string
   probability: number
   is_over_threshold: boolean
+  /** 판정 당시 이 결함에 적용한 기준(0~1). 이전 서버 응답에는 없다. */
+  threshold?: number | null
 }
 export type ActionOut = {
   action_id: number
