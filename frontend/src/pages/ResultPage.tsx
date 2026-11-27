@@ -41,6 +41,8 @@ import {
 import {
   actOf,
   callPending,
+  callRequester,
+  callsByInspection,
   JUDGES,
   judgeModel,
   kst,
@@ -96,7 +98,7 @@ export default function ResultPage() {
   const { thresholds, status: thresholdStatus } = useDefectThresholds(
     user?.user_id ?? null,
   )
-  const { arrival, arrivals } = useOutletContext<TaskFeed>()
+  const { arrival, arrivals, calls: feedCalls } = useOutletContext<TaskFeed>()
   // 다른 화면에서 이미 받은 도착을 재진입할 때 다시 알리지 않는다.
   const lastArrival = useRef(arrival?.id ?? 0)
   const who = user ? `${user.login_id} ${user.name}` : '-'
@@ -186,12 +188,10 @@ export default function ResultPage() {
       processes: {},
       users: data.users,
       tasks: {},
-      calls: {},
+      calls: callsByInspection(data.calls),
     }
     for (const p of data.processes) look.processes[p.process_id] = p
     for (const t of data.tasks) look.tasks[t.inspection_id] = t
-    for (const c of data.calls)
-      if (c.inspection_id) look.calls[c.inspection_id] = c
     return data.inspections.map((x) =>
       toRecord(
         x,
@@ -365,15 +365,14 @@ export default function ResultPage() {
       setNotice(errorText(e, '관리자 호출'), 'error')
     }
   }
-  async function seenCall() {
-    if (!record?.call) return
+  async function seenCall(id: number) {
     try {
-      const c = await markCallSeen(record.call.call_id)
+      const c = await markCallSeen(id)
       setData((d) =>
         d
           ? {
               ...d,
-              calls: d.calls.map((x) => (x.call_id === c.call_id ? c : x)),
+              calls: [c, ...d.calls.filter((x) => x.call_id !== c.call_id)],
             }
           : d,
       )
@@ -406,15 +405,30 @@ export default function ResultPage() {
       document.removeEventListener('visibilitychange', updateMotion)
     }
   }, [callTimeline])
-  // 비드 5개 세트 중 지금 보고 있는 비드 (1-based). 다른 판정으로 넘어가면 처음 결함·보류 비드부터
-  const [beadPick, setBeadPick] = useState<{ id: number; no: number } | null>(
-    null,
-  )
+  const callId = Number(params.get('call_id'))
+  const matches = (c: CallOut) =>
+    c.call_id === callId && c.inspection_id === record?.id
+  const localCall = data?.calls.find(matches)
+  const feedCall = feedCalls.find(matches)
+  const linkedCall = feedCall?.completed_at
+    ? feedCall
+    : localCall?.seen_at
+      ? localCall
+      : (feedCall ?? localCall)
+  // 호출에서 열면 해당 비드를 먼저 보여 주고, 그 뒤엔 관리자가 선택한 비드를 유지한다.
+  const [beadPick, setBeadPick] = useState<{
+    id: number
+    callId: number
+    no: number
+  } | null>(null)
   const beadNo =
-    record && beadPick?.id === record.id
+    record && beadPick?.id === record.id && beadPick.callId === callId
       ? beadPick.no
-      : (record?.beads.find((b) => b.model !== 'ok')?.no ?? 1)
-  const setBeadNo = (no: number) => record && setBeadPick({ id: record.id, no })
+      : (linkedCall?.bead_no ??
+        record?.beads.find((b) => b.model !== 'ok')?.no ??
+        1)
+  const setBeadNo = (no: number) =>
+    record && setBeadPick({ id: record.id, callId, no })
   useEffect(() => {
     const el = bannerEl
     if (!el || typeof IntersectionObserver === 'undefined') return
@@ -558,7 +572,7 @@ export default function ResultPage() {
   const setIdx = records.findIndex((x) => x.id === r.id)
   const prevSet = setIdx > 0 ? records[setIdx - 1] : null
   const nextSet = setIdx >= 0 ? (records[setIdx + 1] ?? null) : null
-  const call = r.call
+  const call = linkedCall ?? r.call
   const activeCallStage = callPending(call) ? (call?.seen_at ? 1 : 0) : -1
   const callState = call
     ? call.completed_at
@@ -571,7 +585,7 @@ export default function ResultPage() {
     [
       '요청',
       call
-        ? `${data.users[call.requested_by] || '#' + call.requested_by} · ${kst(call.requested_at).join(' ')}`
+        ? `${callRequester(call, data.users)} · ${kst(call.requested_at).join(' ')}`
         : null,
     ],
     ['확인', call?.seen_at ? `관리자 · ${kst(call.seen_at).join(' ')}` : null],
@@ -1053,6 +1067,7 @@ export default function ResultPage() {
       <section className="rs-call">
         <div className="rs-call-head">
           <h2>관리자 호출</h2>
+          {call?.reason && <p>{call.reason}</p>}
           {callState && (
             <span className={'rs-badge' + (call?.completed_at ? '' : ' wait')}>
               {callState}
@@ -1135,7 +1150,7 @@ export default function ResultPage() {
             </button>
           )}
           {call && callPending(call) && manager && !call.seen_at && (
-            <button type="button" onClick={seenCall}>
+            <button type="button" onClick={() => seenCall(call.call_id)}>
               호출 확인
             </button>
           )}
