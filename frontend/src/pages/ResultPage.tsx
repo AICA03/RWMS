@@ -389,6 +389,7 @@ export default function ResultPage() {
   useEffect(() => {
     const el = photoStage.current
     if (!el) return
+    const result = el.closest<HTMLElement>('.rs')
     const photoMedia = window.matchMedia(
       '(pointer: fine), (pointer: coarse) and (hover: none) and (orientation: landscape)',
     )
@@ -397,6 +398,8 @@ export default function ResultPage() {
       el.style.removeProperty('--rs-photo-inset-y')
     }
     const update = () => {
+      // 확대창도 같은 CSS 폭을 써서 원본 사진 크기나 앱 글자 배율에 따라 틀이 바뀌지 않는다.
+      result?.style.setProperty('--rs-stage-width', `${el.clientWidth}px`)
       const image = el.querySelector<HTMLImageElement>('img.in')
       if (!photoMedia.matches || !image?.naturalWidth || !image.naturalHeight) {
         clear()
@@ -424,6 +427,7 @@ export default function ResultPage() {
       observer.disconnect()
       el.removeEventListener('load', update, true)
       photoMedia.removeEventListener('change', update)
+      result?.style.removeProperty('--rs-stage-width')
       clear()
     }
   }, [record?.id, beadNo, loadError])

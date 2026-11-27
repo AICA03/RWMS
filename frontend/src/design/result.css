@@ -642,8 +642,6 @@
 }
 .v82-app .rs-stage .rs-lens {
   position: absolute;
-  width: 200px;
-  height: 200px;
   border-radius: var(--r);
   border: 2px solid rgb(255 255 255 / 0.9);
   box-shadow:
@@ -700,8 +698,6 @@
 }
 .v82-app .rs-ov-box .rs-lens {
   position: absolute;
-  width: 240px;
-  height: 240px;
   border-radius: var(--r);
   border: 2px solid rgb(255 255 255 / 0.9);
   box-shadow:
@@ -1643,8 +1639,7 @@
    사진 칸 4:3 고정 (11-10 결정) — 현장 사진 원본이 1493×1120(짧은 변 1120 기준 4:3)이라 모든 사진 칸을 4:3 으로 맞춰
    잘림·여백 없이 들어가게 한다. 이미 4:3 인 곳: 분석 결과 사진(.rs-stage)·비드 썸네일(.rs-thumb)·이력 미리보기(.hs-peek-bead).
    ============================================================ */
-/* 확대 보기: 고정 1220×864 상자(안쪽 1.48) → 사진 영역을 4:3 으로. 폭은 1172px·화면 폭·화면 높이(×4/3) 중 가장 작은 값이라
-   좁은 화면에서도 비율이 깨지지 않는다 (11-10 수정: 높이만 기준이면 폭이 잘려 4:3 이 아니게 됐다) */
+/* 확대 렌즈는 본문 사진과 같은 4:3 틀 안에서 움직인다. 작은 화면에서는 대화상자가 들어갈 만큼만 줄인다. */
 .v82-app .rs-ov-box {
   width: auto;
   height: auto;
@@ -1655,7 +1650,7 @@
   aspect-ratio: 4 / 3;
   height: auto;
   width: min(
-    1172px,
+    var(--rs-stage-width),
     calc(100vw / var(--pz, 1) - 80px),
     calc((100vh / var(--pz, 1) - 120px) * 4 / 3)
   );
