@@ -39,6 +39,9 @@ export type InspectionOut = {
   status: 'NORMAL' | 'DEFECT' | 'HOLD'
   threshold: number | null
   inspected_at: string
+  /** 단일 사진 검사일 때 서버가 기록한 0부터 시작하는 사진 순번. */
+  image_no?: number | null
+  image_missing?: boolean
   image_score: number | null
   image_urls: string[]
   stub_note: string | null

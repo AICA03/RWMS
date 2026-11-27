@@ -1,0 +1,130 @@
+.v82-app .bead-heatmap {
+  min-width: 0;
+}
+.bead-heatmap .bdh-heading,
+.bead-heatmap .bdh-readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+}
+.bead-heatmap .bdh-heading > span,
+.bead-heatmap .bdh-readout > span {
+  color: var(--secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.v82-app #adminPane .bead-heatmap .process-picker {
+  margin: 18px 0;
+}
+.bead-heatmap .process-picker button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bead-heatmap .bdh-readout {
+  border-top: 1px solid var(--border);
+  padding: 17px 0 12px;
+}
+.bead-heatmap .bdh-readout h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.bead-heatmap .bdh-readout h3 span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.bead-heatmap .bdh-readout b,
+.bead-heatmap .bdh-detail :is(strong, b) {
+  color: var(--ink);
+}
+.bead-heatmap .bdh-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.bead-heatmap .bdh-scroll table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.bead-heatmap .bdh-scroll tr {
+  border-bottom: 1px solid var(--border);
+}
+.bead-heatmap .bdh-scroll thead th {
+  padding: 10px 14px;
+  color: var(--secondary);
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: normal;
+  word-break: keep-all;
+}
+.bead-heatmap .bdh-scroll tbody tr {
+  cursor: pointer;
+}
+.bead-heatmap .bdh-scroll tbody :is(th, td) {
+  padding: 13px 14px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.bead-heatmap .bdh-scroll tbody th {
+  background: transparent;
+}
+.bead-heatmap .bdh-scroll td {
+  background: color-mix(
+    in srgb,
+    var(--chart-ng) calc(var(--bdh-heat) * 64%),
+    var(--surface-soft)
+  );
+  box-shadow: inset 1px 0 var(--surface-soft);
+  font-weight: 600;
+}
+.bead-heatmap .bdh-scroll th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.bead-heatmap .bdh-scroll :is(th:not(:first-child), td) {
+  text-align: right;
+}
+.bead-heatmap .bdh-scroll .bdh-selected {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.bead-heatmap .bdh-pick {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+#viewDashboard .bead-heatmap .bdh-pick[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.bead-heatmap .bdh-pick:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.bead-heatmap .bdh-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+  padding: 12px 0 2px;
+  color: var(--secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.bead-heatmap footer {
+  margin-top: 16px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
