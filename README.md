@@ -14,10 +14,10 @@
 
 | 순서 | 문서 | 내용 |
 |---|---|---|
-| 1 | [CONVENTION.md](CONVENTION.md) | 커밋·브랜치·데이터·코드·실험 규칙 |
-| 2 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적·범위·데이터·성공 기준 |
-| 3 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조·Agent·채널 설계 |
-| 4 | `HANDOFF_*.md` — [HANDOFF_KKS.md](HANDOFF_KKS.md) (DB·백엔드·문서) · [HANDOFF_SSW.md](HANDOFF_SSW.md) (분류기·오디오/센서) | 최근 진행 상황. 운영 방식은 [HANDOFF.md](HANDOFF.md) |
+| 1 | [CONVENTION.md](docs/CONVENTION.md) | 커밋·브랜치·데이터·코드·실험 규칙 |
+| 2 | [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | 목적·범위·데이터·성공 기준 |
+| 3 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 시스템 구조·Agent·채널 설계 |
+| 4 | `HANDOFF_*.md` — HANDOFF_KKS.md (DB·백엔드·문서) · HANDOFF_SSW.md (분류기·오디오/센서) | 최근 진행 상황. 운영 방식은 HANDOFF.md |
 
 ---
 
@@ -109,7 +109,7 @@ python work/multiview.py --epochs 10 --workers 8
 python work/detect_curve.py --epochs 100
 ```
 
-측정 결과는 [모델_실험_결과.md](모델_실험_결과.md)에 정리되어 있다.
+측정 결과는 [모델_실험_결과.md](docs/모델_실험_결과.md)에 정리되어 있다.
 
 ---
 
@@ -122,7 +122,7 @@ pytest -q
 ```
 
 포매터와 린터를 함께 돌린다. 설정은 `pyproject.toml`, 규칙 설명은
-[CODE_STYLE.md](CODE_STYLE.md).
+[CODE_STYLE.md](docs/CODE_STYLE.md).
 
 ```bash
 ruff format . && ruff check . --fix
@@ -142,7 +142,7 @@ cd frontend && npm run format && npm run lint && npm run typecheck
 ## GPU 서버
 
 GIST 슈퍼컴퓨팅센터 (KubeSphere) · Tesla V100-SXM2-32GB.
-접속·실행·복구 절차는 [GPU서버_사용법.md](GPU서버_사용법.md)에 있다.
+접속·실행·복구 절차는 GPU서버_사용법.md에 있다.
 KubeSphere 콘솔 주소와 계정은 노션 "GPU 서버 사용법" 페이지에 있다 (BR-04).
 
 파드가 재생성되면 컨테이너 환경이 초기화된다. **웹 터미널에서** 복구 스크립트를
@@ -163,7 +163,7 @@ df -h /dev/shm
 인터넷은 된다. 다만 `curl`이 설치되어 있지 않아 연결 확인이 실패로 보일 수 있다.
 `wget`·Python·pip·apt는 정상 동작하므로 사전학습 가중치도 서버에서 바로 받는다.
 
-접속·실행·복구 절차는 [GPU서버_사용법.md](GPU서버_사용법.md)에 있다.
+접속·실행·복구 절차는 GPU서버_사용법.md에 있다.
 
 ---
 
@@ -215,15 +215,15 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 | 문서 | 내용 |
 |---|---|
-| [CONVENTION.md](CONVENTION.md) | 개발 규칙 |
-| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적·범위·데이터 |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조 |
-| [HANDOFF.md](HANDOFF.md) | 인수인계 운영 방식. 실제 내용은 `HANDOFF_*.md` (담당자별) |
-| [AGENTS.md](AGENTS.md) | Codex 지침 |
-| [CLAUDE.md](CLAUDE.md) | Claude 지침 |
-| [모델_실험_결과.md](모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
-| [데이터베이스_설계서.md](데이터베이스_설계서.md) | **v1.5 · 11테이블 · 결함 코드 9종** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector. 실행·시드·API는 [backend/README.md](backend/README.md) |
-| [GPU서버_사용법.md](GPU서버_사용법.md) | GIST GPU 서버 접속·실행·복구 |
+| [CONVENTION.md](docs/CONVENTION.md) | 개발 규칙 |
+| [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | 목적·범위·데이터 |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 시스템 구조 |
+| HANDOFF.md | 인수인계 운영 방식. 실제 내용은 `HANDOFF_*.md` (담당자별) |
+| AGENTS.md | Codex 지침 |
+| CLAUDE.md | Claude 지침 |
+| [모델_실험_결과.md](docs/모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
+| [데이터베이스_설계서.md](docs/데이터베이스_설계서.md) | **v1.5 · 11테이블 · 결함 코드 9종** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector. 실행·시드·API는 [backend/README.md](backend/README.md) |
+| GPU서버_사용법.md | GIST GPU 서버 접속·실행·복구 |
 
 **정의서·명세서·가이드 등 문서 자료는 저장소에 넣지 않는다.** 노션과 공유
 드라이브로 관리한다.
@@ -237,6 +237,6 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 | `USER_SCENARIOS_v2.md` (2026-09-18) | 화면별 사용자 흐름 US-01~US-17 |
 
 두 기준 문서가 **BR-01과 B-6에서 서로 다르다.** 어느 쪽을 따르는지는
-[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)의 "확인이 필요한 사항"을 먼저 읽는다.
+[PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)의 "확인이 필요한 사항"을 먼저 읽는다.
 
 노션 허브: https://humane-spoon-f29.notion.site/3b01122f259380a992f1e2e5d125ad99

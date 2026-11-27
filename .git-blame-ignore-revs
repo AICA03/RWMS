@@ -1,5 +1,0 @@
-# git blame 이 건너뛸 커밋. 포맷만 바꾼 커밋의 해시를 여기에 모은다 (CODE_STYLE.md 6장 4단계).
-# 한 번만: git config blame.ignoreRevsFile .git-blame-ignore-revs
-
-# 2026-09-22 style: ruff 적용 (backend · work 추적분) — 김광수
-eb617192f1082848b50394823cd1993e066c5bf5

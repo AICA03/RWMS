@@ -1,11 +1,11 @@
 # backend — DB 계층 + API
 
-[데이터베이스_설계서.md](../데이터베이스_설계서.md) v1.5(테이블 11개)을 코드로
+[데이터베이스_설계서.md](../docs/데이터베이스_설계서.md) v1.5(테이블 11개)을 코드로
 옮긴 것이다. **스키마의 진실은 `app/db/models.py`** 이고, 문서와 다르면 코드가
 기준이다. 대신 컬럼을 바꾸면 설계서도 같이 고친다 (BR-05, BR-14).
 
 **API 스펙의 진실은 앱이 만드는 `/docs`(OpenAPI)** 다. 별도 계약 문서를 두지
-않는다. [ARCHITECTURE.md](../ARCHITECTURE.md)에는 엔드포인트 요약 표만 있다.
+않는다. [ARCHITECTURE.md](../docs/ARCHITECTURE.md)에는 엔드포인트 요약 표만 있다.
 
 ## 구성
 
@@ -271,7 +271,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ## API
 
-**단계별 어느 API 가 있는지는 [ARCHITECTURE.md](../ARCHITECTURE.md) "API 요약"** 에 있다.
+**단계별 어느 API 가 있는지는 [ARCHITECTURE.md](../docs/ARCHITECTURE.md) "API 요약"** 에 있다.
 1차 MVP 는 이미지 분류 · 판정 · 조치 · TASK · 호출까지다. 노하우·보고서 라우터는 3차
 코드라 등록만 돼 있고 1차에서는 손대지 않는다.
 
