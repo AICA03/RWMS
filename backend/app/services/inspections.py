@@ -54,13 +54,17 @@ def judge_sample(
     돌려 비드별 결과를 `inspection.beads` 에 두고, 세트 status 는 `set_status`, image_score 는 비드 최대,
     `inspection_defect` 는 코드별 비드 최대 확률이다. `image_no` 를 주면 그 1장만 판정한다(스트림 Intel 경로).
     사진이 없는 샘플은 HOLD."""
+    # 순환 import (defect_thresholds 가 set_status 를 쓴다) 때문에 여기서 가져온다
+    from app.services.defect_thresholds import per_code_for
+
     paths = sample.image_paths or []
     if image_no is not None and not 0 <= image_no < len(paths):
         raise ValueError(f"사진 순번 {image_no} 은 범위 밖입니다 (0~{len(paths) - 1})")
+    per_code = per_code_for(db, process_id)  # 공정별 결함 임계값 (11-27)
 
     if image_no is not None or not paths:
         image_path = _photo_path(paths[image_no]) if image_no is not None else None
-        result = classify_image(image_path, category_hint=sample.category)
+        result = classify_image(image_path, category_hint=sample.category, per_code=per_code)
         status, image_score, threshold, note = (
             result.status,
             result.image_score,
@@ -71,7 +75,10 @@ def judge_sample(
         beads = None
         image_missing = image_path is None
     else:
-        results = [classify_image(_photo_path(p), category_hint=sample.category) for p in paths]
+        results = [
+            classify_image(_photo_path(p), category_hint=sample.category, per_code=per_code)
+            for p in paths
+        ]
         status = set_status([r.status for r in results])
         scores = [r.image_score for r in results if r.image_score is not None]
         image_score = max(scores) if scores else None

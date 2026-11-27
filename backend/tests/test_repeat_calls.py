@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import DailyBeadDefect, Inspection, InspectionDefect, Process, WeldSample
 from app.schemas.calls import CallCreate, CallOut
-from app.services import inspections
+from app.services import defect_thresholds, inspections
 from app.services.judgement import DefectProbability
 from app.services.ml_bridge import ChannelResult
 from app.services.repeat_calls import defect_positions, record_repeat_calls
@@ -127,6 +127,8 @@ def test_live_judgement_records_calls_before_commit_and_historical_import_skips_
     result = ChannelResult("DEFECT", 0.9, 0.8, is_stub=False, defects=[defect])
     monkeypatch.setattr(inspections, "classify_image", lambda *a, **k: result)
     monkeypatch.setattr(inspections, "_photo_path", lambda path: path)
+    # 공정별 임계값 조회(11-27)는 진짜 세션이 필요하다 — 여기선 Mock 세션이라 건너뛴다
+    monkeypatch.setattr(defect_thresholds, "per_code_for", lambda db, pid: {})
 
     def record(db, inspection, defects):
         assert db is session

@@ -125,7 +125,25 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 >
 > **결함 코드별 임계값(11-27 팀장 결정)**: `.env` `DISPLAY_THRESHOLDS=C08=0.14,C09=0.19,C05=0.3,C01=0.3`(노션 11/26 클래스별 값). `judgement.decide(..., per_code)`
 > 가 적힌 코드는 그 값으로, 없는 코드는 `DISPLAY_THRESHOLD` 로 가른다. `inspection.threshold` 열(값 하나)에는 공통값이 남는다. 공정 관리·판정 화면의 "기준" 선은
-> `GET /api/settings/defect-thresholds/processes`(`api/settings.py`)로 같은 값을 받고, 화면에서 바꿔 저장하는 PATCH 는 공정별 저장 기능이 들어올 때까지 501 이다.
+> `GET /api/settings/defect-thresholds/processes`(`api/settings.py`)로 받는다. 11-27 부터 관리자가 공정 관리 화면에서 **공정별로 저장**할 수
+> 있다(아래 「공정별 결함 임계값」) — 저장값이 없는 (공정, 코드)만 이 서버 설정을 쓴다.
+
+### 공정별 결함 임계값 — `/api/settings/defect-thresholds/processes` (11-27 · 노션 11/26 → 11/27 B안)
+
+- `GET` 은 `{processes:[{process_id, thresholds:{C08, C09, C05, C01}}]}`. 관리자는 전 공정, 작업자는 담당 공정만. 값은 0~1.
+- `PATCH {process_ids:[1,2], thresholds:{C09:0.22}}` 는 관리자만(작업자·조회 전용 403). **적은 코드만** 그 공정들에 저장하고
+  (다른 코드의 공정별 값은 그대로), 그 공정의 **과거 모델 판정을 다시 가른 뒤** GET 과 같은 모양(전 공정)을 돌려준다 —
+  동기이고 1,500건 기준 1초 안이다. 모르는 코드·0~1 밖 422, 없는 공정 404.
+- 재적용(`services/defect_thresholds.reapply`)은 모델을 다시 돌리지 않고 저장된 확률(`inspection_defect.probability` ·
+  `beads[].defects[].probability`, 소수 넷째 자리)만 새 기준과 비교한다. 바꾸는 것: `inspection_defect.is_over_threshold` ·
+  `beads[].defects[].is_over_threshold` · 비드 status · `inspection.status`(모델 판정). 결함이 된 판정에 TASK 가 없으면 만든다.
+  **바꾸지 않는 것**: 조치 기록과 확정 판정(마지막 조치의 `[판정:…]`), 있던 TASK(완료 포함 — 정상이 돼도 지우지 않음),
+  사진이 없어 보류인 판정, 보고서 `params.snapshot`, 자동 호출 집계(`daily_bead_defect`). `inspection.threshold` 열은 공통값 그대로다.
+- 새 판정은 `judge_sample` 이 그 공정의 값(`per_code_for`)으로 가른다. 판정 응답의 `defects[].threshold` · `beads[].defects[].threshold`
+  에 적용한 기준이 실린다 — 화면의 확률은 반올림될 수 있으니 판정은 `is_over_threshold` 를 따른다.
+- 표 `process_defect_threshold`(공정 · 코드 · 값 · 바꾼 사람 · 시각). 서버는 기동 때 표를 만들지 않으므로 **이미 있는 DB 에는
+  한 번 만들어 준다**(없으면 GET·PATCH 가 500): `python -c "from app.db.session import create_all; create_all()"`
+  (배포 서버는 `sudo docker compose exec -T -w /app/backend app python -c "…"`). 없는 표만 만들고 있는 표는 건드리지 않는다.
 
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
@@ -341,6 +359,13 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 시각으로 내려간다 (게시 중은 하나). `GET /api/notices/current` 는 게시 중인 공지(없으면 204),
 `GET /api/notices` 는 지난 것 포함 최신순, `PATCH /api/notices/{id}/close` 는 지금 내린다(이미
 내려갔으면 409). 게시 중 = `closed_at` 없음 그리고 (`ends_at` 없음 또는 아직 안 지남).
+
+**공정 지정 공지 (11-27 · 노션 11/27 B안)**: `POST /api/notices/scoped` 는 위 몸체에 `target_process_ids`(null = 전체,
+`[1,2]` 같은 공정 ID 배열 = 그 공정 담당자만)를 더 받고, **정확히 같은 대상**으로 게시 중이던 공지만 내린다 — RH 공지를 올려도
+전체·LH 공지는 그대로다. `GET /api/notices/scoped`(관리자만)는 전체 목록, `GET /api/notices/scoped/current` 는 로그인한 사람에게
+보이는 게시 중 공지 전부(전체 + 담당 공정, 최신순 · 관리자는 전부)다. 옛 `POST /api/notices` 는 전체 공지와 같고(게시 중이던 전체
+공지만 내림), `GET /api/notices/current` 는 보이는 것 중 최신 하나다. 응답마다 `target_process_ids` 가 실린다(옛 공지는 null).
+이미 있는 DB 는 `ALTER TABLE notice ADD COLUMN IF NOT EXISTS target_process_ids BIGINT[];` 를 한 번 돌린다(「따라잡기」).
 
 응답 `translations` 는 한국어를 뺀 나머지 지원 언어(en·id·th)의 번역이다. **원문 언어는 한국어로 고정**이다
 (11-25 — 쓴 사람의 화면 언어를 따르면, 관리자가 화면만 인도네시아어로 두고 한국어로 쓴 공지에 인도네시아어
@@ -899,6 +924,10 @@ CREATE TABLE IF NOT EXISTS drive_inbox_file (
 
 -- 11-10 · 공정 RH/LH 전환(설계서 v1.17)은 SQL 이 아니라 스크립트다 — 판정을 부품 side 로 재배정한다:
 --   python scripts/migrate_rhlh.py   (위 「공정 RH / LH 전환」 절)
+
+-- 11-27 · 공지 대상 공정 (노션 11/27 B안) — NULL = 전체, 배열 = 그 공정 담당자만
+ALTER TABLE notice ADD COLUMN IF NOT EXISTS target_process_ids BIGINT[];
+-- 11-27 · 공정별 결함 임계값 표 — create_all() 로 만든다 (python -c "from app.db.session import create_all; create_all()")
 ```
 
 ```bash

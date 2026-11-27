@@ -12,6 +12,8 @@ class DefectProbabilityOut(BaseModel):
     name: str
     probability: float
     is_over_threshold: bool
+    # 이 결함에 적용한 공정별 기준 (11-27, 프론트 요청). 화면의 확률은 반올림될 수 있으니 판정은 is_over_threshold 를 따른다
+    threshold: float | None = None
 
 
 class BeadOut(BaseModel):

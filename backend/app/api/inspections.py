@@ -30,7 +30,7 @@ from app.schemas.inspections import (
     SimilarKnowhowOut,
     SimilarOut,
 )
-from app.services import memo_translation, part_side, similar_cases, translate
+from app.services import defect_thresholds, memo_translation, part_side, similar_cases, translate
 from app.services.final_status import final_status
 from app.services.inspections import judge_sample
 from app.services.languages import STORAGE_LANGUAGE
@@ -55,9 +55,13 @@ def _photo_of(inspection: Inspection, sample: WeldSample | None) -> list[str]:
 
 
 def _beads_of(
-    inspection: Inspection, sample: WeldSample | None, over_only: bool = False
+    inspection: Inspection,
+    sample: WeldSample | None,
+    over_only: bool = False,
+    cuts: dict[str, float] | None = None,
 ) -> list[BeadOut]:
     urls = image_urls(sample) if sample is not None else []
+    cuts = cuts or {}
     return [
         BeadOut(
             bead_no=b["bead_no"],
@@ -70,6 +74,7 @@ def _beads_of(
                     name=DEFECT_NAMES.get(d["defect_code"], d["defect_code"]),
                     probability=d["probability"],
                     is_over_threshold=d["is_over_threshold"],
+                    threshold=cuts.get(d["defect_code"]),
                 )
                 for d in b["defects"]
                 if not over_only or d["is_over_threshold"]
@@ -87,8 +92,11 @@ def _to_out(
     stub_note: str | None = None,
     actions: list[ActionOut] | None = None,
     over_only: bool = False,
+    thresholds: dict[int, dict[str, float]] | None = None,
 ) -> InspectionOut:
-    """`over_only` 면 기준을 넘은 결함만 싣는다 (목록의 `compact=true`)."""
+    """`over_only` 면 기준을 넘은 결함만 싣는다 (목록의 `compact=true`).
+    `thresholds` 는 공정 → 코드별 기준(defect_thresholds.thresholds_for) — 결함마다 `threshold` 로 실린다."""
+    cuts = (thresholds or {}).get(inspection.process_id, {})
     return InspectionOut(
         inspection_id=inspection.inspection_id,
         sample_id=inspection.sample_id,
@@ -115,12 +123,13 @@ def _to_out(
                 name=DEFECT_NAMES.get(d.defect_code, d.defect_code),
                 probability=float(d.probability),
                 is_over_threshold=d.is_over_threshold,
+                threshold=cuts.get(d.defect_code),
             )
             for d in defects
             if not over_only or d.is_over_threshold
         ],
         image_urls=_photo_of(inspection, sample),
-        beads=_beads_of(inspection, sample, over_only),
+        beads=_beads_of(inspection, sample, over_only, cuts),
         stub_note=stub_note,
         actions=actions or [],
     )
@@ -171,6 +180,7 @@ def create_inspection(
         sample,
         part_side.process_codes(db),
         stub_note=judged.note,
+        thresholds=defect_thresholds.thresholds_for(db, [process_id]),
     )
 
 
@@ -301,6 +311,7 @@ def list_inspections(
     for a in _actions_out(db, all_actions, who.language):
         actions_by.setdefault(a.inspection_id, []).append(a)
     codes = part_side.process_codes(db)
+    thresholds = defect_thresholds.thresholds_for(db, {i.process_id for i in inspections})
 
     return [
         _to_out(
@@ -310,6 +321,7 @@ def list_inspections(
             codes,
             actions=actions_by.get(i.inspection_id),
             over_only=compact,
+            thresholds=thresholds,
         )
         for i in inspections
     ]
@@ -344,6 +356,7 @@ def get_inspection(
         db.get(WeldSample, inspection.sample_id),
         part_side.process_codes(db),
         actions=_actions_out(db, actions, who.language),
+        thresholds=defect_thresholds.thresholds_for(db, [inspection.process_id]),
     )
 
 
@@ -467,6 +480,7 @@ def update_severity(
         db.get(WeldSample, inspection.sample_id),
         part_side.process_codes(db),
         actions=_actions_out(db, actions, who.language),
+        thresholds=defect_thresholds.thresholds_for(db, [inspection.process_id]),
     )
 
 

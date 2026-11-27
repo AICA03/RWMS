@@ -317,6 +317,37 @@ class Notice(Base):
     created_at: Mapped[dt.datetime] = _now()
     ends_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # 공지 대상 공정(11-27, 노션 11/27 B안). NULL = 전체, 배열 = 그 공정 담당자만. 게시 중은 「같은 대상」끼리 하나다.
+    # 이미 있는 DB: ALTER TABLE notice ADD COLUMN IF NOT EXISTS target_process_ids BIGINT[];  (README 「따라잡기」)
+    target_process_ids: Mapped[list[int] | None] = mapped_column(ARRAY(BigInteger))
+
+
+class ProcessDefectThreshold(Base):
+    """공정별 · 결함 코드별 판정 임계값 (11-27, 프론트 요청 · 노션 11/26 → 11/27 B안).
+
+    행이 없는 (공정, 코드)는 서버 설정(`DISPLAY_THRESHOLDS` → `DISPLAY_THRESHOLD`)을 쓴다 — 11-27 팀장 결정값이
+    초기값이다. 관리자가 공정 관리 화면에서 저장하면 행이 생기고, 그 공정의 새 판정과 과거 모델 판정에 같이
+    적용된다 (services/defect_thresholds.py). 확률 열(inspection_defect.probability)과 같은 소수 넷째 자리.
+    """
+
+    __tablename__ = "process_defect_threshold"
+    __table_args__ = (
+        CheckConstraint(
+            "defect_code IN ('C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11')",
+            name="ck_process_defect_threshold_code",
+        ),
+        CheckConstraint(
+            "threshold >= 0 AND threshold <= 1", name="ck_process_defect_threshold_range"
+        ),
+    )
+
+    process_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("process.process_id"), primary_key=True
+    )
+    defect_code: Mapped[str] = mapped_column(String(3), primary_key=True)
+    threshold: Mapped[float] = mapped_column(Numeric(5, 4), nullable=False)
+    updated_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    updated_at: Mapped[dt.datetime] = _now()
 
 
 class Task(Base):
