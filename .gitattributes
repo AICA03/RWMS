@@ -5,6 +5,10 @@
 # "전체 줄이 바뀐" diff 로 보인다. 2026-09-22 기준 저장소 안 파일 62개 전부 LF 다.
 * text=auto eol=lf
 
+# 셸 스크립트는 GPU 서버(리눅스)에서 돌아간다. 윈도우에서 클론해도 LF를 유지해야
+# 서버에 보냈을 때 bad interpreter 로 죽지 않는다. (위 규칙에 포함되지만 명시해 둔다)
+*.sh text eol=lf
+
 # 바이너리는 손대지 않는다
 *.png binary
 *.jpg binary

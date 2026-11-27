@@ -1,0 +1,97 @@
+# 기본 config — 모든 실험이 이 파일을 물려받는다. src/ 코드에는 이 값들을 하드코딩하지 않는다.
+# [확인 필요] 표시는 아직 정해지지 않은 값이다. 실행 전에 채운다.
+
+exp:
+  id: exp-0000
+  base: null
+  note: "기본 설정 (단독 실행용 아님)"
+
+seed: [42, 1337, 2026]            # 3개 이상, 평균 ± 표준편차 (v2.3 B-6, BR-09)
+
+paths:                            # GPU 서버 경로. 결과물은 /data 아래에 둔다 — 파드가 재시작돼도 남는 곳
+  prepared_root: /data/data/fp_output/cls     # 분할별 학습 폴더 (원본 심볼릭 링크)
+  runs_root: /data/runs/fp_output             # 실험 결과
+  weights_dir: /data/work/weights             # 사전학습 가중치
+
+data:
+  root: "${WELD_DATA_ROOT}"       # 로컬 C:/data/intel_robotic_welding_dataset · 서버 /data/intel_weld_full/raid/intel_robotic_welding_dataset
+  manifest: manifest.csv
+  modality: image                 # 현재는 이미지만
+  unit: image                     # 채점 단위 = 이미지 1장 (v2.3 B-6)
+  split:
+    by: DIRECTORY                 # 세션 단위 (BR-02 ◆)
+    method: C                     # 확정 2026-09-14 — 클래스별 배치 수 + 이미지 비율 + 강종·이음 형태 층화
+    ratios: {train: 0.6, val: 0.2, test: 0.2}    # 임시값. 후보 비율을 학습 실험으로 비교해 확정 [확인 필요]
+    seed: 42
+    min_batches_per_class: {val: 2, test: 2}     # 0단계 기준 — 희귀 클래스(9배치)도 val·test에 2배치
+    strata: [STEEL_TYPE, WELD_TYPE]              # val·test에서 빠지면 안 되는 속성
+    strata_min_batches: 3                        # 한 클래스 안에서 이 배치 수 이상인 값만 필수로 본다
+    search_iters: 3000                           # 클래스별 배정 탐색 횟수
+    file: splits/v1.json
+  labels:
+    type: multilabel
+    classes: [Porosity, Spatter, Undercut, Overlap, Excessive_Convexity,
+              Excessive_Penetration, Lack_of_Fusion, Burnthrough, Warping, Crater_Cracks]
+    composite_expand:
+      Porosity_w_Excessive_Penetration: [Porosity, Excessive_Penetration]
+  exclude:
+    samples_without_images: true  # 이미지 폴더가 없는 3샘플
+    bad_images_list: /data/work/bad_images.txt   # 전송 중 잘린 JPG 1장
+    classes: []                   # 학습·평가에서 통째로 빼는 CATEGORY.
+                                  # 9클래스 실험은 [Warping] — 2026-09-23 팀 결정
+                                  # (이미지·오디오·센서 세 채널 모두 0.76~0.82로 검출 불가).
+                                  # 값이 있으면 준비 폴더 이름이 달라진다 (config.prepared_dir)
+  imgsz: null                     # 4단계 비교 축. 정수(정사각) 또는 [높이, 너비](비정사각)
+  resize_mode: null               # 4단계 비교 축 (stretch 늘리기 | native 원본비율 | pad 패딩).
+                                  # 중앙 크롭은 결함을 잘라 쓰지 않는다. native는 imgsz가 비정사각이어야 한다
+  augment:
+    enabled: false                # 5단계 비교 축. 켜더라도 학습셋에만 적용 (BR-03)
+
+model:
+  family: yolo
+  task: cls                       # 3단계 비교 축. bbox·seg 라벨 완료 전까지 cls
+  version: "11"                   # 2단계 비교 축 (8 | 11 | 26)
+  scale: n                        # 1단계 비교 축 (n | s | m | l | x)
+  pretrained: true
+  lib_version: "ultralytics==8.4.138"   # 2026-09-14 확인값. 파드 재시작 후 바뀔 수 있어 실행 때마다 보고서에 실제 버전을 적는다
+
+train:
+  epochs: null                    # [확인 필요]
+  batch: null                     # [확인 필요]
+  patience: null                  # [확인 필요]
+  workers: 4                      # 컨테이너 CPU 한도가 4코어
+  amp: true
+  hparams: {}                     # 6단계 비교 축. ultralytics .train()에 그대로 넘긴다.
+                                  # 위 인자와 이름이 겹치면 train_cls.py가 오류를 낸다.
+                                  # 먹는 것: optimizer · lr0 · lrf · cos_lr · momentum ·
+                                  #   weight_decay · warmup_epochs · warmup_bias_lr · freeze · nbs
+                                  # 안 먹는 것(코드에 연결이 없다): label_smoothing(손실이 인자를
+                                  #   안 받는다) · dropout(Classify 헤드가 p=0.0 하드코딩) ·
+                                  #   증강 전부(ConfigTrainer가 transform을 갈아끼운다)
+                                  # ⚠️ optimizer를 auto로 두면 반복횟수 10,000 초과 시 MuSGD로
+                                  #   바뀐다. batch를 비교 축에 넣으려면 optimizer를 먼저 고정한다
+
+eval:
+  part: val                       # 시험셋은 7단계에서 한 번만 연다
+  unit: image
+  threshold: 0.8                  # 표시 임계값 기본 80%. 6단계에서 클래스별 조정
+  report_thresholds: [0.5, 0.8]
+  compare_by: ap                  # 2026-09-15 결정 — 순위는 mAP로 매기고 macro F1은 병기만 한다.
+                                  # 근거: v2.3 B-6 "모델 비교 지표 = AP(PR-AUC)와 mAP",
+                                  #       ARCHITECTURE.md "F1은 확정된 모델의 서비스 성능 보고에만 쓴다"
+  adopt_margin: 0.015             # 2026-09-15 결정 — 평균 차이가 이보다 작으면 동률로 본다.
+                                  # 시드 흔들림 실측 0.0138에 맞춰 팀 기준선 0.01에서 올렸다
+  metrics: [f1_per_label, f1_macro, f1_micro, recall_per_label,
+            ap_per_label, map, roc_auc_binary, confusion]
+  batch: 64                       # 평가 추론 배치 크기
+  report_cost: true               # 추론 지연 P50/P95, FPS, 파라미터 수, FLOPs, 모델 크기
+  latency_warmup: 20
+  latency_runs: 200
+  misclassified_samples: 20
+  separate_groups:                # 교란 요인 처리 — 채택 2026-09-14
+    thickness_3mm: [Burnthrough, Excessive_Penetration, Porosity_w_Excessive_Penetration]   # 두께만으로 구분되는 3종을 따로 본다
+    good_by_weld_type: [FILLET, NON_FILLET]   # 이음 형태가 클래스와 묶여 있어, 정상의 오검출을 이음 형태별로 따로 본다
+
+compute:
+  runner: ssh_pod                 # 지금 가능한 방식. k8s_job은 kubeconfig 확보 후
+  gpu: Tesla V100-SXM2-32GB

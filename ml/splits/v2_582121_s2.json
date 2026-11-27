@@ -1,0 +1,514 @@
+{
+  "file": "splits/v2_582121_s2.json",
+  "created": "2026-09-15T12:24:27+09:00",
+  "method": "C",
+  "by": "DIRECTORY",
+  "seed": 2,
+  "ratios": {
+    "train": 0.58,
+    "val": 0.21,
+    "test": 0.21
+  },
+  "min_batches_per_class": {
+    "val": 2,
+    "test": 2
+  },
+  "strata": [
+    "STEEL_TYPE",
+    "WELD_TYPE"
+  ],
+  "strata_min_batches": 3,
+  "manifest_sha256": "9c4fb4df70bb137fc851dd858ac22d53eed86ba08c3806d7177e40b300406826",
+  "validation": "passed — 배치 교집합 0 · 모든 배치 배정 · 샘플 중복 없음",
+  "totals": {
+    "train": {
+      "batches": 132,
+      "samples": 2271,
+      "images": 11340
+    },
+    "val": {
+      "batches": 52,
+      "samples": 882,
+      "images": 4410
+    },
+    "test": {
+      "batches": 52,
+      "samples": 887,
+      "images": 4435
+    }
+  },
+  "per_class": {
+    "Burnthrough": {
+      "train": {
+        "batches": 11,
+        "samples": 198,
+        "images": 990
+      },
+      "val": {
+        "batches": 4,
+        "samples": 61,
+        "images": 305
+      },
+      "test": {
+        "batches": 4,
+        "samples": 61,
+        "images": 305
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0398
+    },
+    "Crater_Cracks": {
+      "train": {
+        "batches": 6,
+        "samples": 81,
+        "images": 405
+      },
+      "val": {
+        "batches": 3,
+        "samples": 40,
+        "images": 200
+      },
+      "test": {
+        "batches": 3,
+        "samples": 40,
+        "images": 200
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0031
+    },
+    "Excessive_Convexity": {
+      "train": {
+        "batches": 5,
+        "samples": 81,
+        "images": 405
+      },
+      "val": {
+        "batches": 2,
+        "samples": 39,
+        "images": 195
+      },
+      "test": {
+        "batches": 2,
+        "samples": 40,
+        "images": 200
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0493
+    },
+    "Excessive_Penetration": {
+      "train": {
+        "batches": 15,
+        "samples": 281,
+        "images": 1405
+      },
+      "val": {
+        "batches": 5,
+        "samples": 99,
+        "images": 495
+      },
+      "test": {
+        "batches": 5,
+        "samples": 100,
+        "images": 500
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0146
+    },
+    "Good": {
+      "train": {
+        "batches": 31,
+        "samples": 462,
+        "images": 2310
+      },
+      "val": {
+        "batches": 12,
+        "samples": 178,
+        "images": 890
+      },
+      "test": {
+        "batches": 12,
+        "samples": 179,
+        "images": 895
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0012
+    },
+    "Lack_of_Fusion": {
+      "train": {
+        "batches": 10,
+        "samples": 200,
+        "images": 995
+      },
+      "val": {
+        "batches": 3,
+        "samples": 60,
+        "images": 300
+      },
+      "test": {
+        "batches": 3,
+        "samples": 60,
+        "images": 300
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0012
+    },
+    "Overlap": {
+      "train": {
+        "batches": 6,
+        "samples": 80,
+        "images": 400
+      },
+      "val": {
+        "batches": 3,
+        "samples": 40,
+        "images": 200
+      },
+      "test": {
+        "batches": 3,
+        "samples": 40,
+        "images": 200
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0
+    },
+    "Porosity": {
+      "train": {
+        "batches": 9,
+        "samples": 180,
+        "images": 895
+      },
+      "val": {
+        "batches": 4,
+        "samples": 80,
+        "images": 400
+      },
+      "test": {
+        "batches": 4,
+        "samples": 80,
+        "images": 400
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0014
+    },
+    "Porosity_w_Excessive_Penetration": {
+      "train": {
+        "batches": 15,
+        "samples": 278,
+        "images": 1390
+      },
+      "val": {
+        "batches": 6,
+        "samples": 101,
+        "images": 505
+      },
+      "test": {
+        "batches": 6,
+        "samples": 101,
+        "images": 505
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0236
+    },
+    "Spatter": {
+      "train": {
+        "batches": 9,
+        "samples": 166,
+        "images": 830
+      },
+      "val": {
+        "batches": 4,
+        "samples": 74,
+        "images": 370
+      },
+      "test": {
+        "batches": 4,
+        "samples": 80,
+        "images": 400
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0187
+    },
+    "Undercut": {
+      "train": {
+        "batches": 5,
+        "samples": 84,
+        "images": 420
+      },
+      "val": {
+        "batches": 2,
+        "samples": 40,
+        "images": 200
+      },
+      "test": {
+        "batches": 2,
+        "samples": 36,
+        "images": 180
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0306
+    },
+    "Warping": {
+      "train": {
+        "batches": 10,
+        "samples": 180,
+        "images": 895
+      },
+      "val": {
+        "batches": 4,
+        "samples": 70,
+        "images": 350
+      },
+      "test": {
+        "batches": 4,
+        "samples": 70,
+        "images": 350
+      },
+      "strata_misses": 0,
+      "image_share_deviation": 0.0056
+    }
+  },
+  "splits": {
+    "train": [
+      "5_burn_through",
+      "burnthrough_weld_10_12-04-22_butt_joint",
+      "burnthrough_weld_11_12-06-22_butt_joint",
+      "burnthrough_weld_12_12-14-22_butt_joint",
+      "burnthrough_weld_13_12-14-22_butt_joint",
+      "burnthrough_weld_16_12-28-22_butt_joint_BSK46",
+      "burnthrough_weld_2_10-11-22_Butt_Joint",
+      "burnthrough_weld_3_10-11-22_Butt_Joint",
+      "burnthrough_weld_4_10-15-22_Butt_Joint",
+      "burnthrough_weld_7_12-04-22_butt_joint",
+      "burnthrough_weld_9_12-04-22_butt_joint",
+      "8_crater_cracks_2_03-20-23_Fe410",
+      "9_crater_cracks_3_03-20-23_Fe410",
+      "crater_cracks_1_03-21-23_BSK46",
+      "crater_cracks_2_03-20-23_Fe410",
+      "crater_cracks_3_03-20-23_Fe410",
+      "crater_cracks_5_03-20-23_Fe410",
+      "11_excessive_convexity_1_03-19-23_BSK46",
+      "excessive_convexity_1_03-04-23_Fe410",
+      "excessive_convexity_5_03-06-23_Fe410",
+      "excessive_convexity_6_03-06-23_Fe410",
+      "excessive_convexity_7_03-06-23_Fe410",
+      "6_excessive_penetration_2_02-19-23_Fe410",
+      "excessive_penetration_3_02-19-23_Fe410",
+      "excessive_penetration_5_02-23-23_Fe410",
+      "excessive_penetration_7_02-23-23_Fe410",
+      "excessive_penetration_weld_10_11-07-22_Butt",
+      "excessive_penetration_weld_11_11-27-22_butt",
+      "excessive_penetration_weld_12_11-27-22_butt",
+      "excessive_penetration_weld_13_11-27-22_butt",
+      "excessive_penetration_weld_14_11-27-22_butt",
+      "excessive_penetration_weld_16_12-23-22_butt_BSK46",
+      "excessive_penetration_weld_3_10-02-22_butt",
+      "excessive_penetration_weld_4_10-02-22_butt",
+      "excessive_penetration_weld_5_10-02-22_butt",
+      "excessive_penetration_weld_7_11-07-22_Butt",
+      "excessive_penetration_weld_8_11-07-22_butt",
+      "10_good_weld_plane_plate",
+      "1_good_weld_butt",
+      "2_good_weld_2_02-09-23_Fe410",
+      "3_good_weld_4_02-14-23_Fe410",
+      "3_good_weld_butt",
+      "4_good_weld_6_02-17-23_Fe410",
+      "5_good_weld_7_02-17-23_Fe410",
+      "8_good_weld_plane_plate",
+      "good_weld_08_17_22_plane_plate",
+      "good_weld_12_10-20-22_Plane_Plate",
+      "good_weld_15_10-21-22_Plane_Plate",
+      "good_weld_16_11-18-22_plane_plate",
+      "good_weld_17_11-18-22_plane_plate",
+      "good_weld_19_11-20-22_plane_plate",
+      "good_weld_20_11-20-22_plane_plate",
+      "good_weld_26_12-13-22_butt",
+      "good_weld_27_12-13-22_butt",
+      "good_weld_29_12-13-22_butt",
+      "good_weld_2_02-09-23_Fe410",
+      "good_weld_31_12-22-22_plane_plate_BSK46",
+      "good_weld_3_09-26-22_plane_plate",
+      "good_weld_4_02-14-23_Fe410",
+      "good_weld_4_09-26-22_plane_plate",
+      "good_weld_5_02-16-23_Fe410",
+      "good_weld_5_09-26-22_plane_plate",
+      "good_weld_6_02-17-23_Fe410",
+      "good_weld_6_09-26-22_plane_plate",
+      "good_weld_7_02-17-23_Fe410",
+      "good_weld_7_09-29-22_butt",
+      "good_weld_8_09-29-22_butt",
+      "good_weld_9_09-29-22_butt",
+      "lack_of_fusion_11_12-07-22_butt",
+      "lack_of_fusion_12_12-07-22_butt",
+      "lack_of_fusion_14_12-08-22_butt",
+      "lack_of_fusion_15_12-25-22_butt_BSK46",
+      "lack_of_fusion_16_12-25-22_butt_BSK46",
+      "lack_of_fusion_1_09-05-2022_plane_plate",
+      "lack_of_fusion_2_10-16-22_butt",
+      "lack_of_fusion_4_10-16-22_butt",
+      "lack_of_fusion_6_11-20-22_butt",
+      "lack_of_fusion_9_11-21-22_butt",
+      "16_overlap_4_03-22-23_Fe410",
+      "17_overlap_6_03-22-23_Fe410",
+      "overlap_1_03-22-23_BSK46",
+      "overlap_2_03-22-23_Fe410",
+      "overlap_4_03-22-23_Fe410",
+      "overlap_5_03-22-23_Fe410",
+      "porosity_weld_11_11-25-22_plane_plate",
+      "porosity_weld_13_11-26-22_plane_plate",
+      "porosity_weld_14_11-26-22_plane_plate",
+      "porosity_weld_15_11-26-22_plane_plate",
+      "porosity_weld_16_12-22-22_plane_plate_BSK46",
+      "porosity_weld_17_12-22-22_plane_plate_BSK46",
+      "porosity_weld_1_09-16-2022_plane_plate_corrected",
+      "porosity_weld_3_09-19-2022_plane_plate",
+      "porosity_weld_7_10-27-22_plane_plate",
+      "11_porosity_w_excessive_penetration",
+      "porosity_w-excessive_penetration_10_11_01_22_butt_joint",
+      "porosity_w-excessive_penetration_11_11_30_22_butt_joint",
+      "porosity_w-excessive_penetration_12_11_30_22_butt_joint",
+      "porosity_w-excessive_penetration_13_11_30_22_butt_joint",
+      "porosity_w-excessive_penetration_16_12_22_22_butt_joint_BSK46",
+      "porosity_w-excessive_penetration_2_10_04_2022_butt_joint",
+      "porosity_w-excessive_penetration_7_10_30_22_butt_joint",
+      "porosity_w-excessive_penetration_8_10_30_22_butt_joint",
+      "porosity_w-excessive_penetration_9_10_30_22_butt_joint",
+      "porosity_w_ep_1_02-24-23_Fe410",
+      "porosity_w_ep_1_03-19-23_BSK46",
+      "porosity_w_ep_5_02-26-23_Fe410",
+      "porosity_w_ep_6_02-26-23_Fe410",
+      "porosity_w_ep_7_02-26-23_Fe410",
+      "7_spatter",
+      "spatter_weld_11_12-06-22_plane_plate",
+      "spatter_weld_13_12-06-22_plane_plate",
+      "spatter_weld_14_12-06-22_plane_plate",
+      "spatter_weld_15_12-25-22_plane_plate_BSK46",
+      "spatter_weld_16_12-25-22_plane_plate_BSK46",
+      "spatter_weld_4_09-23-22_plane_plate",
+      "spatter_weld_6_11-14-22_plane_plate",
+      "spatter_weld_8_11-15-22_plane_plate",
+      "13_undercut_1_03-20-23_BSK46",
+      "undercut_2_03-15-23_Fe410",
+      "undercut_4_03-15-23_Fe410",
+      "undercut_5_03-15-23_Fe410",
+      "undercut_6_03-15-23_Fe410",
+      "12_warping",
+      "warping_weld_10_12_08_22_butt_joint",
+      "warping_weld_13_12_09_22_butt_joint",
+      "warping_weld_15_12_25_22_butt_joint_BSK46",
+      "warping_weld_16_12_25_22_butt_joint_BSK46",
+      "warping_weld_2_11_09_22_butt_joint",
+      "warping_weld_4_11_09_22_butt_joint",
+      "warping_weld_6_11_27_22_butt_joint",
+      "warping_weld_7_11_27_22_butt_joint",
+      "warping_weld_9_12_08_22_butt_joint"
+    ],
+    "val": [
+      "6_burn_through",
+      "burnthrough_weld_14_12-14-22_butt_joint",
+      "burnthrough_weld_5_10-16-22_Butt_Joint",
+      "burnthrough_weld_8_12-04-22_butt_joint",
+      "10_crater_cracks_7_03-20-23_Fe410",
+      "crater_cracks_1_03-20-23_Fe410",
+      "crater_cracks_4_03-20-23_Fe410",
+      "excessive_convexity_1_03-19-23_BSK46",
+      "excessive_convexity_2_03-04-23_Fe410",
+      "excessive_penetration_1_03-19-23_BSK46",
+      "excessive_penetration_2_02-19-23_Fe410",
+      "excessive_penetration_4_02-23-23_Fe410",
+      "excessive_penetration_6_02-23-23_Fe410",
+      "excessive_penetration_weld_9_11-07-22_butt",
+      "13_good_weld_butt",
+      "2_good_weld_butt",
+      "9_good_weld_plane_plate",
+      "good_weld_08_11_22_butt_joint",
+      "good_weld_11_10-20-22_Plane_Plate",
+      "good_weld_14_10-21-22_Plane_Plate",
+      "good_weld_1_02-09-23_Fe410",
+      "good_weld_23_12-13-22_butt",
+      "good_weld_25_12-13-22_butt",
+      "good_weld_28_12-13-22_butt",
+      "good_weld_30_12-21-22_plane_plate_BSK46",
+      "good_weld_3_02-13-23_Fe410",
+      "lack_of_fusion_10_11-21-22_butt",
+      "lack_of_fusion_13_12-07-22_butt",
+      "lack_of_fusion_3_10-16-22_butt",
+      "15_overlap_3_03-22-23_Fe410",
+      "overlap_3_03-22-23_Fe410",
+      "overlap_7_03-22-23_Fe410",
+      "porosity_weld_2_09-19-2022_plane_plate",
+      "porosity_weld_5_09-19-2022_plane_plate",
+      "porosity_weld_8_10-27-22_plane_plate",
+      "porosity_weld_9_10-30-22_plane_plate",
+      "porosity_w-excessive_penetration_3_10_06_2022_butt_joint",
+      "porosity_w-excessive_penetration_6_10_30_22_butt_joint",
+      "porosity_w_ep_3_02-24-23_Fe410",
+      "porosity_w_ep_4_02-24-23_Fe410",
+      "porosity_w_excessive_penetration_04_04_23",
+      "porosity_w_excessive_penetration_1_09_12_2011_butt_joint",
+      "spatter_weld_10_11-15-22_plane_plate",
+      "spatter_weld_1_08_27_2022_plane_plate_corrected",
+      "spatter_weld_5_09-23-22_plane_plate",
+      "spatter_weld_9_11-15-22_plane_plate",
+      "undercut_3_03-15-23_Fe410",
+      "undercut_7_03-15-23_Fe410",
+      "warping_weld_11_12_08_22_butt_joint",
+      "warping_weld_12_12_08_22_butt_joint",
+      "warping_weld_14_12_09_22_butt_joint",
+      "warping_weld_5_11_09_22_butt_joint"
+    ],
+    "test": [
+      "14_burn_through",
+      "burnthrough_weld_15_12-28-22_butt_joint_BSK46",
+      "burnthrough_weld_1_09_09_2022_butt_joint",
+      "burnthrough_weld_6_12-04-22_butt_joint",
+      "7_crater_cracks_1_03-20-23_Fe410",
+      "crater_cracks_6_03-20-23_Fe410",
+      "crater_cracks_7_03-20-23_Fe410",
+      "excessive_convexity_3_03-04-23_Fe410",
+      "excessive_convexity_4_03-06-23_Fe410",
+      "excessive_penetration_1_02-19-23_Fe410",
+      "excessive_penetration_weld_15_12-23-22_butt_BSK46",
+      "excessive_penetration_weld_1_09_09_2022_butt_joint",
+      "excessive_penetration_weld_2_10-02-22_butt",
+      "excessive_penetration_weld_6_11-07-22_Butt",
+      "12_good_weld_1_03-19-23_BSK46",
+      "1_good_weld_1_02-09-23_Fe410",
+      "good_plane_04_04_23",
+      "good_weld_10_09-29-22_butt",
+      "good_weld_13_10-20-22_Plane_Plate",
+      "good_weld_18_11-18-22_plane_plate",
+      "good_weld_1_03-19-23_BSK46",
+      "good_weld_21_12-13-22_butt",
+      "good_weld_22_12-13-22_butt",
+      "good_weld_24_12-13-22_butt",
+      "good_weld_32_12-24-22_butt_BSK46",
+      "good_weld_33_12-25-22_butt_BSK46",
+      "lack_of_fusion_5_10-16-22_butt",
+      "lack_of_fusion_7_11-21-22_butt",
+      "lack_of_fusion_8_11-21-22_butt",
+      "14_overlap_2_03-22-23_Fe410",
+      "overlap_1_03-22-23_Fe410",
+      "overlap_6_03-22-23_Fe410",
+      "porosity_weld_10_10-30-22_plane_plate",
+      "porosity_weld_12_11-25-22_plane_plate",
+      "porosity_weld_4_09-19-2022_plane_plate",
+      "porosity_weld_6_10-27-22_plane_plate",
+      "4_porosity_w_excessive_penetration",
+      "porosity_w-excessive_penetration_14_11_30_22_butt_joint",
+      "porosity_w-excessive_penetration_15_12_22_22_butt_joint_BSK46",
+      "porosity_w-excessive_penetration_4_10_07_2022_butt_joint",
+      "porosity_w-excessive_penetration_5_10_07_2022_butt_joint",
+      "porosity_w_ep_2_02-24-23_Fe410",
+      "spatter_weld_12_12-06-22_plane_plate",
+      "spatter_weld_2_09-23-22_plane_plate",
+      "spatter_weld_3_09-23-22_plane_plate",
+      "spatter_weld_7_11-14-22_plane_plate",
+      "undercut_1_03-15-23_Fe410",
+      "undercut_1_03-20-23_BSK46",
+      "warping_weld_1_09_07_2022_butt_joint",
+      "warping_weld_3_11_09_22_butt_joint",
+      "warping_weld_5_1_11_27_22_butt_joint",
+      "warping_weld_8_11_27_22_butt_joint"
+    ]
+  }
+}

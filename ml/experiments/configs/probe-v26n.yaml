@@ -1,0 +1,26 @@
+# 학습률 확인용 — YOLO26 · 스케일 n · 1에폭 · 시드 1개. 실험 결과가 아니다.
+# v11n 은 대조군이다 (어제 실측: 에폭당 110.8초 ± 9.9).
+
+exp:
+  id: probe-v26n
+  base: exp-0000
+  note: "학습률 확인 — YOLO26 · 스케일 n · 1에폭"
+
+seed: [42]
+
+model:
+  version: "26"
+  scale: n
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/v2_661717_s42.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 1
+  batch: 128
+  patience: 5

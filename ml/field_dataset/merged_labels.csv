@@ -1,0 +1,1130 @@
+﻿package,id,file,label,label2,memo,boxes,crop,labeler,source
+labeling_dslr_dahye,1,IMG_8038.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,2,IMG_8039.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,3,IMG_8040.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,4,IMG_8041.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,5,IMG_8042.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,6,IMG_8043.JPG,삭제 요망,,,"[[0.0005, 0.6329, 0.7613, 0.2605]]",,박수진,labels_박수진.csv|지시반영(10-16)
+labeling_dslr_dahye,7,IMG_8044.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,8,IMG_8045.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,9,IMG_8046.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,10,IMG_8047.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,11,IMG_8048.JPG,정상,,,"[[0.1013, 0.5581, 0.6529, 0.1715]]","[0.0875, 0.2333, 0.6815, 0.7667]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,12,IMG_8049.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,13,IMG_8050.JPG,용락,,,"[[0.0115, 0.5728, 0.7427, 0.2878]]","[0, 0.1363, 0.7677, 0.8637]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,14,IMG_8051.JPG,용락,,,"[[0.0447, 0.5396, 0.7292, 0.2195]]","[0.0319, 0.1446, 0.7604, 0.8554]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,15,IMG_8052.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,16,IMG_8053.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,17,IMG_8054.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,18,IMG_8055.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,19,IMG_8056.JPG,용락,,,"[[0.0484, 0.5968, 0.6443, 0.1752]]","[0.0369, 0.2401, 0.6755, 0.7599]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,20,IMG_8057.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,21,IMG_8058.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,22,IMG_8059.JPG,삭제 요망,,,[],"[-0.0005, 0.3002, 0.7396, 0.7065]",박수진,labels_박수진.csv|지시반영(10-16)
+labeling_dslr_dahye,23,IMG_8060.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,24,IMG_8061.JPG,용락,,,"[[0.1812, 0.4951, 0.6947, 0.1715]]","[0.1495, 0.1339, 0.7584, 0.8532]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,25,IMG_8062.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,26,IMG_8063.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,27,IMG_8064.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,28,IMG_8065.JPG,과볼록,,,"[[0.0533, 0.532, 0.6567, 0.201]]","[0.0324, 0.2115, 0.7009, 0.7885]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,29,IMG_8066.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,30,IMG_8067.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,31,IMG_8068.JPG,기공,,,"[[0.0583, 0.543, 0.739, 0.2029]]","[0.0422, 0.1299, 0.7734, 0.8701]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,32,IMG_8069.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,33,IMG_8070.JPG,기공,,,"[[0.0509, 0.5452, 0.8435, 0.1383]]","[0.0443, 0.0312, 0.8611, 0.9688]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,34,IMG_8071.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,35,IMG_8072.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,36,IMG_8073.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,37,IMG_8074.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,38,IMG_8075.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,39,IMG_8076.JPG,기공,,,"[[0.0632, 0.6355, 0.6959, 0.1015]]","[0.0504, 0.1847, 0.7247, 0.8153]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,40,IMG_8077.JPG,기공,,,"[[0.0988, 0.5581, 0.6333, 0.1844]]","[0.078, 0.2365, 0.6787, 0.7635]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,41,IMG_8078.JPG,정상,,,"[[0.0177, 0.4769, 0.825, 0.2509]]","[0.0049, 0.0312, 0.8612, 0.9688]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,42,IMG_8079.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,43,IMG_8080.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,44,IMG_8081.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,45,IMG_8082.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,46,IMG_8083.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,47,IMG_8084.JPG,정상,,,"[[0.2267, 0.5525, 0.4328, 0.1679]]","[0.1837, 0.3365, 0.5226, 0.5879]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,48,IMG_8085.JPG,정상,,,"[[0.1013, 0.5562, 0.6566, 0.2177]]","[0.0816, 0.2115, 0.7009, 0.7885]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,49,IMG_8086.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,50,IMG_8087.JPG,정상,,,"[[0.2058, 0.6411, 0.4697, 0.1309]]","[0.1873, 0.3973, 0.5148, 0.5792]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,51,IMG_8088.JPG,정상,,,"[[0.1788, 0.5894, 0.5533, 0.1826]]","[0.1542, 0.3125, 0.6111, 0.6875]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,52,IMG_8089.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,53,IMG_8090.JPG,정상,,,"[[0.0152, 0.508, 0.7919, 0.2343]]","[0, 0.0685, 0.828, 0.9315]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,54,IMG_8091.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,55,IMG_8092.JPG,크레이터 크랙,,,"[[0.1001, 0.5283, 0.6516, 0.2748]]","[0.0812, 0.2277, 0.6865, 0.7723]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,56,IMG_8093.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,57,IMG_8094.JPG,정상,,,"[[0.0005, 0.5744, 0.8533, 0.0793]]","[0, 0.0284, 0.8636, 0.9716]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,58,IMG_8095.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,59,IMG_8096.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,60,IMG_8097.JPG,정상,,,"[[0.0275, 0.5799, 0.8005, 0.155]]","[0.0123, 0.0671, 0.8292, 0.9329]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,61,IMG_8098.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,62,IMG_8099.JPG,정상,,,"[[0.0128, 0.5375, 0.8029, 0.2029]]","[0, 0.0699, 0.8267, 0.9301]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,63,IMG_8100.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,64,IMG_8101.JPG,편용접,,편용접,"[[0.1726, 0.4342, 0.6086, 0.273]]","[0.1554, 0.1977, 0.6443, 0.7248]",신성우,labels_신성우 (1).csv|지시반영(10-16)
+labeling_dslr_dahye,65,IMG_8102.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,66,IMG_8103.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,67,IMG_8104.JPG,작업 누락,,,"[[0.1923, 0.5559, 0.4795, 0.2122]]","[0.1764, 0.3733, 0.5127, 0.5768]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,68,IMG_8105.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,69,IMG_8106.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,70,IMG_8107.JPG,작업 누락,,,"[[0.0386, 0.4932, 0.7869, 0.3007]]","[0.0251, 0.0871, 0.8115, 0.9129]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,71,IMG_8108.JPG,작업 누락,,,"[[0.0337, 0.5541, 0.8546, 0.1549]]","[0.0221, 0.0118, 0.8784, 0.9882]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,72,IMG_8109.JPG,작업 누락,,,"[[0.0607, 0.5393, 0.8509, 0.1421]]","[0.0504, 0.0173, 0.8735, 0.9827]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,73,IMG_8110.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,74,IMG_8111.JPG,작업 누락,,,"[[0.1124, 0.4859, 0.4685, 0.1199]]","[0.0865, 0.2295, 0.5373, 0.6045]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,75,IMG_8112.JPG,작업 누락,,,"[[0.1074, 0.3567, 0.6664, 0.4261]]","[0.0977, 0.1724, 0.6885, 0.7746]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,76,IMG_8113.JPG,작업 누락,,,"[[0.1074, 0.5652, 0.5988, 0.1918]]","[0.0939, 0.2987, 0.6234, 0.7013]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,77,IMG_8114.JPG,작업 누락,,,"[[0.0607, 0.5264, 0.7316, 0.2324]]","[0.0455, 0.1418, 0.7628, 0.8582]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,78,IMG_8115.JPG,작업 누락,,,"[[0.0607, 0.5689, 0.7058, 0.2084]]","[0.0496, 0.1825, 0.7267, 0.8175]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,79,IMG_8116.JPG,작업 누락,,,"[[0.1419, 0.508, 0.5336, 0.2471]]","[0.1308, 0.2853, 0.557, 0.6266]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,80,IMG_8117.JPG,작업 누락,,,"[[0.0312, 0.3678, 0.8164, 0.3633]]","[0.0226, 0.0607, 0.8349, 0.9393]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,81,IMG_8118.JPG,정상,,,"[[0.0263, 0.5615, 0.7574, 0.1715]]","[0.0148, 0.1184, 0.7837, 0.8816]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,82,IMG_8119.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,83,IMG_8120.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,84,IMG_8121.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,85,IMG_8122.JPG,정상,,,"[[0.105, 0.6518, 0.643, 0.1328]]","[0.0939, 0.2461, 0.6701, 0.7539]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,86,IMG_8123.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,87,IMG_8124.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,88,IMG_8125.JPG,정상,,,"[[0.0251, 0.5043, 0.782, 0.2103]]","[0.0098, 0.0754, 0.8218, 0.9246]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,89,IMG_8126.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,90,IMG_8127.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,91,IMG_8128.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,92,IMG_8129.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,93,IMG_8130.JPG,정상,,,"[[0.0496, 0.5633, 0.7574, 0.1826]]","[0.0381, 0.1252, 0.7776, 0.8748]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,94,IMG_8131.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,95,IMG_8132.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,96,IMG_8133.JPG,정상,,,"[[0.0558, 0.5781, 0.7242, 0.1272]]","[0.0435, 0.1576, 0.7488, 0.8424]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,97,IMG_8134.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,98,IMG_8135.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,99,IMG_8136.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,100,IMG_8137.JPG,정상,,,"[[0.0915, 0.6097, 0.7058, 0.1789]]","[0.0792, 0.1825, 0.7266, 0.8175]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,101,IMG_8138.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,102,IMG_8139.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,103,IMG_8140.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,104,IMG_8141.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,105,IMG_8142.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,106,IMG_8143.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,107,IMG_8144.JPG,기공,,,"[[0.1542, 0.5839, 0.5976, 0.1143]]","[0.1332, 0.2899, 0.6296, 0.7083]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,108,IMG_8145.JPG,기공,,,"[[0.2931, 0.5728, 0.5877, 0.1642]]","[0.2796, 0.3097, 0.6136, 0.6903]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,109,IMG_8146.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,110,IMG_8147.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,111,IMG_8148.JPG,정상,,,"[[0.0275, 0.5581, 0.7574, 0.2029]]","[0.0172, 0.1225, 0.78, 0.8775]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,112,IMG_8149.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,113,IMG_8150.JPG,정상,,,"[[0.1788, 0.5525, 0.4795, 0.2177]]","[0.1242, 0.3116, 0.6103, 0.6866]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,114,IMG_8151.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,115,IMG_8152.JPG,삭제 요망,,,"[[0.0029, 0.5064, 0.8276, 0.225]]","[0, 0.0575, 0.8378, 0.9425]",신성우,labels_신성우 (1).csv|지시반영(10-16)
+labeling_dslr_dahye,116,IMG_8153.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,117,IMG_8154.JPG,정상,,,"[[0.0484, 0.6242, 0.8103, 0.2268]]","[0.0336, 0.0566, 0.8386, 0.9434]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,118,IMG_8155.JPG,정상,,,"[[0.1997, 0.5338, 0.4487, 0.2398]]","[0.1617, 0.3544, 0.525, 0.5907]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,119,IMG_8156.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,120,IMG_8157.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,121,IMG_8158.JPG,정상,,,"[[0.0226, 0.5652, 0.7906, 0.1826]]","[0.0172, 0.092, 0.8071, 0.908]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,122,IMG_8159.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,123,IMG_8160.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,124,IMG_8161.JPG,정상,,,"[[0, 0.5449, 0.8145, 0.201]]","[0, 0.0658, 0.8304, 0.9342]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,125,IMG_8162.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,126,IMG_8163.JPG,정상,,,"[[0.1222, 0.5559, 0.6455, 0.1789]]","[0.1087, 0.2406, 0.675, 0.7594]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,127,IMG_8164.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,128,IMG_8165.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,129,IMG_8166.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,130,IMG_8167.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,131,IMG_8168.JPG,크레이터 크랙,,,"[[0.2083, 0.4397, 0.4967, 0.2195]]","[0.1418, 0.1741, 0.6395, 0.7194]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,132,IMG_8169.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,133,IMG_8170.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,134,IMG_8171.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,135,IMG_8172.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,136,IMG_8173.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,137,IMG_8174.JPG,크레이터 크랙,,,"[[0.0189, 0.4693, 0.7623, 0.2914]]","[0, 0.1045, 0.796, 0.8955]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,138,IMG_8175.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,139,IMG_8176.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,140,IMG_8177.JPG,크레이터 크랙,,,"[[0.0287, 0.5559, 0.7833, 0.1217]]","[0.0234, 0.1045, 0.796, 0.8955]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,141,IMG_8178.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,142,IMG_8180.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,143,IMG_8181.JPG,정상,,,"[[0.1788, 0.4656, 0.5004, 0.2951]]","[0.0841, 0.1839, 0.7008, 0.7884]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,144,IMG_8182.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,145,IMG_8183.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,146,IMG_8184.JPG,정상,,,"[[0.0238, 0.449, 0.7944, 0.45]]","[0, 0.0547, 0.8403, 0.9453]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,147,IMG_8185.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,148,IMG_8186.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,149,IMG_8187.JPG,정상,,,"[[0.0583, 0.4969, 0.7107, 0.2232]]","[0.0197, 0.0962, 0.8034, 0.9038]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,150,IMG_8188.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,151,IMG_8189.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,152,IMG_8190.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,153,IMG_8191.JPG,정상,,,"[[0.046, 0.5375, 0.7549, 0.1568]]","[0.016, 0.0837, 0.8145, 0.9163]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,154,IMG_8192.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,155,IMG_8193.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,156,IMG_8194.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,157,IMG_8195.JPG,기공,,,"[[0.0349, 0.5781, 0.75, 0.1438]]","[0.0258, 0.128, 0.7751, 0.872]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,158,IMG_8196.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,159,IMG_8197.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,160,IMG_8198.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,161,IMG_8199.JPG,정상,,,"[[0.0472, 0.5025, 0.766, 0.2231]]","[0.0234, 0.0768, 0.8206, 0.9232]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,162,IMG_8200.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,163,IMG_8201.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,164,IMG_8202.JPG,크레이터 크랙,,,"[[0.1874, 0.5061, 0.5275, 0.2767]]","[0.1693, 0.3217, 0.5652, 0.6359]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,165,IMG_8203.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,166,IMG_8204.JPG,정상,,,"[[0.0681, 0.5356, 0.7648, 0.2103]]","[0.0504, 0.1031, 0.7973, 0.8969]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,167,IMG_8205.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,168,IMG_8206.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,169,IMG_8207.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,170,IMG_8208.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,171,IMG_8209.JPG,정상,,,"[[0.0201, 0.5946, 0.782, 0.2343]]","[0.0062, 0.0907, 0.8083, 0.9093]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,172,IMG_8210.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,173,IMG_8211.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,174,IMG_8212.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,175,IMG_8213.JPG,기공,크레이터 크랙,,"[[0.0533, 0.5707, 0.7439, 0.2066]]","[0.0406, 0.1391, 0.7652, 0.8609]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,176,IMG_8214.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,177,IMG_8215.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,178,IMG_8216.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,179,IMG_8217.JPG,정상,,,"[[0.2365, 0.508, 0.4488, 0.2397]]","[0.1627, 0.2793, 0.6111, 0.6875]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,180,IMG_8218.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,181,IMG_8219.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,182,IMG_8220.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,183,IMG_8221.JPG,정상,,,"[[0.046, 0.5744, 0.7623, 0.1844]]","[0.0357, 0.1183, 0.7837, 0.8817]",신성우,labels_신성우 (1).csv|지시반영(10-16)
+labeling_dslr_dahye,184,IMG_8222.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,185,IMG_8223.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,186,IMG_8224.JPG,정상,,,"[[0.0447, 0.5043, 0.7452, 0.2232]]","[0.0295, 0.1294, 0.7739, 0.8706]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,187,IMG_8225.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,188,IMG_8226.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,189,IMG_8227.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,190,IMG_8228.JPG,크레이터 크랙,,,"[[0.1074, 0.5356, 0.6935, 0.1642]]","[0.0743, 0.1437, 0.7611, 0.8563]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,191,IMG_8229.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,192,IMG_8230.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,193,IMG_8231.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,194,IMG_8232.JPG,기공,,,"[[0.0386, 0.4693, 0.766, 0.3301]]","[0.0246, 0.11, 0.7911, 0.89]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,195,IMG_8233.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,196,IMG_8234.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,197,IMG_8235.JPG,정상,,,"[[0.1972, 0.4969, 0.4881, 0.2674]]","[0.1357, 0.2719, 0.6308, 0.7097]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,198,IMG_8236.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,199,IMG_8237.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,200,IMG_8238.JPG,정상,,,"[[0.014, 0.5707, 0.782, 0.201]]","[0, 0.0934, 0.8058, 0.9066]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,201,IMG_8239.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,202,IMG_8240.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,203,IMG_8241.JPG,정상,,,"[[0.0201, 0.5947, 0.814, 0.2176]]","[0, 0.0436, 0.8501, 0.9564]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,204,IMG_8242.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,205,IMG_8243.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,206,IMG_8244.JPG,정상,,,"[[0.0374, 0.5301, 0.7623, 0.1992]]","[0.0184, 0.0948, 0.8046, 0.9052]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,207,IMG_8245.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,208,IMG_8246.JPG,정상,,,"[[0.0361, 0.5098, 0.7525, 0.2066]]","[0.016, 0.1017, 0.7985, 0.8983]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,209,IMG_8247.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,210,IMG_8248.JPG,정상,,,"[[0.1247, 0.5559, 0.5361, 0.2306]]","[0.0885, 0.3258, 0.5993, 0.6742]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,211,IMG_8249.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,212,IMG_8250.JPG,정상,,,"[[0.073, 0.532, 0.6824, 0.295]]","[0.0504, 0.1861, 0.7235, 0.8139]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,213,IMG_8251.JPG,정상,,,"[[0.2009, 0.5873, 0.3824, 0.2029]]","[0.0762, 0.2982, 0.6239, 0.7018]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,214,IMG_8252.JPG,정상,,,"[[0.0779, 0.5596, 0.696, 0.1549]]","[0.0565, 0.1611, 0.7457, 0.8389]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,215,IMG_8253.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,216,IMG_8254.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,217,IMG_8255.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,218,IMG_8256.JPG,크레이터 크랙,,,"[[0.0251, 0.615, 0.7155, 0.2305]]","[0.0098, 0.1571, 0.7493, 0.8429]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,219,IMG_8257.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,220,IMG_8258.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,221,IMG_8259.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,222,IMG_8260.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,223,IMG_8261.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,224,IMG_8262.JPG,기공,,,"[[0.1529, 0.508, 0.5017, 0.249]]","[0.0558, 0.1936, 0.7168, 0.8064]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,225,IMG_8263.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,226,IMG_8264.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,227,IMG_8265.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,228,IMG_8266.JPG,정상,,,"[[0.041, 0.6131, 0.7563, 0.1697]]","[0.0173, 0.0838, 0.8144, 0.9162]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,229,IMG_8267.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,230,IMG_8268.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,231,IMG_8269.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,232,IMG_8270.JPG,정상,,,"[[0.0718, 0.6205, 0.7058, 0.1992]]","[0.0554, 0.164, 0.7431, 0.836]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,233,IMG_8271.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,234,IMG_8272.JPG,정상,,,"[[0.0607, 0.5375, 0.7476, 0.1513]]","[0.0295, 0.0878, 0.8108, 0.9122]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,235,IMG_8273.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,236,IMG_8274.JPG,정상,,,"[[0.0865, 0.5725, 0.6898, 0.2177]]","[0.059, 0.1557, 0.7505, 0.8443]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,237,IMG_8275.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,238,IMG_8276.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,239,IMG_8277.JPG,정상,,,"[[0.0312, 0.5467, 0.7365, 0.1568]]","[0.0176, 0.1262, 0.7767, 0.8738]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,240,IMG_8278.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,241,IMG_8279.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,242,IMG_8282.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,243,IMG_8283.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,244,IMG_8284.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,245,IMG_8285.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,246,IMG_8286.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,247,IMG_8287.JPG,기공,,,"[[0.0706, 0.5615, 0.7573, 0.19]]","[0.0558, 0.1133, 0.7882, 0.8867]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,248,IMG_8288.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,249,IMG_8289.JPG,정상,,,"[[0.2402, 0.5799, 0.3505, 0.2066]]","[0.1399, 0.3688, 0.5578, 0.6275]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,250,IMG_8290.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,251,IMG_8291.JPG,정상,,,"[[0.0103, 0.567, 0.8644, 0.2324]]","[0, 0.0007, 0.8882, 0.9993]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,252,IMG_8292.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,253,IMG_8293.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,254,IMG_8294.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,255,IMG_8295.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,256,IMG_8296.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,257,IMG_8297.JPG,기공,,,"[[0.046, 0.5725, 0.6873, 0.19]]","[0.0209, 0.1709, 0.737, 0.8291]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,258,IMG_8298.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,259,IMG_8299.JPG,정상,,,"[[0.2378, 0.4139, 0.5644, 0.2914]]","[0.1739, 0.1778, 0.6898, 0.7761]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,260,IMG_8300.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,261,IMG_8301.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,262,IMG_8302.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,263,IMG_8303.JPG,정상,,,"[[0.057, 0.626, 0.68, 0.1642]]","[0.0398, 0.1894, 0.7205, 0.8106]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,264,IMG_8304.JPG,정상,,,"[[0.0718, 0.5412, 0.7599, 0.1512]]","[0.057, 0.1133, 0.7882, 0.8867]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,265,IMG_8305.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,266,IMG_8306.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,267,IMG_8307.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,268,IMG_8308.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,269,IMG_8309.JPG,정상,,,"[[0.0164, 0.5689, 0.7993, 0.2673]]","[0.0103, 0.0843, 0.814, 0.9157]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,270,IMG_8310.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,271,IMG_8311.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,272,IMG_8312.JPG,기공,,4:3 박스 안에 들어가지 않음,"[[0.0287, 0.4158, 0.9296, 0.2102]]",,신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,273,IMG_8313.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,274,IMG_8314.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,275,IMG_8315.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,276,IMG_8316.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,277,IMG_8317.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,278,IMG_8318.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,279,IMG_8319.JPG,정상,,,"[[0.0894, 0.5762, 0.648, 0.238]]","[0.0759, 0.2351, 0.6799, 0.7649]",신성우,labels_신성우 (1).csv|지시반영(10-16)
+labeling_dslr_dahye,280,IMG_8320.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,281,IMG_8321.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,282,IMG_8322.JPG,기공,,,"[[0.0586, 0.5725, 0.6271, 0.2545]]","[0.0365, 0.2429, 0.673, 0.7571]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,283,IMG_8323.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,284,IMG_8324.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,285,IMG_8325.JPG,기공,,,"[[0.1631, 0.543, 0.4808, 0.2841]]","[0.1225, 0.3651, 0.5644, 0.6349]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,286,IMG_8326.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,287,IMG_8327.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,288,IMG_8328.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,289,IMG_8329.JPG,정상,,,"[[0.0365, 0.615, 0.7734, 0.1844]]","[0.0254, 0.0995, 0.8005, 0.9005]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,290,IMG_8330.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,291,IMG_8331.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,292,IMG_8332.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,293,IMG_8333.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,294,IMG_8334.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,295,IMG_8335.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,296,IMG_8336.JPG,기공,크레이터 크랙,,"[[0.0586, 0.5541, 0.7329, 0.2342]]","[0.0487, 0.1478, 0.7575, 0.8522]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,297,IMG_8337.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,298,IMG_8338.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,299,IMG_8339.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,300,IMG_8340.JPG,정상,,,"[[0.1705, 0.5412, 0.4427, 0.249]]","[0.0857, 0.3125, 0.6111, 0.6875]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,301,IMG_8341.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,302,IMG_8342.JPG,정상,,,"[[0.0451, 0.6537, 0.691, 0.1863]]","[0.0365, 0.2005, 0.7107, 0.7995]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,303,IMG_8343.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,304,IMG_8344.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,305,IMG_8345.JPG,정상,,,"[[0.0365, 0.6076, 0.7783, 0.1586]]","[0.0279, 0.1036, 0.7968, 0.8964]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,306,IMG_8346.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,307,IMG_8347.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,308,IMG_8348.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,309,IMG_8349.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,310,IMG_8350.JPG,정상,,,"[[0.0537, 0.6039, 0.6874, 0.2139]]","[0.0451, 0.2046, 0.707, 0.7954]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,311,IMG_8351.JPG,정상,,,"[[0.0943, 0.6039, 0.7414, 0.1494]]","[0.0684, 0.1004, 0.7997, 0.8996]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,312,IMG_8352.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,313,IMG_8353.JPG,정상,,,"[[0.1074, 0.615, 0.7034, 0.1622]]","[0.0951, 0.17, 0.7378, 0.83]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,314,IMG_8354.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,315,IMG_8355.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,316,IMG_8356.JPG,기공,,,"[[0.0337, 0.5375, 0.7365, 0.297]]","[0.0152, 0.1341, 0.7697, 0.8659]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,317,IMG_8357.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,318,IMG_8358.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,319,IMG_8359.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,320,IMG_8360.JPG,정상,,,"[[0.1234, 0.484, 0.5202, 0.3025]]","[0.0337, 0.1944, 0.7161, 0.8056]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,321,IMG_8361.JPG,정상,,,"[[0.0447, 0.5578, 0.8324, 0.249]]","[0.0312, 0.0291, 0.863, 0.9709]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,322,IMG_8362.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,323,IMG_8363.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,324,IMG_8364.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,325,IMG_8365.JPG,정상,,,"[[0.0312, 0.6205, 0.7464, 0.1568]]","[0.0189, 0.1268, 0.7762, 0.8732]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,326,IMG_8366.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,327,IMG_8367.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,328,IMG_8368.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,329,IMG_8369.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,330,IMG_8370.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,331,IMG_8371.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,332,IMG_8372.JPG,크레이터 크랙,,,"[[0.0644, 0.6186, 0.6886, 0.1679]]","[0.0545, 0.2004, 0.7107, 0.7996]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,333,IMG_8373.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,334,IMG_8374.JPG,정상,,,"[[0.0619, 0.5356, 0.6726, 0.2085]]","[0.0533, 0.2198, 0.6935, 0.7802]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,335,IMG_8375.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,336,IMG_8376.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,337,IMG_8377.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,338,IMG_8378.JPG,크레이터 크랙,,,"[[0.2181, 0.591, 0.3356, 0.1789]]","[0.1751, 0.4411, 0.4283, 0.4818]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,339,IMG_8379.JPG,정상,,,"[[0.089, 0.6297, 0.5865, 0.1365]]","[0.0804, 0.318, 0.6062, 0.682]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,340,IMG_8380.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,341,IMG_8381.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,342,IMG_8382.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,343,IMG_8383.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,344,IMG_8384.JPG,정상,,,"[[0.0386, 0.5541, 0.7353, 0.2195]]","[0.0275, 0.1451, 0.7599, 0.8549]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,345,IMG_8385.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,346,IMG_8386.JPG,정상,,,"[[0.0644, 0.5873, 0.7107, 0.1568]]","[0.0546, 0.1783, 0.7304, 0.8217]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,347,IMG_8387.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,348,IMG_8388.JPG,용락,,,"[[0.0804, 0.5486, 0.6984, 0.2065]]","[0.0681, 0.1889, 0.721, 0.8111]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,349,IMG_8389.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,350,IMG_8390.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,351,IMG_8391.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,352,IMG_8392.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,353,IMG_8393.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,354,IMG_8394.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,355,IMG_8395.JPG,정상,,,"[[0.1689, 0.5154, 0.4771, 0.2527]]","[0.1529, 0.3531, 0.5131, 0.5773]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,356,IMG_8396.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,357,IMG_8397.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,358,IMG_8398.JPG,정상,,,"[[0.0521, 0.615, 0.664, 0.1697]]","[0.0398, 0.2226, 0.6911, 0.7774]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,359,IMG_8399.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,360,IMG_8400.JPG,정상,,,"[[0.0042, 0.5578, 0.7832, 0.1992]]","[0, 0.1059, 0.7948, 0.8941]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,361,IMG_8401.JPG,정상,,,"[[0.0251, 0.519, 0.7955, 0.1992]]","[0.014, 0.0801, 0.8177, 0.9199]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,362,IMG_8402.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,363,IMG_8403.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,364,IMG_8404.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,365,IMG_8405.JPG,크레이터 크랙,,,"[[0.0128, 0.5596, 0.777, 0.262]]","[0.0041, 0.105, 0.7956, 0.895]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,366,IMG_8406.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,367,IMG_8407.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,368,IMG_8408.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,369,IMG_8409.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,370,IMG_8410.JPG,정상,,,"[[0.1333, 0.5043, 0.5484, 0.3172]]","[0.1124, 0.3319, 0.5939, 0.6681]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,371,IMG_8411.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,372,IMG_8412.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,373,IMG_8413.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,374,IMG_8414.JPG,크레이터 크랙,,,"[[0.0447, 0.6002, 0.7427, 0.2029]]","[0.0336, 0.1285, 0.7746, 0.8715]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,375,IMG_8415.JPG,정상,,,"[[0.1874, 0.6205, 0.5705, 0.2103]]","[0.1726, 0.3263, 0.5988, 0.6737]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,376,IMG_8416.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,377,IMG_8417.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,378,IMG_8418.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,379,IMG_8419.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,380,IMG_8420.JPG,정상,,,"[[0.0669, 0.6629, 0.6345, 0.142]]","[0.057, 0.2669, 0.6517, 0.7331]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,381,IMG_8421.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,382,IMG_8422.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,383,IMG_8423.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,384,IMG_8424.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,385,IMG_8425.JPG,기공,,,"[[0.0718, 0.5836, 0.8066, 0.2435]]","[0.062, 0.0649, 0.8312, 0.9351]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,386,IMG_8426.JPG,기공,,,"[[0.2611, 0.6094, 0.3394, 0.1789]]","[0.1677, 0.3807, 0.5378, 0.605]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,387,IMG_8427.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,388,IMG_8428.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,389,IMG_8429.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,390,IMG_8430.JPG,정상,,,"[[0.1037, 0.6131, 0.6861, 0.1955]]","[0.0939, 0.2032, 0.7083, 0.7968]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,391,IMG_8431.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,392,IMG_8432.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,393,IMG_8433.JPG,기공,,,"[[0.0669, 0.5965, 0.6566, 0.2121]]","[0.0558, 0.235, 0.68, 0.765]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,394,IMG_8434.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,395,IMG_8435.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,396,IMG_8436.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,397,IMG_8437.JPG,정상,,,"[[0.0767, 0.5984, 0.6787, 0.1457]]","[0.0681, 0.218, 0.6951, 0.782]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,398,IMG_8438.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,399,IMG_8439.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,400,IMG_8440.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,401,IMG_8441.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,402,IMG_8442.JPG,기공,,,"[[0.0386, 0.519, 0.7746, 0.2694]]","[0.0287, 0.105, 0.7956, 0.895]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,403,IMG_8443.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,404,IMG_8444.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,405,IMG_8445.JPG,정상,,,"[[0.1935, 0.4895, 0.5607, 0.2896]]","[0.1603, 0.2867, 0.6308, 0.7096]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,406,IMG_8446.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,407,IMG_8447.JPG,정상,,,"[[0.0669, 0.5467, 0.7893, 0.2121]]","[0.0533, 0.0844, 0.8139, 0.9156]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,408,IMG_8448.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,409,IMG_8449.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,410,IMG_8450.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,411,IMG_8451.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,412,IMG_8452.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,413,IMG_8453.JPG,기공,,,"[[0.0595, 0.5965, 0.771, 0.19]]","[0.0472, 0.1009, 0.7992, 0.8991]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,414,IMG_8454.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,415,IMG_8455.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,416,IMG_8456.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,417,IMG_8457.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,418,IMG_8458.JPG,정상,,,"[[0.0533, 0.6131, 0.7673, 0.1679]]","[0.0423, 0.1105, 0.7906, 0.8895]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,419,IMG_8459.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,420,IMG_8460.JPG,크레이터 크랙,,,"[[0.0521, 0.567, 0.6984, 0.2213]]","[0.0422, 0.1944, 0.7161, 0.8056]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,421,IMG_8461.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,422,IMG_8462.JPG,정상,,,"[[0.2329, 0.5356, 0.4377, 0.2638]]","[0.1886, 0.3683, 0.5275, 0.5934]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,423,IMG_8463.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,424,IMG_8464.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,425,IMG_8465.JPG,정상,,,"[[0.0374, 0.5799, 0.7279, 0.1918]]","[0.0275, 0.1575, 0.7489, 0.8425]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,426,IMG_8466.JPG,정상,정상,,"[[0.0374, 0.5965, 0.7647, 0.1771]]","[0.0312, 0.1202, 0.782, 0.8798]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,427,IMG_8467.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,428,IMG_8468.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,429,IMG_8469.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,430,IMG_8470.JPG,과볼록,,,"[[0.0226, 0.5504, 0.7943, 0.2029]]","[0.0115, 0.0759, 0.8214, 0.9241]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,431,IMG_8471.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,432,IMG_8472.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,433,IMG_8473.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,434,IMG_8474.JPG,크레이터 크랙,,,"[[0.1013, 0.4674, 0.6861, 0.2508]]","[0.0792, 0.1515, 0.7365, 0.8286]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,435,IMG_8475.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,436,IMG_8476.JPG,정상,,,"[[0.1369, 0.5855, 0.471, 0.2526]]","[0.121, 0.4287, 0.5078, 0.5713]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,437,IMG_8477.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,438,IMG_8478.JPG,정상,,,"[[0.0792, 0.5541, 0.766, 0.2084]]","[0.0718, 0.123, 0.7796, 0.877]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,439,IMG_8479.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,440,IMG_8480.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,441,IMG_8481.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,442,IMG_8482.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,443,IMG_8483.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,444,IMG_8484.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,445,IMG_8485.JPG,정상,,,"[[0.0287, 0.5858, 0.7722, 0.2582]]","[0.0176, 0.1078, 0.7931, 0.8922]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,446,IMG_8486.JPG,정상,,,"[[0.073, 0.5839, 0.7599, 0.1642]]","[0.062, 0.1189, 0.7832, 0.8811]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,447,IMG_8487.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,448,IMG_8488.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,449,IMG_8489.JPG,기공,과볼록,,"[[0.0865, 0.5729, 0.6947, 0.2157]]","[0.0755, 0.1949, 0.7156, 0.8051]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,450,IMG_8490.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,451,IMG_8491.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,452,IMG_8492.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,453,IMG_8493.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,454,IMG_8494.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,455,IMG_8495.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,456,IMG_8496.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,457,IMG_8497.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,458,IMG_8498.JPG,정상,,,"[[0.1492, 0.5652, 0.5103, 0.2858]]","[0.1357, 0.3899, 0.5423, 0.6101]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,459,IMG_8499.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,460,IMG_8500.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,461,IMG_8501.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,462,IMG_8502.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,463,IMG_8503.JPG,정상,,,"[[0.0533, 0.5449, 0.7685, 0.2121]]","[0.0423, 0.1078, 0.7931, 0.8922]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,464,IMG_8504.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,465,IMG_8505.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,466,IMG_8506.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,467,IMG_8507.JPG,정상,,,"[[0.0718, 0.6445, 0.6849, 0.1862]]","[0.057, 0.1935, 0.7169, 0.8065]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,468,IMG_8508.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,469,IMG_8509.JPG,기공,,,"[[0.0816, 0.6316, 0.6148, 0.1475]]","[0.073, 0.2876, 0.6332, 0.7124]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,470,IMG_8510.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,471,IMG_8511.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,472,IMG_8512.JPG,정상,,,"[[0.0484, 0.602, 0.7378, 0.2029]]","[0.0386, 0.1452, 0.7599, 0.8548]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,473,IMG_8513.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,474,IMG_8514.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,475,IMG_8515.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,476,IMG_8516.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,477,IMG_8517.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,478,IMG_8518.JPG,크레이터 크랙,,,"[[0.1849, 0.5799, 0.4808, 0.2563]]","[0.164, 0.4135, 0.5213, 0.5865]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,479,IMG_8519.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,480,IMG_8520.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,481,IMG_8521.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,482,IMG_8522.JPG,정상,,,"[[0.0496, 0.5855, 0.7673, 0.1862]]","[0.0374, 0.1106, 0.7906, 0.8894]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,483,IMG_8523.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,484,IMG_8524.JPG,정상,,,"[[0.0583, 0.6076, 0.7254, 0.1715]]","[0.0472, 0.1604, 0.7463, 0.8396]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,485,IMG_8525.JPG,정상,,,"[[0.0447, 0.6131, 0.6787, 0.1383]]","[0.0349, 0.2143, 0.6984, 0.7857]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,486,IMG_8526.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,487,IMG_8527.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,488,IMG_8528.JPG,크레이터 크랙,,,"[[0.0583, 0.5559, 0.7291, 0.2656]]","[0.0435, 0.1451, 0.7599, 0.8549]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,489,IMG_8529.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,490,IMG_8530.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,491,IMG_8531.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,492,IMG_8532.JPG,정상,,,"[[0.2255, 0.5154, 0.4611, 0.2434]]","[0.1247, 0.2323, 0.6824, 0.7677]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,493,IMG_8533.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,494,IMG_8534.JPG,정상,,,"[[0.0804, 0.615, 0.6972, 0.1752]]","[0.0657, 0.1797, 0.7291, 0.8203]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,495,IMG_8535.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,496,IMG_8536.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,497,IMG_8537.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,498,IMG_8538.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,499,IMG_8539.JPG,정상,,,"[[0.0742, 0.5689, 0.7095, 0.1936]]","[0.0631, 0.1769, 0.7316, 0.8231]",신성우,labels_신성우 (1).csv
+labeling_dslr_dahye,500,IMG_8540.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,501,IMG_8541.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,502,IMG_8542.JPG,기공,,,"[[0.0487, 0.593, 0.8332, 0.203]]","[0.036, 0.0327, 0.8594, 0.9673]",박수진,labels_박수진.csv
+labeling_dslr_dahye,503,IMG_8543.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,504,IMG_8544.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,505,IMG_8545.JPG,크레이터 크랙,,,"[[0.0676, 0.5403, 0.6971, 0.1962]]","[0.0333, 0.1495, 0.7557, 0.8505]",박수진,labels_박수진.csv
+labeling_dslr_dahye,506,IMG_8546.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,507,IMG_8547.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,508,IMG_8548.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,509,IMG_8549.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,510,IMG_8550.JPG,정상,,,"[[0.1326, 0.4699, 0.5591, 0.3031]]","[0.0748, 0.2114, 0.6935, 0.7805]",박수진,labels_박수진.csv
+labeling_dslr_dahye,511,IMG_8551.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,512,IMG_8552.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,513,IMG_8553.JPG,정상,,,"[[0.0207, 0.5957, 0.7674, 0.2233]]","[0.0072, 0.0977, 0.8016, 0.9023]",박수진,labels_박수진.csv
+labeling_dslr_dahye,514,IMG_8554.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,515,IMG_8555.JPG,정상,,,"[[0.0388, 0.5768, 0.7809, 0.2057]]","[0.028, 0.0927, 0.8061, 0.9073]",박수진,labels_박수진.csv
+labeling_dslr_dahye,516,IMG_8556.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,517,IMG_8557.JPG,크레이터 크랙,,,"[[0.1479, 0.5551, 0.7052, 0.2017]]","[0.1091, 0.1231, 0.7791, 0.8769]",박수진,labels_박수진.csv
+labeling_dslr_dahye,518,IMG_8558.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,519,IMG_8559.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,520,IMG_8560.JPG,기공,크레이터 크랙,,"[[0.0352, 0.5768, 0.8142, 0.2598]]","[0.0153, 0.0399, 0.853, 0.9601]",박수진,labels_박수진.csv
+labeling_dslr_dahye,521,IMG_8561.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,522,IMG_8562.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,523,IMG_8563.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,524,IMG_8564.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,525,IMG_8565.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,526,IMG_8566.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,527,IMG_8567.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,528,IMG_8568.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,529,IMG_8569.JPG,정상,,,"[[0.1434, 0.4753, 0.504, 0.2639]]","[0.0622, 0.2155, 0.6694, 0.7534]",박수진,labels_박수진.csv
+labeling_dslr_dahye,530,IMG_8570.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,531,IMG_8571.JPG,정상,,,"[[0.0532, 0.5944, 0.7312, 0.2192]]","[0.0333, 0.1241, 0.7782, 0.8759]",박수진,labels_박수진.csv
+labeling_dslr_dahye,532,IMG_8572.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,533,IMG_8573.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,534,IMG_8574.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,535,IMG_8575.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,536,IMG_8576.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,537,IMG_8577.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,538,IMG_8578.JPG,기공,,,"[[0.0505, 0.5497, 0.752, 0.2368]]","[0.0352, 0.1063, 0.7917, 0.891]",박수진,labels_박수진.csv
+labeling_dslr_dahye,539,IMG_8579.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,540,IMG_8580.JPG,크레이터 크랙,,,"[[0.1217, 0.5862, 0.6763, 0.1584]]","[0.0848, 0.1566, 0.7493, 0.8434]",박수진,labels_박수진.csv
+labeling_dslr_dahye,541,IMG_8581.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,542,IMG_8582.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,543,IMG_8583.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,544,IMG_8584.JPG,크레이터 크랙,,,"[[0.0451, 0.5673, 0.7493, 0.2774]]","[0.0243, 0.1072, 0.7908, 0.8901]",박수진,labels_박수진.csv
+labeling_dslr_dahye,545,IMG_8585.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,546,IMG_8586.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,547,IMG_8587.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,548,IMG_8588.JPG,정상,,,"[[0.1596, 0.5349, 0.5023, 0.2598]]","[0.0478, 0.1912, 0.7186, 0.8088]",박수진,labels_박수진.csv
+labeling_dslr_dahye,549,IMG_8589.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,550,IMG_8590.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,551,IMG_8591.JPG,기공,,,"[[0.0739, 0.5632, 0.7683, 0.2017]]","[0.0532, 0.0826, 0.8151, 0.9174]",박수진,labels_박수진.csv
+labeling_dslr_dahye,552,IMG_8592.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,553,IMG_8593.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,554,IMG_8594.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,555,IMG_8595.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,556,IMG_8596.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,557,IMG_8597.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,558,IMG_8598.JPG,기공,,,"[[0.1019, 0.6052, 0.7557, 0.2138]]","[0.0702, 0.0763, 0.8207, 0.9237]",박수진,labels_박수진.csv
+labeling_dslr_dahye,559,IMG_8599.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,560,IMG_8600.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,561,IMG_8601.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,562,IMG_8602.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,563,IMG_8603.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,564,IMG_8604.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,565,IMG_8605.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,566,IMG_8606.JPG,정상,,,"[[0.0144, 0.5971, 0.7385, 0.1921]]","[0.0045, 0.1444, 0.7602, 0.8556]",박수진,labels_박수진.csv
+labeling_dslr_dahye,567,IMG_8607.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,568,IMG_8608.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,569,IMG_8609.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,570,IMG_8610.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,571,IMG_8611.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,572,IMG_8612.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,573,IMG_8613.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,574,IMG_8614.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,575,IMG_8615.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,576,IMG_8616.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,577,IMG_8617.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,578,IMG_8618.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,579,IMG_8619.JPG,기공,,,"[[0.0983, 0.5849, 0.6826, 0.2584]]","[0.0658, 0.1475, 0.7574, 0.8525]",박수진,labels_박수진.csv
+labeling_dslr_dahye,580,IMG_8620.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,581,IMG_8621.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,582,IMG_8622.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,583,IMG_8623.JPG,정상,,,"[[0.2128, 0.57, 0.3688, 0.2111]]","[0.1091, 0.3495, 0.5696, 0.6411]",박수진,labels_박수진.csv
+labeling_dslr_dahye,584,IMG_8624.JPG,정상,,,"[[0.1018, 0.5975, 0.6355, 0.1504]]","[0.0714, 0.2156, 0.6969, 0.7844]",박수진,labels_박수진.csv
+labeling_dslr_dahye,585,IMG_8625.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,586,IMG_8626.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,587,IMG_8627.JPG,정상,,,"[[0.0676, 0.5781, 0.7322, 0.161]]","[0.0459, 0.1241, 0.7782, 0.8759]",박수진,labels_박수진.csv
+labeling_dslr_dahye,588,IMG_8628.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,589,IMG_8629.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,590,IMG_8630.JPG,정상,,,"[[0.0875, 0.4794, 0.6834, 0.2787]]","[0.0441, 0.1281, 0.771, 0.8678]",박수진,labels_박수진.csv
+labeling_dslr_dahye,591,IMG_8631.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,592,IMG_8632.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,593,IMG_8633.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,594,IMG_8634.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,595,IMG_8635.JPG,기공,크레이터 크랙,,"[[0.0153, 0.5213, 0.7601, 0.3004]]","[0.0072, 0.1025, 0.789, 0.888]",박수진,labels_박수진.csv
+labeling_dslr_dahye,596,IMG_8636.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,597,IMG_8637.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,598,IMG_8638.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,599,IMG_8639.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,600,IMG_8640.JPG,정상,,,"[[0.1912, 0.5429, 0.4265, 0.249]]","[0.0893, 0.2801, 0.6384, 0.7185]",박수진,labels_박수진.csv
+labeling_dslr_dahye,601,IMG_8641.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,602,IMG_8642.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,603,IMG_8643.JPG,정상,,,"[[0.0647, 0.593, 0.764, 0.1746]]","[0.0568, 0.1225, 0.7773, 0.8748]",박수진,labels_박수진.csv
+labeling_dslr_dahye,604,IMG_8644.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,605,IMG_8645.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,606,IMG_8646.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,607,IMG_8647.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,608,IMG_8648.JPG,정상,,,"[[0.0622, 0.5538, 0.6844, 0.18]]","[0.046, 0.1857, 0.7223, 0.8129]",박수진,labels_박수진.csv
+labeling_dslr_dahye,609,IMG_8649.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,610,IMG_8650.JPG,크레이터 크랙,,,"[[0.101, 0.566, 0.6907, 0.1759]]","[0.082, 0.1739, 0.734, 0.8261]",박수진,labels_박수진.csv
+labeling_dslr_dahye,611,IMG_8651.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,612,IMG_8652.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,613,IMG_8653.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,614,IMG_8654.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,615,IMG_8655.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,616,IMG_8656.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,617,IMG_8657.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,618,IMG_8658.JPG,기공,,,"[[0.0382, 0.5862, 0.7368, 0.2194]]","[0.0222, 0.1317, 0.7689, 0.8655]",박수진,labels_박수진.csv
+labeling_dslr_dahye,619,IMG_8659.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,620,IMG_8660.JPG,정상,,,"[[0.2561, 0.6244, 0.3632, 0.1898]]","[0.1052, 0.2708, 0.6453, 0.7264]",박수진,labels_박수진.csv
+labeling_dslr_dahye,621,IMG_8661.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,622,IMG_8662.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,623,IMG_8663.JPG,정상,,,"[[0.0467, 0.5777, 0.7047, 0.1586]]","[0.0106, 0.1289, 0.7739, 0.8711]",박수진,labels_박수진.csv
+labeling_dslr_dahye,624,IMG_8664.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,625,IMG_8665.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,626,IMG_8666.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,627,IMG_8667.JPG,정상,,,"[[0.0355, 0.5914, 0.7369, 0.2316]]","[0.0166, 0.3691, 0.7772, 0.6309]",박수진,labels_박수진.csv
+labeling_dslr_dahye,628,IMG_8668.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,629,IMG_8669.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,630,IMG_8670.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,631,IMG_8671.JPG,정상,,,"[[0.018, 0.5954, 0.7316, 0.2171]]","[0.0031, 0.3664, 0.757, 0.6251]",박수진,labels_박수진.csv
+labeling_dslr_dahye,632,IMG_8672.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,633,IMG_8673.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,634,IMG_8674.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,635,IMG_8675.JPG,크레이터 크랙,,,"[[0.032, 0.5678, 0.7755, 0.2658]]","[0.0211, 0.1072, 0.7932, 0.8928]",박수진,labels_박수진.csv
+labeling_dslr_dahye,636,IMG_8676.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,637,IMG_8677.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,638,IMG_8678.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,639,IMG_8679.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,640,IMG_8680.JPG,정상,,,"[[0.2689, 0.4928, 0.421, 0.2329]]","[0.1598, 0.2311, 0.6482, 0.7295]",박수진,labels_박수진.csv
+labeling_dslr_dahye,641,IMG_8681.JPG,정상,,,"[[0.2189, 0.4875, 0.4772, 0.2434]]","[0.0965, 0.1962, 0.7141, 0.8038]",박수진,labels_박수진.csv
+labeling_dslr_dahye,642,IMG_8682.JPG,정상,,,"[[0.0448, 0.5782, 0.7978, 0.213]]","[0.0271, 0.0518, 0.8412, 0.9468]",박수진,labels_박수진.csv
+labeling_dslr_dahye,643,IMG_8683.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,644,IMG_8684.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,645,IMG_8685.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,646,IMG_8686.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,647,IMG_8687.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,648,IMG_8688.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,649,IMG_8689.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,650,IMG_8690.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,651,IMG_8691.JPG,정상,,,"[[0.0368, 0.5139, 0.7817, 0.2479]]","[0.0231, 0.0896, 0.8088, 0.9104]",박수진,labels_박수진.csv
+labeling_dslr_dahye,652,IMG_8692.JPG,정상,,,"[[0.0698, 0.5701, 0.6701, 0.2023]]","[0.0452, 0.1933, 0.7168, 0.8067]",박수진,labels_박수진.csv
+labeling_dslr_dahye,653,IMG_8693.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,654,IMG_8694.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,655,IMG_8695.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,656,IMG_8696.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,657,IMG_8697.JPG,기공,,,"[[0.0243, 0.4629, 0.7897, 0.2667]]","[0.0164, 0.0761, 0.8177, 0.9203]",박수진,labels_박수진.csv
+labeling_dslr_dahye,658,IMG_8698.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,659,IMG_8699.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,660,IMG_8700.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,661,IMG_8701.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,662,IMG_8702.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,663,IMG_8703.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,664,IMG_8704.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,665,IMG_8705.JPG,크레이터 크랙,,,"[[0.0377, 0.5474, 0.7334, 0.2144]]","[0.028, 0.1536, 0.752, 0.8464]",박수진,labels_박수진.csv
+labeling_dslr_dahye,666,IMG_8706.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,667,IMG_8707.JPG,정상,,,"[[0.1538, 0.5353, 0.4762, 0.2479]]","[0.0827, 0.2893, 0.6315, 0.7107]",박수진,labels_박수진.csv
+labeling_dslr_dahye,668,IMG_8708.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,669,IMG_8709.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,670,IMG_8710.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,671,IMG_8711.JPG,정상,,,"[[0.0493, 0.5246, 0.6861, 0.1661]]","[0.0381, 0.178, 0.7158, 0.8056]",박수진,labels_박수진.csv
+labeling_dslr_dahye,672,IMG_8712.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,673,IMG_8713.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,674,IMG_8714.JPG,정상,,,"[[0.0323, 0.605, 0.7915, 0.2117]]","[0.0207, 0.0761, 0.8209, 0.9239]",박수진,labels_박수진.csv
+labeling_dslr_dahye,675,IMG_8715.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,676,IMG_8716.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,677,IMG_8717.JPG,정상,,,"[[0.0484, 0.5943, 0.7272, 0.1702]]","[0.0244, 0.1314, 0.7718, 0.8686]",박수진,labels_박수진.csv
+labeling_dslr_dahye,678,IMG_8718.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,679,IMG_8719.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,680,IMG_8720.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,681,IMG_8721.JPG,기공,크레이터 크랙,,"[[0.0734, 0.5058, 0.6879, 0.2412]]","[0.0417, 0.1508, 0.7545, 0.8492]",박수진,labels_박수진.csv
+labeling_dslr_dahye,682,IMG_8722.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,683,IMG_8723.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,684,IMG_8724.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,685,IMG_8725.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,686,IMG_8726.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,687,IMG_8727.JPG,정상,,,"[[0.1297, 0.5313, 0.4913, 0.2532]]","[0.0451, 0.2094, 0.7024, 0.7906]",박수진,labels_박수진.csv
+labeling_dslr_dahye,688,IMG_8728.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,689,IMG_8729.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,690,IMG_8730.JPG,정상,,,"[[0.027, 0.602, 0.7604, 0.1773]]","[0.0135, 0.112, 0.789, 0.888]",박수진,labels_박수진.csv
+labeling_dslr_dahye,691,IMG_8731.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,692,IMG_8732.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_dslr_dahye,693,IMG_8733.JPG,삭제 요망,,,[],,,auto-무라벨(10-16 결정)
+labeling_iphone13_somin,1,사진 2026-10-15 02.28.23 오후.png,기공,크레이터 크랙,,"[[0.0111, 0.5881, 0.6267, 0.1484]]","[0, 0.3158, 0.6463, 0.646]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,2,사진 2026-10-15 02.30.23 오후.png,삭제 요망,,,[],,김소민,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,3,사진 2026-10-15 02.30.47 오후.png,정상,,,"[[0.0183, 0.6251, 0.5878, 0.1382]]","[0.0083, 0.3412, 0.655, 0.6547]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,4,사진 2026-10-15 02.31.05 오후.png,정상,,,"[[0.0203, 0.5586, 0.6147, 0.1622]]","[0.0051, 0.2987, 0.6561, 0.6558]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,5,사진 2026-10-15 02.31.21 오후.png,과볼록,,,"[[0.098, 0.544, 0.542, 0.2233]]","[0.0218, 0.2945, 0.692, 0.6917]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,6,사진 2026-10-15 02.32.05 오후.png,정상,,,"[[0.0503, 0.5681, 0.5799, 0.211]]","[0.0029, 0.3109, 0.6894, 0.6891]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,7,사진 2026-10-15 02.32.18 오후.png,정상,,,"[[0.2485, 0.5357, 0.271, 0.1407]]","[0.1334, 0.3597, 0.5046, 0.5044]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,8,사진 2026-10-15 02.32.40 오후.png,정상,,,"[[0.0978, 0.6131, 0.5082, 0.1336]]","[0.0134, 0.298, 0.7023, 0.702]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,9,사진 2026-10-15 02.33.10 오후.png,기공,,,"[[0.0008, 0.6342, 0.5957, 0.1407]]","[0.0008, 0.3874, 0.6129, 0.6126]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,10,사진 2026-10-15 02.33.44 오후.png,정상,,,"[[0.0134, 0.6483, 0.5989, 0.2673]]","[0.0102, 0.3925, 0.6077, 0.6075]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,11,사진 2026-10-15 02.36.41 오후.png,정상,,,"[[0.0366, 0.4964, 0.6094, 0.2897]]","[0.0029, 0.2973, 0.6746, 0.6743]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,12,사진 2026-10-15 02.37.09 오후.png,삭제 요망,,,[],,김소민,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,13,사진 2026-10-15 02.37.37 오후.png,정상,,,"[[0.063, 0.5737, 0.5303, 0.1055]]","[0.0113, 0.3152, 0.6428, 0.6425]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,14,사진 2026-10-15 02.38.19 오후.png,정상,,,"[[0.0218, 0.5217, 0.6379, 0.1378]]","[0.0029, 0.3107, 0.6853, 0.5275]",김소민,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,15,사진 2026-10-15 02.39.04 오후.png,과볼록,,,"[[0.0693, 0.5498, 0.5135, 0.263]]","[0.0113, 0.3611, 0.6321, 0.6318]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,16,사진 2026-10-15 02.39.34 오후.png,크레이터 크랙,,,"[[0.0029, 0.5779, 0.5725, 0.2603]]","[0.0029, 0.3965, 0.5939, 0.5936]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,17,사진 2026-10-15 02.40.51 오후.png,크레이터 크랙,,,"[[0.1326, 0.6483, 0.3142, 0.1688]]","[0.042, 0.4899, 0.4787, 0.4785]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,18,사진 2026-10-15 02.41.03 오후.png,정상,,,"[[0.0514, 0.644, 0.5557, 0.0999]]","[0.0113, 0.3576, 0.6258, 0.6255]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,19,사진 2026-10-15 02.41.27 오후.png,정상,,,"[[0.032, 0.5632, 0.615, 0.2239]]","[0, 0.3077, 0.6785, 0.6782]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,20,사진 2026-10-15 02.41.59 오후.png,정상,,,"[[0.0851, 0.5833, 0.5626, 0.2133]]","[0.0247, 0.3009, 0.691, 0.6907]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,21,사진 2026-10-15 02.42.41 오후.png,정상,,,"[[0.0412, 0.5331, 0.5805, 0.2671]]","[0.0117, 0.296, 0.6636, 0.6633]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,22,사진 2026-10-15 02.43.03 오후.png,크레이터 크랙,,,"[[0.141, 0.6075, 0.2689, 0.1336]]","[0.0453, 0.4489, 0.4643, 0.464]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,23,사진 2026-10-15 02.43.17 오후.png,크레이터 크랙,,,"[[0, 0.6004, 0.6703, 0.1224]]","[0.0008, 0.2748, 0.7255, 0.7252]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,24,사진 2026-10-15 02.43.36 오후.png,정상,,,"[[0.0134, 0.6004, 0.6463, 0.1857]]","[0.0081, 0.3285, 0.6566, 0.6563]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,25,사진 2026-10-15 02.44.02 오후.png,과볼록,,,"[[0.0746, 0.5611, 0.5852, 0.3136]]","[0.038, 0.3428, 0.6575, 0.6572]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,26,사진 2026-10-15 02.44.34 오후.png,정상,,,"[[0.0408, 0.5512, 0.6273, 0.3404]]","[0.0166, 0.3172, 0.6831, 0.6828]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,27,사진 2026-10-15 02.44.56 오후.png,크레이터 크랙,,,"[[0.2348, 0.6075, 0.2984, 0.1674]]","[0.108, 0.4361, 0.5215, 0.5213]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,28,사진 2026-10-15 02.45.06 오후.png,정상,,,"[[0.0092, 0.6314, 0.5852, 0.1378]]","[0.0039, 0.3848, 0.6098, 0.6095]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,29,사진 2026-10-15 02.45.36 오후.png,기공,,,"[[0.0308, 0.6153, 0.6132, 0.1286]]","[0.0007, 0.3508, 0.647, 0.6467]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13_somin,30,사진 2026-10-15 02.47.06 오후.png,정상,,,"[[0.0693, 0.5076, 0.5293, 0.1196]]","[0.0294, 0.2645, 0.6257, 0.6255]",김대호,labels_김대호_소민사진_업데이트.csv
+labeling_iphone13pro_sungwoo,1,IMG_4199.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,2,IMG_4200.JPG,크레이터 크랙,,,"[[0.1232, 0.5095, 0.6653, 0.1038]]","[0.067, 0.1637, 0.7634, 0.7634]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,3,IMG_4201.JPG,정상,,,"[[0.2805, 0.4726, 0.4433, 0.1006]]","[0.1905, 0.1804, 0.6493, 0.6493]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,4,IMG_4202.JPG,정상,,,"[[0.2132, 0.4266, 0.5019, 0.1527]]","[0.1466, 0.1746, 0.6262, 0.6262]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,5,IMG_4203.JPG,정상,,,"[[0.4164, 0.4899, 0.1827, 0.0704]]","[0.3068, 0.3008, 0.4115, 0.4115]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,6,IMG_4204.JPG,정상,,,"[[0.2292, 0.4848, 0.5011, 0.112]]","[0.1936, 0.2457, 0.5729, 0.5729]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,7,IMG_4205.JPG,정상,,,"[[0.1988, 0.4988, 0.6067, 0.1083]]","[0.1529, 0.1894, 0.7089, 0.7089]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,8,IMG_4206.JPG,정상,,,"[[0.3346, 0.4506, 0.3871, 0.0948]]","[0.2439, 0.1927, 0.6105, 0.6105]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,9,IMG_4207.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,10,IMG_4208.JPG,용락,,,"[[0.2606, 0.4082, 0.4636, 0.1341]]","[0.2032, 0.2095, 0.557, 0.557]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,11,IMG_4209.JPG,정상,,,"[[0.3886, 0.464, 0.1592, 0.0677]]","[0.2942, 0.3393, 0.3393, 0.3393]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,12,IMG_4210.JPG,정상,,,"[[0.2926, 0.511, 0.4178, 0.0732]]","[0.2377, 0.275, 0.5445, 0.5445]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,13,IMG_4211.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,14,IMG_4212.JPG,기타,,,"[[0.213, 0.4465, 0.6695, 0.0937]]","[0.1623, 0.1186, 0.7686, 0.7686]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,15,IMG_4213.JPG,정상,,,"[[0.2975, 0.4217, 0.3965, 0.1232]]","[0.2126, 0.1954, 0.599, 0.599]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,16,IMG_4214.JPG,정상,,,"[[0.2687, 0.3961, 0.458, 0.1707]]","[0.1738, 0.1704, 0.6524, 0.6524]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,17,IMG_4215.JPG,정상,,,"[[0.4052, 0.4613, 0.1583, 0.0656]]","[0.3215, 0.3267, 0.333, 0.333]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,18,IMG_4216.JPG,정상,,,"[[0.2672, 0.4648, 0.4704, 0.0914]]","[0.1927, 0.1996, 0.6325, 0.6325]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,19,IMG_4217.JPG,정상,,,"[[0.2152, 0.4722, 0.6575, 0.1057]]","[0.1497, 0.141, 0.777, 0.777]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,20,IMG_4218.JPG,정상,,,"[[0.3598, 0.4231, 0.3779, 0.0976]]","[0.2901, 0.1982, 0.5288, 0.5288]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,21,IMG_4219.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,22,IMG_4220.JPG,크레이터 크랙,,,"[[0.2321, 0.4091, 0.5201, 0.1535]]","[0.1644, 0.1577, 0.6597, 0.6597]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,23,IMG_4221.JPG,정상,,,"[[0.3939, 0.4389, 0.1835, 0.0768]]","[0.3068, 0.2946, 0.3665, 0.3665]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,24,IMG_4222.JPG,정상,,,"[[0.303, 0.4285, 0.5012, 0.1002]]","[0.2439, 0.1717, 0.6272, 0.6272]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,25,IMG_4223.JPG,정상,,,"[[0.1985, 0.481, 0.6515, 0.1111]]","[0.1507, 0.1676, 0.7592, 0.7592]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,26,IMG_4224.JPG,정상,,,"[[0.3277, 0.4527, 0.3799, 0.1024]]","[0.2638, 0.2374, 0.5267, 0.5267]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,27,IMG_4225.JPG,정상,,,"[[0.2722, 0.4803, 0.4389, 0.1266]]","[0.224, 0.2681, 0.533, 0.533]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,28,IMG_4226.JPG,정상,,,"[[0.399, 0.5072, 0.1818, 0.0755]]","[0.3173, 0.3728, 0.3497, 0.3497]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,29,IMG_4227.JPG,정상,,,"[[0.3447, 0.4708, 0.4191, 0.0864]]","[0.2943, 0.2569, 0.5372, 0.5372]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,30,IMG_4228.JPG,정상,,,"[[0.1523, 0.4637, 0.6677, 0.1407]]","[0.1016, 0.1536, 0.7696, 0.7696]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,31,IMG_4229.JPG,정상,,,"[[0.3115, 0.4964, 0.4309, 0.1124]]","[0.2534, 0.2667, 0.5707, 0.5707]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,32,IMG_4230.JPG,정상,,,"[[0.1925, 0.5365, 0.5238, 0.1639]]","[0.1172, 0.2764, 0.6649, 0.6649]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,33,IMG_4231.JPG,정상,,,"[[0.3955, 0.4796, 0.1944, 0.0795]]","[0.3299, 0.3504, 0.3246, 0.3246]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,34,IMG_4232.JPG,정상,,,"[[0.3394, 0.477, 0.5096, 0.1009]]","[0.289, 0.2388, 0.6105, 0.6105]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,35,IMG_4233.JPG,정상,,,"[[0.1555, 0.4576, 0.7251, 0.1268]]","[0.1131, 0.1382, 0.799, 0.799]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,36,IMG_4234.JPG,정상,,,"[[0.2946, 0.4972, 0.3781, 0.1147]]","[0.2377, 0.3071, 0.5016, 0.5016]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,37,IMG_4235.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,38,IMG_4236.JPG,크레이터 크랙,,,"[[0.2133, 0.4212, 0.5146, 0.1439]]","[0.1435, 0.1885, 0.6398, 0.6398]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,39,IMG_4237.JPG,정상,,,"[[0.4594, 0.456, 0.1927, 0.0783]]","[0.3895, 0.3169, 0.334, 0.334]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,40,IMG_4238.JPG,정상,,,"[[0.2304, 0.4887, 0.5156, 0.1069]]","[0.1739, 0.2122, 0.6576, 0.6576]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,41,IMG_4239.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,42,IMG_4240.JPG,기공,,,"[[0.133, 0.3979, 0.7686, 0.1941]]","[0.0984, 0.1062, 0.8366, 0.8366]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,43,IMG_4241.JPG,정상,,,"[[0.3497, 0.4402, 0.434, 0.1087]]","[0.288, 0.2094, 0.5801, 0.5801]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,44,IMG_4242.JPG,정상,,,"[[0.2247, 0.3692, 0.5733, 0.2188]]","[0.157, 0.1452, 0.712, 0.712]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,45,IMG_4243.JPG,정상,,,"[[0.3939, 0.4859, 0.1831, 0.0764]]","[0.2943, 0.3197, 0.3853, 0.3853]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,46,IMG_4244.JPG,정상,,,"[[0.3572, 0.5084, 0.4382, 0.0898]]","[0.2911, 0.2806, 0.5738, 0.5738]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,47,IMG_4245.JPG,정상,,,"[[0.1842, 0.4656, 0.6752, 0.1568]]","[0.1476, 0.1913, 0.7375, 0.7375]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,48,IMG_4246.JPG,삭제 요망,,,"[[0.2379, 0.4426, 0.6323, 0.1279]]","[0.2011, 0.1619, 0.7099, 0.7099]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,49,IMG_4247.JPG,정상,,,"[[0.3904, 0.5159, 0.4121, 0.0863]]","[0.3225, 0.2764, 0.5539, 0.5539]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,50,IMG_4248.JPG,정상,,,"[[0.1339, 0.3994, 0.5989, 0.2246]]","[0.0639, 0.1592, 0.7204, 0.7204]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,51,IMG_4249.JPG,정상,,,"[[0.3793, 0.456, 0.1889, 0.0768]]","[0.3183, 0.3337, 0.3131, 0.3131]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,52,IMG_4250.JPG,정상,,,"[[0.3182, 0.4264, 0.4333, 0.1031]]","[0.245, 0.1759, 0.5916, 0.5916]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,53,IMG_4251.JPG,정상,,,"[[0.1197, 0.4742, 0.7369, 0.1017]]","[0.0942, 0.1368, 0.792, 0.792]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,54,IMG_4252.JPG,정상,,,"[[0.3919, 0.4237, 0.3485, 0.1098]]","[0.3225, 0.2024, 0.4901, 0.4901]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,55,IMG_4253.JPG,정상,,,"[[0.2051, 0.3907, 0.5701, 0.1738]]","[0.1508, 0.1564, 0.6932, 0.6932]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,56,IMG_4254.JPG,정상,,,"[[0.4755, 0.4551, 0.1828, 0.0743]]","[0.4262, 0.3435, 0.2838, 0.2838]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,57,IMG_4255.JPG,정상,,,"[[0.3123, 0.4703, 0.4511, 0.1015]]","[0.2586, 0.2471, 0.5759, 0.5759]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,58,IMG_4256.JPG,정상,,,"[[0.1975, 0.452, 0.702, 0.1017]]","[0.1507, 0.1409, 0.8032, 0.8032]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,59,IMG_4257.JPG,정상,,,"[[0.3956, 0.4535, 0.3787, 0.0903]]","[0.3246, 0.2457, 0.5529, 0.5529]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,60,IMG_4258.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,61,IMG_4259.JPG,기공,,,"[[0.1465, 0.4359, 0.5929, 0.1481]]","[0.0817, 0.1898, 0.7194, 0.7194]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,62,IMG_4260.JPG,정상,,,"[[0.3756, 0.4934, 0.1782, 0.072]]","[0.3225, 0.3895, 0.2911, 0.2911]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,63,IMG_4261.JPG,정상,,,"[[0.3217, 0.5052, 0.4121, 0.0901]]","[0.2754, 0.317, 0.5047, 0.5047]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,64,IMG_4262.JPG,정상,,,"[[0.2255, 0.4721, 0.6739, 0.1059]]","[0.1371, 0.1406, 0.8273, 0.8273]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,65,IMG_4263.JPG,정상,,,"[[0.396, 0.4893, 0.3329, 0.0702]]","[0.333, 0.2946, 0.4628, 0.4628]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,66,IMG_4264.JPG,정상,,,"[[0.2429, 0.4008, 0.4763, 0.1381]]","[0.1571, 0.1745, 0.644, 0.644]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,67,IMG_4265.JPG,정상,,,"[[0.4247, 0.479, 0.1566, 0.0653]]","[0.377, 0.3881, 0.2408, 0.2408]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,68,IMG_4266.JPG,정상,,,"[[0.3788, 0.5241, 0.3758, 0.0785]]","[0.3278, 0.3476, 0.4712, 0.4712]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,69,IMG_4267.JPG,정상,,,"[[0.2283, 0.4904, 0.6571, 0.1199]]","[0.1748, 0.1829, 0.7592, 0.7592]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,70,IMG_4268.JPG,정상,,,"[[0.3809, 0.4624, 0.3492, 0.0757]]","[0.3163, 0.2645, 0.4827, 0.4827]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,71,IMG_4269.JPG,정상,,,"[[0.2171, 0.4389, 0.4819, 0.1368]]","[0.1424, 0.208, 0.6188, 0.6188]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,72,IMG_4270.JPG,정상,,,"[[0.4069, 0.4753, 0.1566, 0.0617]]","[0.3194, 0.3365, 0.3455, 0.3455]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,73,IMG_4271.JPG,정상,,,"[[0.3481, 0.5297, 0.3809, 0.0623]]","[0.3005, 0.3365, 0.4775, 0.4775]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,74,IMG_4272.JPG,정상,,,"[[0.2096, 0.4756, 0.6258, 0.1158]]","[0.1706, 0.1976, 0.7173, 0.7173]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,75,IMG_4273.JPG,삭제 요망,,,"[[0.1434, 0.4918, 0.6834, 0.1239]]","[0.0932, 0.1662, 0.7791, 0.7791]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,76,IMG_4274.JPG,정상,,,"[[0.3615, 0.4859, 0.372, 0.1061]]","[0.289, 0.282, 0.5141, 0.5141]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,77,IMG_4275.JPG,정상,,,"[[0.214, 0.3913, 0.5048, 0.1463]]","[0.1655, 0.169, 0.6094, 0.6094]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,78,IMG_4276.JPG,정상,,,"[[0.4219, 0.4705, 0.1605, 0.0663]]","[0.3518, 0.3449, 0.3037, 0.3037]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,79,IMG_4277.JPG,정상,,,"[[0.3623, 0.4552, 0.4371, 0.0865]]","[0.3121, 0.2541, 0.5508, 0.5508]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,80,IMG_4278.JPG,정상,,,"[[0.0958, 0.401, 0.8127, 0.1139]]","[0.067, 0.053, 0.8702, 0.8702]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,81,IMG_4279.JPG,정상,,,"[[0.2335, 0.4607, 0.4, 0.1383]]","[0.1654, 0.2527, 0.5435, 0.5435]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,82,IMG_4280.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,83,IMG_4281.JPG,크레이터 크랙,,,"[[0.1738, 0.4551, 0.6786, 0.1816]]","[0.1215, 0.1745, 0.7874, 0.7874]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,84,IMG_4282.JPG,정상,,,"[[0.4502, 0.4356, 0.1948, 0.0837]]","[0.4053, 0.335, 0.2806, 0.2806]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,85,IMG_4283.JPG,정상,,,"[[0.3464, 0.4365, 0.4475, 0.1011]]","[0.2964, 0.2192, 0.5581, 0.5581]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,86,IMG_4284.JPG,정상,,,"[[0.238, 0.4443, 0.6372, 0.1329]]","[0.1644, 0.1355, 0.7717, 0.7717]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,87,IMG_4285.JPG,정상,,,"[[0.332, 0.5045, 0.4385, 0.1319]]","[0.2754, 0.3016, 0.555, 0.555]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,88,IMG_4286.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,89,IMG_4287.JPG,크레이터 크랙,,,"[[0.1829, 0.4385, 0.5731, 0.192]]","[0.1173, 0.2025, 0.7068, 0.7068]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,90,IMG_4288.JPG,정상,,,"[[0.3963, 0.5064, 0.1662, 0.0669]]","[0.3466, 0.4063, 0.2691, 0.2691]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,91,IMG_4289.JPG,정상,,,"[[0.3503, 0.4721, 0.4467, 0.0954]]","[0.289, 0.2541, 0.5738, 0.5738]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,92,IMG_4290.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,93,IMG_4291.JPG,크레이터 크랙,,,"[[0.1162, 0.4342, 0.7822, 0.1313]]","[0.0723, 0.0767, 0.8688, 0.8688]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,94,IMG_4292.JPG,정상,,,"[[0.3613, 0.4565, 0.4199, 0.1452]]","[0.3047, 0.2681, 0.5277, 0.5277]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,95,IMG_4293.JPG,정상,,,"[[0.2367, 0.4182, 0.5309, 0.1668]]","[0.1414, 0.1452, 0.7382, 0.7382]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,96,IMG_4294.JPG,정상,,,"[[0.4296, 0.498, 0.1777, 0.0784]]","[0.3874, 0.4035, 0.2723, 0.2723]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,97,IMG_4295.JPG,정상,,,"[[0.3179, 0.498, 0.4288, 0.0936]]","[0.2545, 0.2555, 0.5791, 0.5791]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,98,IMG_4296.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,99,IMG_4297.JPG,삭제 요망,,"중복 부품: 부품47과 동일 부품 재촬영분 — 부품47 유지, 이쪽 삭제 (10-17)","[[0.2232, 0.4338, 0.6233, 0.1745]]","[0.134, 0.1284, 0.8021, 0.8021]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,100,IMG_4298.JPG,삭제 요망,,,"[[0.2072, 0.5012, 0.6213, 0.1228]]","[0.1612, 0.2164, 0.7026, 0.7026]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,101,IMG_4299.JPG,삭제 요망,,"중복 부품: 부품47과 동일 부품 재촬영분 — 부품47 유지, 이쪽 삭제 (10-17)","[[0.3103, 0.4778, 0.3667, 0.0945]]","[0.245, 0.2793, 0.5256, 0.5256]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,102,IMG_4300.JPG,삭제 요망,,"중복 부품: 부품47과 동일 부품 재촬영분 — 부품47 유지, 이쪽 삭제 (10-17)","[[0.2182, 0.4285, 0.4914, 0.1556]]","[0.1455, 0.1982, 0.6565, 0.6565]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,103,IMG_4301.JPG,삭제 요망,,"중복 부품: 부품47과 동일 부품 재촬영분 — 부품47 유지, 이쪽 삭제 (10-17)","[[0.4205, 0.4841, 0.1514, 0.0613]]","[0.3749, 0.3895, 0.2461, 0.2461]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,104,IMG_4302.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,105,IMG_4303.JPG,삭제 요망,,"중복 부품: 부품47과 동일 부품 재촬영분 — 부품47 유지, 이쪽 삭제 (10-17)","[[0.3331, 0.4707, 0.4277, 0.083]]","[0.2618, 0.2513, 0.5675, 0.5675]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,106,IMG_4304.JPG,정상,,,"[[0.1183, 0.423, 0.7812, 0.1704]]","[0.0544, 0.0726, 0.9047, 0.9047]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,107,IMG_4305.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,108,IMG_4306.JPG,크레이터 크랙,,,"[[0.3999, 0.3735, 0.4522, 0.101]]","[0.3476, 0.1634, 0.5435, 0.5435]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,109,IMG_4307.JPG,정상,,,"[[0.2163, 0.4301, 0.511, 0.1487]]","[0.1518, 0.1884, 0.6503, 0.6503]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,110,IMG_4308.JPG,정상,,,"[[0.3853, 0.5268, 0.1793, 0.0687]]","[0.3299, 0.4119, 0.2963, 0.2963]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,111,IMG_4309.JPG,정상,,,"[[0.3885, 0.5319, 0.3867, 0.0727]]","[0.3235, 0.3183, 0.512, 0.512]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,112,IMG_4310(1).JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,113,IMG_4310.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,114,IMG_4311.JPG,기공,,,"[[0.0639, 0.4286, 0.8157, 0.1634]]","[0.0293, 0.0656, 0.9037, 0.9037]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,115,IMG_4312.JPG,삭제 요망,,,"[[0.1812, 0.4439, 0.6564, 0.0937]]","[0.1351, 0.1173, 0.7466, 0.7466]",김대호,labels_김대호_성우사진_업데이트(281-406).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,116,IMG_4313.JPG,정상,,,"[[0.3348, 0.4293, 0.3428, 0.1002]]","[0.288, 0.2513, 0.4618, 0.4618]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,117,IMG_4314.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,118,IMG_4315.JPG,크레이터 크랙,,,"[[0.1644, 0.43, 0.6178, 0.1662]]","[0.111, 0.1675, 0.7372, 0.7372]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,119,IMG_4316.JPG,정상,,,"[[0.3582, 0.4317, 0.2151, 0.0905]]","[0.3005, 0.303, 0.3518, 0.3518]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,120,IMG_4317.JPG,정상,,,"[[0.2911, 0.504, 0.4834, 0.1346]]","[0.2356, 0.2876, 0.5979, 0.5979]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,121,IMG_4318.JPG,정상,,,"[[0.2062, 0.4318, 0.6705, 0.1823]]","[0.1518, 0.1494, 0.7724, 0.7724]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,122,IMG_4319.JPG,정상,,,"[[0.3382, 0.423, 0.343, 0.0928]]","[0.2544, 0.2304, 0.5005, 0.5005]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,123,IMG_4320.JPG,정상,,,"[[0.2753, 0.4318, 0.4747, 0.1138]]","[0.2, 0.1926, 0.6293, 0.6293]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,124,IMG_4321.JPG,정상,,,"[[0.4869, 0.4725, 0.1608, 0.0668]]","[0.4136, 0.3546, 0.3079, 0.3079]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,125,IMG_4322.JPG,정상,,,"[[0.3158, 0.4722, 0.4042, 0.0759]]","[0.2335, 0.2332, 0.5791, 0.5791]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,126,IMG_4323.JPG,정상,,,"[[0.2157, 0.4664, 0.6213, 0.1366]]","[0.1602, 0.1745, 0.7459, 0.7459]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,127,IMG_4324.JPG,정상,,,"[[0.3381, 0.4664, 0.3128, 0.0776]]","[0.268, 0.282, 0.4461, 0.4461]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,128,IMG_4325.JPG,정상,,,"[[0.199, 0.4189, 0.5539, 0.1675]]","[0.1351, 0.1788, 0.6754, 0.6754]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,129,IMG_4326.JPG,정상,,,"[[0.4566, 0.4586, 0.1742, 0.0739]]","[0.3937, 0.3449, 0.289, 0.289]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,130,IMG_4327.JPG,정상,,,"[[0.2838, 0.4678, 0.4628, 0.1144]]","[0.2146, 0.2485, 0.5969, 0.5969]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,131,IMG_4328.JPG,정상,,,"[[0.1684, 0.455, 0.7126, 0.1746]]","[0.1204, 0.148, 0.8147, 0.8147]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,132,IMG_4329.JPG,정상,,,"[[0.2702, 0.5038, 0.3737, 0.0984]]","[0.1948, 0.2918, 0.5298, 0.5298]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,133,IMG_4330.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,134,IMG_4331.JPG,크레이터 크랙,,,"[[0.2712, 0.4635, 0.5086, 0.1306]]","[0.1989, 0.2164, 0.6503, 0.6503]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,135,IMG_4332.JPG,정상,,,"[[0.4221, 0.5376, 0.1776, 0.0768]]","[0.379, 0.4495, 0.267, 0.267]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,136,IMG_4333.JPG,정상,,,"[[0.2975, 0.5101, 0.4498, 0.084]]","[0.2251, 0.2779, 0.577, 0.577]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,137,IMG_4334.JPG,정상,,,"[[0.1362, 0.4387, 0.7128, 0.1325]]","[0.0869, 0.1005, 0.8053, 0.8053]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,138,IMG_4335.JPG,정상,,,"[[0.3172, 0.4614, 0.3161, 0.0802]]","[0.2419, 0.2876, 0.4628, 0.4628]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,139,IMG_4336.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,140,IMG_4337.JPG,크레이터 크랙,,,"[[0.1988, 0.4447, 0.5491, 0.1696]]","[0.1278, 0.1773, 0.6963, 0.6963]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,141,IMG_4338.JPG,정상,,,"[[0.5374, 0.483, 0.1767, 0.0687]]","[0.4775, 0.3742, 0.2963, 0.2963]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,142,IMG_4339.JPG,정상,,,"[[0.2531, 0.4828, 0.4781, 0.1035]]","[0.1916, 0.2625, 0.6, 0.6]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,143,IMG_4341.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,144,IMG_4342.JPG,기공,,,"[[0.1662, 0.4346, 0.6644, 0.168]]","[0.1089, 0.1214, 0.777, 0.777]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,145,IMG_4343.JPG,정상,,,"[[0.2687, 0.4715, 0.3564, 0.0989]]","[0.1476, 0.2094, 0.577, 0.577]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,146,IMG_4344.JPG,정상,,,"[[0.2244, 0.4095, 0.5345, 0.1589]]","[0.1121, 0.1131, 0.7424, 0.7424]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,147,IMG_4345.JPG,정상,,,"[[0.4305, 0.5244, 0.1774, 0.0714]]","[0.3591, 0.3993, 0.3152, 0.3152]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,148,IMG_4346.JPG,정상,,,"[[0.3449, 0.5174, 0.3812, 0.0905]]","[0.2838, 0.2974, 0.5204, 0.5204]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,149,IMG_4347.JPG,정상,,,"[[0.2535, 0.4327, 0.6101, 0.1406]]","[0.1801, 0.1382, 0.7508, 0.7508]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,150,IMG_4348.JPG,정상,,,"[[0.2921, 0.4948, 0.3321, 0.1123]]","[0.2314, 0.3114, 0.4586, 0.4586]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,151,IMG_4349.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,152,IMG_4350.JPG,기공,,,"[[0.1874, 0.4691, 0.5278, 0.1477]]","[0.111, 0.201, 0.6827, 0.6827]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,153,IMG_4351.JPG,정상,,,"[[0.3206, 0.5732, 0.1515, 0.0638]]","[0.2733, 0.4789, 0.2545, 0.2545]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,154,IMG_4352.JPG,정상,,,"[[0.2449, 0.5473, 0.3927, 0.1058]]","[0.1634, 0.3127, 0.5529, 0.5529]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,155,IMG_4353.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,156,IMG_4354.JPG,기공,,,"[[0.2018, 0.423, 0.6218, 0.1765]]","[0.1456, 0.1508, 0.7466, 0.7466]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,157,IMG_4355.JPG,정상,,,"[[0.3501, 0.4558, 0.3093, 0.0745]]","[0.2911, 0.2695, 0.4366, 0.4366]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,158,IMG_4356.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,159,IMG_4357.JPG,크레이터 크랙,,,"[[0.2315, 0.4327, 0.5441, 0.1183]]","[0.1403, 0.1522, 0.7183, 0.7183]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,160,IMG_4358.JPG,정상,,,"[[0.4206, 0.4724, 0.17, 0.071]]","[0.3654, 0.363, 0.2995, 0.2995]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,161,IMG_4359.JPG,정상,,,"[[0.3165, 0.4871, 0.4548, 0.1008]]","[0.2377, 0.2374, 0.6073, 0.6073]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,162,IMG_4360.JPG,정상,,,"[[0.2458, 0.4175, 0.5268, 0.1375]]","[0.1728, 0.1702, 0.6597, 0.6597]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,163,IMG_4361.JPG,정상,,,"[[0.3327, 0.4551, 0.3006, 0.0736]]","[0.2325, 0.2513, 0.4796, 0.4796]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,164,IMG_4362.JPG,정상,,,"[[0.2826, 0.4065, 0.4886, 0.1425]]","[0.2021, 0.1675, 0.6471, 0.6471]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,165,IMG_4363.JPG,정상,,,"[[0.3918, 0.4534, 0.1342, 0.0573]]","[0.3226, 0.3448, 0.2733, 0.2733]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,166,IMG_4364.JPG,정상,,,"[[0.2975, 0.4682, 0.3464, 0.0673]]","[0.2576, 0.289, 0.4387, 0.4387]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,167,IMG_4365.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,168,IMG_4366.JPG,정상,,,"[[0.1829, 0.4046, 0.6895, 0.2017]]","[0.1131, 0.0978, 0.8272, 0.8272]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,169,IMG_4367.JPG,정상,,,"[[0.3127, 0.456, 0.3231, 0.1018]]","[0.2304, 0.2708, 0.4785, 0.4785]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,170,IMG_4368.JPG,정상,,,"[[0.2944, 0.4264, 0.4667, 0.126]]","[0.243, 0.1842, 0.5801, 0.5801]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,171,IMG_4369.JPG,정상,,,"[[0.4156, 0.4904, 0.1546, 0.0613]]","[0.3529, 0.3853, 0.2712, 0.2712]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,172,IMG_4370.JPG,정상,,,"[[0.3308, 0.5019, 0.3606, 0.0767]]","[0.2733, 0.3058, 0.4806, 0.4806]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,173,IMG_4371.JPG,정상,,,"[[0.2375, 0.4356, 0.6654, 0.1173]]","[0.1874, 0.1229, 0.7791, 0.7791]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,174,IMG_4372.JPG,정상,,,"[[0.2497, 0.473, 0.3497, 0.1139]]","[0.1937, 0.282, 0.4701, 0.4701]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,175,IMG_4373.JPG,정상,,,"[[0.3187, 0.3591, 0.504, 0.1582]]","[0.244, 0.1327, 0.6545, 0.6545]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,176,IMG_4374.JPG,정상,,,"[[0.4176, 0.4131, 0.1679, 0.0703]]","[0.3319, 0.2793, 0.3424, 0.3424]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,177,IMG_4375.JPG,정상,,,"[[0.3356, 0.4569, 0.4226, 0.0883]]","[0.3141, 0.2611, 0.4586, 0.4586]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,178,IMG_4376.JPG,정상,,,"[[0.1355, 0.4935, 0.6794, 0.1312]]","[0.0963, 0.1899, 0.7592, 0.7592]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,179,IMG_4377.JPG,정상,,,"[[0.345, 0.4648, 0.3202, 0.0956]]","[0.287, 0.3099, 0.4586, 0.4586]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,180,IMG_4378.JPG,정상,,,"[[0.2662, 0.4117, 0.5222, 0.1582]]","[0.1958, 0.1606, 0.6775, 0.6775]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,181,IMG_4379.JPG,정상,,,"[[0.3788, 0.5189, 0.177, 0.0728]]","[0.3319, 0.4161, 0.2848, 0.2848]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,182,IMG_4380.JPG,정상,,,"[[0.217, 0.4964, 0.4551, 0.1099]]","[0.1634, 0.2792, 0.5382, 0.5382]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,183,IMG_4381.JPG,정상,,,"[[0.2424, 0.4422, 0.6837, 0.1503]]","[0.1696, 0.1131, 0.8178, 0.8178]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,184,IMG_4382.JPG,정상,,,"[[0.3414, 0.4419, 0.3359, 0.0963]]","[0.2712, 0.2583, 0.488, 0.488]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,185,IMG_4383.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,186,IMG_4384.JPG,크레이터 크랙,,,"[[0.2092, 0.3978, 0.6266, 0.1335]]","[0.1508, 0.102, 0.7414, 0.7414]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,187,IMG_4385.JPG,정상,,,"[[0.4511, 0.4579, 0.2029, 0.0769]]","[0.3644, 0.3169, 0.3885, 0.3885]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,188,IMG_4386.JPG,정상,,,"[[0.2564, 0.4851, 0.4763, 0.093]]","[0.2168, 0.2611, 0.5759, 0.5759]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,189,IMG_4387.JPG,정상,,,"[[0.148, 0.3988, 0.752, 0.1707]]","[0.0932, 0.0939, 0.8628, 0.8628]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,190,IMG_4388.JPG,정상,,,"[[0.3342, 0.4411, 0.3391, 0.0803]]","[0.2723, 0.2486, 0.467, 0.467]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,191,IMG_4389.JPG,정상,,,"[[0.2047, 0.3813, 0.6131, 0.1989]]","[0.1434, 0.1243, 0.7361, 0.7361]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,192,IMG_4390.JPG,정상,,,"[[0.4005, 0.4601, 0.1869, 0.0721]]","[0.3477, 0.3434, 0.3099, 0.3099]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,193,IMG_4391.JPG,정상,,,"[[0.297, 0.4446, 0.4588, 0.0978]]","[0.2461, 0.2219, 0.5853, 0.5853]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,194,IMG_4396.JPG,정상,,보류: 팀 상의 필요(버릴지·왜 찍었는지) · 시험셋 포함 금지 (10-17),"[[0.2461, 0.4972, 0.6654, 0.1446]]","[0.1748, 0.1382, 0.8052, 0.8052]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,195,IMG_4401.JPG,정상,,,"[[0.1589, 0.4131, 0.7084, 0.1791]]","[0.1277, 0.1382, 0.778, 0.778]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,196,IMG_4402.JPG,정상,,,"[[0.3303, 0.4616, 0.3679, 0.0816]]","[0.288, 0.2723, 0.4681, 0.4681]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,197,IMG_4403.JPG,라벨,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,198,IMG_4404.JPG,기공,,,"[[0.1888, 0.4502, 0.6239, 0.1467]]","[0.1414, 0.1857, 0.7298, 0.7298]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,199,IMG_4405.JPG,삭제 요망,,,"[[0.1801, 0.4831, 0.6031, 0.1368]]","[0.1393, 0.2122, 0.7058, 0.7058]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,200,IMG_4406.JPG,정상,,,"[[0.4128, 0.4417, 0.2062, 0.0864]]","[0.3286, 0.316, 0.3761, 0.3763]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,201,IMG_4407.JPG,정상,,,"[[0.3111, 0.424, 0.4844, 0.1043]]","[0.2643, 0.1839, 0.5844, 0.5847]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,202,IMG_4408.JPG,정상,,,"[[0.1379, 0.4154, 0.7402, 0.1991]]","[0.095, 0.0989, 0.8239, 0.8243]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,203,IMG_4409.JPG,정상,,,"[[0.3104, 0.4327, 0.3447, 0.09]]","[0.2764, 0.261, 0.4065, 0.4066]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,204,IMG_4410.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,205,IMG_4411.JPG,기공,,,"[[0.1966, 0.435, 0.7134, 0.1967]]","[0.1368, 0.1201, 0.8158, 0.8161]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,206,IMG_4412.JPG,정상,,,"[[0.5542, 0.4296, 0.2234, 0.0882]]","[0.4536, 0.2528, 0.4106, 0.4108]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,207,IMG_4413.JPG,삭제 요망,삭제 요망,,[],,김소민,labels_김소민 (3).csv|지시반영(10-16)
+labeling_iphone13pro_sungwoo,208,IMG_4414.JPG,정상,,,"[[0.2455, 0.4196, 0.5489, 0.1152]]","[0.1748, 0.1307, 0.6954, 0.6957]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,209,IMG_4415.JPG,정상,,,"[[0.1086, 0.4512, 0.7964, 0.2031]]","[0.0721, 0.0934, 0.8874, 0.8878]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,210,IMG_4416.JPG,정상,,,"[[0.3532, 0.4567, 0.3858, 0.0983]]","[0.3031, 0.2492, 0.4926, 0.4928]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,211,IMG_4417.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,212,IMG_4418.JPG,크레이터 크랙,,,"[[0.1893, 0.4281, 0.687, 0.1977]]","[0.1547, 0.1307, 0.7585, 0.7588]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,213,IMG_4419.JPG,정상,,,"[[0.4308, 0.4417, 0.2421, 0.0997]]","[0.3409, 0.2845, 0.4176, 0.4178]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,214,IMG_4420.JPG,정상,,,"[[0.2326, 0.4758, 0.5897, 0.1138]]","[0.1986, 0.1959, 0.6496, 0.6498]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,215,IMG_4421.JPG,정상,,,"[[0.1605, 0.4497, 0.7245, 0.1589]]","[0.1139, 0.1042, 0.8239, 0.8243]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,216,IMG_4422.JPG,정상,,,"[[0.2607, 0.4852, 0.4036, 0.1212]]","[0.2349, 0.307, 0.4495, 0.4496]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,217,IMG_4423.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,218,IMG_4424.JPG,크레이터 크랙,,,"[[0.1551, 0.4262, 0.7269, 0.2017]]","[0.1196, 0.1025, 0.8013, 0.8017]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,219,IMG_4425.JPG,정상,,,"[[0.3697, 0.4861, 0.2195, 0.0937]]","[0.2683, 0.3135, 0.4205, 0.4207]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,220,IMG_4426.JPG,정상,,,"[[0.1922, 0.4692, 0.4801, 0.1071]]","[0.114, 0.1759, 0.6475, 0.6478]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,221,IMG_4427.JPG,정상,,,"[[0.2348, 0.4735, 0.6141, 0.1412]]","[0.197, 0.1746, 0.6841, 0.6844]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,222,IMG_4428.JPG,정상,,,"[[0.3232, 0.4291, 0.3376, 0.1016]]","[0.2811, 0.2513, 0.4326, 0.4328]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,223,IMG_4429.JPG,정상,,,"[[0.1694, 0.4264, 0.5766, 0.1705]]","[0.1344, 0.1759, 0.6403, 0.6405]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,224,IMG_4430.JPG,정상,,,"[[0.3796, 0.4414, 0.1894, 0.0722]]","[0.2946, 0.3012, 0.3622, 0.3624]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,225,IMG_4431.JPG,정상,,,"[[0.3012, 0.4365, 0.4813, 0.1083]]","[0.2723, 0.2131, 0.545, 0.5452]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,226,IMG_4439.JPG,정상,,,"[[0.1603, 0.3675, 0.7955, 0.2068]]","[0.1408, 0.0602, 0.8389, 0.8392]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,227,IMG_4440.JPG,정상,,,"[[0.2764, 0.4567, 0.4253, 0.0912]]","[0.2462, 0.2592, 0.4824, 0.4826]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,228,IMG_4441.JPG,정상,,,"[[0.2131, 0.4233, 0.5982, 0.1497]]","[0.1648, 0.152, 0.6924, 0.6927]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,229,IMG_4442.JPG,정상,,,"[[0.3448, 0.4637, 0.2209, 0.0867]]","[0.2713, 0.3101, 0.3919, 0.392]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,230,IMG_4443.JPG,정상,,,"[[0.2883, 0.4441, 0.4929, 0.0891]]","[0.2266, 0.1719, 0.6047, 0.605]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,231,IMG_4444.JPG,정상,,,"[[0.1723, 0.4754, 0.6942, 0.172]]","[0.1289, 0.1653, 0.794, 0.7944]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,232,IMG_4445.JPG,정상,,,"[[0.2986, 0.4686, 0.4019, 0.0884]]","[0.218, 0.2238, 0.5455, 0.5457]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,233,IMG_4446.JPG,정상,,,"[[0.1755, 0.4506, 0.5766, 0.1372]]","[0.1412, 0.1807, 0.6488, 0.649]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,234,IMG_4447.JPG,정상,,,"[[0.4038, 0.4499, 0.2018, 0.0737]]","[0.3322, 0.3029, 0.3397, 0.3398]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,235,IMG_4448.JPG,정상,,,"[[0.3543, 0.4859, 0.499, 0.0727]]","[0.3172, 0.2317, 0.5619, 0.5621]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,236,IMG_4449.JPG,정상,,,"[[0.1248, 0.396, 0.797, 0.1775]]","[0.0861, 0.0457, 0.87, 0.8704]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,237,IMG_4450.JPG,정상,,,"[[0.2567, 0.459, 0.3939, 0.0885]]","[0.1765, 0.2305, 0.5392, 0.5394]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,238,IMG_4451.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,239,IMG_4452.JPG,크레이터 크랙,,,"[[0.107, 0.4786, 0.6882, 0.1859]]","[0.0582, 0.1892, 0.7771, 0.7774]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,240,IMG_4453.JPG,정상,,,"[[0.425, 0.4921, 0.2226, 0.0793]]","[0.3311, 0.3292, 0.4179, 0.4181]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,241,IMG_4454.JPG,정상,,,"[[0.2487, 0.4805, 0.5338, 0.0814]]","[0.2026, 0.2117, 0.6257, 0.626]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,242,IMG_4455.JPG,삭제 요망,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,243,IMG_4456.JPG,기공,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),"[[0.1256, 0.384, 0.856, 0.2251]]","[0.0834, 0.0324, 0.9166, 0.917]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,244,IMG_4457.JPG,정상,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),"[[0.2022, 0.4803, 0.503, 0.0953]]","[0.1402, 0.2287, 0.6034, 0.6036]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,245,IMG_4458.JPG,정상,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),"[[0.1352, 0.486, 0.6788, 0.1327]]","[0.1087, 0.1724, 0.7368, 0.7371]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,246,IMG_4459.JPG,정상,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),"[[0.3653, 0.5124, 0.2153, 0.0644]]","[0.2635, 0.3457, 0.4193, 0.4195]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,247,IMG_4460.JPG,삭제 요망,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,248,IMG_4461.JPG,용락,,이 부품은 두 번 촬영됨(부품19+20은 중복으로 삭제) (10-17),"[[0.2685, 0.4865, 0.4666, 0.0829]]","[0.2285, 0.2317, 0.5599, 0.5601]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,249,IMG_4462.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,250,IMG_4463.JPG,크레이터 크랙,,,"[[0.1806, 0.4429, 0.678, 0.175]]","[0.134, 0.1361, 0.7989, 0.7993]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,251,IMG_4464.JPG,정상,,,"[[0.2552, 0.4601, 0.356, 0.0841]]","[0.17, 0.2549, 0.5015, 0.5017]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,252,IMG_4465.JPG,정상,,,"[[0.17, 0.4306, 0.6966, 0.18]]","[0.1199, 0.1254, 0.7851, 0.7854]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,253,IMG_4466.JPG,정상,,,"[[0.4069, 0.468, 0.2234, 0.0732]]","[0.3044, 0.291, 0.403, 0.4032]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,254,IMG_4467.JPG,정상,,,"[[0.255, 0.4185, 0.5798, 0.1184]]","[0.2076, 0.1267, 0.6894, 0.6897]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,255,IMG_4468.JPG,정상,,,"[[0.2552, 0.438, 0.6665, 0.1511]]","[0.2178, 0.1274, 0.7392, 0.7395]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,256,IMG_4469.JPG,정상,,,"[[0.3115, 0.4063, 0.3914, 0.0811]]","[0.2048, 0.1524, 0.5747, 0.575]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,257,IMG_4470.JPG,정상,,,"[[0.228, 0.4231, 0.5708, 0.1342]]","[0.1578, 0.148, 0.6894, 0.6897]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,258,IMG_4471.JPG,정상,,,"[[0.3943, 0.3967, 0.2082, 0.0816]]","[0.3052, 0.2278, 0.4038, 0.404]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,259,IMG_4472.JPG,정상,,,"[[0.2844, 0.426, 0.532, 0.0766]]","[0.2534, 0.1586, 0.6007, 0.601]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,260,IMG_4473.JPG,정상,,,"[[0.1393, 0.4565, 0.7498, 0.1475]]","[0.101, 0.1015, 0.8435, 0.8438]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,261,IMG_4474.JPG,정상,,,"[[0.3159, 0.4394, 0.3731, 0.0664]]","[0.2604, 0.2424, 0.4782, 0.4784]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,262,IMG_4475.JPG,정상,,,"[[0.1901, 0.423, 0.5962, 0.1635]]","[0.1097, 0.1378, 0.7306, 0.7309]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,263,IMG_4476.JPG,정상,,,"[[0.3776, 0.4451, 0.2117, 0.0791]]","[0.3102, 0.3154, 0.3537, 0.3538]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,264,IMG_4477.JPG,정상,,,"[[0.3016, 0.4383, 0.4993, 0.0803]]","[0.2733, 0.2225, 0.5559, 0.5561]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,265,IMG_4478.JPG,정상,,,"[[0.0588, 0.4314, 0.8179, 0.2091]]","[0.0382, 0.1228, 0.8768, 0.8772]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,266,IMG_4479.JPG,정상,,,"[[0.2687, 0.4565, 0.4047, 0.0885]]","[0.1208, 0.1834, 0.6547, 0.655]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,267,IMG_4480.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,268,IMG_4481.JPG,크레이터 크랙,,,"[[0.1925, 0.4258, 0.6978, 0.1619]]","[0.1359, 0.1254, 0.7879, 0.7882]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,269,IMG_4482.JPG,정상,,,"[[0.4094, 0.4665, 0.229, 0.0748]]","[0.2755, 0.2657, 0.5067, 0.5069]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,270,IMG_4483.JPG,정상,,,"[[0.2276, 0.5187, 0.517, 0.0922]]","[0.1557, 0.1932, 0.6668, 0.6671]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,271,IMG_4485.JPG,정상,,,"[[0.0705, 0.5215, 0.8468, 0.1616]]","[0.0512, 0.1095, 0.8902, 0.8905]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,272,IMG_4486.JPG,정상,,,"[[0.2747, 0.474, 0.4941, 0.0814]]","[0.1977, 0.2065, 0.6356, 0.6359]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,273,IMG_4487.JPG,정상,,,"[[0.138, 0.4574, 0.6692, 0.1658]]","[0.083, 0.1227, 0.7998, 0.8002]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,274,IMG_4488.JPG,정상,,,"[[0.4046, 0.465, 0.2325, 0.0784]]","[0.2608, 0.2529, 0.5309, 0.5312]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,275,IMG_4489.JPG,정상,,,"[[0.2581, 0.4645, 0.5671, 0.0831]]","[0.1867, 0.1507, 0.7243, 0.7246]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,276,IMG_4490.JPG,정상,,,"[[0.1329, 0.4174, 0.8165, 0.1976]]","[0.0731, 0.0696, 0.9215, 0.9219]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,277,IMG_4491.JPG,정상,,,"[[0.3077, 0.4398, 0.4542, 0.1075]]","[0.2285, 0.2052, 0.6107, 0.611]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,278,IMG_4492.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,279,IMG_4493.JPG,삭제 요망,,,"[[0.1271, 0.4066, 0.6739, 0.1554]]","[0.0721, 0.1215, 0.7721, 0.7724]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,280,IMG_4494.JPG,크레이터 크랙,,,"[[0.1075, 0.4639, 0.7413, 0.1497]]","[0.0791, 0.1414, 0.809, 0.8093]",김소민,labels_김소민 (3).csv
+labeling_iphone13pro_sungwoo,281,IMG_4495.JPG,정상,,,"[[0.4011, 0.4949, 0.2484, 0.0892]]","[0.3024, 0.3144, 0.4558, 0.4556]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,282,IMG_4496.JPG,정상,,,"[[0.2988, 0.472, 0.5306, 0.0797]]","[0.2195, 0.1996, 0.7058, 0.7055]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,283,IMG_4497.JPG,정상,,,"[[0.2684, 0.4476, 0.6246, 0.1844]]","[0.1765, 0.1373, 0.8101, 0.8098]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,284,IMG_4498.JPG,삭제 요망,,,[],,김소민,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,285,IMG_4499.JPG,정상,,,"[[0.2902, 0.4598, 0.4019, 0.1101]]","[0.1833, 0.2379, 0.6201, 0.6198]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,286,IMG_4500.JPG,정상,,,"[[0.2182, 0.4296, 0.5935, 0.1431]]","[0.1643, 0.1685, 0.7214, 0.7211]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,287,IMG_4501.JPG,정상,,,"[[0.3627, 0.4932, 0.2313, 0.0821]]","[0.2232, 0.2917, 0.525, 0.5248]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,288,IMG_4502.JPG,정상,,,"[[0.2358, 0.5042, 0.5524, 0.0848]]","[0.1537, 0.2195, 0.7143, 0.714]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,289,IMG_4503.JPG,정상,,,"[[0.1402, 0.4728, 0.7181, 0.1507]]","[0.1005, 0.1826, 0.7865, 0.7862]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,290,IMG_4504.JPG,정상,,,"[[0.2843, 0.4966, 0.4439, 0.0866]]","[0.1919, 0.2506, 0.5862, 0.586]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,291,IMG_4505.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,292,IMG_4506.JPG,크레이터 크랙,,,"[[0.1408, 0.4831, 0.6721, 0.1582]]","[0.0974, 0.1939, 0.7653, 0.765]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,293,IMG_4507.JPG,정상,,,"[[0.3887, 0.5252, 0.222, 0.0814]]","[0.2553, 0.2917, 0.5179, 0.5177]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,294,IMG_4508.JPG,정상,,,"[[0.2453, 0.5513, 0.4925, 0.0831]]","[0.1994, 0.2917, 0.6226, 0.6223]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,295,IMG_4509.JPG,정상,,,"[[0.1448, 0.4085, 0.7726, 0.1732]]","[0.1048, 0.0889, 0.8563, 0.8559]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,296,IMG_4510.JPG,정상,,,"[[0.2799, 0.5037, 0.3677, 0.0565]]","[0.1982, 0.2903, 0.5199, 0.5196]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,297,IMG_4511.JPG,정상,,,"[[0.202, 0.4419, 0.5625, 0.1554]]","[0.1302, 0.2024, 0.6595, 0.6592]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,298,IMG_4512.JPG,정상,,,"[[0.3121, 0.5273, 0.2115, 0.0793]]","[0.1431, 0.3044, 0.5248, 0.5246]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,299,IMG_4513.JPG,정상,,,"[[0.2902, 0.4978, 0.5045, 0.0801]]","[0.2164, 0.2138, 0.6778, 0.6775]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,300,IMG_4514.JPG,정상,,,"[[0.1302, 0.374, 0.8048, 0.202]]","[0.0952, 0.0687, 0.885, 0.8846]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,301,IMG_4515.JPG,정상,,,"[[0.2918, 0.4064, 0.3912, 0.0657]]","[0.1878, 0.1416, 0.5959, 0.5956]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,302,IMG_4516.JPG,정상,,,"[[0.2468, 0.4453, 0.6227, 0.1362]]","[0.16, 0.1473, 0.7883, 0.788]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,303,IMG_4517.JPG,정상,,,"[[0.37, 0.4707, 0.223, 0.0918]]","[0.2652, 0.2984, 0.4324, 0.4322]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,304,IMG_4518.JPG,정상,,,"[[0.2922, 0.424, 0.5172, 0.0985]]","[0.2312, 0.194, 0.6417, 0.6414]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,305,IMG_4519.JPG,정상,,,"[[0.1762, 0.4071, 0.6998, 0.1707]]","[0.1074, 0.0722, 0.8503, 0.8499]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,306,IMG_4520.JPG,정상,,,"[[0.298, 0.4437, 0.359, 0.0911]]","[0.1865, 0.2068, 0.5801, 0.5799]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,307,IMG_4521.JPG,정상,,,"[[0.189, 0.4235, 0.6013, 0.1751]]","[0.0928, 0.1388, 0.7808, 0.7804]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,308,IMG_4522.JPG,정상,,,"[[0.405, 0.4474, 0.2042, 0.0703]]","[0.3187, 0.2859, 0.4002, 0.4]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,309,IMG_4523.JPG,정상,,,"[[0.2298, 0.4412, 0.5575, 0.0865]]","[0.1686, 0.1614, 0.6927, 0.6924]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,310,IMG_4524.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,311,IMG_4525.JPG,기공,,,"[[0.2155, 0.3556, 0.7586, 0.27]]","[0.1285, 0.0693, 0.8715, 0.8712]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,312,IMG_4526.JPG,정상,,,"[[0.3407, 0.455, 0.412, 0.0929]]","[0.2997, 0.2747, 0.4967, 0.4965]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,313,IMG_4527.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,314,IMG_4528.JPG,기공,,,"[[0.193, 0.4327, 0.6128, 0.1338]]","[0.1271, 0.1218, 0.7724, 0.772]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,315,IMG_4529.JPG,정상,,,"[[0.3706, 0.4539, 0.2439, 0.0809]]","[0.3151, 0.3228, 0.3581, 0.3579]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,316,IMG_4530.JPG,정상,,,"[[0.2663, 0.4582, 0.4918, 0.0819]]","[0.2015, 0.2152, 0.6183, 0.618]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,317,IMG_4531.JPG,정상,,,"[[0.176, 0.4132, 0.6729, 0.1695]]","[0.126, 0.0832, 0.7988, 0.7984]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,318,IMG_4532.JPG,정상,,,"[[0.2589, 0.398, 0.393, 0.0866]]","[0.2165, 0.2181, 0.4887, 0.4884]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,319,IMG_4533.JPG,정상,,,"[[0.1538, 0.4036, 0.6987, 0.1734]]","[0.124, 0.1444, 0.7574, 0.7571]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,320,IMG_4534.JPG,정상,,,"[[0.3602, 0.4607, 0.2487, 0.086]]","[0.2886, 0.3178, 0.3771, 0.377]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,321,IMG_4535.JPG,정상,,,"[[0.2454, 0.4593, 0.6123, 0.1014]]","[0.178, 0.1642, 0.7522, 0.7519]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,322,IMG_4536.JPG,정상,,,"[[0.1285, 0.41, 0.727, 0.1844]]","[0.0878, 0.1204, 0.8064, 0.806]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,323,IMG_4537.JPG,정상,,,"[[0.292, 0.4539, 0.4299, 0.0909]]","[0.2418, 0.2369, 0.5366, 0.5363]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,324,IMG_4538.JPG,정상,,,"[[0.1473, 0.4211, 0.6761, 0.1659]]","[0.0816, 0.1293, 0.803, 0.8026]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,325,IMG_4539.JPG,정상,,,"[[0.4251, 0.4354, 0.2142, 0.0823]]","[0.3739, 0.3229, 0.3045, 0.3044]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,326,IMG_4540.JPG,정상,,,"[[0.1891, 0.5115, 0.6046, 0.0955]]","[0.1515, 0.2085, 0.6736, 0.6733]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,327,IMG_4541.JPG,정상,,,"[[0.2154, 0.4596, 0.7054, 0.1627]]","[0.1779, 0.1614, 0.7784, 0.7781]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,328,IMG_4542.JPG,정상,,,"[[0.2318, 0.4574, 0.4981, 0.0948]]","[0.1964, 0.2436, 0.5724, 0.5721]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,329,IMG_4544.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,330,IMG_4545.JPG,크레이터 크랙,,,"[[0.1519, 0.453, 0.6979, 0.1546]]","[0.1051, 0.1543, 0.7826, 0.7823]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,331,IMG_4546.JPG,정상,,,"[[0.3245, 0.4712, 0.2231, 0.0761]]","[0.2809, 0.354, 0.3094, 0.3092]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,332,IMG_4547.JPG,정상,,,"[[0.334, 0.4822, 0.4369, 0.0711]]","[0.3013, 0.2727, 0.5079, 0.5076]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,333,IMG_4548.JPG,정상,,,"[[0.2231, 0.4159, 0.7279, 0.1808]]","[0.1869, 0.1218, 0.7918, 0.7915]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,334,IMG_4549.JPG,정상,,,"[[0.3164, 0.457, 0.4475, 0.0767]]","[0.2674, 0.2416, 0.5567, 0.5564]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,335,IMG_4550.JPG,정상,,,"[[0.1972, 0.4553, 0.6254, 0.1489]]","[0.1403, 0.1571, 0.7623, 0.762]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,336,IMG_4551.JPG,정상,,,"[[0.3975, 0.4553, 0.2299, 0.0858]]","[0.3261, 0.3257, 0.3736, 0.3735]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,337,IMG_4552.JPG,정상,,,"[[0.1722, 0.4737, 0.6194, 0.098]]","[0.1144, 0.2011, 0.7384, 0.7381]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,338,IMG_4553.JPG,정상,,,"[[0.1612, 0.4333, 0.7761, 0.1539]]","[0.1175, 0.1033, 0.856, 0.8556]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,339,IMG_4554.JPG,정상,,,"[[0.3038, 0.4003, 0.5578, 0.0987]]","[0.2017, 0.0977, 0.7138, 0.7134]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,340,IMG_4555.JPG,정상,,,"[[0.1968, 0.4501, 0.6639, 0.1605]]","[0.1571, 0.1699, 0.7506, 0.7503]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,341,IMG_4556.JPG,정상,,,"[[0.3827, 0.524, 0.2683, 0.0993]]","[0.3005, 0.3638, 0.4407, 0.4406]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,342,IMG_4557.JPG,정상,,,"[[0.234, 0.4851, 0.5511, 0.1]]","[0.1906, 0.2096, 0.6785, 0.6782]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,343,IMG_4558.JPG,정상,,,"[[0.1515, 0.4515, 0.7814, 0.2005]]","[0.1271, 0.1401, 0.8361, 0.8358]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,344,IMG_4559.JPG,정상,,,"[[0.1802, 0.4953, 0.5746, 0.1156]]","[0.111, 0.1869, 0.719, 0.7187]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,345,IMG_4560.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,346,IMG_4561.JPG,기공,,,"[[0.176, 0.4, 0.7044, 0.2539]]","[0.1186, 0.143, 0.8163, 0.8159]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,347,IMG_4562.JPG,삭제 요망,,,"[[0.4136, 0.4366, 0.2781, 0.0976]]","[0.3236, 0.2698, 0.4679, 0.4677]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,348,IMG_4563.JPG,정상,,,"[[0.4108, 0.5173, 0.2849, 0.082]]","[0.2969, 0.3087, 0.5038, 0.5036]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,349,IMG_4564.JPG,정상,,,"[[0.2507, 0.4822, 0.5299, 0.1158]]","[0.2206, 0.2399, 0.6183, 0.618]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,350,IMG_4565.JPG,정상,,,"[[0.0976, 0.4112, 0.7582, 0.1834]]","[0.0623, 0.102, 0.8446, 0.8442]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,351,IMG_4566.JPG,정상,,,"[[0.3232, 0.4528, 0.4044, 0.0948]]","[0.2678, 0.2507, 0.5185, 0.5182]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,352,IMG_4567.JPG,정상,,,"[[0.2001, 0.4009, 0.5721, 0.1906]]","[0.1344, 0.1741, 0.6731, 0.6728]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,353,IMG_4568.JPG,정상,,,"[[0.4175, 0.4431, 0.2062, 0.0738]]","[0.2932, 0.2563, 0.4755, 0.4753]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,354,IMG_4569.JPG,정상,,,"[[0.356, 0.4514, 0.4478, 0.0957]]","[0.2816, 0.2194, 0.602, 0.6018]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,355,IMG_4571.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,356,IMG_4572.JPG,기공,,,"[[0.2222, 0.4198, 0.7161, 0.1906]]","[0.1951, 0.1423, 0.7522, 0.7519]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,357,IMG_4573.JPG,정상,,,"[[0.294, 0.4939, 0.4075, 0.0718]]","[0.2456, 0.2889, 0.5078, 0.5075]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,358,IMG_4574.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,359,IMG_4575.JPG,기공,,,"[[0.0975, 0.423, 0.8523, 0.1843]]","[0.0729, 0.0934, 0.89, 0.8896]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,360,IMG_4576.JPG,정상,,,"[[0.4207, 0.4393, 0.2676, 0.1066]]","[0.3324, 0.2562, 0.4785, 0.4783]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,361,IMG_4577.JPG,정상,,,"[[0.2549, 0.3987, 0.593, 0.1069]]","[0.1919, 0.0781, 0.7412, 0.7409]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,362,IMG_4578.JPG,정상,,,"[[0.1226, 0.414, 0.7636, 0.2194]]","[0.0499, 0.0722, 0.9038, 0.9034]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,363,IMG_4579.JPG,정상,,,"[[0.224, 0.422, 0.4545, 0.0923]]","[0.1354, 0.1657, 0.6246, 0.6243]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,364,IMG_4580.JPG,정상,,,"[[0.1746, 0.4044, 0.6494, 0.157]]","[0.1235, 0.1136, 0.7695, 0.7692]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,365,IMG_4581.JPG,정상,,,"[[0.3816, 0.4166, 0.2263, 0.092]]","[0.2652, 0.2252, 0.5003, 0.5]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,366,IMG_4582.JPG,정상,,,"[[0.2725, 0.4266, 0.5188, 0.0883]]","[0.159, 0.0939, 0.7288, 0.7285]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,367,IMG_4583.JPG,정상,,,"[[0.1612, 0.4107, 0.6878, 0.1771]]","[0.1101, 0.11, 0.7675, 0.7671]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,368,IMG_4584.JPG,정상,,,"[[0.2287, 0.4251, 0.4535, 0.1174]]","[0.1677, 0.211, 0.5493, 0.549]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,369,IMG_4585.JPG,정상,,,"[[0.1606, 0.4699, 0.6097, 0.1536]]","[0.1271, 0.2077, 0.6764, 0.6761]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,370,IMG_4586.JPG,정상,,,"[[0.3763, 0.4778, 0.2118, 0.0866]]","[0.298, 0.3186, 0.401, 0.4008]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,371,IMG_4587.JPG,정상,,,"[[0.2278, 0.462, 0.5128, 0.1009]]","[0.159, 0.1909, 0.6374, 0.6371]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,372,IMG_4588.JPG,정상,,,"[[0.2009, 0.4044, 0.7138, 0.1914]]","[0.1474, 0.1232, 0.7768, 0.7764]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,373,IMG_4589.JPG,정상,,,"[[0.3042, 0.4673, 0.3679, 0.1201]]","[0.2218, 0.2478, 0.5377, 0.5374]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,374,IMG_4590.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,375,IMG_4591.JPG,삭제 요망,,,[],,김소민,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,376,IMG_4592.JPG,기공,,,"[[0.2182, 0.4293, 0.6361, 0.1942]]","[0.1791, 0.1785, 0.6897, 0.6893]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,377,IMG_4593.JPG,정상,,,"[[0.5132, 0.3858, 0.2052, 0.0716]]","[0.4691, 0.2732, 0.3105, 0.3103]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,378,IMG_4594.JPG,정상,,,"[[0.2546, 0.4502, 0.4729, 0.0974]]","[0.1551, 0.1799, 0.6576, 0.6573]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,379,IMG_4595.JPG,정상,,,"[[0.1687, 0.4646, 0.7555, 0.1896]]","[0.1313, 0.1487, 0.8319, 0.8315]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,380,IMG_4596.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,381,IMG_4597.JPG,용락,,,"[[0.2642, 0.5287, 0.4668, 0.1093]]","[0.2094, 0.313, 0.544, 0.5437]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,382,IMG_4598.JPG,정상,,,"[[0.2068, 0.4301, 0.564, 0.1731]]","[0.1281, 0.1375, 0.7071, 0.7068]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,383,IMG_4599.JPG,정상,,,"[[0.3756, 0.4692, 0.199, 0.0716]]","[0.3101, 0.3512, 0.344, 0.3438]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,384,IMG_4600.JPG,정상,,,"[[0.3307, 0.4366, 0.481, 0.0846]]","[0.2687, 0.2054, 0.5934, 0.5931]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,385,IMG_4601.JPG,정상,,,"[[0.117, 0.4457, 0.8704, 0.164]]","[0.0846, 0.0751, 0.9154, 0.915]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,386,IMG_4602.JPG,정상,,,"[[0.2761, 0.4457, 0.4498, 0.0859]]","[0.2247, 0.2252, 0.539, 0.5387]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,387,IMG_4603.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,388,IMG_4604.JPG,기공,크레이터 크랙,,"[[0.1141, 0.4731, 0.7142, 0.1822]]","[0.0464, 0.0949, 0.8673, 0.8669]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,389,IMG_4605.JPG,정상,,,"[[0.3746, 0.4952, 0.2469, 0.0885]]","[0.2945, 0.3257, 0.4282, 0.428]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,390,IMG_4606.JPG,정상,,,"[[0.2224, 0.451, 0.5523, 0.1132]]","[0.1462, 0.1657, 0.7118, 0.7115]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,391,IMG_4607.JPG,정상,,,"[[0.0546, 0.4445, 0.8508, 0.1717]]","[0.0293, 0.0758, 0.9148, 0.9143]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,392,IMG_4608.JPG,정상,,,"[[0.2644, 0.4341, 0.4479, 0.1431]]","[0.2002, 0.2478, 0.5707, 0.5705]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,393,IMG_4609.JPG,정상,,,"[[0.1356, 0.408, 0.6479, 0.1952]]","[0.0497, 0.105, 0.803, 0.8027]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,394,IMG_4610.JPG,정상,,,"[[0.3814, 0.4185, 0.2469, 0.1001]]","[0.3026, 0.2704, 0.4131, 0.4129]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,395,IMG_4611.JPG,정상,,,"[[0.24, 0.4523, 0.5757, 0.1184]]","[0.1441, 0.1246, 0.7703, 0.7699]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,396,IMG_4612.JPG,정상,,,"[[0.0595, 0.4496, 0.7952, 0.1276]]","[0.0229, 0.0609, 0.8807, 0.8804]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,397,IMG_4613.JPG,정상,,,"[[0.1961, 0.4769, 0.4624, 0.1563]]","[0.125, 0.2489, 0.5675, 0.5672]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,398,IMG_4614.JPG,삭제 요망,,,[],,김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,399,IMG_4615.JPG,크레이터 크랙,,,"[[0.1395, 0.4379, 0.68, 0.207]]","[0.0835, 0.155, 0.8042, 0.8039]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,400,IMG_4616.JPG,정상,,,"[[0.3541, 0.4692, 0.2352, 0.0807]]","[0.2344, 0.2478, 0.4818, 0.4816]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,401,IMG_4617.JPG,정상,,,"[[0.2869, 0.49, 0.5044, 0.1054]]","[0.2153, 0.2465, 0.6432, 0.6429]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,402,IMG_4618.JPG,정상,,,"[[0.1785, 0.4731, 0.7659, 0.1327]]","[0.1479, 0.1246, 0.818, 0.8177]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,403,IMG_4619.JPG,정상,,,"[[0.2322, 0.4848, 0.4274, 0.108]]","[0.1224, 0.2336, 0.605, 0.6047]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,404,IMG_4620.JPG,정상,,,"[[0.1356, 0.4587, 0.7366, 0.2057]]","[0.0964, 0.1486, 0.7998, 0.7995]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,405,IMG_4621.JPG,정상,,,"[[0.361, 0.4731, 0.2644, 0.1002]]","[0.2333, 0.2655, 0.5218, 0.5215]",김대호,labels_김대호_성우사진_업데이트(281-406).csv
+labeling_iphone13pro_sungwoo,406,IMG_4622.JPG,정상,,,"[[0.2273, 0.5343, 0.5922, 0.1236]]","[0.143, 0.2006, 0.7445, 0.7442]",김대호,labels_김대호_성우사진_업데이트(281-406).csv

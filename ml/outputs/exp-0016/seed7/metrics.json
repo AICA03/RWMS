@@ -1,0 +1,193 @@
+{
+  "exp": {
+    "id": "exp-0016",
+    "base": "exp-0000",
+    "note": "1단계 모델 크기 — 스케일 x (기준: exp-0002 = n)"
+  },
+  "seed": 7,
+  "evaluated_part": "val",
+  "n_images": 3545,
+  "eval_start": "2026-09-16T06:22:19+09:00",
+  "eval_seconds": 21.0,
+  "metrics": {
+    "per_label": {
+      "Porosity": {
+        "support": 705,
+        "ap": 0.986046940353566,
+        "f1@0.50": 0.9339019189765457,
+        "recall@0.50": 0.9319148936170213,
+        "f1@0.80": 0.9348939283101683,
+        "recall@0.80": 0.9063829787234042
+      },
+      "Spatter": {
+        "support": 300,
+        "ap": 1.0,
+        "f1@0.50": 1.0,
+        "recall@0.50": 1.0,
+        "f1@0.80": 1.0,
+        "recall@0.80": 1.0
+      },
+      "Undercut": {
+        "support": 200,
+        "ap": 0.9965015515644061,
+        "f1@0.50": 0.9302325581395349,
+        "recall@0.50": 1.0,
+        "f1@0.80": 0.954653937947494,
+        "recall@0.80": 1.0
+      },
+      "Overlap": {
+        "support": 110,
+        "ap": 0.9999180999180998,
+        "f1@0.50": 0.9908256880733944,
+        "recall@0.50": 0.9818181818181818,
+        "f1@0.80": 0.9814814814814815,
+        "recall@0.80": 0.9636363636363636
+      },
+      "Excessive_Convexity": {
+        "support": 200,
+        "ap": 0.9725416313837476,
+        "f1@0.50": 0.921832884097035,
+        "recall@0.50": 0.855,
+        "f1@0.80": 0.9010989010989011,
+        "recall@0.80": 0.82
+      },
+      "Excessive_Penetration": {
+        "support": 800,
+        "ap": 0.954245482626813,
+        "f1@0.50": 0.90625,
+        "recall@0.50": 0.87,
+        "f1@0.80": 0.9113756613756614,
+        "recall@0.80": 0.86125
+      },
+      "Lack_of_Fusion": {
+        "support": 300,
+        "ap": 0.9314930147517366,
+        "f1@0.50": 0.8086785009861933,
+        "recall@0.50": 0.6833333333333333,
+        "f1@0.80": 0.8071570576540755,
+        "recall@0.80": 0.6766666666666666
+      },
+      "Burnthrough": {
+        "support": 285,
+        "ap": 0.9842938901489273,
+        "f1@0.50": 0.9545454545454546,
+        "recall@0.50": 0.9578947368421052,
+        "f1@0.80": 0.9225092250922509,
+        "recall@0.80": 0.8771929824561403
+      },
+      "Warping": {
+        "support": 250,
+        "ap": 0.682071920249498,
+        "f1@0.50": 0.7499999999999999,
+        "recall@0.50": 0.6,
+        "f1@0.80": 0.7499999999999999,
+        "recall@0.80": 0.6
+      },
+      "Crater_Cracks": {
+        "support": 125,
+        "ap": 0.9980955801362892,
+        "f1@0.50": 0.9880478087649401,
+        "recall@0.50": 0.992,
+        "f1@0.80": 0.9797570850202428,
+        "recall@0.80": 0.968
+      }
+    },
+    "macro": {
+      "f1@0.50": 0.9184314813583097,
+      "f1@0.80": 0.9142927277980275
+    },
+    "micro": {
+      "f1@0.50": 0.9167196439923713,
+      "f1@0.80": 0.9147487844408427
+    },
+    "map": 0.9505208111133083,
+    "roc_auc_binary": 0.9805376177571301,
+    "accuracy_12class": 0.8905500705218617,
+    "groups": {
+      "thickness_3mm": {
+        "classes": [
+          "Burnthrough",
+          "Excessive_Penetration",
+          "Porosity_w_Excessive_Penetration"
+        ],
+        "n": 1085,
+        "accuracy_within_group": 0.9096774193548387,
+        "recall": {
+          "Burnthrough": 0.9649122807017544,
+          "Excessive_Penetration": 0.8911392405063291,
+          "Porosity_w_Excessive_Penetration": 0.8888888888888888
+        }
+      },
+      "good_by_weld_type": {
+        "NON_FILLET": {
+          "n": 560,
+          "false_positive": 1,
+          "false_positive_rate": 0.0018
+        },
+        "FILLET": {
+          "n": 115,
+          "false_positive": 0,
+          "false_positive_rate": 0.0
+        }
+      }
+    },
+    "files": {
+      "confusion_matrix": "confusion_matrix.png",
+      "confusion_matrix_csv": "confusion_matrix.csv",
+      "pr_curves": "pr_curves.png",
+      "misclassified": "misclassified.json"
+    }
+  },
+  "cost": {
+    "latency_ms_p50": 14.43,
+    "latency_ms_p95": 16.89,
+    "fps": 68.0,
+    "params_m": 28.37,
+    "gflops": 13.601,
+    "model_size_mb": 57.03,
+    "batch": 1,
+    "precision": "fp32"
+  },
+  "conditions": {
+    "split_file": "splits/v2_661717_s42.json",
+    "split_created": "2026-09-15T12:24:15+09:00",
+    "manifest_sha256_head": "9c4fb4df70bb137f",
+    "ratios": {
+      "train": 0.66,
+      "val": 0.17,
+      "test": 0.17
+    },
+    "split_totals": {
+      "train": {
+        "batches": 154,
+        "samples": 2634,
+        "images": 13155
+      },
+      "val": {
+        "batches": 41,
+        "samples": 709,
+        "images": 3545
+      },
+      "test": {
+        "batches": 41,
+        "samples": 697,
+        "images": 3485
+      }
+    },
+    "imgsz": 224,
+    "resize_mode": "stretch",
+    "augment": false,
+    "model": "yolo11x-cls",
+    "epochs": 10,
+    "batch": 128,
+    "amp": true,
+    "threshold": 0.8
+  },
+  "environment": {
+    "python": "3.8.10",
+    "torch": "2.4.1+cu121",
+    "ultralytics": "8.4.138",
+    "gpu": "Tesla V100-SXM2-32GB",
+    "host": "deaho03-d9658cc47-8clmr"
+  }
+}

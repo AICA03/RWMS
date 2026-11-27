@@ -1,0 +1,10 @@
+[
+  {
+    "seed": 42,
+    "start": "2026-09-15T15:27:21+09:00",
+    "end": "2026-09-15T15:45:45+09:00",
+    "train_seconds": 1103.7,
+    "pretrained_weights": "yolo11n-cls.pt",
+    "weights": "/data/runs/fp_output/exp-0004/seed42/weights/best.pt"
+  }
+]

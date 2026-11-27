@@ -1,0 +1,30 @@
+# 첫날 실습 2단계 — GPU 1장을 받아 nvidia-smi 출력
+#
+# 실행
+#   kubectl -n estsoft31 apply -f 02-gpu-job.yaml
+#   kubectl -n estsoft31 get pods -l job-name=smoke-gpu -w     → Completed 까지 대기
+#   kubectl -n estsoft31 logs job/smoke-gpu                     → GPU 표가 나오면 성공
+# 정리
+#   kubectl -n estsoft31 delete job smoke-gpu
+#
+# 확인 포인트
+#   - Pending 에서 안 넘어감 → 코드 문제가 아니다. GPU 부족·쿼터·권한 문제이며 관리자 사안이다
+#     (kubectl -n estsoft31 describe pod -l job-name=smoke-gpu 의 Events 확인)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-gpu
+  namespace: estsoft31
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: gpu
+          image: nvidia/cuda:12.1.1-base-ubuntu22.04
+          command: ["nvidia-smi"]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi, nvidia.com/gpu: 1}

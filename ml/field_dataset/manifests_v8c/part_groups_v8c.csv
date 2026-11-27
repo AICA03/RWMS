@@ -1,0 +1,1769 @@
+﻿round,package,part_no,split,n,side,판정,분할풀,실사용_id,라벨요약
+2차,labeling_iphone13pro_sungwoo,1,train,4,RH,확정(검수),,3 4 5 6,"정상 4, 삭제 요망 1"
+2차,labeling_iphone13pro_sungwoo,2,train,5,RH,확정(검수),,7 8 10 11 12,"정상 4, 용락 1"
+2차,labeling_iphone13pro_sungwoo,4,train,5,RH,확정(검수),,19 20 22 23 24,"정상 4, 용락 1"
+2차,labeling_iphone13pro_sungwoo,5,train,5,RH,확정(검수),,25 26 27 28 29,정상 5
+2차,labeling_iphone13pro_sungwoo,6,train,5,RH,확정(검수),,30 31 32 33 34,정상 5
+2차,labeling_iphone13pro_sungwoo,7,train,5,RH,확정(검수),,35 36 38 39 40,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,8,train,5,RH,확정(검수),,42 43 44 45 46,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,9+10,train,5,RH,확정(검수),,47 49 50 51 52,정상 5
+2차,labeling_iphone13pro_sungwoo,11,train,5,RH,확정(검수),,53 54 55 56 57,정상 5
+2차,labeling_iphone13pro_sungwoo,12,train,5,RH,확정(검수),,58 59 61 62 63,"정상 3, 기공 1, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,13,train,5,RH,확정(검수),,64 65 66 67 68,정상 5
+2차,labeling_iphone13pro_sungwoo,14,train,5,RH,확정(검수),,69 70 71 72 73,정상 5
+2차,labeling_iphone13pro_sungwoo,15,train,5,RH,확정(검수),,74 76 77 78 79,정상 5
+2차,labeling_iphone13pro_sungwoo,16,train,5,RH,확정(검수),,80 81 83 84 85,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,17,train,5,RH,확정(검수),,86 87 89 90 91,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,18,train,4,RH,확정(검수),,94 95 96 97,"정상 4, 삭제 요망 1"
+2차,labeling_iphone13pro_sungwoo,21,train,5,RH,확정(검수),,106 108 109 110 111,"정상 4, 용락 1"
+2차,labeling_iphone13pro_sungwoo,22+23,train,5,RH,확정(검수),,114 116 118 119 120,"정상 3, 기공 1, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,24,train,5,RH,확정(검수),,121 122 123 124 125,정상 5
+2차,labeling_iphone13pro_sungwoo,25,train,5,RH,확정(검수),,126 127 128 129 130,정상 5
+2차,labeling_iphone13pro_sungwoo,26,train,5,RH,확정(검수),,131 132 134 135 136,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,27,train,5,RH,확정(검수),,137 138 140 141 142,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,28,train,5,RH,확정(검수),,144 145 146 147 148,"정상 4, 용락 1"
+2차,labeling_iphone13pro_sungwoo,29,train,5,RH,확정(검수),,149 150 152 153 154,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,30,train,5,RH,확정(검수),,156 157 159 160 161,"정상 3, 기공 1, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,31,train,5,RH,확정(검수),,162 163 164 165 166,정상 5
+2차,labeling_iphone13pro_sungwoo,32,train,5,RH,확정(검수),,168 169 170 171 172,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,33,train,5,RH,확정(검수),,173 174 175 176 177,정상 5
+2차,labeling_iphone13pro_sungwoo,34,train,5,RH,확정(검수),,178 179 180 181 182,정상 5
+2차,labeling_iphone13pro_sungwoo,35,train,5,RH,확정(검수),,183 184 186 187 188,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,36,train,5,RH,확정,,189 190 191 192 193,정상 5
+2차,labeling_iphone13pro_sungwoo,37,train,1,RH,보류(팀 상의),,194,기공 1
+2차,labeling_iphone13pro_sungwoo,38,train,5,RH,확정,,195 196 198 200 201,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,39,train,5,RH,확정,,202 203 205 206 208,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,40,train,5,RH,확정(검수),,209 210 212 213 214,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,41,train,5,RH,확정(검수),,215 216 218 219 220,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,42,train,5,RH,확정(검수),,221 222 223 224 225,정상 5
+2차,labeling_iphone13pro_sungwoo,43,train,5,RH,확정,,226 227 228 229 230,정상 5
+2차,labeling_iphone13pro_sungwoo,44+45,train,5,RH,확정(검수),,231 232 233 234 235,정상 5
+2차,labeling_iphone13pro_sungwoo,46,train,5,RH,확정,,236 237 239 240 241,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,47,train,5,RH,확정(검수),,243 244 245 246 248,"정상 3, 기공 1, 용락 1"
+2차,labeling_iphone13pro_sungwoo,48,train,5,RH,확정(검수),,250 251 252 253 254,"정상 4, 용락 1"
+2차,labeling_iphone13pro_sungwoo,49,train,5,RH,확정,,255 256 257 258 259,정상 5
+2차,labeling_iphone13pro_sungwoo,50,train,5,RH,확정,,260 261 262 263 264,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,51,train,5,RH,확정(검수),,265 266 268 269 270,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,52+53,train,5,RH,확정(검수),,271 272 273 274 275,정상 5
+2차,labeling_iphone13pro_sungwoo,54,train,5,RH,확정,,276 277 280 281 282,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,55,train,5,RH,확정,,283 285 286 287 288,정상 5
+2차,labeling_iphone13pro_sungwoo,56,train,5,RH,확정(검수),,289 290 292 293 294,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,57,train,5,RH,확정,,295 296 297 298 299,정상 5
+2차,labeling_iphone13pro_sungwoo,58+59,train,5,RH,확정(검수),,300 301 302 303 304,정상 5
+2차,labeling_iphone13pro_sungwoo,60,train,5,RH,확정,,305 306 307 308 309,정상 5
+2차,labeling_iphone13pro_sungwoo,61,train,5,RH,확정,,311 312 314 315 316,"정상 3, 용락 1, 기공 1"
+2차,labeling_iphone13pro_sungwoo,62,train,5,RH,확정,,317 318 319 320 321,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,63,train,5,RH,확정,,322 323 324 325 326,정상 5
+2차,labeling_iphone13pro_sungwoo,64+65,train,5,RH,확정(검수),,327 328 330 331 332,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,66,train,5,RH,확정,,333 334 335 336 337,정상 5
+2차,labeling_iphone13pro_sungwoo,67+68,train,5,RH,확정(검수),,338 339 340 341 342,정상 5
+2차,labeling_iphone13pro_sungwoo,69,train,5,RH,확정,,343 344 346 348 349,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,70,train,5,RH,확정,,350 351 352 353 354,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,71,train,5,RH,확정,,356 357 359 360 361,"정상 3, 과볼록 1, 기공 1"
+2차,labeling_iphone13pro_sungwoo,72,train,5,RH,확정,,362 363 364 365 366,정상 5
+2차,labeling_iphone13pro_sungwoo,73,train,5,RH,확정,,367 368 369 370 371,정상 5
+2차,labeling_iphone13pro_sungwoo,74,train,5,RH,확정,,372 373 376 377 378,"정상 4, 기공 1"
+2차,labeling_iphone13pro_sungwoo,75+76,train,5,RH,확정(검수),,379 381 382 383 384,"정상 4, 용락 1"
+2차,labeling_iphone13pro_sungwoo,77,train,5,RH,확정,,385 386 388 389 390,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,78,train,5,RH,확정,,391 392 393 394 395,정상 5
+2차,labeling_iphone13pro_sungwoo,79,train,5,RH,확정,,396 397 399 400 401,"정상 4, 크레이터 크랙 1"
+2차,labeling_iphone13pro_sungwoo,80,train,5,RH,확정,,402 403 404 405 406,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-1,train,5,RH,확정(검수 10-21),분할 풀,1 3 5 6 7,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-2,train,5,RH,확정(검수 10-21),분할 풀,8 10 11 12 13,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-3,train,5,RH,확정(검수 10-21),분할 풀,14 16 17 18 19,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-4,train,5,RH,확정(검수 10-21),분할 풀,20 21 22 23 24,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-5,train,5,RH,확정(검수 10-21),분할 풀,25 27 28 29 30,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-6,train,5,RH,확정(검수 10-21),분할 풀,31 32 34 35 36,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-7,train,5,RH,확정(검수 10-21),분할 풀,37 38 39 40 41,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-8,train,5,RH,확정(검수 10-21),분할 풀,42 43 44 45 46,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-9,train,5,RH,확정(검수 10-21),분할 풀,47 48 50 51 52,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-10,train,5,RH,확정(검수 10-21),분할 풀,53 54 56 57 58,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-11,train,5,RH,확정(검수 10-21),분할 풀,59 61 62 63 64,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-12,train,5,RH,확정(검수 10-21),분할 풀,65 66 68 70 71,"정상 3, 크레이터 크랙 1, 과볼록 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-13,train,5,RH,확정(검수 10-21),분할 풀,72 73 844 74 75,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-14,train,5,RH,확정(검수 10-21),분할 풀,76 77 78 79 80,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-15,train,5,RH,확정(검수 10-21),분할 풀,81 82 83 84 85,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-16,train,5,RH,확정(검수 10-21),분할 풀,86 87 88 89 90,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-17,train,5,RH,확정(검수 10-21),분할 풀,91 93 94 95 96,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-18,train,5,RH,확정(검수 10-21),분할 풀,97 99 100 101 102,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-19,train,5,RH,확정(검수 10-21),분할 풀,103 104 105 106 107,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-20,train,5,RH,확정(검수 10-21),분할 풀,108 109 111 112 113,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-21,train,5,RH,확정(검수 10-21),분할 풀,114 115 116 117 118,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-22,train,5,RH,확정(검수 10-21),분할 풀,119 120 121 123 124,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-23,train,5,RH,확정(검수 10-21),분할 풀,125 127 128 129 130,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-24,train,5,RH,확정(검수 10-21),분할 풀,132 133 134 135 136,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-25,train,5,RH,확정(검수 10-21),분할 풀,137 138 139 140 141,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-26,train,5,RH,확정(검수 10-21),분할 풀,142 144 145 146 147,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-27,train,5,RH,확정(검수 10-21),분할 풀,148 149 151 152 153,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-28,train,5,RH,확정(검수 10-21),분할 풀,154 155 156 157 158,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-29,train,5,RH,확정(검수 10-21),분할 풀,159 160 161 162 163,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-30,train,5,RH,확정,분할 풀,164 165 167 168 169,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-31,train,5,RH,확정,분할 풀,170 171 172 173 174,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-32,train,5,RH,확정,분할 풀,175 177 178 179 180,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-33+34,train,5,RH,확정(검수 10-21),분할 풀,181 182 184 185 186,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-35,train,5,RH,확정,분할 풀,187 188 189 191 192,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-36,train,5,RH,확정,분할 풀,193 194 196 197 198,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-37,train,5,RH,확정,분할 풀,199 200 202 203 204,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-38,train,5,RH,확정,분할 풀,205 207 208 209 210,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-39,train,5,RH,확정(검수 10-21),분할 풀,211 212 213 214 215,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-40,train,5,RH,확정(검수 10-21),분할 풀,216 217 219 220 221,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-41,train,5,RH,확정(검수 10-21),분할 풀,222 223 226 227 228,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-42,train,5,RH,확정,분할 풀,229 231 232 233 234,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-43,train,5,RH,확정,분할 풀,235 236 237 238 239,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-44,train,5,RH,확정(검수 10-21),분할 풀,240 241 242 243 244,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-45,train,5,RH,확정(검수 10-21),분할 풀,245 246 247 248 249,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-46,train,5,RH,확정,분할 풀,250 251 252 253 254,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-47,train,5,RH,확정,분할 풀,255 256 257 258 259,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-48,train,5,RH,확정,분할 풀,260 261 262 263 264,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-49,train,5,RH,확정(검수 10-21),분할 풀,265 267 269 270 271,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-50,train,5,RH,확정,분할 풀,272 273 274 275 276,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-51,train,5,RH,확정,분할 풀,277 279 280 281 282,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-52,train,5,RH,확정,분할 풀,283 284 286 287 288,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-53,train,5,RH,확정,분할 풀,289 291 293 294 295,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-54,train,5,RH,확정,분할 풀,296 297 298 299 300,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-55,train,5,RH,확정,분할 풀,301 303 304 305 306,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-56,train,5,RH,확정,분할 풀,307 308 309 310 311,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-57,train,5,RH,확정,분할 풀,312 313 315 316 317,"정상 3, 크레이터 크랙 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-58,train,5,RH,확정,분할 풀,318 319 320 321 322,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-59,train,5,RH,확정,분할 풀,323 324 326 327 328,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-60,train,5,RH,확정,분할 풀,329 330 332 333 334,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-61,train,5,RH,확정,분할 풀,335 337 339 340 341,"정상 3, 용락 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-62,train,5,RH,확정,분할 풀,342 343 344 345 346,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-63,train,5,RH,확정,분할 풀,347 349 351 352 353,"정상 3, 기공 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-64,train,5,RH,확정,분할 풀,354 355 356 357 358,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-65,train,5,RH,확정,분할 풀,359 360 361 362 363,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-66,train,5,RH,확정,분할 풀,364 365 367 368 369,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-67,train,5,RH,확정,분할 풀,370 372 373 374 375,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-68,train,5,RH,확정,분할 풀,376 378 379 380 381,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-69,train,5,RH,확정,분할 풀,382 383 384 385 386,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-70,train,5,RH,확정,분할 풀,387 388 389 391 392,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-71,train,5,RH,확정,분할 풀,393 394 396 398 399,"정상 3, 크레이터 크랙 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-72,train,5,RH,확정,분할 풀,400 401 402 403 404,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-73,train,5,RH,확정,분할 풀,405 406 407 408 409,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-74,train,5,RH,확정,분할 풀,410 411 413 414 415,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-75,train,5,RH,확정,분할 풀,416 417 419 420 421,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-76,train,5,RH,확정,분할 풀,422 423 425 426 427,"정상 3, 과볼록 1, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-77,train,5,RH,확정,분할 풀,428 429 430 431 432,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-78,train,5,RH,확정,분할 풀,433 435 436 437 438,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-79,train,5,RH,확정,분할 풀,439 441 443 444 445,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-80,train,5,RH,확정,분할 풀,446 448 449 450 451,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-81,train,5,RH,확정,분할 풀,452 453 454 455 456,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-82,train,5,RH,확정(검수 10-21),분할 풀,457 458 459 460 462,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-83,train,5,RH,확정,분할 풀,463 464 466 467 468,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-84,train,5,RH,확정,분할 풀,469 470 472 473 474,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-85,train,5,RH,확정,분할 풀,475 476 478 479 480,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-86,train,5,RH,확정,분할 풀,481 483 484 485 486,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-87,train,5,RH,확정(검수 10-21),분할 풀,488 490 491 492 493,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-88,train,5,RH,확정,분할 풀,494 495 497 498 499,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-89,train,5,RH,확정,분할 풀,500 501 503 504 505,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-90,train,5,RH,확정(검수 10-21),분할 풀,506 507 508 509 510,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-91,train,5,RH,확정(검수 10-21),분할 풀,511 512 514 515 516,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-92,train,5,RH,확정(검수 10-21),분할 풀,517 518 519 520 521,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-93,train,5,RH,확정,분할 풀,522 523 524 525 526,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-94,train,5,RH,확정,분할 풀,527 528 529 530 531,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-95,train,5,RH,확정,분할 풀,532 534 535 536 537,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-96,train,5,RH,확정,분할 풀,538 539 540 541 542,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-97,train,5,RH,확정,분할 풀,543 544 546 548 549,"정상 3, 크레이터 크랙 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-98,train,5,RH,확정(검수 10-21),분할 풀,550 552 553 554 555,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-99,train,5,RH,확정,분할 풀,556 557 558 559 560,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-100,train,5,RH,확정,분할 풀,561 562 563 564 565,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-101,train,5,RH,확정,분할 풀,566 568 570 571 572,"정상 3, 기공 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-102,train,5,RH,확정(검수 10-21),분할 풀,573 574 575 576 577,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-103,train,5,RH,확정(검수 10-21),분할 풀,578 579 580 581 582,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-104,train,5,RH,확정,분할 풀,583 584 586 588 589,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-106,train,5,RH,확정,분할 풀,591 593 594 595 596,"정상 3, 크레이터 크랙 1, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-107,train,5,RH,확정,분할 풀,597 598 600 601 602,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-108,train,5,RH,확정,분할 풀,603 604 605 606 607,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-109,train,5,RH,확정,분할 풀,608 609 610 611 612,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-110,train,5,RH,확정(검수 10-21),분할 풀,613 615 616 617 618,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-111,train,5,RH,확정,분할 풀,619 621 623 625 626,"정상 2, 크레이터 크랙 2, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-112,train,5,RH,확정,분할 풀,627 628 629 630 631,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-113,train,5,RH,확정,분할 풀,632 633 635 636 637,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-114,train,5,RH,확정,분할 풀,638 640 641 642 643,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-115,train,5,RH,확정,분할 풀,644 646 648 649 650,"정상 3, 용락 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-116,train,5,RH,확정,분할 풀,651 653 655 657 658,"정상 2, 크레이터 크랙 2, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-117a,train,5,RH,확정(검수 10-21),분할 풀,659 660 661 662 663,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-117b,train,5,RH,확정(검수 10-21),분할 풀,664 665 666 667 668,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-117c,train,5,RH,확정(검수 10-21),분할 풀,669 670 672 673 674,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-118,train,5,RH,확정,분할 풀,675 677 679 680 681,"정상 3, 용락 1, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-119,train,5,RH,확정,분할 풀,682 683 684 685 687,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-120,train,5,RH,확정(검수 10-21),분할 풀,688 689 691 692 693,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-121,train,5,RH,확정(검수 10-21),분할 풀,694 695 697 698 699,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-122+123,train,5,RH,확정(검수 10-21),분할 풀,700 701 703 705 706,"정상 3, 용락 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-124,train,5,RH,확정,분할 풀,707 709 711 712 713,"정상 3, 기공 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-125,train,5,RH,확정,분할 풀,714 715 716 717 718,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-126,train,5,RH,확정,분할 풀,719 721 722 723 724,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-127,train,5,RH,확정,분할 풀,725 726 727 729 730,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-128,train,5,RH,확정,분할 풀,731 733 735 736 737,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-129,train,5,RH,확정,분할 풀,738 739 740 741 742,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-130,train,5,RH,확정,분할 풀,743 744 745 746 747,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-131+132,train,5,RH,확정(검수 10-21),분할 풀,748 750 751 752 753,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-133,train,5,RH,확정,분할 풀,754 756 757 758 759,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-134,train,5,RH,확정,분할 풀,760 762 764 765 766,"정상 3, 기공 2"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-135,train,5,RH,확정,분할 풀,767 768 769 770 771,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-136,train,5,RH,확정,분할 풀,772 773 775 776 777,"정상 3, 기공 1, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-137,train,5,RH,확정(검수 10-21),분할 풀,778 780 781 783 784,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-138,train,5,RH,확정,분할 풀,785 786 788 790 791,"정상 3, 크레이터 크랙 1, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-139,train,5,RH,확정(검수 10-21),분할 풀,792 793 795 796 797,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-140,train,5,RH,확정(검수 10-21),분할 풀,798 799 801 802 803,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-141,train,5,RH,확정(검수 10-21),분할 풀,804 806 807 808 809,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-142,train,5,RH,확정,분할 풀,810 812 814 815 816,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-143,train,5,RH,확정,분할 풀,817 819 820 821 822,"정상 4, 용락 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-144,train,5,RH,확정,분할 풀,823 825 827 828 830,"정상 2, 크레이터 크랙 2, 기공 1"
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-145,train,5,RH,확정,분할 풀,831 832 833 834 835,정상 5
+3차,labeling_iphone13pro_sungwoo_1020,iphone13pro-146,train,5,RH,확정,분할 풀,836 838 840 842 843,"정상 2, 크레이터 크랙 2, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-10,train,1,RH,낱장(지시 10-21),학습 고정,10,과볼록 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-12,train,1,RH,낱장(지시 10-21),학습 고정,12,크레이터 크랙 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-18,train,1,RH,낱장(지시 10-21),학습 고정,18,정상 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-20,train,1,RH,낱장(지시 10-21),학습 고정,20,기공 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-21,train,1,RH,낱장(지시 10-21),학습 고정,21,정상 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-22,train,1,RH,낱장(지시 10-21),학습 고정,22,정상 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-23,train,1,RH,낱장(지시 10-21),학습 고정,23,정상 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-폐기장-24,train,1,RH,낱장(지시 10-21),학습 고정,24,정상 1
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-3,train,5,RH,확정,분할 풀,31 32 33 34 36,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-4,train,5,RH,확정,분할 풀,37 39 40 41 42,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-5,train,5,RH,확정,분할 풀,43 44 46 47 48,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-6,train,5,RH,확정,분할 풀,50 52 54 55 56,"정상 3, 기공 2"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-7,train,5,RH,확정,분할 풀,57 58 60 62 63,"정상 3, 기공 1, 용락 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-9,train,5,RH,확정,분할 풀,65 67 69 70 72,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-10,train,5,RH,확정,분할 풀,73 74 76 77 78,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-11,train,5,RH,확정,분할 풀,80 82 85 86 88,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-12+13,train,5,RH,확정(검수 10-21),분할 풀,90 92 93 94 96,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-14,train,5,RH,확정,분할 풀,97 99 100 101 103,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-15,train,5,RH,확정,분할 풀,104 106 107 108 109,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-16,train,5,RH,확정(검수 10-21),분할 풀,111 112 114 115 117,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-17+18a,train,5,RH,확정(검수 10-21),분할 풀,119 122 124 126 128,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-18b,train,5,RH,확정(검수 10-21),분할 풀,130 132 133 134 135,"정상 3, 기공 2"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-19,train,0,RH,삭제(재검 샘플 단위 — 11-10),분할 풀,,삭제 요망 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-20,train,5,RH,확정,분할 풀,144 145 146 147 149,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-21,train,5,RH,확정,분할 풀,150 151 152 153 155,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-22+23a,train,5,RH,확정(검수 10-21),분할 풀,156 159 161 162 163,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-23b,train,5,RH,확정(검수 10-21),분할 풀,165 167 168 169 171,"정상 4, 기공 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-24,train,5,RH,확정(검수 10-21),분할 풀,172 174 175 176 177,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-25a,train,5,RH,확정(검수 10-21),분할 풀,179 180 181 182 183,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-25b+26a,train,5,RH,확정(검수 10-21),분할 풀,185 187 190 191 193,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-26b,train,5,RH,확정(검수 10-21),분할 풀,195 197 198 199 200,"정상 4, 크레이터 크랙 1"
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-27,train,5,RH,확정,분할 풀,201 203 204 205 206,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-29,train,5,RH,확정,분할 풀,208 210 212 213 215,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-30,train,5,RH,확정,분할 풀,216 217 218 219 220,정상 5
+3차,labeling_iphone13pro_sungwoo_boryu_1020,iphone13pro_br-31,train,5,RH,확정,분할 풀,221 222 223 224 225,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-1,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),1 2 3,"정상 2, 용락 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-2,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),5,"크레이터 크랙 1, 편용접 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-4,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),8 9 10 11 12,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-5,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),14 15,"크레이터 크랙 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-6,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),16 17 18,정상 3
+3차,labeling_galaxy_s25_gs_1020,galaxy-7,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),20 21 22 23 24,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-8,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),26 27 28 29 30,"정상 4, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-10,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),32,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-11,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),33 34,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-12,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),36,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-13,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),37,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-14,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),38 39,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-15,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),40,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-16,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),41 42,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-17,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),43 44 45 46 47,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-18,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),49,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-19,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),50,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-20,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),51 52 53,정상 3
+3차,labeling_galaxy_s25_gs_1020,galaxy-21,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),54 55 56 57 58,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-22,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),60 61 62 63 64,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-23,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),66 67 68 69 70,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-25,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),72 73 74 75 76,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-26,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),78,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-27,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),79,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-28,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),80 82 83,"정상 2, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-29,train,6,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),84 85 86 87 88 89,정상 6
+3차,labeling_galaxy_s25_gs_1020,galaxy-30,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),91 92 93 94 95,"정상 4, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-32,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),97 98 99 100 101,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-33,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),103 104 105 106 107,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-34,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),110 112,"편용접 1, 정상 1, 용락 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-35,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),113 114,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-36,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),116 117 118,"정상 2, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-37,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),119 120,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-38,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),122 123 124,"정상 2, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-39,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),125 126,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-40,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),128 129 130 131 132,"정상 4, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-41,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),135 136 137 138 139,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-42,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),141 142 143 144 145,"정상 4, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-43,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),146 147 148,정상 3
+3차,labeling_galaxy_s25_gs_1020,galaxy-44,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),150 151,"크레이터 크랙 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-46,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),153 154,"크레이터 크랙 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-47,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),157 158,"정상 2, 편용접 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-48,train,4,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),160 161 162 164,"정상 2, 기공 1, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-49,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),165,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-50,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),166 167 168 169 170,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-51,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),172 173 174 175 176,"정상 4, 용락 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-52,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),177,"정상 1, 편용접 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-53,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),181,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-57,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),186,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-58,train,4,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),187 188 189 190,정상 4
+3차,labeling_galaxy_s25_gs_1020,galaxy-59,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),192 193 194,"정상 2, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-62,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),200,과볼록 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-63,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),201 202,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-64,train,0,LH,삭제(재검 샘플 단위 — 11-10),학습 고정(지시 10-21),,삭제 요망 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-65,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),207 208 209 210 211,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-66,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),213,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-67,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),214 215,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-68,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),216 217,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-69,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),219,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-70,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),220 221,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-71,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),224,"편용접 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-72,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),225 226 227 228 229,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-73,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),230 231,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-74,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),232,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-75,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),233 234,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-76,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),235 236,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-77,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),238,기공 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-78,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),239 240,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-79,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),242 243,"기공 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-80,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),245 247 248,"용락 1, 크레이터 크랙 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-81,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),249 250,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-82,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),251,정상 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-83,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),252 253,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-84,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),254 255,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-85,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),257 258 259,"정상 2, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-86,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),260 261,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-88,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),263,과볼록 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-89,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),264 265,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-90,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),266 267,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-91,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),268 269,정상 2
+3차,labeling_galaxy_s25_gs_1020,galaxy-92,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),270 271 272,"정상 2, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-93,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),274 275 276 277 278,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-94,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),279 280 281 282 283,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-95,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),284 285 286 287 288,정상 5
+3차,labeling_galaxy_s25_gs_1020,galaxy-96,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),290 291 292 293 294,"정상 4, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-97,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),296 297 298 299 300,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-98,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),302 303 304 305 306,"정상 4, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-99,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),307 308 309,정상 3
+3차,labeling_galaxy_s25_gs_1020,galaxy-100,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),311 312,"크레이터 크랙 1, 정상 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-101,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),314 315 316 317 318,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-102,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),320,과볼록 1
+3차,labeling_galaxy_s25_gs_1020,galaxy-103,train,4,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),321 322 323 324,"정상 3, 기공 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-104,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),326 327 328,"정상 2, 과볼록 1"
+3차,labeling_galaxy_s25_gs_1020,galaxy-105,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),329 330,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-18,train,1,LH,낱장(지시 10-21),학습 고정,18,과볼록 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-20,train,1,LH,낱장(지시 10-21),학습 고정,20,용락 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-24,train,1,LH,낱장(지시 10-21),학습 고정,24,기공 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-26,train,1,LH,낱장(지시 10-21),학습 고정,26,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-28,train,1,LH,낱장(지시 10-21),학습 고정,28,용락 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-30,train,1,LH,낱장(지시 10-21),학습 고정,30,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-31,train,1,LH,낱장(지시 10-21),학습 고정,31,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-32,train,1,LH,낱장(지시 10-21),학습 고정,32,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-폐기장-33,train,1,LH,낱장(지시 10-21),학습 고정,33,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-1,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),34 35,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-2,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),36,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-3,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),38,크레이터 크랙 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-4,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),39,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-5,train,10,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),40 41 42 43 44 45 46 47 48 49,정상 10
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-6,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),51 52 53,"정상 2, 기공 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-7,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),55 56,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-8,train,0,LH,삭제(재검 샘플 단위 — 11-10),학습 고정(지시 10-21),,삭제 요망 3
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-9,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),62 63,"기공 1, 정상 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-12,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),70 71,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-14,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),73,기공 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-15,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),74 75,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-16,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),77 78,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-18,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),80 81 82,"과볼록 1, 정상 1, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-19,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),83 84,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-20,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),86 87 88,"정상 3, 삭제 요망 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-21,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),91,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-22,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),94 95 96 97 98,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-23,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),100 101 102,"정상 2, 용락 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-24,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),104 105,"기공 1, 정상 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-25,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),107,기공 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-26,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),108 109,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-27,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),110 111,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-29,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),113 114,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-30,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),115 116 118,정상 3
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-31,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),120 121 122,정상 3
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-32,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),123 124,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-34,train,3,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),131 132 133,"정상 2, 기공 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-35,train,2,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),134 135,정상 2
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-36,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),136 137 138 139 140,정상 5
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-37,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),142 143 144 145 146,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-38,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),147 148 149 150 151,"정상 3, 기공 1, 용락 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-39,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),153 154 155 156 157,"정상 4, 용락 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-41,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),159 160 161 162 163,"정상 4, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-42,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),164 165 166 167 168,"정상 4, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-43,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),170,기공 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-44,train,4,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),171 172 173 175,"정상 3, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-45,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),177 178 179 180 181,"정상 3, 기공 1, 크레이터 크랙 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-46,train,5,LH,확정(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),183 184 185 186 187,"정상 4, 기공 1"
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-47,train,1,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),188,정상 1
+3차,labeling_galaxy_s25_gs_boryu_1020,galaxy_br-48,train,5,LH,확인 필요(참고용 — 순서 뒤섞임·전부 학습),학습 고정(지시 10-21),190 191 192 193 194,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-2+3+4+5,val,5,RH,확정(검수),분할 풀,2 5 7 8 10,"정상 3, 과볼록 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-6,train,5,RH,확정,분할 풀,12 13 14 15 16,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-7,train,5,RH,확정,분할 풀,17 19 20 21 22,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-8,train,5,RH,확정(검수),분할 풀,23 25 26 27 28,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-9,train,5,RH,확정(검수),분할 풀,29 30 32 33 34,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-10+11,test,5,RH,확정(검수),분할 풀,36 37 39 40 41,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-12+13,val,5,RH,확정(검수),분할 풀,42 44 46 47 48,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-14,train,5,RH,확정,분할 풀,49 51 53 54 55,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-15,train,5,RH,확정,분할 풀,56 58 59 60 61,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-16,train,5,RH,확정,분할 풀,62 63 64 65 66,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-17,train,5,RH,확정,분할 풀,67 68 70 71 72,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-18,train,5,RH,확정,분할 풀,73 75 77 78 79,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-19,train,5,RH,확정(검수),분할 풀,80 81 82 83 84,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-20,train,5,RH,확정(검수),분할 풀,85 86 88 89 90,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-21,train,5,RH,확정,분할 풀,91 93 94 96 97,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-22,train,5,RH,확정,분할 풀,98 100 102 103 104,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-23,test,5,RH,확정,분할 풀,105 106 108 109 110,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-24,train,5,RH,확정,분할 풀,111 112 113 114 115,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-25,train,5,RH,확정,분할 풀,116 118 120 121 122,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-26,train,5,RH,확정,분할 풀,123 124 125 126 127,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-27,train,5,RH,확정(검수),분할 풀,128 130 131 132 133,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-28,train,5,RH,확정,분할 풀,134 136 137 138 139,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-29,train,5,RH,확정,분할 풀,140 142 143 144 145,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-30b,test,5,RH,확정(검수),분할 풀,148 149 151 153 154,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-30c,train,5,RH,확정(검수),분할 풀,155 156 157 158 159,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-31,train,5,RH,확정(검수),분할 풀,160 162 164 165 166,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-32,train,5,RH,확정(검수),분할 풀,167 169 170 171 172,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-33,train,5,RH,확정,분할 풀,174 175 176 177 178,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-34,train,5,RH,확정,분할 풀,179 181 182 183 184,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-35,train,5,RH,확정(검수),분할 풀,185 187 189 190 191,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-36,train,5,RH,확정,분할 풀,192 194 195 196 197,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-37,val,5,RH,확정,분할 풀,198 200 201 202 203,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-38,train,5,RH,확정,분할 풀,204 205 206 208 209,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-39,train,5,RH,확정(검수),분할 풀,210 211 212 213 214,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-40,train,5,RH,확정(검수),분할 풀,215 217 218 220 221,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-41,val,5,RH,확정,분할 풀,222 223 225 226 227,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-42,train,5,RH,확정,분할 풀,228 229 231 232 233,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-43,train,5,RH,확정,분할 풀,234 236 237 238 239,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-44,train,5,RH,확정,분할 풀,240 242 244 245 246,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-45,train,5,RH,확정,분할 풀,247 249 250 251 252,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-46,train,5,RH,확정,분할 풀,253 254 256 257 258,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-47,train,5,RH,확정,분할 풀,259 260 261 262 263,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-48,train,5,RH,확정,분할 풀,264 265 266 267 268,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-49,test,5,RH,확정,분할 풀,269 270 271 272 273,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-50,train,5,RH,확정,분할 풀,274 275 276 277 278,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-51,test,5,RH,확정,분할 풀,279 280 282 284 285,"정상 3, 기공 1, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-52,val,5,RH,확정(검수),분할 풀,286 287 289 290 291,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-53,train,5,RH,확정(검수),분할 풀,292 294 295 296 297,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-54,train,5,RH,확정(검수),분할 풀,298 299 300 301 302,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-55,test,5,RH,확정(검수),분할 풀,303 304 305 306 307,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-56,val,5,RH,확정,분할 풀,308 309 310 311 312,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-57,train,5,RH,확정(검수),분할 풀,313 315 316 317 318,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-58,train,5,RH,확정(검수),분할 풀,319 320 321 322 323,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-59,train,5,RH,확정(구조),분할 풀,324 325 326 327 328,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-60,train,5,RH,확정(구조),분할 풀,329 330 331 332 333,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-61,test,5,RH,확정,분할 풀,334 336 338 339 340,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-62,train,5,RH,확정,분할 풀,341 343 344 345 346,"정상 3, 용락 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-64,train,5,RH,확정,분할 풀,353 354 355 356 357,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-65,train,5,RH,확정,분할 풀,358 359 361 362 363,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-66,train,5,RH,확정,분할 풀,364 366 367 368 369,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-67,test,5,RH,확정,분할 풀,370 371 373 374 376,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-68,val,5,RH,확정,분할 풀,377 379 381 382 383,"기공 2, 정상 2, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-69,train,5,RH,확정(구조),분할 풀,384 385 387 388 389,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-70,train,5,RH,확정(구조),분할 풀,390 391 392 393 394,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-71,train,5,RH,확정,분할 풀,395 397 398 399 400,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-72,train,5,RH,확정,분할 풀,401 402 404 405 406,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-73,train,5,RH,확정,분할 풀,407 408 409 411 412,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-74,train,5,RH,확정,분할 풀,413 415 416 417 418,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-75,train,5,RH,확정,분할 풀,419 420 421 422 423,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-76,train,5,RH,확정,분할 풀,425 426 427 428 429,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-77,train,5,RH,확정,분할 풀,430 432 433 435 436,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-78,train,5,RH,확정,분할 풀,437 439 440 442 443,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-79,val,5,RH,확정,분할 풀,444 446 447 448 449,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-80,val,5,RH,확정,분할 풀,450 451 452 453 454,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-81,train,5,RH,확정,분할 풀,455 456 457 458 459,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-82,train,5,RH,확정,분할 풀,460 461 462 463 464,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-83,train,5,RH,확정(구조),분할 풀,465 466 467 468 469,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-84,train,5,RH,확정(구조),분할 풀,470 471 472 473 474,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-85,train,5,RH,확정,분할 풀,475 477 478 479 480,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-86,train,5,RH,확정,분할 풀,481 482 483 484 485,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-87,train,5,RH,확정,분할 풀,486 488 489 490 491,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-88,train,5,RH,확정,분할 풀,492 494 495 496 497,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-89,val,5,RH,확정(구조),분할 풀,498 499 501 503 505,"크레이터 크랙 3, 정상 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-90,test,5,RH,확정(구조),분할 풀,506 509 510 511 512,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-91,test,5,RH,확정(구조),분할 풀,513 514 515 516 517,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-92,test,5,RH,확정(구조),분할 풀,518 519 520 521 522,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-93,train,5,RH,확정(구조),분할 풀,523 524 526 527 528,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-94,train,5,RH,확정(구조),분할 풀,529 530 531 532 533,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-95,val,5,RH,확정,분할 풀,534 539 540 541 542,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-96,train,5,RH,확정(구조),분할 풀,543 545 546 547 548,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-97,train,5,RH,확정,분할 풀,549 550 551 552 553,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-98,test,5,RH,확정,분할 풀,554 556 557 558 560,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-99,train,5,RH,확정,분할 풀,561 562 564 565 566,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-100,val,5,RH,확정,분할 풀,568 569 570 571 572,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-101,test,5,RH,확정,분할 풀,573 574 575 576 577,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-102,train,5,RH,확정,분할 풀,578 579 580 581 582,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-103,train,5,RH,확정,분할 풀,583 584 585 586 587,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-104,train,4,RH,확정(검수·학습 고정),학습 고정,588 590 592 593,"정상 3, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-105,train,5,RH,확정(검수),분할 풀,594 595 597 598 599,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-106,train,5,RH,확정,분할 풀,600 601 603 604 605,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-108,train,5,RH,확정,분할 풀,610 611 612 613 614,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-109,train,5,RH,확정(구조),분할 풀,615 616 618 619 621,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-110,val,5,RH,확정,분할 풀,623 625 627 628 629,"기공 2, 정상 2, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-111,val,5,RH,확정,분할 풀,630 631 632 633 634,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-112,train,5,RH,확정,분할 풀,635 636 637 638 639,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-113,train,5,RH,확정(구조),분할 풀,640 641 642 643 644,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-114,train,5,RH,확정(구조),분할 풀,645 646 647 648 650,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-115,val,5,RH,확정(구조),분할 풀,651 652 653 654 655,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-116,train,5,RH,확정(구조),분할 풀,656 657 658 659 660,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-117,train,5,RH,확정,분할 풀,661 662 664 665 666,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-118,train,5,RH,확정,분할 풀,667 668 669 670 671,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-119,train,5,RH,확정(구조),분할 풀,672 673 674 675 676,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-120,test,5,RH,확정(구조),분할 풀,677 678 680 681 683,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-121,train,5,RH,확정(구조),분할 풀,684 686 688 689 690,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-122,train,5,RH,확정(구조),분할 풀,691 692 693 694 695,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-123,train,5,RH,확정(구조),분할 풀,696 697 698 699 700,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-124,test,5,RH,확정(구조),분할 풀,701 703 704 705 706,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-125,train,5,RH,확정(구조),분할 풀,707 708 709 710 711,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-126,train,5,RH,확정,분할 풀,712 713 714 715 716,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-127,train,5,RH,확정(구조),분할 풀,717 718 720 721 722,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-128,train,5,RH,확정(구조),분할 풀,723 724 725 726 727,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-129,train,5,RH,확정,분할 풀,728 729 730 731 733,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-130,train,5,RH,확정,분할 풀,734 736 737 738 739,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-131,train,5,RH,확정,분할 풀,740 741 742 743 744,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-132,train,5,RH,확정,분할 풀,745 746 747 748 749,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-133,train,5,RH,확정,분할 풀,750 752 753 755 756,"정상 3, 용락 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-134,train,5,RH,확정,분할 풀,757 758 759 760 761,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-135,train,5,RH,확정,분할 풀,762 763 764 765 766,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-136,train,5,RH,확정(구조),분할 풀,767 768 770 771 772,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-137,train,5,RH,확정(구조),분할 풀,773 774 775 776 777,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-138,test,5,RH,확정,분할 풀,778 779 781 782 783,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-139,train,5,RH,확정,분할 풀,784 785 786 787 788,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-140,train,5,RH,확정,분할 풀,789 790 791 792 793,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-141,val,5,RH,확정(구조),분할 풀,794 795 796 797 798,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-142,train,5,RH,확정(구조),분할 풀,799 800 802 803 804,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-143,train,5,RH,확정,분할 풀,805 806 807 808 809,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-144,train,5,RH,확정,분할 풀,810 812 813 814 815,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-145,train,5,RH,확정,분할 풀,816 817 818 819 820,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-146,train,5,RH,확정,분할 풀,821 823 824 825 826,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-147,val,5,RH,확정,분할 풀,827 829 830 831 832,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-148,train,5,RH,확정,분할 풀,833 834 835 836 837,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-149,train,5,RH,확정,분할 풀,838 839 840 841 842,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-150,train,5,RH,확정,분할 풀,843 845 846 847 848,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-151,train,5,RH,확정,분할 풀,849 851 852 853 854,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-152,train,5,RH,확정,분할 풀,855 856 857 858 859,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-153,val,5,RH,확정,분할 풀,860 861 863 864 865,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-154,train,5,RH,확정,분할 풀,866 868 869 870 871,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-155,train,5,RH,확정(구조),분할 풀,872 873 874 876 877,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-156,train,5,RH,확정(구조),분할 풀,878 880 881 882 883,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-157,train,5,RH,확정(구조),분할 풀,884 885 886 887 888,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-158,train,5,RH,확정(구조),분할 풀,889 890 891 892 893,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-159,train,5,RH,확정(구조),분할 풀,894 896 898 899 900,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-160,train,5,RH,확정(구조),분할 풀,901 902 903 904 905,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-161,train,5,RH,확정(구조),분할 풀,906 907 908 909 910,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-162,val,5,RH,확정,분할 풀,911 912 914 916 917,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-163,train,5,RH,확정,분할 풀,918 920 921 922 923,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-164,test,5,RH,확정,분할 풀,924 926 927 928 929,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-165,train,5,RH,확정,분할 풀,930 931 932 933 934,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-166,train,5,RH,확정,분할 풀,935 936 938 939 940,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-167,train,5,RH,확정,분할 풀,941 942 943 944 945,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-168,train,5,RH,확정(구조),분할 풀,946 948 949 950 951,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-169,train,5,RH,확정(구조),분할 풀,952 954 956 957 958,"정상 3, 용락 1, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-170,train,5,RH,확정(구조),분할 풀,959 960 961 962 963,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-171,train,5,RH,확정(구조),분할 풀,964 965 967 968 969,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-172,train,5,RH,확정(구조),분할 풀,970 971 972 973 974,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-173,train,5,RH,확정(구조),분할 풀,975 976 977 978 979,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-174,train,5,RH,확정,분할 풀,980 981 983 984 985,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-175,train,5,RH,확정,분할 풀,986 987 988 989 990,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-176,train,5,RH,확정,분할 풀,991 994 995 996 997,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-177,val,5,RH,확정,분할 풀,998 1000 1002 1003 1004,"정상 3, 용락 1, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-178,test,5,RH,확정,분할 풀,1005 1007 1008 1009 1010,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-179,test,5,RH,확정,분할 풀,1011 1012 1013 1014 1015,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-180,val,5,RH,확정,분할 풀,1016 1017 1018 1019 1020,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-181,train,5,RH,확정(구조),분할 풀,1021 1022 1023 1024 1025,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-182,train,5,RH,확정(구조),분할 풀,1026 1027 1028 1029 1030,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-183,train,5,RH,확정(구조),분할 풀,1031 1033 1034 1035 1036,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-184,train,5,RH,확정(구조),분할 풀,1037 1038 1039 1040 1041,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-185,test,5,RH,확정(구조),분할 풀,1042 1043 1044 1045 1046,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-186,test,5,RH,확정,분할 풀,1047 1048 1050 1051 1052,"정상 4, 크레이터 크랙 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-187,val,5,RH,확정(구조),분할 풀,1053 1055 1056 1057 1058,"정상 4, 용락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-188,train,5,RH,확정(구조),분할 풀,1059 1060 1061 1062 1063,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-189,train,5,RH,확정,분할 풀,1064 1065 1066 1067 1068,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-190,val,5,RH,확정,분할 풀,1069 1071 1073 1074 1075,"정상 3, 크레이터 크랙 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-191,train,5,RH,확정(검수),분할 풀,1076 1077 1079 1080 1081,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-192a,train,5,RH,확정(검수),분할 풀,1082 1083 1085 1086 1087,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-192b+193,train,5,RH,확정(검수),분할 풀,1088 1090 1092 1093 1094,"정상 3, 기공 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-194,test,5,RH,확정(검수),분할 풀,1095 1096 1097 1098 1099,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-195,train,5,RH,확정(검수),분할 풀,1100 1101 1102 1103 1104,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-196,train,5,RH,확정,분할 풀,1105 1106 1107 1108 1109,"정상 4, 기공 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-197,train,5,RH,확정,분할 풀,1110 1111 1112 1113 1114,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-198,train,5,RH,확정,분할 풀,1115 1116 1117 1118 1119,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-199,train,5,RH,확정(구조),분할 풀,1120 1121 1122 1123 1124,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-200,train,5,RH,확정(구조),분할 풀,1125 1126 1127 1128 1129,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-201,train,5,RH,확정(구조),분할 풀,1130 1131 1132 1133 1134,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-202,train,5,RH,확정(구조),분할 풀,1135 1136 1137 1138 1139,정상 5
+4차,labeling_iphone13_dh_1022,iphone13dh-203,train,3,RH,확정,분할 풀,1141 1142 1147,"정상 3, 작업 누락 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-204,train,3,RH,확정,분할 풀,1148 1149 1154,"정상 3, 작업 누락 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-205,train,3,RH,확정(구조),분할 풀,1155 1156 1161,"정상 3, 작업 누락 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-206,train,4,RH,확정(구조),분할 풀,1162 1163 1165 1168,"정상 4, 작업 누락 1"
+4차,labeling_iphone13_dh_1022,iphone13dh-207,train,3,RH,확정(구조),분할 풀,1169 1170 1175,"정상 3, 작업 누락 2"
+4차,labeling_iphone13_dh_1022,iphone13dh-208,train,5,RH,확정,분할 풀,1176 1177 1178 1179 1180,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-1,test,5,LH,확정,분할 풀,1 2 3 4 5,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-2,train,5,LH,확정,분할 풀,6 7 8 9 10,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-3,train,5,LH,확정,분할 풀,11 12 13 14 15,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-4,train,5,LH,확정(검수),분할 풀,16 17 18 19 20,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-5,test,5,LH,확정,분할 풀,21 22 23 24 25,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-6,test,5,LH,확정(검수),분할 풀,27 28 29 30 31,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-7,val,5,LH,확정(검수),분할 풀,32 33 34 35 36,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-8,train,5,LH,확정,분할 풀,37 38 39 40 41,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-9,train,5,LH,확정(검수),분할 풀,43 44 45 46 47,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-10,test,5,LH,확정,분할 풀,49 50 51 52 53,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-11,val,5,LH,확정,분할 풀,54 55 56 57 58,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-12,test,5,LH,확정,분할 풀,59 60 61 62 63,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-13,train,5,LH,확정,분할 풀,64 65 66 67 68,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-14,val,5,LH,확정,분할 풀,69 70 71 72 73,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-15,test,5,LH,확정,분할 풀,74 75 76 77 78,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-16,train,4,LH,확정(검수),분할 풀,79 82 83 84,"정상 4, 편용접 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-17,train,5,LH,확정,분할 풀,85 86 87 88 89,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-18,test,5,LH,확정,분할 풀,90 91 92 93 94,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-19+20+21,train,4,LH,확정(검수),분할 풀,96 98 99 102,"정상 3, 기공 1, 편용접 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-22,val,5,LH,확정,분할 풀,104 105 106 107 108,"정상 4, 과볼록 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-23,train,5,LH,확정,분할 풀,109 110 111 112 113,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-24,val,5,LH,확정,분할 풀,114 115 116 117 118,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-25+26,train,5,LH,확정(검수),분할 풀,119 120 121 122 123,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-27+28+29,train,5,LH,확정(검수),분할 풀,125 127 128 129 130,"정상 3, 크레이터 크랙 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-30,train,5,LH,확정,분할 풀,132 133 134 135 136,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-32+33,test,5,LH,확정(검수),분할 풀,138 139 140 141 142,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-34,train,5,LH,확정,분할 풀,143 144 145 146 147,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-35,train,5,LH,확정,분할 풀,149 150 151 152 153,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-36+37,train,5,LH,확정(검수),분할 풀,154 156 157 158 159,"정상 3, 용락 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-38+39+40,train,4,LH,확정(검수),분할 풀,161 163 164 167,"정상 2, 용락 1, 크레이터 크랙 1, 편용접 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-42+43+44,test,5,LH,확정(검수),분할 풀,169 170 172 173 174,"정상 3, 기공 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-45,val,5,LH,확정(검수),분할 풀,177 178 179 181 182,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-46,train,5,LH,확정(검수),분할 풀,184 186 187 188 189,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-47,train,5,LH,확정(검수),분할 풀,191 192 193 194 195,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-48+49,val,5,LH,확정(검수),분할 풀,197 198 199 200 202,"정상 3, 기공 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-50,test,5,LH,확정(검수),분할 풀,204 205 206 207 208,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-51,val,5,LH,확정,분할 풀,210 211 212 213 214,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-52,val,5,LH,확정,분할 풀,216 217 218 219 220,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-53+54,train,5,LH,확정(검수),분할 풀,222 223 225 226 227,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-55,train,5,LH,확정(검수),분할 풀,229 230 231 232 233,"정상 4, 과볼록 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-57,test,5,LH,확정,분할 풀,235 236 237 238 239,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-58+59,train,5,LH,확정(검수),분할 풀,241 242 243 244 245,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-60,train,5,LH,확정,분할 풀,246 247 249 250 251,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-61+62,train,4,LH,확정(검수),분할 풀,252 254 255 258,"정상 3, 크레이터 크랙 1, 편용접 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-63+64,train,4,LH,확정(검수),분할 풀,260 261 262 265,"정상 4, 편용접 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-65+66+67,train,0,LH,삭제(재검 샘플 단위 — 11-10),학습 고정(해체 11-05),,삭제 요망 1
+4차,labeling_galaxy_s25_gs_1022,galaxy4-68,test,5,LH,확정(검수),분할 풀,274 275 276 277 279,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-69,test,5,LH,확정,분할 풀,280 281 283 284 285,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-70+71,train,5,LH,확정(검수),분할 풀,286 288 289 290 291,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-72+73,val,5,LH,확정(검수),분할 풀,293 294 295 296 298,"정상 3, 기공 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-74,train,5,LH,확정(검수),분할 풀,299 300 301 302 303,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-75,test,5,LH,확정(검수),분할 풀,305 306 307 308 309,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-76,test,5,LH,확정,분할 풀,311 312 313 314 315,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-77,train,5,LH,확정,분할 풀,317 318 319 320 321,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-79,train,5,LH,확정(검수),분할 풀,323 325 326 327 328,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-80,val,5,LH,확정,분할 풀,330 331 332 333 334,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-81+82,test,5,LH,확정(검수),분할 풀,335 336 338 339 340,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-83,train,5,LH,확정,분할 풀,341 343 344 345 346,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-84+85,train,5,LH,확정(검수),분할 풀,348 349 351 352 353,"정상 3, 기공 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-86+87,train,5,LH,확정(검수),분할 풀,355 356 357 358 359,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-88,train,5,LH,확정(검수),분할 풀,360 361 362 363 364,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-90+91+92,train,5,LH,확정(검수),분할 풀,366 367 369 370 371,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-94,train,5,LH,확정,분할 풀,373 374 375 376 377,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-95,train,5,LH,확정,분할 풀,379 380 381 382 383,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-96,train,5,LH,확정,분할 풀,384 385 386 387 388,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-97,test,5,LH,확정(검수),분할 풀,390 391 392 393 394,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-98,test,5,LH,확정(검수),분할 풀,396 397 398 400 401,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-99,train,5,LH,확정(검수),분할 풀,403 405 406 407 408,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-100+101,val,5,LH,확정(검수),분할 풀,410 411 412 413 415,"정상 3, 기공 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-102,train,5,LH,확정,분할 풀,416 417 418 419 420,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-103,val,5,LH,확정(검수),분할 풀,422 423 424 425 427,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-105+106,test,5,LH,확정(검수),분할 풀,429 430 431 432 434,"정상 3, 크레이터 크랙 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-107,train,5,LH,확정,분할 풀,435 436 437 438 439,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-108,test,5,LH,확정,분할 풀,440 441 443 444 445,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-109,val,5,LH,확정,분할 풀,446 447 448 449 450,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-110,val,5,LH,확정,분할 풀,451 453 454 455 456,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-112,val,5,LH,확정(검수),분할 풀,459 461 462 464 465,"크레이터 크랙 2, 정상 2, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-113,train,5,LH,확정(검수),분할 풀,467 468 469 470 471,"정상 4, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-115,val,5,LH,확정,분할 풀,473 474 475 476 477,"정상 4, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-117,test,5,LH,확정(검수),분할 풀,479 481 482 484 485,"크레이터 크랙 2, 정상 2, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-118,val,5,LH,확정(검수),분할 풀,487 488 489 490 491,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-119,train,5,LH,확정(검수),분할 풀,493 494 496 497 498,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-120+121,test,5,LH,확정(검수),분할 풀,500 502 503 504 505,"정상 3, 과볼록 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-124+125,val,5,LH,확정(검수),분할 풀,510 511 512 513 514,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-126,train,5,LH,확정(검수),분할 풀,516 517 518 519 520,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-127,val,5,LH,확정,분할 풀,522 523 524 525 527,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-129+130,test,5,LH,확정(검수),분할 풀,529 530 531 532 534,"정상 3, 기공 2"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-131,val,5,LH,확정(검수),분할 풀,536 538 539 541 542,"정상 2, 기공 1, 크레이터 크랙 1, 용락 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-132,train,5,LH,확정,분할 풀,544 545 546 548 549,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-133,val,5,LH,확정,분할 풀,551 552 553 554 555,"정상 4, 과볼록 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-135+136,test,5,LH,확정(검수),분할 풀,557 558 560 561 563,"기공 2, 정상 2, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-137,test,5,LH,확정(검수),분할 풀,565 566 567 568 569,"정상 3, 기공 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-138,val,5,LH,확정(검수),분할 풀,571 572 573 575 576,"정상 3, 용락 1, 크레이터 크랙 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-139,train,5,LH,확정(검수),분할 풀,578 579 580 581 583,"정상 4, 기공 1"
+4차,labeling_galaxy_s25_gs_1022,galaxy4-140,train,5,LH,확정(검수),분할 풀,585 586 587 588 589,정상 5
+4차,labeling_galaxy_s25_gs_1022,galaxy4-141,val,5,LH,확정,분할 풀,591 592 593 595 596,"정상 3, 크레이터 크랙 2"
+4차,labeling_pegijang_1022,pegi-2,train,1,LH,낱장,학습 고정,2,과볼록 1
+4차,labeling_pegijang_1022,pegi-3,train,1,LH,낱장,학습 고정,3,정상 1
+4차,labeling_pegijang_1022,pegi-4,train,1,LH,낱장,학습 고정,4,정상 1
+4차,labeling_pegijang_1022,pegi-5,train,1,LH,낱장,학습 고정,5,정상 1
+4차,labeling_pegijang_1022,pegi-6,train,1,LH,낱장,학습 고정,6,정상 1
+4차,labeling_pegijang_1022,pegi-13,train,1,LH,낱장,학습 고정,13,정상 1
+4차,labeling_pegijang_1022,pegi-14,train,1,LH,낱장,학습 고정,14,정상 1
+4차,labeling_pegijang_1022,pegi-16,train,1,LH,낱장,학습 고정,16,과볼록 1
+4차,labeling_pegijang_1022,pegi-17,train,1,LH,낱장,학습 고정,17,정상 1
+4차,labeling_pegijang_1022,pegi-18,train,1,LH,낱장,학습 고정,18,정상 1
+4차,labeling_pegijang_1022,pegi-8,train,1,LH,낱장,학습 고정,8,과볼록 1
+4차,labeling_pegijang_1022,pegi-9,train,1,LH,낱장,학습 고정,9,정상 1
+4차,labeling_pegijang_1022,pegi-10,train,1,LH,낱장,학습 고정,10,정상 1
+4차,labeling_pegijang_1022,pegi-11,train,1,LH,낱장,학습 고정,11,정상 1
+4차,labeling_pegijang_1022,pegi-12,train,1,LH,낱장,학습 고정,12,정상 1
+4차,labeling_pegijang_1022,pegi-19,train,1,LH,낱장,학습 고정,19,정상 1
+4차,labeling_pegijang_1022,pegi-20,train,1,LH,낱장,학습 고정,20,정상 1
+4차,labeling_pegijang_1022,pegi-22,train,1,LH,낱장,학습 고정,22,과볼록 1
+4차,labeling_pegijang_1022,pegi-23,train,1,LH,낱장,학습 고정,23,정상 1
+4차,labeling_pegijang_1022,pegi-24,train,1,LH,낱장,학습 고정,24,정상 1
+5차,labeling_iphone13_dh_1027,iphone5-1,train,5,RH,확정,분할 풀,1 2 3 5 6,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-2,test,5,RH,확정,분할 풀,8 9 10 12 13,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-3a,train,5,RH,확정(검수),분할 풀,14 15 16 18 19,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-3b+4,val,5,RH,확정(검수),분할 풀,20 21 22 24 25,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-5,train,5,RH,확정,분할 풀,26 27 28 30 31,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-6,train,5,RH,확정,분할 풀,32 33 35 37 38,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-7,train,5,RH,확정,분할 풀,39 41 42 44 45,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-8,train,5,RH,확정,분할 풀,46 47 48 50 51,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-9,train,5,RH,확정,분할 풀,52 54 55 57 58,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-10,train,5,RH,확정,분할 풀,59 60 61 63 64,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-11,test,5,RH,확정,분할 풀,65 66 68 70 71,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-12,train,5,RH,확정,분할 풀,72 73 75 77 78,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-13,train,5,RH,확정,분할 풀,79 80 82 84 85,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-14,train,5,RH,확정,분할 풀,86 87 89 91 92,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-15,val,0,RH,삭제(재검 샘플 단위 — 11-10),분할 풀,,삭제 요망 5
+5차,labeling_iphone13_dh_1027,iphone5-16,train,5,RH,확정,분할 풀,100 101 102 104 105,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-17,test,5,RH,확정,분할 풀,106 107 108 110 111,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-18,train,5,RH,확정(구조),분할 풀,112 114 115 117 118,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-19,train,5,RH,확정(구조),분할 풀,119 120 121 123 124,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-20,train,5,RH,확정(구조),분할 풀,125 126 127 129 130,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-21,train,5,RH,확정(구조),분할 풀,131 132 134 136 137,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-22,train,5,RH,확정(구조),분할 풀,138 139 140 142 143,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-23,train,5,RH,확정,분할 풀,144 145 146 148 149,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-24,train,5,RH,확정,분할 풀,150 151 152 154 155,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-25,train,5,RH,확정,분할 풀,156 158 160 162 163,"정상 3, 기공 2"
+5차,labeling_iphone13_dh_1027,iphone5-26,train,5,RH,확정,분할 풀,164 165 166 168 169,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-27,train,5,RH,확정,분할 풀,170 171 172 174 175,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-28,train,5,RH,확정(구조),분할 풀,176 178 179 181 182,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-29,train,5,RH,확정(구조),분할 풀,183 184 186 188 189,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-30,train,5,RH,확정(구조),분할 풀,190 191 192 194 195,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-31,train,5,RH,확정(구조),분할 풀,196 197 199 201 202,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-32,train,5,RH,확정,분할 풀,203 204 206 207 208,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-33,train,5,RH,확정,분할 풀,209 210 212 214 215,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-34,val,5,RH,확정(구조),분할 풀,216 217 218 220 221,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-35,train,5,RH,확정(구조),분할 풀,222 223 224 226 227,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-36,train,5,RH,확정,분할 풀,228 229 230 232 233,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-37,train,5,RH,확정(구조),분할 풀,234 235 237 239 240,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-38,test,5,RH,확정(구조),분할 풀,241 243 244 246 247,"정상 3, 용락 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-39,val,5,RH,확정,분할 풀,248 249 251 253 254,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-40,test,5,RH,확정,분할 풀,255 256 257 259 260,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-41a,train,5,RH,확정(검수),분할 풀,261 262 263 264 265,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-41b,train,5,RH,확정(검수),분할 풀,266 268 269 271 272,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-42,train,5,RH,확정,분할 풀,274 275 276 278 279,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-43,train,5,RH,확정,분할 풀,280 281 282 284 285,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-44,train,5,RH,확정,분할 풀,286 287 289 291 292,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-45,train,5,RH,확정,분할 풀,293 295 297 299 300,"정상 3, 과볼록 1, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-46,train,5,RH,확정,분할 풀,301 302 303 304 305,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-47,train,5,RH,확정(구조),분할 풀,306 307 308 310 311,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-48,test,5,RH,확정(구조),분할 풀,312 313 314 316 317,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-49,train,5,RH,확정,분할 풀,318 319 320 322 323,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-50,val,5,RH,확정,분할 풀,325 327 328 330 331,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-51,train,5,RH,확정,분할 풀,332 333 334 336 337,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-52,train,5,RH,확정,분할 풀,338 339 340 342 343,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-53,train,5,RH,확정,분할 풀,344 345 346 348 349,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-54,train,5,RH,확정,분할 풀,350 351 352 354 355,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-55,train,5,RH,확정,분할 풀,356 358 359 361 362,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-56,train,5,RH,확정(구조),분할 풀,363 364 366 368 369,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-57,val,5,RH,확정(구조),분할 풀,370 372 373 375 376,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-58,train,5,RH,확정(구조),분할 풀,377 378 379 381 382,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-59,test,5,RH,확정,분할 풀,384 385 387 389 390,"정상 3, 용락 1, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-60,val,5,RH,확정,분할 풀,391 392 393 395 396,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-61,train,5,RH,확정,분할 풀,397 398 399 401 402,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-62,train,5,RH,확정,분할 풀,403 404 406 408 409,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-63,train,5,RH,확정(구조),분할 풀,410 411 412 414 415,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-64,train,5,RH,확정(구조),분할 풀,416 417 418 420 421,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-65,train,5,RH,확정(구조),분할 풀,422 423 424 426 427,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-66,val,5,RH,확정(구조),분할 풀,428 429 431 432 433,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-67,train,5,RH,확정(구조),분할 풀,434 436 438 440 441,"정상 3, 기공 2"
+5차,labeling_iphone13_dh_1027,iphone5-68,train,5,RH,확정,분할 풀,442 443 444 446 448,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-69,train,5,RH,확정,분할 풀,449 450 452 454 455,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-70,train,5,RH,확정,분할 풀,456 457 459 461 463,"정상 3, 크레이터 크랙 2"
+5차,labeling_iphone13_dh_1027,iphone5-71,train,5,RH,확정,분할 풀,464 465 466 468 469,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-72,test,5,RH,확정,분할 풀,470 471 473 475 476,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-73,train,5,RH,확정,분할 풀,477 478 479 481 482,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-74,train,5,RH,확정,분할 풀,483 484 486 487 488,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-75,train,5,RH,확정(구조),분할 풀,489 490 491 493 494,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-76,train,5,RH,확정(구조),분할 풀,495 496 497 498 499,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-77,train,5,RH,확정,분할 풀,500 501 503 504 505,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-78,test,5,RH,확정(구조),분할 풀,506 507 509 511 512,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-79,val,5,RH,확정(구조),분할 풀,513 514 516 518 519,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-80,val,5,RH,확정(구조),분할 풀,520 521 523 525 526,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-81,train,5,RH,확정(구조),분할 풀,527 528 530 532 533,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-82,test,5,RH,확정,분할 풀,534 536 537 539 541,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-83,train,5,RH,확정,분할 풀,542 543 544 546 547,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-84,train,5,RH,확정,분할 풀,548 549 550 552 553,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-85,train,5,RH,확정,분할 풀,554 555 557 559 560,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-86,test,5,RH,확정,분할 풀,561 562 563 565 566,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-87,train,5,RH,확정,분할 풀,567 568 569 571 572,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-88,test,5,RH,확정,분할 풀,573 574 575 577 578,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-89,test,5,RH,확정,분할 풀,579 580 582 583 584,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-90,val,5,RH,확정,분할 풀,585 587 588 590 591,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-91,train,5,RH,확정,분할 풀,592 593 595 597 598,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-92,val,5,RH,확정,분할 풀,599 600 601 603 604,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-93,val,5,RH,확정,분할 풀,605 606 608 609 610,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-94,val,5,RH,확정,분할 풀,611 612 614 616 617,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-95,train,5,RH,확정,분할 풀,618 619 620 622 623,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-96,train,5,RH,확정,분할 풀,624 625 627 629 630,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-97,train,5,RH,확정,분할 풀,631 632 633 635 636,"정상 4, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-98,train,5,RH,확정,분할 풀,637 638 639 641 642,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-99,train,5,RH,확정,분할 풀,643 644 646 647 648,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-100,train,5,RH,확정,분할 풀,650 651 652 653 654,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-101,train,5,RH,확정,분할 풀,655 656 657 658 659,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-102,test,5,RH,확정,분할 풀,660 661 663 665 666,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-103,train,5,RH,확정,분할 풀,667 668 669 670 671,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-104,val,5,RH,확정,분할 풀,673 674 676 677 678,"정상 4, 과볼록 1"
+5차,labeling_iphone13_dh_1027,iphone5-105,train,5,RH,확정,분할 풀,679 680 681 683 685,"정상 3, 용락 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-106,val,5,RH,확정,분할 풀,686 687 689 691 692,"정상 3, 기공 1, 용락 1"
+5차,labeling_iphone13_dh_1027,iphone5-107,train,5,RH,확정,분할 풀,693 695 697 699 700,"기공 3, 정상 2"
+5차,labeling_iphone13_dh_1027,iphone5-108,train,5,RH,확정,분할 풀,701 702 704 706 707,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-109,train,5,RH,확정,분할 풀,708 710 711 712 713,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-110,val,5,RH,확정,분할 풀,714 715 716 718 719,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-111,train,5,RH,확정,분할 풀,720 721 722 724 725,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-112,train,5,RH,확정,분할 풀,726 727 729 731 732,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-113,train,5,RH,확정,분할 풀,733 734 735 737 738,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-114,train,5,RH,확정,분할 풀,739 740 741 743 745,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-115,train,5,RH,확정,분할 풀,746 747 748 750 751,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-116,test,5,RH,확정,분할 풀,752 753 755 757 758,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-117,train,5,RH,확정,분할 풀,759 761 762 764 765,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-118+119,train,3,RH,확정(검수),분할 풀,766 767 772,"정상 3, 작업 누락 2"
+5차,labeling_iphone13_dh_1027,iphone5-120,test,5,RH,확정(검수),분할 풀,773 774 775 777 778,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-122,train,5,RH,확정,분할 풀,782 783 784 786 788,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-123,train,5,RH,확정,분할 풀,789 790 791 793 794,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-124,val,5,RH,확정,분할 풀,795 796 797 799 800,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-125,train,5,RH,확정,분할 풀,801 802 804 806 807,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-126,train,5,RH,확정,분할 풀,808 809 810 812 813,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-127,train,5,RH,확정,분할 풀,814 815 816 818 819,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-128,train,5,RH,확정,분할 풀,820 821 823 826 827,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-129,train,5,RH,확정,분할 풀,828 829 831 833 834,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-130,train,5,RH,확정,분할 풀,835 836 838 840 841,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-131,test,5,RH,확정,분할 풀,842 843 844 846 847,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-132,train,5,RH,확정,분할 풀,848 849 850 852 853,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-133,train,5,RH,확정(구조),분할 풀,854 856 858 860 861,"정상 3, 기공 2"
+5차,labeling_iphone13_dh_1027,iphone5-134,train,5,RH,확정(구조),분할 풀,862 863 865 867 868,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-135,train,5,RH,확정,분할 풀,869 870 872 874 875,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-136,train,5,RH,확정,분할 풀,876 877 878 880 881,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-137,train,5,RH,확정,분할 풀,883 884 885 887 888,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-138,train,5,RH,확정(구조),분할 풀,889 890 891 893 894,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-139,val,5,RH,확정(구조),분할 풀,895 896 897 899 900,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-140,train,5,RH,확정(구조),분할 풀,901 902 903 905 906,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-141,train,5,RH,확정,분할 풀,907 908 909 912 913,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-143+144a,train,5,RH,확정(검수),분할 풀,915 916 917 919 920,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-144b,train,5,RH,확정(검수),분할 풀,921 922 923 925 926,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-144c,train,5,RH,확정(검수),분할 풀,927 928 929 931 932,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-144d,train,5,RH,확정(검수),분할 풀,933 934 935 937 938,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-145,train,5,RH,확정(검수),분할 풀,939 940 941 943 944,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-146,train,5,RH,확정(구조),분할 풀,945 946 947 949 950,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-147,val,5,RH,확정(구조),분할 풀,951 952 954 956 957,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-148,train,5,RH,확정,분할 풀,958 960 962 964 965,"정상 3, 기공 2"
+5차,labeling_iphone13_dh_1027,iphone5-149,train,5,RH,확정,분할 풀,966 968 970 972 973,"정상 3, 기공 2"
+5차,labeling_iphone13_dh_1027,iphone5-150+151+152,test,5,RH,확정(검수),분할 풀,974 975 977 979 980,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-153,train,5,RH,확정,분할 풀,981 982 983 985 986,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-154,test,5,RH,확정,분할 풀,987 989 990 992 993,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-155,val,5,RH,확정,분할 풀,994 995 997 999 1000,"정상 3, 크레이터 크랙 2"
+5차,labeling_iphone13_dh_1027,iphone5-156,test,5,RH,확정,분할 풀,1001 1002 1004 1006 1007,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-157,train,5,RH,확정,분할 풀,1008 1009 1010 1012 1014,"정상 4, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-158,val,5,RH,확정,분할 풀,1015 1016 1018 1020 1021,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_iphone13_dh_1027,iphone5-159,train,5,RH,확정,분할 풀,1022 1023 1024 1026 1027,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-160,train,5,RH,확정,분할 풀,1028 1029 1030 1032 1033,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-161,train,5,RH,확정,분할 풀,1034 1035 1036 1038 1039,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-162,train,5,RH,확정,분할 풀,1040 1041 1042 1044 1046,"정상 3, 크레이터 크랙 2"
+5차,labeling_iphone13_dh_1027,iphone5-163,train,5,RH,확정,분할 풀,1047 1049 1050 1052 1053,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-164,train,5,RH,확정,분할 풀,1054 1055 1056 1058 1059,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-165,train,5,RH,확정,분할 풀,1060 1061 1063 1065 1066,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-166,train,5,RH,확정(구조),분할 풀,1067 1068 1069 1071 1072,정상 5
+5차,labeling_iphone13_dh_1027,iphone5-167,train,5,RH,확정(구조),분할 풀,1073 1074 1076 1078 1079,"정상 4, 기공 1"
+5차,labeling_iphone13_dh_1027,iphone5-168,train,5,RH,확정(구조),분할 풀,1080 1082 1084 1086 1087,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-1,train,5,LH,확정,분할 풀,1 3 5 6 7,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-2,val,5,LH,확정,분할 풀,9 10 12 13 14,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-3,train,5,LH,확정(검수),분할 풀,16 17 19 20 21,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-4,train,5,LH,확정(검수),분할 풀,23 24 26 27 28,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-5+6,test,5,LH,확정(검수),분할 풀,30 32 34 35 36,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-7,test,5,LH,확정(구조),분할 풀,38 40 42 43 44,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-8,train,5,LH,확정,분할 풀,46 47 49 50 51,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-9+10,train,5,LH,확정(검수),분할 풀,53 55 56 57 58,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-11,train,5,LH,확정,분할 풀,60 61 62 63 64,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-12b+13a,train,5,LH,확정(검수),분할 풀,66 67 69 71 72,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-13b+14,train,5,LH,확정(검수),분할 풀,74 75 77 78 79,"정상 3, 용락 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-15+16a,train,5,LH,확정(검수),분할 풀,81 82 84 85 86,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-16b,test,5,LH,확정(검수),분할 풀,88 90 92 93 94,"기공 2, 정상 2, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-17,train,5,LH,확정(검수),분할 풀,96 97 99 100 101,"정상 3, 용락 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-18,train,5,LH,확정(구조),분할 풀,103 105 107 108 109,"기공 3, 정상 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-19,train,5,LH,확정(구조),분할 풀,111 112 114 115 116,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-20,train,5,LH,확정(구조),분할 풀,118 119 121 122 123,"정상 3, 크레이터 크랙 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-21,val,5,LH,확정(구조),분할 풀,125 127 129 130 132,"기공 3, 크레이터 크랙 1, 정상 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-22,test,5,LH,확정,분할 풀,134 135 137 138 139,"정상 2, 과볼록 1, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-23,train,5,LH,확정,분할 풀,141 142 143 144 145,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-24,train,5,LH,확정,분할 풀,147 148 150 151 152,"기공 3, 정상 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-25,train,5,LH,확정,분할 풀,154 155 156 157 158,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-26+27,train,5,LH,확정(검수),분할 풀,160 162 164 165 166,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-28,val,5,LH,확정,분할 풀,168 169 171 172 173,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-29,train,5,LH,확정,분할 풀,175 176 178 179 180,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-30,train,5,LH,확정,분할 풀,182 183 185 186 187,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-31,val,5,LH,확정(구조),분할 풀,189 190 192 193 194,"정상 3, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-32,train,0,LH,삭제(재검 샘플 단위 — 11-10),분할 풀,,삭제 요망 5
+5차,labeling_galaxy25_gs_1027,galaxy5-33,train,5,LH,확정,분할 풀,204 205 207 208 209,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-34,train,5,LH,확정,분할 풀,211 212 213 214 215,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-35,val,5,LH,확정,분할 풀,217 218 219 220 222,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-37,train,5,LH,확정,분할 풀,225 226 228 229 230,"정상 3, 크레이터 크랙 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-38+39,test,5,LH,확정(검수),분할 풀,231 232 234 235 236,"정상 4, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-40,train,5,LH,확정(구조),분할 풀,238 239 241 242 243,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-41,val,5,LH,확정(구조),분할 풀,245 246 248 250 252,"크레이터 크랙 2, 기공 1, 정상 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-42,train,5,LH,확정,분할 풀,254 256 257 258 259,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-43,train,5,LH,확정,분할 풀,261 262 264 265 266,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-44,train,5,LH,확정,분할 풀,268 269 271 272 273,"정상 3, 용락 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-45,train,5,LH,확정,분할 풀,275 276 278 279 280,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-46,train,5,LH,확정,분할 풀,282 284 286 287 288,"기공 2, 정상 2, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-47,val,5,LH,확정,분할 풀,289 290 291 292 293,정상 5
+5차,labeling_galaxy25_gs_1027,galaxy5-48,train,5,LH,확정,분할 풀,295 297 299 300 301,"용락 2, 정상 2, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-49,train,5,LH,확정,분할 풀,303 304 306 307 308,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-50,train,5,LH,확정(구조),분할 풀,310 311 313 314 315,"정상 3, 용락 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-51,test,5,LH,확정,분할 풀,317 318 320 321 322,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-52,test,5,LH,확정(구조),분할 풀,324 325 326 327 328,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-53,val,5,LH,확정,분할 풀,330 331 333 334 335,"정상 3, 크레이터 크랙 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-54,val,5,LH,확정,분할 풀,336 337 339 340 341,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-55,train,5,LH,확정,분할 풀,343 344 346 347 348,"정상 3, 용락 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-56+57,train,1,LH,"해체(화질 이슈 — 전수조사 11-05, 결함 비드만 학습 고정)",학습 고정(해체 11-05),350,용락 1
+5차,labeling_galaxy25_gs_1027,galaxy5-58,train,2,LH,"해체(화질 이슈 — 전수조사 11-05, 결함 비드만 학습 고정)",학습 고정(해체 11-05),357 359,"용락 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-59,val,5,LH,확정,분할 풀,365 367 369 370 371,"용락 2, 정상 2, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-60,val,5,LH,확정,분할 풀,373 374 376 377 378,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-61,val,5,LH,확정,분할 풀,380 381 383 385 386,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-62,train,0,LH,삭제(재검 샘플 단위 — 11-10),분할 풀,,삭제 요망 5
+5차,labeling_galaxy25_gs_1027,galaxy5-63,val,5,LH,확정(검수),분할 풀,395 396 398 399 400,"정상 3, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-64,test,5,LH,확정(검수),분할 풀,402 404 406 407 408,"기공 2, 정상 2, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-65,train,4,LH,확정(검수),분할 풀,410 411 414 415,"정상 3, 기공 1, 삭제 요망 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-66,train,5,LH,확정(구조),분할 풀,417 418 420 422 423,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-67,train,5,LH,확정(구조),분할 풀,425 427 429 430 431,"용락 3, 정상 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-68+69,train,5,LH,확정(검수),분할 풀,433 435 437 438 439,"용락 3, 정상 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-70+71,train,2,LH,"해체(중복 — 전수조사 11-05, 결함 비드만 학습 고정)",학습 고정(해체 11-05),441 443,용락 2
+5차,labeling_galaxy25_gs_1027,galaxy5-72,train,5,LH,확정,분할 풀,448 450 452 453 455,"정상 2, 용락 1, 크레이터 크랙 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-73,train,5,LH,확정,분할 풀,457 458 459 460 461,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-74,train,5,LH,확정,분할 풀,463 464 466 467 468,"정상 3, 용락 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-75,train,5,LH,확정,분할 풀,469 470 472 473 474,"정상 4, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-76,train,5,LH,확정,분할 풀,476 478 479 480 481,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-77+78,train,5,LH,확정(검수),분할 풀,482 483 485 486 487,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-79+80,test,5,LH,확정(검수),분할 풀,488 490 492 493 494,"정상 3, 용락 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-81,val,5,LH,확정(구조),분할 풀,495 496 497 498 499,정상 5
+5차,labeling_galaxy25_gs_1027,galaxy5-82,val,5,LH,확정,분할 풀,500 501 502 503 504,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-83,train,5,LH,확정(구조),분할 풀,505 506 508 509 510,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-84+85,train,5,LH,확정(검수),분할 풀,511 512 514 515 516,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-86+87,train,5,LH,확정(검수),분할 풀,517 518 520 521 522,"정상 4, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-88,test,5,LH,확정(구조),분할 풀,523 524 526 527 528,"정상 4, 과볼록 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-89,train,5,LH,확정(구조),분할 풀,530 531 533 534 535,"정상 3, 기공 1, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-90,train,5,LH,확정,분할 풀,536 537 539 540 541,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-91+92,val,5,LH,확정(검수),분할 풀,542 543 545 546 547,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-93+94,train,5,LH,확정(검수),분할 풀,548 549 551 552 553,"정상 3, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-95+96,test,5,LH,확정(검수),분할 풀,555 556 558 559 560,"정상 3, 크레이터 크랙 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-97,train,5,LH,확정,분할 풀,561 562 564 565 566,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-98,train,5,LH,확정,분할 풀,567 568 570 571 572,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-99,train,5,LH,확정,분할 풀,573 574 576 577 578,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-100+101,train,5,LH,확정(검수),분할 풀,579 580 582 583 584,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-102+103,val,5,LH,확정(검수),분할 풀,585 586 588 589 590,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-104,train,5,LH,확정,분할 풀,591 592 594 595 596,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-105,train,5,LH,확정(구조),분할 풀,598 600 602 603 604,"기공 3, 정상 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-106,train,5,LH,확정(구조),분할 풀,605 606 608 609 610,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-108,train,5,LH,확정(구조),분할 풀,613 614 615 616 617,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-109,train,5,LH,확정(구조),분할 풀,619 620 621 622 623,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-110,train,5,LH,확정,분할 풀,625 626 627 628 629,"정상 3, 기공 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-111,train,5,LH,확정,분할 풀,630 631 633 634 636,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-112,test,5,LH,확정,분할 풀,637 638 640 641 642,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-113+114,test,5,LH,확정(검수),분할 풀,644 646 648 649 650,"기공 2, 정상 2, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-115,val,5,LH,확정,분할 풀,651 652 654 655 656,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-116+117,train,5,LH,확정(검수),분할 풀,657 659 661 662 663,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-118+119,train,5,LH,확정(검수),분할 풀,665 666 668 669 670,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-120,val,5,LH,확정(구조),분할 풀,672 673 675 676 677,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-121,train,5,LH,확정,분할 풀,678 679 681 682 683,"정상 3, 기공 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-122,test,5,LH,확정,분할 풀,685 686 688 689 690,"정상 2, 크레이터 크랙 2, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-123,train,5,LH,확정,분할 풀,691 692 694 695 696,"정상 4, 용락 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-124+125,train,5,LH,확정(검수),분할 풀,697 698 700 701 702,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-126,val,5,LH,확정,분할 풀,703 704 706 708 709,"정상 3, 용락 2"
+5차,labeling_galaxy25_gs_1027,galaxy5-127,val,5,LH,확정,분할 풀,710 711 712 713 714,정상 5
+5차,labeling_galaxy25_gs_1027,galaxy5-128,train,5,LH,확정,분할 풀,715 716 718 719 720,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-129,train,5,LH,확정(검수),분할 풀,721 722 724 725 727,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-130a,train,5,LH,확정(검수),분할 풀,728 729 731 732 733,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-130b+131,train,4,LH,확정(검수),분할 풀,737 739 740 741,"정상 2, 삭제 요망 1, 용락 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-132,val,5,LH,확정,분할 풀,742 743 744 745 746,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-133,train,5,LH,확정,분할 풀,748 749 751 752 753,"정상 3, 과볼록 1, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-134,train,5,LH,확정,분할 풀,754 755 757 759 760,"정상 3, 용락 1, 크레이터 크랙 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-135,test,5,LH,확정(구조),분할 풀,761 762 764 765 766,"정상 4, 기공 1"
+5차,labeling_galaxy25_gs_1027,galaxy5-136+137,val,5,LH,확정(검수),분할 풀,768 770 773 774 775,"정상 2, 과볼록 1, 기공 1, 크레이터 크랙 1"
+5차,labeling_폐기장_1027,pegi5-34,train,1,LH,낱장,학습 고정,34,용락 1
+5차,labeling_폐기장_1027,pegi5-36,train,1,LH,낱장,학습 고정,36,기공 1
+5차,labeling_폐기장_1027,pegi5-6,train,1,LH,낱장,학습 고정,6,용락 1
+5차,labeling_폐기장_1027,pegi5-8,train,1,LH,낱장,학습 고정,8,기공 1
+5차,labeling_폐기장_1027,pegi5-42,train,1,LH,낱장,학습 고정,42,기공 1
+5차,labeling_폐기장_1027,pegi5-14,train,1,LH,낱장,학습 고정,14,기공 1
+5차,labeling_폐기장_1027,pegi5-48,train,1,LH,낱장,학습 고정,48,기공 1
+5차,labeling_폐기장_1027,pegi5-20,train,1,LH,낱장,학습 고정,20,기공 1
+5차,labeling_폐기장_1027,pegi5-52,train,1,LH,낱장,학습 고정,52,과볼록 1
+5차,labeling_폐기장_1027,pegi5-54,train,1,LH,낱장,학습 고정,54,용락 1
+5차,labeling_폐기장_1027,pegi5-24,train,1,LH,낱장,학습 고정,24,용락 1
+5차,labeling_폐기장_1027,pegi5-26,train,1,LH,낱장,학습 고정,26,용락 1
+6차,labeling_iphone13_dh_1029,iphone6-3,train,5,RH,확정,분할 풀,843 844 845 846 847,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-4,test,5,RH,확정,분할 풀,848 849 851 853 854,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-5,val,5,RH,확정,분할 풀,855 856 857 859 860,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-6,train,5,RH,확정,분할 풀,861 863 865 867 868,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-7,train,5,RH,확정,분할 풀,869 870 872 874 875,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-8,test,5,RH,확정,분할 풀,876 878 879 881 882,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-9,train,5,RH,확정,분할 풀,883 885 886 888 889,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-10,train,5,RH,확정,분할 풀,890 892 893 895 896,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-11,train,5,RH,확정,분할 풀,897 898 900 902 903,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-12,train,5,RH,확정,분할 풀,904 906 908 910 911,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-13,train,5,RH,확정,분할 풀,912 914 915 917 918,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-14,val,5,RH,확정,분할 풀,2 4 5 7 8,"정상 3, 용락 1, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-15,train,5,RH,확정,분할 풀,9 10 12 14 15,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-16,train,5,RH,확정,분할 풀,16 18 19 21 22,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-17,train,5,RH,확정,분할 풀,23 25 26 28 29,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-18,train,5,RH,확정,분할 풀,30 31 33 35 36,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-19,train,5,RH,확정,분할 풀,37 39 41 42 43,"정상 3, 과볼록 1, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-20,test,5,RH,확정,분할 풀,44 45 47 49 50,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-21,val,5,RH,확정,분할 풀,52 53 55 57 58,"정상 3, 용락 1, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-22,train,5,RH,확정,분할 풀,59 61 63 65 66,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-23,train,5,RH,확정,분할 풀,67 69 71 73 74,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-24,test,5,RH,확정,분할 풀,75 77 78 80 81,"정상 3, 기공 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-25,val,5,RH,확정,분할 풀,82 83 84 86 87,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-26,test,5,RH,확정,분할 풀,88 89 90 92 93,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-27,train,5,RH,확정,분할 풀,94 96 97 99 100,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-28,train,5,RH,확정,분할 풀,101 103 104 106 107,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-29,train,5,RH,확정,분할 풀,108 109 111 113 114,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-30,train,5,RH,확정,분할 풀,115 117 118 120 121,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-31,train,5,RH,확정,분할 풀,123 124 125 127 128,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-32,test,5,RH,확정,분할 풀,129 131 132 134 135,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-33,val,5,RH,확정,분할 풀,136 137 138 140 141,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-34,train,5,RH,확정,분할 풀,143 144 145 147 148,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-35,train,5,RH,확정,분할 풀,149 151 152 153 154,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-36,train,5,RH,확정,분할 풀,155 157 158 160 161,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-37,train,5,RH,확정,분할 풀,162 163 165 167 168,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-38,train,5,RH,확정,분할 풀,169 170 171 173 175,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-39,train,5,RH,확정,분할 풀,176 178 179 181 182,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-40,val,5,RH,확정,분할 풀,183 185 187 189 190,"정상 3, 기공 1, 과볼록 1"
+6차,labeling_iphone13_dh_1029,iphone6-41,train,5,RH,확정,분할 풀,191 192 193 195 197,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-43,train,5,RH,확정(구조),분할 풀,199 200 202 204 205,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-44,val,5,RH,확정,분할 풀,206 207 208 209 210,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-45,train,5,RH,확정,분할 풀,211 212 214 215 216,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-46,train,5,RH,확정,분할 풀,217 218 220 221 222,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-47,train,5,RH,확정,분할 풀,223 225 226 227 228,"정상 3, 기공 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-48,train,5,RH,확정,분할 풀,229 231 232 233 234,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-49,train,5,RH,확정,분할 풀,235 237 238 239 240,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-50,val,5,RH,확정,분할 풀,241 243 245 246 247,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-51,train,5,RH,확정,분할 풀,248 250 252 253 254,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-52,train,5,RH,확정,분할 풀,256 258 259 260 261,"정상 3, 크레이터 크랙 1, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-53,val,5,RH,확정,분할 풀,262 264 265 266 267,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-54,train,5,RH,확정,분할 풀,268 269 271 272 273,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-55,train,5,RH,확정,분할 풀,274 276 277 278 279,"정상 2, 크레이터 크랙 2, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-57,train,5,RH,확정(구조),분할 풀,281 282 284 285 286,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-58,train,5,RH,확정(구조),분할 풀,287 289 291 292 293,"정상 3, 용락 1, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-59,train,5,RH,확정(구조),분할 풀,294 295 297 298 299,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-60,train,5,RH,확정,분할 풀,300 302 304 305 306,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-61,train,5,RH,확정,분할 풀,307 309 310 311 312,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-62,train,5,RH,확정,분할 풀,313 314 316 317 318,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-63,test,5,RH,확정,분할 풀,319 320 321 322 323,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-64,test,5,RH,확정,분할 풀,324 326 327 328 329,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-66,train,5,RH,확정,분할 풀,331 332 334 335 336,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-67,train,5,RH,확정,분할 풀,337 339 340 341 342,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-68,train,5,RH,확정,분할 풀,343 344 345 346 348,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-69,train,5,RH,확정,분할 풀,349 351 353 354 356,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-71,train,5,RH,확정,분할 풀,358 359 361 362 363,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-72,train,5,RH,확정,분할 풀,364 366 367 368 369,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-73,test,5,RH,확정,분할 풀,370 371 373 374 375,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-75,train,5,RH,확정(검수),분할 풀,377 378 380 381 382,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-76,train,5,RH,확정,분할 풀,385 386 387 388 389,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-77,train,5,RH,확정(검수),분할 풀,391 393 394 395 396,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-78,train,5,RH,확정,분할 풀,398 399 400 402 403,"정상 3, 크레이터 크랙 2"
+6차,labeling_iphone13_dh_1029,iphone6-79+80,val,5,RH,확정(검수),분할 풀,404 406 409 411 412,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-81,val,5,RH,확정,분할 풀,415 416 418 419 420,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-82,train,5,RH,확정(구조),분할 풀,421 423 425 426 427,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-83,train,5,RH,확정(구조),분할 풀,428 429 431 432 433,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-84,train,5,RH,확정,분할 풀,434 436 437 438 439,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-85,train,5,RH,확정(검수),분할 풀,440 442 444 445 446,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-86,train,5,RH,확정,분할 풀,447 448 449 451 452,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-87,test,5,RH,확정,분할 풀,453 454 456 458 459,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-88,train,5,RH,확정,분할 풀,460 461 462 463 465,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-89,test,5,RH,확정,분할 풀,466 468 470 471 472,"정상 4, 과볼록 1"
+6차,labeling_iphone13_dh_1029,iphone6-90,train,5,RH,확정,분할 풀,473 475 476 477 479,"정상 3, 용락 2"
+6차,labeling_iphone13_dh_1029,iphone6-92,train,5,RH,확정(구조),분할 풀,483 485 486 487 488,"정상 3, 과볼록 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-93,val,5,RH,확정,분할 풀,489 490 491 493 494,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-94,val,5,RH,확정,분할 풀,495 496 497 498 499,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-95,train,5,RH,확정,분할 풀,501 503 504 505 506,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-96,train,5,RH,확정,분할 풀,507 508 510 512 513,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-97,train,5,RH,확정,분할 풀,514 515 517 518 519,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-98,train,5,RH,확정,분할 풀,520 521 522 524 525,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-99,val,5,RH,확정,분할 풀,526 527 528 530 531,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-100,train,5,RH,확정(구조),분할 풀,532 534 535 536 537,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-101,train,5,RH,확정(구조),분할 풀,538 540 541 542 543,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-102,val,5,RH,확정,분할 풀,544 545 547 548 549,"정상 3, 기공 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-103,test,5,RH,확정,분할 풀,550 551 553 555 556,"정상 3, 용락 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-104+105,train,5,RH,확정(검수),분할 풀,557 559 560 561 562,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-106,val,5,RH,확정,분할 풀,563 564 566 567 568,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-107,train,5,RH,확정,분할 풀,569 571 573 574 575,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-108,train,5,RH,확정,분할 풀,576 578 580 581 582,"정상 3, 기공 2"
+6차,labeling_iphone13_dh_1029,iphone6-109,train,5,RH,확정,분할 풀,583 584 585 586 588,"정상 4, 과볼록 1"
+6차,labeling_iphone13_dh_1029,iphone6-110,train,5,RH,확정,분할 풀,589 591 592 593 594,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-111,train,5,RH,확정,분할 풀,595 597 598 599 600,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-112,train,5,RH,확정,분할 풀,601 602 604 605 606,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-113,train,5,RH,확정,분할 풀,607 609 610 611 612,"정상 3, 과볼록 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-114,test,5,RH,확정,분할 풀,613 615 616 617 618,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-115,train,5,RH,확정,분할 풀,619 620 622 623 624,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-116,train,5,RH,확정,분할 풀,625 626 628 629 630,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-117,train,5,RH,확정,분할 풀,631 632 634 635 636,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-118,val,5,RH,확정(구조),분할 풀,637 639 641 642 643,"정상 3, 크레이터 크랙 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-119,test,5,RH,확정,분할 풀,645 646 647 648 649,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-121,train,5,RH,확정,분할 풀,652 654 655 656 657,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-122,train,5,RH,확정,분할 풀,658 659 660 661 663,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-124+125,test,5,RH,확정(검수),분할 풀,665 666 668 669 671,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-126,train,5,RH,확정,분할 풀,672 674 675 676 677,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-127,train,5,RH,확정,분할 풀,678 679 681 682 683,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-130,train,5,RH,확정,분할 풀,687 688 690 691 692,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-131,train,5,RH,확정,분할 풀,693 694 695 697 698,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-132,train,5,RH,확정,분할 풀,699 700 702 704 705,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-133,val,5,RH,확정(구조),분할 풀,706 707 708 709 711,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-134,train,5,RH,확정,분할 풀,712 714 715 716 717,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-135,test,5,RH,확정,분할 풀,718 720 721 722 723,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-136,test,5,RH,확정,분할 풀,724 725 726 727 728,정상 5
+6차,labeling_iphone13_dh_1029,iphone6-137,train,5,RH,확정,분할 풀,729 730 732 733 734,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-138,train,5,RH,확정,분할 풀,735 736 737 738 740,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-139,train,5,RH,확정,분할 풀,741 742 744 745 746,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-140,train,5,RH,확정,분할 풀,747 749 751 753 754,"정상 2, 기공 2, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-141,val,5,RH,확정,분할 풀,755 756 758 760 761,"정상 3, 기공 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-142,val,5,RH,확정,분할 풀,762 763 764 766 767,"정상 3, 기공 1, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-143,train,5,RH,확정,분할 풀,768 769 771 772 773,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-144,train,5,RH,확정,분할 풀,774 775 777 778 779,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-145,train,5,RH,확정,분할 풀,780 781 783 784 785,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-146,train,5,RH,확정,분할 풀,786 788 789 790 791,"정상 4, 용락 1"
+6차,labeling_iphone13_dh_1029,iphone6-147,val,5,RH,확정,분할 풀,792 793 795 796 797,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-148,test,5,RH,확정,분할 풀,798 799 800 802 803,"정상 4, 크레이터 크랙 1"
+6차,labeling_iphone13_dh_1029,iphone6-149,test,5,RH,확정,분할 풀,804 806 807 808 809,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-150,train,5,RH,확정,분할 풀,810 811 813 814 815,"정상 4, 기공 1"
+6차,labeling_iphone13_dh_1029,iphone6-151,test,5,RH,확정,분할 풀,816 817 819 820 821,"정상 4, 과볼록 1"
+6차,labeling_iphone13_dh_1029,iphone6-152,train,5,RH,확정,분할 풀,822 823 824 826 828,"정상 3, 크레이터 크랙 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-1,train,5,LH,확정,분할 풀,1 2 4 5 6,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-2,val,5,LH,확정(구조),분할 풀,7 8 9 10 11,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-3,train,5,LH,확정,분할 풀,12 13 15 16 17,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-4,val,5,LH,확정,분할 풀,18 19 21 22 23,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-5,train,5,LH,확정,분할 풀,24 25 27 28 29,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-6,train,5,LH,확정,분할 풀,30 31 33 34 35,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-7,val,5,LH,확정(검수),분할 풀,36 38 40 41 42,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-8,train,5,LH,확정,분할 풀,43 44 46 47 48,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-9,val,5,LH,확정(구조),분할 풀,49 50 51 52 53,정상 5
+6차,labeling_galaxy25_gs_1029v2,galaxy6-10,test,5,LH,확정(검수),분할 풀,54 55 57 58 59,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-11+12,val,5,LH,확정(검수),분할 풀,60 61 63 64 65,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-13,train,5,LH,확정(구조),분할 풀,66 67 69 70 71,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-14,val,5,LH,확정(구조),분할 풀,72 73 75 76 77,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-15,train,5,LH,확정(구조),분할 풀,79 80 82 83 84,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-16,train,5,LH,확정(검수),분할 풀,85 86 88 89 90,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-17,test,5,LH,확정,분할 풀,91 92 94 95 96,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-18,train,5,LH,확정(구조),분할 풀,97 98 100 102 103,"정상 3, 과볼록 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-19,val,5,LH,확정,분할 풀,105 106 108 109 110,"정상 3, 크레이터 크랙 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-20,test,5,LH,확정,분할 풀,111 112 114 115 116,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-21,train,5,LH,확정,분할 풀,117 118 120 121 122,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-22,train,5,LH,확정,분할 풀,123 124 126 127 128,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-23,train,5,LH,확정,분할 풀,129 130 132 133 134,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-24,train,5,LH,확정,분할 풀,135 136 138 139 140,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-25,train,5,LH,확정,분할 풀,141 142 144 145 146,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-26+27,train,5,LH,확정(검수),분할 풀,147 148 150 151 152,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-28,train,5,LH,확정,분할 풀,153 154 156 157 158,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-29,val,5,LH,확정,분할 풀,160 162 164 165 166,"기공 2, 정상 2, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-30,train,5,LH,확정,분할 풀,167 168 170 171 172,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-31,train,5,LH,확정,분할 풀,173 174 176 177 178,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-32,test,5,LH,확정,분할 풀,179 181 183 184 185,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-33,train,5,LH,확정,분할 풀,186 187 189 190 191,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-34,val,5,LH,확정,분할 풀,192 194 196 197 198,"정상 3, 용락 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-35,train,5,LH,확정,분할 풀,199 200 202 203 204,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-36,train,5,LH,확정(검수),분할 풀,205 207 209 210 211,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-37+38+39,val,5,LH,확정(검수),분할 풀,212 213 215 217 218,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-40,train,5,LH,확정,분할 풀,219 220 222 223 224,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-41,test,5,LH,확정,분할 풀,225 226 228 229 230,정상 5
+6차,labeling_galaxy25_gs_1029v2,galaxy6-42,val,5,LH,확정,분할 풀,231 232 233 234 235,정상 5
+6차,labeling_galaxy25_gs_1029v2,galaxy6-43,train,5,LH,확정,분할 풀,236 237 239 240 241,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-44,test,5,LH,확정,분할 풀,242 243 245 246 247,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-45,train,5,LH,확정(구조),분할 풀,248 249 251 252 253,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-46,train,5,LH,확정(구조),분할 풀,254 255 257 259 260,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-47,val,5,LH,확정,분할 풀,261 262 264 266 267,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-48,train,5,LH,확정,분할 풀,269 270 271 272 273,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-49,train,5,LH,확정,분할 풀,275 277 279 280 281,"기공 3, 정상 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-50+51,test,5,LH,확정(검수),분할 풀,283 284 286 287 288,"기공 3, 정상 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-52,train,5,LH,확정,분할 풀,290 292 294 295 296,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-53,test,5,LH,확정,분할 풀,297 298 300 302 303,"기공 2, 정상 2, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-54,train,5,LH,확정,분할 풀,304 305 307 308 309,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-55,train,5,LH,확정(검수),분할 풀,310 311 313 314 315,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-56,train,0,LH,삭제(재검 샘플 단위 — 11-10),분할 풀,,삭제 요망 5
+6차,labeling_galaxy25_gs_1029v2,galaxy6-57,train,5,LH,확정(검수),분할 풀,323 324 326 327 328,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-58,train,5,LH,확정(구조),분할 풀,329 330 332 333 334,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-59,train,5,LH,확정(검수),분할 풀,335 336 338 339 340,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-60+61,train,5,LH,확정(검수),분할 풀,342 343 345 346 347,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-62,train,5,LH,확정(검수),분할 풀,349 351 353 354 355,"기공 2, 정상 2, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-63,train,5,LH,확정,분할 풀,357 358 360 361 362,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-64,train,5,LH,확정(구조),분할 풀,364 365 367 368 369,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-65,test,5,LH,확정,분할 풀,370 371 373 374 375,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-66,train,5,LH,확정,분할 풀,376 377 379 380 382,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-67,train,5,LH,확정,분할 풀,383 384 386 387 388,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-68,val,5,LH,확정(구조),분할 풀,389 390 391 392 393,정상 5
+6차,labeling_galaxy25_gs_1029v2,galaxy6-69,train,5,LH,확정(구조),분할 풀,394 395 397 399 400,"정상 3, 크레이터 크랙 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-70,train,5,LH,확정(구조),분할 풀,401 402 404 405 406,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-71,test,5,LH,확정(구조),분할 풀,407 408 410 412 413,"정상 3, 용락 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-72,train,5,LH,확정(구조),분할 풀,414 415 417 418 420,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-73,train,5,LH,확정,분할 풀,422 423 425 426 427,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-74,train,5,LH,확정(구조),분할 풀,428 429 431 432 433,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-75,train,5,LH,확정(검수),분할 풀,434 435 437 438 439,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-76+77,val,5,LH,확정(검수),분할 풀,440 441 443 444 445,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-78,test,5,LH,확정(검수),분할 풀,446 447 449 450 451,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-79,train,5,LH,확정,분할 풀,453 454 456 457 458,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-80,test,5,LH,확정(구조),분할 풀,460 461 463 464 465,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-81,test,5,LH,확정,분할 풀,466 467 469 471 472,"정상 3, 크레이터 크랙 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-82,train,5,LH,확정(구조),분할 풀,474 476 478 479 480,"기공 2, 정상 2, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-83,test,5,LH,확정,분할 풀,481 482 484 486 487,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-84,train,5,LH,확정(구조),분할 풀,489 490 492 493 494,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-85,train,5,LH,확정,분할 풀,496 497 499 500 501,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-86,train,5,LH,확정(검수),분할 풀,502 503 505 506 507,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-87,train,5,LH,확정(검수),분할 풀,508 509 511 512 513,"정상 4, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-88,val,5,LH,확정,분할 풀,515 516 518 519 520,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-89,train,5,LH,확정(구조),분할 풀,522 524 526 527 528,"기공 2, 정상 2, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-90,train,5,LH,확정(구조),분할 풀,529 530 532 533 534,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-91,train,5,LH,확정,분할 풀,535 536 538 539 540,"정상 4, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-92+93,train,5,LH,확정(검수),분할 풀,541 542 544 545 547,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-94,train,5,LH,확정(검수),분할 풀,549 550 552 553 554,"정상 3, 기공 1, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-95,val,5,LH,확정(구조),분할 풀,555 556 558 559 560,정상 5
+6차,labeling_galaxy25_gs_1029v2,galaxy6-96,val,5,LH,확정,분할 풀,561 562 564 565 566,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-97,train,5,LH,확정,분할 풀,567 568 570 571 572,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-98,train,5,LH,확정,분할 풀,573 574 576 577 578,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-99+100,train,5,LH,확정(검수),분할 풀,580 581 583 584 585,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-101,val,5,LH,확정,분할 풀,586 587 589 590 591,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-102,test,5,LH,확정(구조),분할 풀,593 594 596 597 598,"정상 4, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-103,test,5,LH,확정(구조),분할 풀,600 601 603 604 605,"기공 2, 정상 2, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-104,train,5,LH,확정(구조),분할 풀,607 608 610 611 612,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-105,train,5,LH,확정(구조),분할 풀,614 615 617 618 619,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-106,val,5,LH,확정(검수),분할 풀,621 623 625 626 627,"기공 3, 정상 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-107+108,train,5,LH,확정(검수),분할 풀,629 630 632 633 634,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-109,train,5,LH,확정(검수),분할 풀,636 637 639 640 641,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-110+111,train,5,LH,확정(검수),분할 풀,643 644 646 647 648,"정상 3, 기공 1, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-112+113,train,5,LH,확정(검수),분할 풀,650 651 652 653 654,"정상 4, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-114,train,5,LH,확정(검수),분할 풀,656 657 659 660 661,"정상 3, 기공 1, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-115,train,5,LH,확정(구조),분할 풀,663 664 665 666 668,"정상 3, 크레이터 크랙 1, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-116,train,5,LH,확정(구조),분할 풀,670 672 673 674 675,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-117,train,5,LH,확정(구조),분할 풀,677 678 680 681 682,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-118,train,5,LH,확정,분할 풀,684 685 687 688 689,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-119,train,5,LH,확정(검수),분할 풀,691 692 694 695 696,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-120+121,train,5,LH,확정(검수),분할 풀,698 699 701 702 703,"정상 3, 용락 1, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-122+123,train,5,LH,확정(검수),분할 풀,705 706 708 709 710,"정상 3, 용락 1, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-124,train,5,LH,확정,분할 풀,712 713 715 716 717,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-125+126,train,2,LH,"해체(화질 이슈 — 전수조사 11-05, 결함 비드만 학습 고정)",학습 고정(해체 11-05),719 721,기공 2
+6차,labeling_galaxy25_gs_1029v2,galaxy6-127+128,train,5,LH,확정(검수),분할 풀,727 728 730 731 732,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-129,train,5,LH,확정(검수),분할 풀,734 736 737 738 740,"기공 3, 정상 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-130+131,train,5,LH,확정(검수),분할 풀,742 743 745 746 747,"정상 3, 기공 1, 과볼록 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-132,train,5,LH,확정(검수),분할 풀,749 750 752 753 754,"정상 3, 기공 2"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-133,train,5,LH,확정(구조),분할 풀,756 757 759 760 761,"정상 3, 용락 1, 기공 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-134,val,5,LH,확정(구조),분할 풀,763 765 767 768 769,"기공 2, 정상 2, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-135,train,5,LH,확정,분할 풀,771 772 774 775 776,"정상 3, 기공 1, 크레이터 크랙 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-136,val,5,LH,확정(구조),분할 풀,778 779 781 782 783,"정상 3, 기공 1, 용락 1"
+6차,labeling_galaxy25_gs_1029v2,galaxy6-137,train,5,LH,확정(구조),분할 풀,784 786 788 789 790,"정상 3, 기공 2"
+6차,labeling_폐기장_1029,pegi6-10,train,1,LH,낱장,학습 고정,10,기공 1
+6차,labeling_폐기장_1029,pegi6-12,train,1,LH,낱장,학습 고정,12,기공 1
+6차,labeling_폐기장_1029,pegi6-2,train,1,LH,낱장,학습 고정,2,기공 1
+6차,labeling_폐기장_1029,pegi6-14,train,1,LH,낱장,학습 고정,14,기공 1
+6차,labeling_폐기장_1029,pegi6-4,train,1,LH,낱장,학습 고정,4,기공 1
+6차,labeling_폐기장_1029,pegi6-16,train,1,LH,낱장,학습 고정,16,용락 1
+6차,labeling_폐기장_1029,pegi6-6,train,1,LH,낱장,학습 고정,6,기공 1
+6차,labeling_폐기장_1029,pegi6-8,train,1,LH,낱장,학습 고정,8,용락 1
+7차,labeling_iphone13_dh_1102,iphone7dh-1,train,5,RH,확정,분할 풀,1 2 4 5 6,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-2,train,5,RH,확정,분할 풀,7 8 10 11 12,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-3+4,train,5,RH,확정(검수),분할 풀,13 15 16 17 18,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-5,train,5,RH,확정,분할 풀,19 20 22 23 24,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-6,train,5,RH,확정,분할 풀,25 26 27 28 30,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-7,test,5,RH,확정,분할 풀,31 32 33 35 36,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-8,train,5,RH,확정,분할 풀,37 39 40 41 42,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-9,test,5,RH,확정,분할 풀,43 45 47 48 49,"정상 3, 기공 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-10,train,5,RH,확정,분할 풀,50 51 52 54 55,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-12,train,5,RH,확정,분할 풀,57 58 59 61 62,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-13,train,5,RH,확정,분할 풀,63 64 65 67 68,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-14,train,5,RH,확정,분할 풀,69 70 72 73 74,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-15,train,5,RH,확정,분할 풀,75 76 78 79 80,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-16,train,5,RH,확정,분할 풀,81 82 84 85 86,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-17,train,5,RH,확정,분할 풀,87 88 90 91 92,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-18,train,5,RH,확정(구조),분할 풀,93 95 96 97 98,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-19,train,5,RH,확정(구조),분할 풀,99 101 102 103 104,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-20,val,5,RH,확정,분할 풀,105 106 107 108 109,"정상 3, 과볼록 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-21,train,5,RH,확정,분할 풀,110 111 113 114 115,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-22,train,5,RH,확정(구조),분할 풀,116 118 119 120 121,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-23,val,5,RH,확정(구조),분할 풀,122 123 125 126 127,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-24,train,5,RH,확정,분할 풀,128 130 131 132 133,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-25,train,5,RH,확정(구조),분할 풀,134 135 137 138 139,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-26,test,5,RH,확정,분할 풀,140 141 142 143 145,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-27,train,5,RH,확정,분할 풀,146 148 149 150 151,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-28,train,5,RH,확정,분할 풀,152 153 155 156 157,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-29,train,5,RH,확정,분할 풀,158 160 162 163 164,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-30,val,5,RH,확정,분할 풀,165 166 168 169 170,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-31,test,5,RH,확정,분할 풀,172 173 175 177 178,"정상 2, 용락 1, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-32,val,5,RH,확정,분할 풀,179 181 182 184 185,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-33,train,5,RH,확정,분할 풀,186 187 189 190 191,"정상 4, 과볼록 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-36,train,5,RH,확정,분할 풀,195 197 198 199 200,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-37,train,5,RH,확정,분할 풀,201 202 204 205 206,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-38,train,5,RH,확정,분할 풀,208 209 210 211 212,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-39,train,5,RH,확정,분할 풀,213 214 216 218 219,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-40,train,5,RH,확정,분할 풀,220 221 223 224 225,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-41,train,5,RH,확정,분할 풀,226 227 228 229 231,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-42,val,5,RH,확정,분할 풀,232 234 235 236 237,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-43,test,5,RH,확정,분할 풀,238 240 242 243 244,"기공 3, 정상 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-44,train,5,RH,확정,분할 풀,245 247 248 249 250,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-45,train,5,RH,확정,분할 풀,251 252 253 254 256,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-46,train,5,RH,확정,분할 풀,257 259 261 262 263,"정상 3, 기공 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-47,test,5,RH,확정,분할 풀,264 265 267 268 269,"정상 4, 과볼록 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-48,train,5,RH,확정,분할 풀,270 271 273 274 275,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-49,val,5,RH,확정,분할 풀,276 277 279 280 281,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-50,train,5,RH,확정,분할 풀,282 284 285 286 287,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-51,train,5,RH,확정,분할 풀,288 290 291 292 293,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-52,train,5,RH,확정,분할 풀,295 296 298 299 300,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-53,train,5,RH,확정,분할 풀,302 303 304 305 306,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-54,train,5,RH,확정,분할 풀,307 309 312 313 314,"정상 3, 기공 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-55,train,5,RH,확정,분할 풀,315 316 318 319 320,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-56,train,5,RH,확정,분할 풀,321 323 324 325 326,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-57,train,5,RH,확정,분할 풀,327 328 329 330 332,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-58,val,5,RH,확정,분할 풀,333 334 335 337 338,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-59,train,5,RH,확정,분할 풀,339 341 343 344 345,"정상 3, 크레이터 크랙 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-60,train,5,RH,확정,분할 풀,346 348 349 351 352,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-61,train,5,RH,확정,분할 풀,353 354 356 357 358,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-62,train,5,RH,확정,분할 풀,359 361 363 364 366,"정상 2, 기공 2, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-63,train,5,RH,확정,분할 풀,368 369 370 371 372,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-64,train,5,RH,확정,분할 풀,373 374 375 377 378,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-65,train,5,RH,확정,분할 풀,379 381 383 385 386,"정상 2, 크레이터 크랙 1, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-66,train,5,RH,확정,분할 풀,387 388 390 391 392,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-67,train,5,RH,확정(구조),분할 풀,393 394 396 397 398,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-68,train,5,RH,확정(구조),분할 풀,399 400 402 403 404,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-69,val,5,RH,확정(구조),분할 풀,405 407 408 410 411,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-70,val,5,RH,확정(구조),분할 풀,412 414 416 418 419,"기공 2, 크레이터 크랙 2, 정상 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-71,train,5,RH,확정,분할 풀,420 421 422 424 425,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-72,train,5,RH,확정(구조),분할 풀,426 428 430 432 433,"정상 2, 기공 2, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-73,train,5,RH,확정(구조),분할 풀,434 435 437 438 439,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-74,test,5,RH,확정,분할 풀,440 441 442 444 445,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-75,train,5,RH,확정,분할 풀,446 447 449 450 452,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-76,val,5,RH,확정,분할 풀,453 454 456 457 458,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-77,train,5,RH,확정(구조),분할 풀,459 460 462 464 465,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-78,test,5,RH,확정(구조),분할 풀,466 467 469 471 472,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-79,train,5,RH,확정,분할 풀,473 474 476 477 478,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-80,test,5,RH,확정(구조),분할 풀,479 480 482 483 484,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-81,train,5,RH,확정,분할 풀,485 487 489 490 491,"기공 2, 정상 2, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-82,train,5,RH,확정,분할 풀,492 493 495 496 497,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-83,train,5,RH,확정(구조),분할 풀,498 499 500 502 503,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-84,train,5,RH,확정(구조),분할 풀,504 505 507 508 509,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-85,train,5,RH,확정,분할 풀,510 511 513 514 515,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-86,train,5,RH,확정(구조),분할 풀,516 518 519 521 522,"정상 3, 용락 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-87,train,5,RH,확정(구조),분할 풀,523 524 526 528 529,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-88,train,5,RH,확정(구조),분할 풀,530 531 533 534 535,"정상 3, 과볼록 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-89,train,5,RH,확정(구조),분할 풀,536 537 540 541 542,"정상 4, 과볼록 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-90,train,5,RH,확정,분할 풀,543 544 546 548 549,"정상 3, 용락 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-91,train,5,RH,확정,분할 풀,550 551 553 554 555,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-92,train,5,RH,확정(구조),분할 풀,556 557 558 560 561,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-93,train,5,RH,확정(구조),분할 풀,562 563 565 566 567,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-94,train,5,RH,확정(구조),분할 풀,568 569 571 572 573,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-95,train,5,RH,확정,분할 풀,574 575 577 578 579,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-96,train,5,RH,확정,분할 풀,580 581 583 585 586,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-97,train,5,RH,확정,분할 풀,587 588 590 592 594,"정상 2, 용락 2, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-98,test,5,RH,확정,분할 풀,595 596 598 600 601,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-99,test,5,RH,확정,분할 풀,602 603 605 606 607,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-100,train,5,RH,확정,분할 풀,608 609 611 612 613,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-101,train,5,RH,확정,분할 풀,614 616 618 620 621,"정상 2, 기공 2, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-103,val,5,RH,확정,분할 풀,623 625 627 628 629,"용락 2, 정상 2, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-104,val,5,RH,확정,분할 풀,630 632 633 634 635,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-105,train,5,RH,확정,분할 풀,636 637 639 641 642,"정상 3, 용락 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-106,train,5,RH,확정,분할 풀,644 646 648 650 652,"크레이터 크랙 2, 기공 2, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-107,train,5,RH,확정,분할 풀,653 654 655 657 658,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-108,val,5,RH,확정,분할 풀,659 661 663 665 666,"정상 2, 크레이터 크랙 1, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-109,train,5,RH,확정,분할 풀,667 669 670 671 673,"정상 3, 기공 1, 과볼록 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-110,test,5,RH,확정(구조),분할 풀,674 675 677 679 681,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-111,test,5,RH,확정(구조),분할 풀,682 683 685 687 688,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-112,val,5,RH,확정,분할 풀,689 690 691 692 694,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-113,train,5,RH,확정,분할 풀,695 696 697 699 700,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-114,train,5,RH,확정,분할 풀,701 702 704 706 707,"정상 3, 용락 2"
+7차,labeling_iphone13_dh_1102,iphone7dh-115,train,5,RH,확정,분할 풀,708 709 711 712 714,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-116,train,5,RH,확정,분할 풀,715 717 719 720 721,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-117,train,5,RH,확정(구조),분할 풀,722 724 726 727 728,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-118,train,5,RH,확정(구조),분할 풀,729 730 732 733 734,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-119,train,5,RH,확정,분할 풀,735 736 738 740 741,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-120,train,5,RH,확정,분할 풀,742 744 746 748 749,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-121,val,5,RH,확정(구조),분할 풀,750 752 754 756 757,"정상 2, 기공 1, 크레이터 크랙 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-122,train,5,RH,확정(구조),분할 풀,758 759 760 762 763,"정상 4, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-123,train,5,RH,확정,분할 풀,764 766 768 770 771,"정상 2, 용락 2, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-124,train,5,RH,확정,분할 풀,772 773 775 777 778,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-125,train,5,RH,확정,분할 풀,779 781 782 784 785,"기공 2, 정상 2, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-126,train,5,RH,확정,분할 풀,786 787 789 790 791,"정상 4, 기공 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-127,train,5,RH,확정(구조),분할 풀,792 793 795 797 798,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13_dh_1102,iphone7dh-128,val,5,RH,확정(구조),분할 풀,799 800 801 803 805,"정상 3, 용락 1, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-1,train,5,LH,확정,분할 풀,1 2 4 5 6,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-2,train,5,LH,확정,분할 풀,7 8 10 11 12,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-3,train,5,LH,확정,분할 풀,13 14 16 17 18,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-4,train,5,LH,확정,분할 풀,19 20 22 23 24,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-5,train,5,LH,확정,분할 풀,25 26 27 28 30,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-6,train,5,LH,확정,분할 풀,31 32 34 35 36,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-7,train,5,LH,확정,분할 풀,37 38 40 41 42,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-8,val,5,LH,확정,분할 풀,43 45 47 48 49,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-9,test,5,LH,확정,분할 풀,50 51 53 54 55,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-10,train,5,LH,확정,분할 풀,56 57 59 60 61,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-11,train,5,LH,확정,분할 풀,62 63 65 66 68,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-12,train,5,LH,확정,분할 풀,69 1312 71 72 73,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-13,train,5,LH,확정,분할 풀,74 75 77 78 79,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-14,train,5,LH,확정,분할 풀,80 81 83 84 86,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-15,train,5,LH,확정,분할 풀,87 88 90 91 92,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-16,val,5,LH,확정,분할 풀,93 94 96 97 99,"정상 3, 크레이터 크랙 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-17,train,5,LH,확정,분할 풀,100 101 103 104 106,"정상 3, 용락 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-18,train,5,LH,확정,분할 풀,107 108 110 112 113,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-19,train,5,LH,확정,분할 풀,114 115 117 118 120,"정상 2, 과볼록 1, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-20,train,5,LH,확정,분할 풀,121 122 124 125 126,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-21,train,5,LH,확정,분할 풀,127 129 130 131 133,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-22,train,5,LH,확정,분할 풀,134 135 137 138 139,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-23,train,5,LH,확정,분할 풀,140 141 143 144 145,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-24,train,5,LH,확정,분할 풀,146 147 149 150 151,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-25,train,5,LH,확정,분할 풀,153 155 157 158 159,"기공 2, 정상 2, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-26,train,5,LH,확정,분할 풀,160 161 163 164 165,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-27,train,5,LH,확정,분할 풀,166 168 170 171 172,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-28,train,5,LH,확정,분할 풀,173 174 176 178 179,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-29+30,test,5,LH,확정(검수),분할 풀,180 182 184 185 186,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-31,train,5,LH,확정,분할 풀,187 188 190 192 193,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-32,train,5,LH,확정,분할 풀,194 195 197 198 199,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-33,train,5,LH,확정,분할 풀,200 201 203 204 205,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-34,train,5,LH,확정,분할 풀,206 207 209 210 211,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-35,val,5,LH,확정,분할 풀,212 214 216 217 218,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-36,train,5,LH,확정,분할 풀,219 220 222 223 224,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-37,train,5,LH,확정,분할 풀,225 226 228 229 230,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-38,train,5,LH,확정,분할 풀,231 232 234 235 236,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-39,train,0,LH,삭제(재검 샘플 단위 — 11-10),분할 풀,,삭제 요망 5
+7차,labeling_iphone13pro_sw_1102,iphone7sw-40,train,5,LH,확정,분할 풀,243 244 246 247 248,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-41+42,train,5,LH,확정(검수),분할 풀,249 250 252 253 255,"정상 3, 기공 1, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-43,train,5,LH,확정,분할 풀,256 257 259 260 261,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-44,train,5,LH,확정,분할 풀,262 264 266 267 268,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-45,train,5,LH,확정,분할 풀,269 270 272 273 274,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-46,train,5,LH,확정,분할 풀,275 276 278 280 281,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-47,train,5,LH,확정,분할 풀,282 283 285 286 287,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-48,train,5,LH,확정,분할 풀,288 289 291 293 294,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-49,train,5,LH,확정,분할 풀,295 297 298 299 300,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-50,val,5,LH,확정,분할 풀,301 302 304 305 306,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-51,train,5,LH,확정,분할 풀,307 308 310 311 1313,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-52,train,5,LH,확정,분할 풀,312 313 315 316 317,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-53,train,5,LH,확정,분할 풀,318 320 321 322 323,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-54,train,5,LH,확정,분할 풀,324 325 327 328 329,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-55,train,5,LH,확정,분할 풀,330 331 333 334 335,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-56,train,5,LH,확정(구조),분할 풀,336 337 338 339 341,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-57,train,5,LH,확정,분할 풀,342 343 345 346 347,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-58,train,5,LH,확정,분할 풀,348 349 351 352 353,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-59,train,5,LH,확정,분할 풀,354 355 357 358 359,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-60,test,5,LH,확정,분할 풀,360 361 363 364 366,"정상 3, 크레이터 크랙 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-61,test,5,LH,확정,분할 풀,367 368 370 371 372,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-62,train,5,LH,확정,분할 풀,373 374 376 377 378,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-63,train,5,LH,확정,분할 풀,379 380 382 383 384,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-64,train,5,LH,확정,분할 풀,385 386 388 390 391,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-65,train,5,LH,확정,분할 풀,392 393 395 397 398,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-66,train,5,LH,확정,분할 풀,399 400 402 404 405,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-67,train,5,LH,확정,분할 풀,406 407 409 410 411,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-68,train,5,LH,확정,분할 풀,413 414 416 417 418,"정상 3, 크레이터 크랙 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-69,train,5,LH,확정,분할 풀,419 420 422 423 424,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-70,train,5,LH,확정,분할 풀,425 426 428 429 431,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-71,train,5,LH,확정,분할 풀,432 433 435 436 437,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-72,train,5,LH,확정,분할 풀,438 439 441 442 443,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-73,train,5,LH,확정,분할 풀,444 445 447 448 449,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-74,train,5,LH,확정,분할 풀,450 451 453 454 455,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-75,train,5,LH,확정,분할 풀,456 457 459 460 461,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-76,val,5,LH,확정,분할 풀,462 463 465 466 468,"정상 3, 크레이터 크랙 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-77,train,5,LH,확정,분할 풀,469 470 472 474 475,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-78,train,5,LH,확정,분할 풀,476 477 479 481 483,"정상 2, 기공 2, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-79,train,5,LH,확정,분할 풀,484 485 487 488 489,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-83,train,5,LH,확정,분할 풀,492 493 495 496 497,"정상 3, 크레이터 크랙 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-84,val,5,LH,확정,분할 풀,498 499 501 502 503,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-85,train,5,LH,확정,분할 풀,504 505 507 508 509,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-86,train,5,LH,확정,분할 풀,510 511 513 514 515,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-87,train,5,LH,확정,분할 풀,516 517 519 520 521,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-88,train,5,LH,확정,분할 풀,522 523 525 526 527,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-89,train,5,LH,확정,분할 풀,528 529 531 532 533,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-90,train,5,LH,확정,분할 풀,534 535 537 538 539,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-91,test,5,LH,확정,분할 풀,540 542 544 546 547,"정상 2, 기공 2, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-92,train,5,LH,확정,분할 풀,548 549 551 552 553,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-93,val,5,LH,확정,분할 풀,554 556 558 559 561,"정상 2, 기공 2, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-94,train,5,LH,확정,분할 풀,562 563 565 566 567,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-95,train,5,LH,확정,분할 풀,568 570 572 573 574,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-96,train,5,LH,확정,분할 풀,575 576 578 579 580,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-97,val,5,LH,확정,분할 풀,581 582 584 585 586,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-98,train,5,LH,확정,분할 풀,587 588 590 591 592,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-99,train,5,LH,확정,분할 풀,593 594 596 597 598,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-100,train,5,LH,확정,분할 풀,599 600 602 603 605,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-101,train,5,LH,확정,분할 풀,606 607 609 610 611,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-102,train,5,LH,확정,분할 풀,612 613 615 616 617,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-103,train,5,LH,확정,분할 풀,618 619 621 622 623,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-104,train,5,LH,확정,분할 풀,624 625 627 628 629,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-105,val,5,LH,확정,분할 풀,630 631 633 634 635,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-106,train,5,LH,확정,분할 풀,636 637 639 640 641,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-108,train,5,LH,확정,분할 풀,643 644 645 646 648,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-109,train,5,LH,확정,분할 풀,650 651 653 654 655,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-110,train,5,LH,확정,분할 풀,656 658 660 661 662,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-111,train,5,LH,확정,분할 풀,663 664 666 668 669,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-112,val,5,LH,확정,분할 풀,670 671 673 674 675,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-113,train,5,LH,확정,분할 풀,676 677 679 680 681,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-114,train,5,LH,확정,분할 풀,682 683 685 686 687,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-115,train,5,LH,확정,분할 풀,688 689 691 692 693,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-116,train,5,LH,확정,분할 풀,694 695 697 698 699,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-117,train,5,LH,확정,분할 풀,700 701 703 704 705,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-118,train,5,LH,확정,분할 풀,706 707 709 710 711,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-119,train,5,LH,확정,분할 풀,713 714 716 717 718,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-120,train,5,LH,확정,분할 풀,719 720 721 722 724,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-121,val,5,LH,확정,분할 풀,725 726 728 729 730,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-122,train,5,LH,확정,분할 풀,731 732 734 735 736,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-123,train,5,LH,확정,분할 풀,738 739 741 742 743,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-124,train,5,LH,확정,분할 풀,744 745 747 748 749,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-125,train,5,LH,확정,분할 풀,750 751 753 755 756,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-126,train,5,LH,확정,분할 풀,757 759 761 762 763,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-127,train,5,LH,확정,분할 풀,764 765 767 768 770,"기공 2, 정상 2, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-128,test,5,LH,확정,분할 풀,771 772 774 775 776,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-129,train,5,LH,확정,분할 풀,777 778 780 781 782,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-130,train,5,LH,확정,분할 풀,783 785 787 788 789,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-131,train,5,LH,확정,분할 풀,790 791 793 794 795,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-132,train,5,LH,확정,분할 풀,796 797 799 800 801,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-133,train,5,LH,확정,분할 풀,803 805 807 808 809,"기공 2, 정상 2, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-134,train,5,LH,확정,분할 풀,810 811 813 814 815,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-135,train,5,LH,확정,분할 풀,816 818 820 822 823,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-136a,train,5,LH,확정(검수),분할 풀,824 825 827 828 829,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-136b,train,5,LH,확정(검수),분할 풀,830 831 833 834 835,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-137,train,5,LH,확정(검수),분할 풀,836 837 839 840 841,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-138,train,5,LH,확정(구조),분할 풀,842 843 845 846 847,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-139,train,5,LH,확정(검수),분할 풀,848 849 851 852 853,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140a,train,5,LH,확정(검수),분할 풀,854 855 857 858 859,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140b,train,5,LH,확정(검수),분할 풀,860 861 863 864 866,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140c,train,5,LH,확정(검수),분할 풀,867 868 870 871 872,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140d,train,5,LH,확정(검수),분할 풀,873 874 876 877 878,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140e,train,5,LH,확정(검수),분할 풀,879 880 882 883 884,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140f,train,5,LH,확정(검수),분할 풀,885 887 889 890 891,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-140g,train,5,LH,확정(검수),분할 풀,892 893 895 896 897,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-141a,train,5,LH,확정(검수),분할 풀,898 899 901 902 903,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-141b,train,5,LH,확정(검수),분할 풀,905 906 908 909 910,"정상 3, 크레이터 크랙 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-141c,train,5,LH,확정(검수),분할 풀,911 912 914 915 916,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-141d,train,5,LH,확정(검수),분할 풀,917 919 920 922 923,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-141e,test,5,LH,확정(검수),분할 풀,924 925 927 928 929,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-141f,train,5,LH,확정(검수),분할 풀,930 931 933 934 935,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-142,train,5,LH,확정,분할 풀,936 937 939 940 941,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-143,train,5,LH,확정,분할 풀,942 943 945 946 948,"정상 3, 기공 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-144,train,5,LH,확정,분할 풀,949 950 952 953 954,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-145,train,5,LH,확정,분할 풀,955 956 958 959 960,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-146,train,5,LH,확정,분할 풀,961 962 964 965 966,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-147a,train,5,LH,확정(검수),분할 풀,967 968 970 971 972,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-147b,train,5,LH,확정(검수),분할 풀,973 974 976 977 978,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-147c,train,5,LH,확정(검수),분할 풀,979 980 982 983 984,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-148,train,5,LH,확정,분할 풀,985 986 988 989 990,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149a,train,5,LH,확정(검수),분할 풀,991 992 994 996 997,"정상 3, 과볼록 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149b,train,5,LH,확정(검수),분할 풀,1315 998 1000 1001 1002,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149c,train,5,LH,확정(검수),분할 풀,1004 1005 1007 1008 1009,"정상 3, 크레이터 크랙 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149d,test,5,LH,확정(검수),분할 풀,1010 1011 1013 1014 1015,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149e,train,5,LH,확정(검수),분할 풀,1016 1018 1020 1021 1022,"정상 3, 기공 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149f,train,5,LH,확정(검수),분할 풀,1023 1025 1027 1028 1029,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149g,train,5,LH,확정(검수),분할 풀,1030 1032 1033 1034 1035,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149h,train,5,LH,확정(검수),분할 풀,1036 1037 1039 1040 1041,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-149i,train,5,LH,확정(검수),분할 풀,1042 1043 1045 1046 1047,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-150,test,5,LH,확정(검수),분할 풀,1048 1049 1051 1052 1053,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-151,train,5,LH,확정(구조),분할 풀,1316 1054 1056 1057 1058,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-152,train,5,LH,확정(구조),분할 풀,1059 1060 1062 1063 1064,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-153,train,5,LH,확정(구조),분할 풀,1065 1066 1068 1069 1070,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-154,val,5,LH,확정(구조),분할 풀,1071 1072 1074 1076 1078,"정상 2, 기공 2, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-155,train,5,LH,확정,분할 풀,1079 1080 1082 1083 1084,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-156,train,5,LH,확정(구조),분할 풀,1085 1086 1088 1089 1090,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-157,train,5,LH,확정(구조),분할 풀,1091 1092 1094 1095 1096,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-158,test,5,LH,확정,분할 풀,1097 1098 1100 1101 1102,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-159,train,5,LH,확정,분할 풀,1103 1104 1106 1107 1108,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-160,train,5,LH,확정,분할 풀,1109 1110 1112 1113 1114,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-161a,test,5,LH,확정(검수),분할 풀,1115 1116 1118 1120 1121,"정상 3, 기공 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-161b,train,5,LH,확정(검수),분할 풀,1123 1124 1126 1127 1128,"정상 3, 용락 1, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-161c,train,5,LH,확정(검수),분할 풀,1129 1130 1132 1133 1134,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-162,train,5,LH,확정(검수),분할 풀,1135 1136 1138 1139 1140,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-163,train,5,LH,확정(구조),분할 풀,1141 1142 1145 1146 1147,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-164,test,5,LH,확정,분할 풀,1148 1149 1151 1152 1153,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-165,train,5,LH,확정,분할 풀,1154 1155 1157 1158 1159,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-166,train,5,LH,확정(구조),분할 풀,1160 1162 1164 1166 1167,"정상 2, 용락 1, 과볼록 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-167,train,5,LH,확정(검수),분할 풀,1168 1169 1171 1172 1173,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-168a,train,5,LH,확정(검수),분할 풀,1174 1175 1177 1178 1179,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-168b,train,5,LH,확정(검수),분할 풀,1180 1183 1185 1186 1187,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-168c,train,5,LH,확정(검수),분할 풀,1188 1189 1191 1192 1193,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-169,train,5,LH,확정,분할 풀,1194 1195 1196 1198 1199,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-170,train,5,LH,확정,분할 풀,1200 1201 1202 1204 1205,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-171,train,5,LH,확정,분할 풀,1207 1208 1210 1211 1212,"정상 3, 크레이터 크랙 1, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-172a,train,5,LH,확정(검수),분할 풀,1213 1214 1215 1216 1218,"정상 3, 과볼록 1, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-172b,val,5,LH,확정(검수),분할 풀,1219 1220 1222 1223 1224,"정상 3, 과볼록 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-173,train,5,LH,확정(검수),분할 풀,1226 1227 1229 1230 1231,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-174,train,5,LH,확정(구조),분할 풀,1232 1234 1235 1236 1237,"정상 3, 용락 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-175,val,5,LH,확정,분할 풀,1239 1240 1242 1243 1244,"정상 3, 크레이터 크랙 2"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-176a,train,5,LH,확정(검수),분할 풀,1245 1246 1248 1249 1250,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-176b,train,5,LH,확정(검수),분할 풀,1251 1252 1253 1255 1256,"정상 4, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-176c,test,5,LH,확정(검수),분할 풀,1257 1258 1260 1261 1262,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-177,train,5,LH,확정(검수),분할 풀,1263 1265 1267 1268 1269,"정상 3, 용락 1, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-178,train,5,LH,확정(구조),분할 풀,1270 1271 1273 1274 1275,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-179,val,5,LH,확정(검수),분할 풀,1276 1277 1279 1280 1281,"정상 3, 용락 1, 크레이터 크랙 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-180a,train,5,LH,확정(검수),분할 풀,1282 1283 1285 1286 1287,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-180b,train,5,LH,확정(검수),분할 풀,1288 1289 1291 1292 1293,"정상 4, 용락 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-181,train,5,LH,확정,분할 풀,1294 1295 1297 1298 1299,"정상 4, 과볼록 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-182,train,5,LH,확정(구조),분할 풀,1300 1301 1303 1304 1305,"정상 4, 기공 1"
+7차,labeling_iphone13pro_sw_1102,iphone7sw-183,train,5,LH,확정(구조),분할 풀,1307 1308 1309 1310 1311,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-1,train,5,RH,확정,학습 고정(8차 전량 — 11-06),1 2 4 6 7,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-2,train,5,RH,확정,학습 고정(8차 전량 — 11-06),8 10 11 13 14,"정상 3, 크레이터 크랙 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-3,train,5,RH,확정,학습 고정(8차 전량 — 11-06),15 17 18 20 21,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-4,train,5,RH,확정,학습 고정(8차 전량 — 11-06),22 24 26 27 28,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-5,train,5,RH,확정,학습 고정(8차 전량 — 11-06),29 30 32 34 35,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-6,train,5,RH,확정,학습 고정(8차 전량 — 11-06),36 38 40 41 42,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-7,train,5,RH,확정,학습 고정(8차 전량 — 11-06),43 44 46 48 49,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-8,train,5,RH,확정,학습 고정(8차 전량 — 11-06),50 52 54 56 57,"정상 2, 용락 2, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-9,train,5,RH,확정,학습 고정(8차 전량 — 11-06),58 59 61 62 63,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-10,train,5,RH,확정,학습 고정(8차 전량 — 11-06),64 66 67 69 70,"정상 2, 크레이터 크랙 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-11,train,5,RH,확정,학습 고정(8차 전량 — 11-06),71 73 74 76 77,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-12,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),78 80 81 83 85,"정상 2, 기공 1, 용락 1, 과볼록 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-13,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),86 87 89 91 92,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-14,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),94 95 97 99 100,"정상 3, 크레이터 크랙 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-15,train,5,RH,확정,학습 고정(8차 전량 — 11-06),101 103 104 105 106,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-16,train,5,RH,확정,학습 고정(8차 전량 — 11-06),107 109 111 112 113,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-17,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),115 116 117 119 120,"정상 3, 용락 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-18,train,5,RH,확정,학습 고정(8차 전량 — 11-06),122 124 125 126 128,"정상 3, 기공 1, 과볼록 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-19,train,5,RH,확정,학습 고정(8차 전량 — 11-06),129 131 133 135 136,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-20,train,5,RH,확정,학습 고정(8차 전량 — 11-06),137 139 141 142 143,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-21,train,5,RH,확정,학습 고정(8차 전량 — 11-06),144 146 148 149 150,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-22,train,5,RH,확정,학습 고정(8차 전량 — 11-06),151 153 154 155 156,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-23,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),157 158 159 161 162,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-24,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),163 165 166 167 168,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-25,train,5,RH,확정,학습 고정(8차 전량 — 11-06),169 171 173 175 177,"용락 2, 정상 1, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-26,train,5,RH,확정,학습 고정(8차 전량 — 11-06),178 179 180 182 183,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-27,train,5,RH,확정,학습 고정(8차 전량 — 11-06),184 186 187 188 189,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-28,train,5,RH,확정,학습 고정(8차 전량 — 11-06),190 192 193 194 195,정상 5
+8차,labeling_iphone13_dh_1103,iphone8dh-29,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),196 198 199 200 201,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-30,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),202 204 206 207 208,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-31,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),209 211 213 215 216,"정상 2, 기공 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-32,train,5,RH,확정,학습 고정(8차 전량 — 11-06),217 219 220 221 222,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-33,train,5,RH,확정,학습 고정(8차 전량 — 11-06),224 225 227 229 230,"정상 2, 용락 1, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-34,train,5,RH,확정,학습 고정(8차 전량 — 11-06),231 233 235 237 238,"기공 2, 정상 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-35+36,train,5,RH,확정(검수),학습 고정(8차 전량 — 11-06),239 240 242 244 245,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-37,train,5,RH,확정,학습 고정(8차 전량 — 11-06),246 248 249 250 251,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-38,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),252 254 256 257 258,"정상 3, 용락 1, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-39,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),259 260 262 263 264,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-40,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),265 266 268 269 271,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-41,train,5,RH,확정,학습 고정(8차 전량 — 11-06),272 273 275 276 277,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-42,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),278 279 281 283 285,"정상 2, 기공 1, 크레이터 크랙 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-43,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),286 287 289 290 291,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-44,train,5,RH,확정,학습 고정(8차 전량 — 11-06),292 294 295 297 298,"정상 2, 크레이터 크랙 2, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-45,train,5,RH,확정,학습 고정(8차 전량 — 11-06),299 300 301 303 304,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-46,train,5,RH,확정,학습 고정(8차 전량 — 11-06),305 307 308 309 310,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-47,train,5,RH,확정,학습 고정(8차 전량 — 11-06),311 312 313 314 316,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-48,train,5,RH,확정,학습 고정(8차 전량 — 11-06),317 318 320 322 324,"정상 2, 기공 1, 용락 1, 과볼록 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-49,train,5,RH,확정,학습 고정(8차 전량 — 11-06),325 326 328 330 332,"정상 2, 기공 1, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-50,train,5,RH,확정,학습 고정(8차 전량 — 11-06),333 335 337 338 339,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-51,train,5,RH,확정,학습 고정(8차 전량 — 11-06),340 341 342 344 345,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-52,train,5,RH,확정,학습 고정(8차 전량 — 11-06),346 347 349 350 351,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-53,train,5,RH,확정,학습 고정(8차 전량 — 11-06),353 354 356 357 359,"용락 2, 정상 2, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-54,train,5,RH,확정,학습 고정(8차 전량 — 11-06),360 361 362 364 366,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-55,train,5,RH,확정,학습 고정(8차 전량 — 11-06),367 369 371 373 374,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-56,train,5,RH,확정,학습 고정(8차 전량 — 11-06),375 376 378 380 381,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-57,train,5,RH,확정,학습 고정(8차 전량 — 11-06),382 384 386 388 389,"정상 2, 크레이터 크랙 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-58,train,5,RH,확정,학습 고정(8차 전량 — 11-06),390 392 394 396 397,"정상 2, 기공 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-59,train,5,RH,확정,학습 고정(8차 전량 — 11-06),398 400 401 402 403,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-60,train,5,RH,확정,학습 고정(8차 전량 — 11-06),404 405 407 408 409,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-61,train,5,RH,확정,학습 고정(8차 전량 — 11-06),410 411 412 414 415,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-63,train,5,RH,확정,학습 고정(8차 전량 — 11-06),418 419 420 422 423,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-64,train,5,RH,확정,학습 고정(8차 전량 — 11-06),424 425 427 429 431,"정상 2, 크레이터 크랙 2, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-65,train,5,RH,확정,학습 고정(8차 전량 — 11-06),432 434 435 437 438,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-66,train,5,RH,확정,학습 고정(8차 전량 — 11-06),439 440 442 443 444,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-67,train,5,RH,확정,학습 고정(8차 전량 — 11-06),445 447 448 449 450,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-68+69,train,5,RH,확정(검수),학습 고정(8차 전량 — 11-06),451 453 455 456 457,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-70,train,5,RH,확정,학습 고정(8차 전량 — 11-06),458 460 462 463 464,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-71,train,5,RH,확정,학습 고정(8차 전량 — 11-06),465 466 468 470 471,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-72,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),472 473 475 476 477,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-73,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),478 479 481 483 484,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-74,train,5,RH,확정,학습 고정(8차 전량 — 11-06),485 486 488 489 490,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-75,train,5,RH,확정,학습 고정(8차 전량 — 11-06),491 492 494 496 497,"정상 3, 용락 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-76,train,5,RH,확정,학습 고정(8차 전량 — 11-06),498 499 500 502 503,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-77,train,5,RH,확정,학습 고정(8차 전량 — 11-06),504 505 507 508 509,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-78,train,5,RH,확정,학습 고정(8차 전량 — 11-06),510 512 513 515 516,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-79,train,5,RH,확정,학습 고정(8차 전량 — 11-06),517 518 519 520 522,"정상 3, 과볼록 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-80,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),524 525 526 528 530,"용락 2, 기공 1, 정상 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-81,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),531 533 535 536 537,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-82,train,5,RH,확정,학습 고정(8차 전량 — 11-06),538 540 541 542 543,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-83,train,5,RH,확정,학습 고정(8차 전량 — 11-06),544 546 547 549 550,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-84,train,5,RH,확정,학습 고정(8차 전량 — 11-06),551 553 555 557 559,"크레이터 크랙 2, 정상 1, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-85,train,5,RH,확정,학습 고정(8차 전량 — 11-06),560 561 562 564 566,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-86,train,5,RH,확정,학습 고정(8차 전량 — 11-06),567 569 571 573 574,"정상 2, 기공 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-87,train,5,RH,확정,학습 고정(8차 전량 — 11-06),575 577 579 581 582,"정상 2, 크레이터 크랙 2, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-88,train,0,RH,삭제(재검 샘플 단위 — 11-10),학습 고정(8차 전량 — 11-06),,삭제 요망 5
+8차,labeling_iphone13_dh_1103,iphone8dh-89,train,5,RH,확정,학습 고정(8차 전량 — 11-06),591 592 593 595 596,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-90,train,5,RH,확정,학습 고정(8차 전량 — 11-06),597 599 600 601 603,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-91,train,5,RH,확정,학습 고정(8차 전량 — 11-06),604 606 608 609 611,"정상 2, 기공 2, 과볼록 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-92,train,5,RH,확정,학습 고정(8차 전량 — 11-06),612 614 615 617 618,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-93,train,5,RH,확정,학습 고정(8차 전량 — 11-06),619 621 622 623 624,"정상 4, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-94,train,5,RH,확정,학습 고정(8차 전량 — 11-06),625 627 628 630 631,"정상 3, 크레이터 크랙 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-95,train,5,RH,확정,학습 고정(8차 전량 — 11-06),632 633 635 636 637,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-96,train,5,RH,확정,학습 고정(8차 전량 — 11-06),638 640 642 644 645,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-98,train,5,RH,확정,학습 고정(8차 전량 — 11-06),648 650 652 654 655,"정상 2, 기공 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-99,train,5,RH,확정,학습 고정(8차 전량 — 11-06),656 657 659 661 662,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-100,train,5,RH,확정,학습 고정(8차 전량 — 11-06),663 664 666 668 669,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-101,train,5,RH,확정,학습 고정(8차 전량 — 11-06),670 672 674 676 677,"정상 2, 크레이터 크랙 1, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-102,train,5,RH,확정,학습 고정(8차 전량 — 11-06),678 680 682 684 685,"용락 3, 정상 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-103,train,5,RH,확정,학습 고정(8차 전량 — 11-06),686 687 689 690 691,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-104,train,5,RH,확정,학습 고정(8차 전량 — 11-06),692 694 696 698 699,"정상 2, 기공 2, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-105,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),700 702 703 705 706,"정상 3, 용락 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-106,train,5,RH,확정,학습 고정(8차 전량 — 11-06),707 709 711 712 713,"정상 3, 용락 1, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-107,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),714 716 717 719 720,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-108,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),721 723 725 726 727,"정상 3, 기공 2"
+8차,labeling_iphone13_dh_1103,iphone8dh-109,train,5,RH,확정,학습 고정(8차 전량 — 11-06),729 730 732 733 734,"정상 3, 용락 1, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-110,train,5,RH,확정,학습 고정(8차 전량 — 11-06),735 736 737 739 740,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-111,train,5,RH,확정,학습 고정(8차 전량 — 11-06),741 743 745 747 748,"정상 2, 용락 2, 크레이터 크랙 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-112,train,5,RH,확정,학습 고정(8차 전량 — 11-06),749 750 752 753 754,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-113,train,5,RH,확정,학습 고정(8차 전량 — 11-06),755 756 758 759 760,"정상 4, 기공 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-114,train,5,RH,확정,학습 고정(8차 전량 — 11-06),761 763 764 766 767,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-115,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),768 769 771 773 774,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13_dh_1103,iphone8dh-116,train,5,RH,확정(구조),학습 고정(8차 전량 — 11-06),775 776 777 779 780,"정상 4, 용락 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-2,train,5,LH,확정,학습 고정(8차 전량 — 11-06),2 3 5 6 7,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-3,train,5,LH,확정,학습 고정(8차 전량 — 11-06),8 9 10 12 13,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-4,train,5,LH,확정,학습 고정(8차 전량 — 11-06),14 15 17 18 19,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-5,train,5,LH,확정,학습 고정(8차 전량 — 11-06),20 21 23 26 28,"정상 2, 기공 2, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-6,train,5,LH,확정,학습 고정(8차 전량 — 11-06),29 30 32 33 34,"정상 4, 용락 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-7,train,5,LH,확정,학습 고정(8차 전량 — 11-06),35 36 38 39 40,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-8,train,5,LH,확정,학습 고정(8차 전량 — 11-06),41 42 44 45 46,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-9,train,5,LH,확정,학습 고정(8차 전량 — 11-06),47 48 50 51 52,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-10,train,5,LH,확정,학습 고정(8차 전량 — 11-06),53 54 56 57 58,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-11,train,5,LH,확정,학습 고정(8차 전량 — 11-06),59 60 62 63 64,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-12,train,5,LH,확정,학습 고정(8차 전량 — 11-06),65 66 68 69 70,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-13,train,5,LH,확정,학습 고정(8차 전량 — 11-06),71 72 74 75 76,"정상 4, 용락 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-14,train,5,LH,확정,학습 고정(8차 전량 — 11-06),77 78 80 81 82,"정상 4, 과볼록 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-15,train,5,LH,확정,학습 고정(8차 전량 — 11-06),83 84 86 87 88,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-16,train,5,LH,확정,학습 고정(8차 전량 — 11-06),89 90 92 93 94,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-17,train,5,LH,확정,학습 고정(8차 전량 — 11-06),95 96 98 99 100,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-18,train,5,LH,확정,학습 고정(8차 전량 — 11-06),101 102 104 105 106,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-19,train,5,LH,확정,학습 고정(8차 전량 — 11-06),107 108 110 111 112,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-20,train,5,LH,확정,학습 고정(8차 전량 — 11-06),113 114 116 117 118,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-21,train,5,LH,확정,학습 고정(8차 전량 — 11-06),119 120 122 123 124,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-22,train,5,LH,확정,학습 고정(8차 전량 — 11-06),125 127 128 129 131,"정상 3, 용락 1, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-23,train,5,LH,확정,학습 고정(8차 전량 — 11-06),132 133 135 136 137,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-24,train,5,LH,확정,학습 고정(8차 전량 — 11-06),138 139 141 142 143,"정상 4, 용락 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-25,train,5,LH,확정,학습 고정(8차 전량 — 11-06),144 145 147 149 150,"정상 3, 기공 1, 용락 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-26,train,5,LH,확정,학습 고정(8차 전량 — 11-06),151 152 154 156 157,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-27,train,5,LH,확정,학습 고정(8차 전량 — 11-06),158 159 161 162 163,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-28,train,5,LH,확정,학습 고정(8차 전량 — 11-06),164 165 167 168 169,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-29,train,5,LH,확정,학습 고정(8차 전량 — 11-06),170 171 173 174 175,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-30,train,5,LH,확정(구조),학습 고정(8차 전량 — 11-06),176 177 179 180 181,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-31,train,5,LH,확정(구조),학습 고정(8차 전량 — 11-06),182 183 185 186 187,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-32,train,5,LH,확정,학습 고정(8차 전량 — 11-06),188 189 191 192 193,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-33,train,5,LH,확정,학습 고정(8차 전량 — 11-06),194 195 197 199 200,"정상 3, 크레이터 크랙 2"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-34,train,5,LH,확정,학습 고정(8차 전량 — 11-06),201 202 204 205 206,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-35,train,5,LH,확정,학습 고정(8차 전량 — 11-06),207 208 209 211 212,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-36,train,5,LH,확정,학습 고정(8차 전량 — 11-06),213 214 216 218 219,"정상 3, 기공 1, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-37,train,5,LH,확정(구조),학습 고정(8차 전량 — 11-06),220 221 223 224 225,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-38,train,5,LH,확정(구조),학습 고정(8차 전량 — 11-06),226 227 229 230 231,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-39,train,5,LH,확정,학습 고정(8차 전량 — 11-06),232 233 235 237 239,"정상 2, 크레이터 크랙 2, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-40,train,5,LH,확정,학습 고정(8차 전량 — 11-06),240 241 243 244 245,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-41,train,5,LH,확정(구조),학습 고정(8차 전량 — 11-06),246 247 249 250 251,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-42,train,5,LH,확정(구조),학습 고정(8차 전량 — 11-06),252 253 255 256 257,"정상 3, 용락 1, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-43,train,5,LH,확정,학습 고정(8차 전량 — 11-06),258 259 261 262 263,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-44,train,5,LH,확정,학습 고정(8차 전량 — 11-06),264 265 267 268 269,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-45,train,5,LH,확정,학습 고정(8차 전량 — 11-06),270 271 273 274 275,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-46,train,5,LH,확정,학습 고정(8차 전량 — 11-06),276 277 279 280 281,"정상 4, 크레이터 크랙 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-47,train,5,LH,확정,학습 고정(8차 전량 — 11-06),282 283 285 286 288,"정상 3, 크레이터 크랙 1, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-48,train,5,LH,확정,학습 고정(8차 전량 — 11-06),289 290 292 293 294,"정상 4, 기공 1"
+8차,labeling_iphone13pro_sw_1103,iphone8sw-49,train,5,LH,확정,학습 고정(8차 전량 — 11-06),295 296 298 299 300,"정상 4, 크레이터 크랙 1"
+8차,labeling_폐기장_1103,pegi8-2,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),2,용락
+8차,labeling_폐기장_1103,pegi8-4,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),4,용락
+8차,labeling_폐기장_1103,pegi8-6,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),6,용락
+8차,labeling_폐기장_1103,pegi8-8,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),8,용락
+8차,labeling_폐기장_1103,pegi8-10,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),10,기공
+8차,labeling_폐기장_1103,pegi8-12,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),12,용락
+8차,labeling_폐기장_1103,pegi8-14,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),14,용락
+8차,labeling_폐기장_1103,pegi8-16,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),16,용락
+8차,labeling_폐기장_1103,pegi8-18,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),18,용락
+8차,labeling_폐기장_1103,pegi8-20,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),20,기공
+8차,labeling_폐기장_1103,pegi8-22,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),22,기공
+8차,labeling_폐기장_1103,pegi8-25,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),25,기공
+8차,labeling_폐기장_1103,pegi8-27,train,1,LH,낱장,학습 고정(8차 전량 — 11-06),27,크레이터 크랙

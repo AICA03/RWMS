@@ -1,0 +1,37 @@
+# 4단계 코드 변경 회귀 검증 — imgsz 를 [h, w] 로 넓힌 변경이 기존 경로를 건드렸는지 본다.
+#
+# exp-0013(1단계 스케일 s)과 조건이 한 자도 다르지 않고 exp.id 만 다르다.
+# 시드 42 한 번만 돌려 exp-0013/seed42 와 대조한다.
+#
+#   대조 기준값 (exp-0013 seed42, torch 2.4.1+cu121 · ultralytics 8.4.138)
+#     mAP          0.944038
+#     macro F1@0.5 0.895143
+#     AUC          0.989797
+#     acc_12class  0.876446
+#
+# 변환은 로컬에서 텐서 단위로 이미 동치 확인을 마쳤다(tests/test_transforms.py).
+# 여기서 보는 것은 ultralytics 쪽 — .train(imgsz=) 에 긴 변을 넘기는 방식이
+# 기존 정사각 학습과 같은 결과를 내는가이다.
+
+exp:
+  id: probe-imgsz-regress
+  base: exp-0000
+  note: "4단계 회귀 검증 — exp-0013 과 id 외 동일. 시드 42 1회"
+
+seed: [42]
+
+model:
+  scale: s
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/v2_661717_s42.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5

@@ -1,0 +1,42 @@
+[
+  {
+    "seed": 42,
+    "start": "2026-09-17T07:08:20+09:00",
+    "end": "2026-09-17T07:27:06+09:00",
+    "train_seconds": 1125.7,
+    "pretrained_weights": "yolo26l-cls.pt",
+    "weights": "/data/runs/fp_output/exp-0026/seed42/weights/best.pt"
+  },
+  {
+    "seed": 1337,
+    "start": "2026-09-17T07:27:06+09:00",
+    "end": "2026-09-17T07:45:22+09:00",
+    "train_seconds": 1095.8,
+    "pretrained_weights": "yolo26l-cls.pt",
+    "weights": "/data/runs/fp_output/exp-0026/seed1337/weights/best.pt"
+  },
+  {
+    "seed": 2026,
+    "start": "2026-09-17T07:45:22+09:00",
+    "end": "2026-09-17T08:03:38+09:00",
+    "train_seconds": 1096.3,
+    "pretrained_weights": "yolo26l-cls.pt",
+    "weights": "/data/runs/fp_output/exp-0026/seed2026/weights/best.pt"
+  },
+  {
+    "seed": 7,
+    "start": "2026-09-17T08:03:38+09:00",
+    "end": "2026-09-17T08:22:31+09:00",
+    "train_seconds": 1133.4,
+    "pretrained_weights": "yolo26l-cls.pt",
+    "weights": "/data/runs/fp_output/exp-0026/seed7/weights/best.pt"
+  },
+  {
+    "seed": 123,
+    "start": "2026-09-17T08:22:31+09:00",
+    "end": "2026-09-17T08:40:55+09:00",
+    "train_seconds": 1103.1,
+    "pretrained_weights": "yolo26l-cls.pt",
+    "weights": "/data/runs/fp_output/exp-0026/seed123/weights/best.pt"
+  }
+]

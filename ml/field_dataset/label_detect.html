@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결함 박스 라벨링 v1.0</title>
+<!--
+결함 박스 라벨링 도구 (오브젝트 디텍션용) v1.0 — 2026-11-13
+라벨링 도구(label_template.html v3.5)의 편집기·단축키를 그대로 가져와, 패키지 없이 쓰는 단일 파일로 만들었다.
+ - 사진은 패키지에 넣지 않는다. 작업자가 자기 PC 의 사진(또는 폴더)을 이 창에 끌어다 놓는다.
+ - 박스마다 결함 종류가 붙는다(라벨 도구의 박스는 종류 없는 비드 박스였다).
+ - 사진의 신원 = 파일명 + 파일 크기(bytes). 패키지 large/0001.jpg 처럼 이름이 겹치는 사진도 구분된다.
+CSV 열: file, bytes, width, height, boxes, none, memo, labeler
+ - boxes = JSON [[x, y, w, h, "결함 종류"], ...] — 회전(EXIF) 적용된 사진 기준 0~1 비율, (x, y) 는 왼쪽 위
+ - none = 1 이면 작업자가 "결함 없음"으로 확정한 사진 (boxes 는 [])
+ - 행이 없는 사진 = 손대지 않은 사진 (박스·결함 없음 표시·메모가 전부 없으면 행을 쓰지 않는다)
+-->
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f4f4;color:#222}
+header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ccc;padding:10px 16px;
+  display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+header input[type=text]{width:90px}
+.help{flex-basis:100%;color:#666;font-size:12px}
+.bar{flex-basis:100%;height:6px;background:#e5e5e5;border-radius:3px;overflow:hidden}
+.bar div{height:100%;background:#2e7d32;width:0}
+main{padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:2px solid #bbb;border-radius:8px;padding:8px;font-size:13px}
+.card.done{border-color:#2e7d32;background:#f1f8f1}
+.thumb{height:190px;background:#ddd;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.tw{position:relative;width:100%}
+.tw img{width:100%;height:100%;display:block}
+.tw i{position:absolute;border:2px solid;box-sizing:border-box}
+.id{font-weight:bold;font-size:15px} .f{color:#777;font-size:11px;word-break:break-all}
+.row{display:flex;gap:6px;margin-top:5px} .row input{flex:1}
+.stat{margin-top:5px;color:#555;font-size:12px}
+.stat b{color:#c62828} .stat b.has{color:#1e88e5}
+.chip{display:inline-block;border-radius:3px;padding:0 5px;color:#fff;font-size:11px;margin-right:3px}
+button{cursor:pointer}
+#empty{margin:24px 16px;padding:44px 16px;border:3px dashed #9aa5b1;border-radius:12px;text-align:center;
+  color:#555;background:#fff;font-size:16px;line-height:1.9}
+#empty b{color:#222} #empty .big{font-size:22px;font-weight:bold;color:#222}
+#empty[hidden]{display:none}
+#dropHi{position:fixed;inset:0;z-index:30;background:rgba(30,136,229,.22);border:6px dashed #1e88e5;display:flex;
+  align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:#0d47a1;pointer-events:none}
+#dropHi[hidden]{display:none}
+
+/* ── 편집기 ── */
+#editor{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
+#editor[hidden]{display:none}
+.ebar{background:#fff;padding:7px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.ebar .spacer{flex:1}
+.ebar input{flex:1;min-width:140px}
+.hint{color:#888;font-size:12px}
+.cbtn{border:2px solid #999;background:#fff;border-radius:4px;padding:3px 9px;display:inline-flex;align-items:center;gap:5px}
+.cbtn i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.cbtn.on{color:#fff}
+#bNone.on{background:#37474f;border-color:#37474f;color:#fff}
+#emsg{color:#c62828;font-weight:bold}
+/* 단축키 안내 — 목록 페이지 헤더와 편집기 상단에 같은 내용을 띄운다 */
+.keys{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}
+.k{display:inline-flex;align-items:center;gap:5px;background:#eef1f4;border:1px solid #d2d8de;
+  border-radius:4px;padding:2px 7px;font-size:12px;color:#333;white-space:nowrap}
+.k b{display:inline-block;min-width:15px;text-align:center;background:#37474f;color:#fff;
+  border-radius:3px;padding:1px 4px;font-size:11px}
+.k.t{background:#fff4e5;border-color:#f0d6ae} .k.t b{background:#b26a00}
+/* 단축키 설정 패널 */
+#keyPanel{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+#keyPanel[hidden]{display:none}
+.kp{background:#fff;border-radius:8px;padding:14px 16px;width:min(720px,95vw);max-height:90vh;overflow:auto;font-size:13px}
+.kp h3{margin:0 0 6px;font-size:15px} .kp .note{color:#666;font-size:12px;margin-bottom:8px;line-height:1.5}
+.kp table{border-collapse:collapse;width:100%} .kp td{padding:3px 4px;border-bottom:1px solid #eee}
+.kp .kcap{width:160px;text-align:center;font-weight:bold;cursor:pointer;background:#f7f7f7;border:1px solid #bbb;border-radius:4px;padding:4px}
+.kp .kcap:focus{outline:2px solid #1e88e5;background:#e3f2fd}
+.kp tr.dup .kcap{border-color:#c62828;color:#c62828;background:#ffebee}
+.kp .kact{min-width:220px}
+.kp .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px} .kp .spacer{flex:1}
+.ewrap{flex:1;display:flex;overflow:auto;padding:8px}
+#cv{background:#111;touch-action:none;cursor:crosshair;margin:auto}
+</style></head><body>
+<header>
+  <label>이름 <input type="text" id="who" placeholder="홍길동"></label>
+  <button id="add">📂 사진 추가</button>
+  <input type="file" id="addFile" accept="image/*,.csv" multiple hidden>
+  <label>보기 <select id="view">
+    <option value="all">전체</option>
+    <option value="todo">작업 안 한 것만</option>
+    <option value="boxed">박스 있는 것만</option>
+    <option value="none">결함 없음 표시만</option>
+  </select></label>
+  <label>결함 <select id="clsf"></select></label>
+  <span id="count"></span>
+  <button id="save">CSV 내려받기</button>
+  <button id="load">CSV 불러오기</button>
+  <input type="file" id="loadFile" accept=".csv" multiple hidden>
+  <button id="keyCfg">⌨ 단축키 설정</button>
+  <button id="reset">저장 비우기</button>
+  <span class="help"><b>결함 사진(또는 폴더)을 이 창에 끌어다 놓고</b>, 사진을 클릭해 결함마다 박스를 그립니다 — 박스 색이 결함 종류입니다.
+    작업은 이 PC 의 브라우저에 자동 저장됩니다. 창을 닫았더라도 <b>같은 사진을 다시 끌어다 놓으면 박스가 그대로 나타납니다.</b>
+    끝나면 <b>CSV 내려받기</b> → 노션에 올립니다.</span>
+  <div class="keys" id="keysTop"></div>
+  <div class="bar"><div id="fill"></div></div>
+</header>
+<div id="empty">
+  <div class="big">여기에 결함 사진을 끌어다 놓으세요</div>
+  사진 여러 장 또는 <b>폴더째</b> 놓아도 됩니다 (위의 「📂 사진 추가」 버튼으로 골라도 됩니다).<br>
+  사진은 이 PC 밖으로 나가지 않습니다 — 박스 좌표만 CSV 로 내려받습니다.
+  <div id="saved"></div>
+</div>
+<main id="grid"></main>
+<div id="dropHi" hidden>여기에 놓으세요</div>
+
+<div id="editor" hidden>
+  <div class="ebar">
+    <span class="id" id="einfo"></span>
+    <span id="clsBtns"></span>
+    <button id="bNone" class="cbtn">결함 없음</button>
+    <button id="delAll">박스 전부 삭제</button>
+    <span class="hint">종류를 고르고 드래그 = 그리기 · 클릭 = 선택 · 선택 후 종류 키 = 종류 바꾸기 · 안쪽 드래그 = 이동, 모서리 드래그 = 크기 · 휠 = 확대/축소, 더블클릭 = 100%</span>
+    <span class="spacer"></span>
+    <button id="prev">◀ 이전</button>
+    <button id="next">다음 ▶</button>
+    <button id="close">닫기 ✕</button>
+    <button id="keyCfg2" title="단축키 설정">⌨</button>
+    <div class="keys" id="keysEd"></div>
+  </div>
+  <div class="ewrap"><canvas id="cv"></canvas></div>
+  <div class="ebar">
+    <input id="ememo" placeholder="메모 (선택)">
+    <span id="estat" class="stat"></span>
+    <span id="emsg"></span>
+  </div>
+</div>
+
+<div id="keyPanel" hidden>
+  <div class="kp">
+    <h3>⌨ 단축키 설정</h3>
+    <div class="note">키 칸을 클릭한 뒤 쓰고 싶은 키를 그대로 누르세요. Ctrl+Q 같은 조합, 스페이스, 컨트롤 단독도 됩니다(한/영 상태 무관).
+      설정은 이 PC의 브라우저에 저장됩니다. 처음 열 때는 라벨링 도구에서 쓰던 단축키를 그대로 가져옵니다(이후에는 따로 저장).
+      다른 PC로 옮기려면 JSON 내보내기·불러오기.
+      고정 키: Esc 닫기 · ← / → 이전·다음 · Delete 선택 박스 삭제. Ctrl+W·Ctrl+T·F5 같은 브라우저 예약 키는 지정할 수 없습니다.</div>
+    <table><tbody id="kpRows"></tbody></table>
+    <div class="btns">
+      <button id="kpAdd">+ 행 추가</button><button id="kpReset">기본값으로</button>
+      <button id="kpExport">JSON 내보내기</button><button id="kpImport">JSON 불러오기</button>
+      <input type="file" id="kpFile" accept=".json" hidden>
+      <span class="spacer"></span><button id="kpClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ───────── 결함 종류: 항목 추가는 이 배열에만 하면 된다 (순서 = 화면 순서, [이름, 박스 색]) ─────────
+// 이름은 병합 스크립트가 문자열로 대조한다 — 라벨링 도구(label_template.html)의 라벨명과 같게 둔다.
+const CLASSES = [['기공', '#ff1744'], ['크레이터 크랙', '#ff9100'], ['용락', '#2979ff'], ['과볼록', '#00c853']];
+const CLS = CLASSES.map(c => c[0]);
+const COLOR = Object.fromEntries(CLASSES);
+const colorOf = c => COLOR[c] || '#757575';   // 목록에 없는 종류(다른 판의 CSV 를 불러온 경우)는 회색
+// 단축키 동작 이름 '정상' = 이 도구에서는 "결함 없음" 표시. 라벨링 도구의 '정상' 키를 그대로 쓰려고 이름을 맞췄다.
+const NONE = '정상';
+const LABELS = [NONE].concat(CLS);
+
+// ───────── 단축키: 사용자가 바꾼다 (⌨ 단축키 설정 → 이 PC 브라우저에 저장 · JSON 내보내기/불러오기) ─────────
+// 키 = ev.code 기준(한/영 무관) + Ctrl/Shift/Alt/Meta 조합 문자열. 예: 'KeyQ' · 'Ctrl+KeyQ' · 'Space' · 'ControlLeft'(컨트롤 단독)
+// 동작 = LABELS 의 이름 또는 TOOL_ACTIONS 의 id.
+const TOOL_ACTIONS = [
+  ['delAll', '박스 전부 삭제'], ['delSel', '선택 박스 삭제'],
+  ['prev', '이전 사진'], ['next', '다음 사진'], ['close', '편집기 닫기'],
+];
+const DEFAULT_KEYMAP = [
+  ['Digit1', NONE], ['Digit2', '기공'], ['Digit3', '크레이터 크랙'], ['Digit4', '용락'], ['Digit5', '과볼록'],
+  ['KeyW', 'delAll'], ['KeyA', 'prev'], ['KeyD', 'next'],
+];
+const FIXED_KEYS = [['Esc', '닫기'], ['← / →', '이전·다음 사진'], ['Delete', '선택 박스 삭제']];
+const KEYMAP_KEY = 'field-detect:keymap';
+const LABEL_TOOL_KEYMAP = 'field-labels:keymap';   // 라벨링 도구의 저장본 — 처음 열 때 한 번 가져온다(거기에 되쓰지는 않는다)
+const isAction = a => LABELS.includes(a) || TOOL_ACTIONS.some(x => x[0] === a);
+// 저장본·JSON 에서 읽은 키맵 정리: 형식이 맞는 행만
+function sanitizeKeymap(k) {
+  return k.filter(r => Array.isArray(r) && r.length === 2).map(r => [String(r[0]), String(r[1])]);
+}
+let keymap = DEFAULT_KEYMAP.map(r => r.slice());
+try {
+  const own = JSON.parse(localStorage.getItem(KEYMAP_KEY) || 'null');
+  if (Array.isArray(own)) keymap = sanitizeKeymap(own);
+  else {
+    const lab = JSON.parse(localStorage.getItem(LABEL_TOOL_KEYMAP) || 'null');
+    const use = Array.isArray(lab) ? sanitizeKeymap(lab).filter(r => r[0] && isAction(r[1])) : [];
+    if (use.length) keymap = use;
+  }
+} catch (e) {}
+function persistKeymap() { try { localStorage.setItem(KEYMAP_KEY, JSON.stringify(keymap)); } catch (e) {} }
+
+const MOD_CODES = /^(Control|Shift|Alt|Meta)(Left|Right)$/;
+// 이벤트 → 조합 문자열. 수정키 단독이면 그 코드 자체(ControlLeft), 아니면 'Ctrl+Alt+KeyQ' 꼴.
+function comboOf(ev) {
+  if (MOD_CODES.test(ev.code)) return ev.code;
+  const m = [];
+  if (ev.ctrlKey) m.push('Ctrl'); if (ev.shiftKey) m.push('Shift'); if (ev.altKey) m.push('Alt'); if (ev.metaKey) m.push('Meta');
+  return m.concat(ev.code || ev.key).join('+');
+}
+const CODE_NAMES = {Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'BkSp', Delete: 'Del', Escape: 'Esc', CapsLock: 'Caps',
+  ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Backquote: '`', Minus: '-', Equal: '=',
+  BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
+  Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn', Insert: 'Ins', NumpadAdd: 'Num+', NumpadSubtract: 'Num-',
+  NumpadEnter: 'NumEnter', NumpadDecimal: 'Num.', ContextMenu: 'Menu',
+  ControlLeft: 'Ctrl(L)', ControlRight: 'Ctrl(R)', ShiftLeft: 'Shift(L)', ShiftRight: 'Shift(R)',
+  AltLeft: 'Alt(L)', AltRight: 'Alt(R)', MetaLeft: 'Win(L)', MetaRight: 'Win(R)'};
+function keyLabel(combo) {
+  return combo.split('+').map(p => CODE_NAMES[p] || p.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num')).join('+');
+}
+function actionLabel(a) {
+  if (a === NONE) return '결함 없음';
+  const t = TOOL_ACTIONS.find(x => x[0] === a); return t ? t[1] : a;
+}
+// 브라우저가 가로채서 페이지에 오지 않거나 탭을 닫아 버리는 조합 — 지정을 거부한다
+const RESERVED = ['Ctrl+KeyW', 'Ctrl+KeyT', 'Ctrl+KeyN', 'Ctrl+Shift+KeyW', 'Ctrl+Shift+KeyT', 'Ctrl+Shift+KeyN',
+                  'Ctrl+Tab', 'Ctrl+Shift+Tab', 'F5', 'Ctrl+F5', 'Ctrl+KeyR', 'F11', 'F12', 'Alt+F4', 'Escape'];
+function keyLookup() {   // 같은 키가 여러 행이면 첫 행만 산다
+  const m = new Map();
+  for (const [k, a] of keymap) if (k && !m.has(k)) m.set(k, a);
+  return m;
+}
+function keyLegend() {
+  const seen = new Set();
+  let s = FIXED_KEYS.map(([k, l]) => `<span class="k t"><b>${k}</b>${l}</span>`).join('');
+  for (const [k, a] of keymap) {
+    if (!k || !a || seen.has(k)) continue;
+    seen.add(k);
+    if (!isAction(a)) continue;
+    const tool = !LABELS.includes(a);
+    s += `<span class="k${tool ? ' t' : ''}"><b>${keyLabel(k)}</b>${actionLabel(a)}</span>`;
+  }
+  return s;
+}
+function renderKeys() { $('keysTop').innerHTML = keyLegend(); $('keysEd').innerHTML = keyLegend(); }
+
+// ───────── 상태 ─────────
+// labels[사진 키] = {boxes: [[x, y, w, h, 종류], ...], none, memo, who, file, bytes, w, h} — 사진 키 = '파일명|bytes'
+const KEY = 'field-detect:state';
+let state = {who: '', view: 'all', clsf: '', cls: CLS[0], labels: {}};
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+if (!CLS.includes(state.cls)) state.cls = CLS[0];
+let warned = false;
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {
+    if (!warned) { warned = true; alert('브라우저 저장 공간이 가득 차 자동 저장이 되지 않습니다.\n지금 「CSV 내려받기」로 작업을 보관해 주세요.'); }
+  }
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+$('clsf').innerHTML = '<option value="">종류 전체</option>' + CLS.map(s => `<option value="${s}">${s}</option>`).join('');
+$('who').value = state.who; $('view').value = state.view; $('clsf').value = state.clsf;
+for (const id of ['who', 'view', 'clsf']) {
+  $(id).addEventListener('input', () => {
+    state.who = $('who').value.trim(); state.view = $('view').value; state.clsf = $('clsf').value;
+    persist(); render();
+  });
+}
+
+// ───────── 사진 올리기 (끌어다 놓기 · 버튼) ─────────
+const ITEMS = [];            // {id, key, file, bytes, w, h, url, thumb}
+const byKey = new Map();
+const IMG_EXT = /\.(jpe?g|png|webp|bmp|gif)$/i;
+function addFiles(files) {
+  let added = 0, dup = 0;
+  for (const f of files) {
+    if (!IMG_EXT.test(f.name) && !/^image\//.test(f.type)) continue;
+    const key = f.name + '|' + f.size;
+    if (byKey.has(key)) { dup++; continue; }
+    const it = {key, file: f.name, bytes: f.size, w: 0, h: 0, url: URL.createObjectURL(f), thumb: ''};
+    byKey.set(key, it); ITEMS.push(it); added++;
+  }
+  ITEMS.sort((a, b) => a.file.localeCompare(b.file, undefined, {numeric: true}) || a.bytes - b.bytes);
+  ITEMS.forEach((it, i) => { it.id = i + 1; });
+  render(); makeThumbs();
+  const csvs = files.filter(f => /\.csv$/i.test(f.name));
+  if (csvs.length) loadCSVs(csvs);
+  else if (!added) alert(dup ? '이미 올린 사진입니다.' : '사진 파일(jpg · png)을 찾지 못했습니다.');
+}
+// 폴더를 놓았을 때 안의 파일을 전부 꺼낸다 (하위 폴더 포함)
+async function walkEntry(en, out) {
+  if (en.isFile) out.push(await new Promise((res, rej) => en.file(res, rej)));
+  else if (en.isDirectory) {
+    const rd = en.createReader();
+    for (;;) {   // readEntries 는 한 번에 100개까지만 준다 — 빈 배열이 올 때까지 반복
+      const batch = await new Promise((res, rej) => rd.readEntries(res, rej));
+      if (!batch.length) break;
+      for (const c of batch) await walkEntry(c, out);
+    }
+  }
+}
+async function filesFromDrop(dt) {
+  // items·files 는 이벤트 처리 중에만 읽을 수 있다 — await 전에 전부 꺼내 둔다
+  const plain = [...dt.files];
+  const entries = [...(dt.items || [])].filter(i => i.kind === 'file' && i.webkitGetAsEntry).map(i => i.webkitGetAsEntry());
+  if (!entries.some(e => e && e.isDirectory)) return plain;
+  const out = [];
+  for (const en of entries) if (en) await walkEntry(en, out);
+  return out;
+}
+const hasFiles = ev => ev.dataTransfer && [...ev.dataTransfer.types].includes('Files');
+let dragDepth = 0;
+addEventListener('dragenter', ev => { if (hasFiles(ev)) { dragDepth++; $('dropHi').hidden = false; } });
+addEventListener('dragleave', ev => { if (hasFiles(ev) && --dragDepth <= 0) { dragDepth = 0; $('dropHi').hidden = true; } });
+addEventListener('dragover', ev => { if (hasFiles(ev)) ev.preventDefault(); });
+addEventListener('drop', async ev => {
+  if (!hasFiles(ev)) return;
+  ev.preventDefault(); dragDepth = 0; $('dropHi').hidden = true;
+  addFiles(await filesFromDrop(ev.dataTransfer));
+});
+$('add').onclick = () => $('addFile').click();
+$('addFile').addEventListener('change', ev => { addFiles([...ev.target.files]); ev.target.value = ''; });
+
+// 미리보기: 원본을 한 번씩 열어 크기를 재고 작은 그림을 만든다 (원본을 목록에 그대로 깔면 수백 장에서 브라우저가 버거워한다)
+const THUMB_PX = 560;
+let thumbBusy = false, thumbDone = 0;
+function loadImage(url) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+}
+async function makeThumbs() {
+  if (thumbBusy) return;
+  thumbBusy = true;
+  for (;;) {
+    const it = ITEMS.find(x => !x.thumb && !x.bad);
+    if (!it) break;
+    try {
+      const im = await loadImage(it.url);
+      it.w = im.naturalWidth; it.h = im.naturalHeight;
+      const s = Math.min(1, THUMB_PX / Math.max(it.w, it.h));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(it.w * s)); c.height = Math.max(1, Math.round(it.h * s));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.8));
+      it.thumb = URL.createObjectURL(blob);
+    } catch (e) { it.bad = true; }
+    thumbDone++;
+    const el = cardEls.get(it.key);
+    if (el) el.replaceWith(card(it));
+    progress();
+  }
+  thumbBusy = false; progress();
+}
+
+// 저장된 항목을 항상 같은 모양으로 꺼낸다 (편집용 복사본)
+function entry(key) {
+  const e = state.labels[key] || {};
+  return {boxes: (e.boxes || []).map(b => b.slice()), none: !!e.none, memo: e.memo || ''};
+}
+function setEntry(it, e) {
+  if (e.boxes.length) e.none = false;   // 박스가 있으면 "결함 없음"일 수 없다
+  if (e.boxes.length || e.none || e.memo) {
+    e.who = state.who; e.file = it.file; e.bytes = it.bytes; e.w = it.w; e.h = it.h;
+    state.labels[it.key] = e;
+  } else delete state.labels[it.key];
+  persist();
+}
+const isDone = e => e.boxes.length > 0 || e.none;
+function countByClass(e) {
+  const n = {};
+  for (const b of e.boxes) n[b[4]] = (n[b[4]] || 0) + 1;
+  return n;
+}
+function statText(e) {
+  if (e.none) return '<b class="has">결함 없음</b>';
+  if (!e.boxes.length) return '박스 <b>0개</b>';
+  const n = countByClass(e);
+  return `박스 <b class="has">${e.boxes.length}개</b> ` +
+    Object.keys(n).map(c => `<span class="chip" style="background:${colorOf(c)}">${esc(c)} ${n[c]}</span>`).join('');
+}
+
+const cardEls = new Map();
+function card(it) {
+  const e = entry(it.key);
+  const el = document.createElement('div');
+  el.className = 'card' + (isDone(e) ? ' done' : '');
+  const ar = it.w && it.h ? it.w / it.h : 4 / 3;
+  el.innerHTML = `
+    <div><span class="id">#${it.id}</span> <span class="f">${esc(it.file)}</span></div>
+    <div class="thumb" title="클릭: 결함 박스 그리기"><div class="tw" style="aspect-ratio:${ar};max-width:${Math.round(190 * ar)}px">
+      ${it.thumb ? `<img loading="lazy" src="${it.thumb}">` : ''}
+      ${e.boxes.map(b => `<i style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%;border-color:${colorOf(b[4])}"></i>`).join('')}
+    </div></div>
+    <div class="row"><input class="memo" placeholder="메모 (선택)" value="${esc(e.memo)}"></div>
+    <div class="stat">${it.bad ? '<b>사진을 열 수 없습니다</b>' : statText(e)}</div>`;
+  el.querySelector('.memo').oninput = ev => {
+    const en = entry(it.key); en.memo = ev.target.value; setEntry(it, en); progress();
+  };
+  if (!it.bad) el.querySelector('.thumb').onclick = () => openEditor(it);
+  cardEls.set(it.key, el);
+  return el;
+}
+
+function progress() {
+  const done = ITEMS.filter(it => isDone(entry(it.key))).length;
+  const boxes = ITEMS.reduce((s, it) => s + entry(it.key).boxes.length, 0);
+  const off = Object.keys(state.labels).filter(k => !byKey.has(k)).length;   // 저장은 돼 있는데 지금 사진을 안 올린 작업
+  $('count').textContent = `사진 ${ITEMS.length}장 중 ${done}장 완료 · 박스 ${boxes}개` +
+    (thumbBusy ? ` · 미리보기 준비 ${thumbDone}/${ITEMS.length}` : '');
+  $('fill').style.width = (ITEMS.length ? 100 * done / ITEMS.length : 0) + '%';
+  $('empty').hidden = ITEMS.length > 0;
+  $('saved').innerHTML = off ? `<br>이 브라우저에 <b>저장된 작업 ${off}장</b>이 있습니다 — 그 사진을 다시 끌어다 놓으면 박스가 그대로 나타납니다.` : '';
+}
+// 보기 필터: 전체 · 작업 안 한 것만 · 박스 있는 것만 · 결함 없음 표시만 + 결함 종류 필터(그 종류의 박스가 있는 사진) — 둘은 AND
+function viewItems() {
+  let out = ITEMS;
+  if (state.view === 'todo') out = out.filter(it => !isDone(entry(it.key)));
+  else if (state.view === 'boxed') out = out.filter(it => entry(it.key).boxes.length);
+  else if (state.view === 'none') out = out.filter(it => entry(it.key).none);
+  if (state.clsf) out = out.filter(it => entry(it.key).boxes.some(b => b[4] === state.clsf));
+  return out;
+}
+function render() {
+  const grid = $('grid'); grid.innerHTML = ''; cardEls.clear();
+  for (const it of viewItems()) grid.appendChild(card(it));
+  progress();
+}
+
+// ───────── CSV ─────────
+$('save').onclick = () => {
+  if (!state.who) { alert('맨 위에 이름을 적어 주세요.'); $('who').focus(); return; }
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  // boxes 좌표는 [x,y,w,h,종류], 회전 적용된 사진 기준 0~1 비율. 지금 사진을 올리지 않은 저장분도 함께 내보낸다
+  const lines = ['file,bytes,width,height,boxes,none,memo,labeler'];
+  const keys = Object.keys(state.labels).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+  for (const k of keys) {
+    const l = state.labels[k], it = byKey.get(k);
+    lines.push([q(l.file), l.bytes, (it && it.w) || l.w || '', (it && it.h) || l.h || '', q(JSON.stringify(l.boxes || [])),
+      l.none ? 1 : 0, q(l.memo), q(l.who || state.who)].join(','));
+  }
+  if (lines.length === 1) { alert('아직 작업한 내용이 없습니다.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type: 'text/csv'}));
+  a.download = `defect_boxes_${state.who}.csv`; a.click();
+};
+
+// ───────── CSV 불러오기 (이어서 작업 · 다른 사람 작업물 보기) ─────────
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+async function loadCSVs(files) {
+  let applied = 0, here = 0;
+  for (const f of files) {
+    const rows = parseCSV(await f.text());
+    const head = rows.shift() || [];
+    const col = n => head.indexOf(n);
+    if (col('file') < 0 || col('bytes') < 0 || col('boxes') < 0) { alert(f.name + ': 이 도구의 CSV 형식이 아닙니다.'); continue; }
+    for (const r of rows) {
+      const g = n => col(n) >= 0 ? (r[col(n)] || '') : '';
+      let boxes = [];
+      try { boxes = g('boxes') ? JSON.parse(g('boxes')) : []; } catch (e2) {}
+      boxes = boxes.filter(b => Array.isArray(b) && b.length === 5);
+      const en = {boxes, none: !boxes.length && g('none') === '1', memo: g('memo'), who: g('labeler'),
+                  file: g('file'), bytes: +g('bytes'), w: +g('width') || 0, h: +g('height') || 0};
+      if (!en.file || !(boxes.length || en.none || en.memo)) continue;
+      const key = en.file + '|' + en.bytes;
+      state.labels[key] = en; applied++;
+      if (byKey.has(key)) here++;
+    }
+  }
+  persist(); render();
+  alert(`적용 ${applied}건 (그중 지금 올린 사진 ${here}건).` + (applied > here ? ' 나머지는 그 사진을 끌어다 놓으면 나타납니다.' : ''));
+}
+$('load').onclick = () => $('loadFile').click();
+$('loadFile').addEventListener('change', async ev => { await loadCSVs([...ev.target.files]); ev.target.value = ''; });
+$('reset').onclick = () => {
+  const n = Object.keys(state.labels).length;
+  if (!n) { alert('저장된 작업이 없습니다.'); return; }
+  if (!confirm(`이 브라우저에 저장된 작업 ${n}장을 전부 지웁니다.\nCSV 로 내려받아 두었는지 확인하세요. 지울까요?`)) return;
+  state.labels = {}; persist(); render();
+};
+
+// ───────── 편집기 (결함 박스) ─────────
+const cv = $('cv'), ctx = cv.getContext('2d');
+let ed = null;  // {list, idx, it, img, sel, drag, edit}
+
+$('clsBtns').innerHTML = CLS.map(c => `<button class="cbtn" data-c="${c}"><i style="background:${COLOR[c]}"></i>${c}</button>`).join(' ');
+for (const b of $('clsBtns').children) b.onclick = () => pickClass(b.dataset.c);
+$('bNone').onclick = toggleNone;
+
+function openEditor(it) {
+  const list = viewItems();   // 이전·다음은 보기 필터가 추린 목록 순서를 따른다
+  ed = {list, idx: list.findIndex(x => x.key === it.key), it, img: null, sel: -1, drag: null, edit: null};
+  $('editor').hidden = false;
+  loadCurrent();
+}
+function loadCurrent() {
+  const it = ed.it = ed.list[ed.idx];
+  ed.sel = -1; ed.drag = null; ed.edit = null; ed.img = null;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  $('einfo').textContent = `#${it.id}  ${it.file}  (${ed.idx + 1}/${ed.list.length})`;
+  $('ememo').value = entry(it.key).memo;
+  updateEditorBar();
+  const img = new Image();
+  img.onload = () => {
+    if (!ed || ed.it !== it) return;   // 빠르게 넘겼을 때 늦게 열린 사진이 다른 사진 자리를 덮지 않게
+    it.w = img.naturalWidth; it.h = img.naturalHeight;
+    ed.img = img;
+    const maxW = innerWidth * 0.95, maxH = innerHeight - 150;
+    const s = Math.min(maxW / it.w, maxH / it.h, 1);
+    ed.fitW = Math.max(1, Math.round(it.w * s));
+    ed.fitH = Math.max(1, Math.round(it.h * s));
+    ed.zoom = 1;
+    applyZoom();
+  };
+  img.src = it.url;
+}
+function updateEditorBar() {
+  const e = entry(ed.it.key);
+  $('estat').innerHTML = statText(e);
+  for (const b of $('clsBtns').children) {
+    const on = b.dataset.c === state.cls;
+    b.classList.toggle('on', on);
+    b.style.background = on ? COLOR[b.dataset.c] : ''; b.style.borderColor = on ? COLOR[b.dataset.c] : '';
+  }
+  $('bNone').classList.toggle('on', e.none);
+}
+let msgTimer = 0;
+function flash(msg) {
+  $('emsg').textContent = msg;
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('emsg').textContent = ''; }, 3500);
+}
+// 종류 키·버튼: 선택된 박스가 있으면 그 박스의 종류를 바꾸고, 이후에 그리는 박스도 그 종류가 된다
+function pickClass(c) {
+  if (!ed) return;
+  state.cls = c;
+  if (ed.sel >= 0) { const e = entry(ed.it.key); e.boxes[ed.sel][4] = c; setEntry(ed.it, e); } else persist();
+  updateEditorBar(); redraw();
+}
+function toggleNone() {
+  if (!ed) return;
+  const e = entry(ed.it.key);
+  if (e.boxes.length) { flash('박스가 있는 사진은 "결함 없음"으로 표시할 수 없습니다 — 먼저 박스를 지우세요.'); return; }
+  e.none = !e.none; setEntry(ed.it, e); updateEditorBar(); redraw();
+}
+const HANDLES = [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5]];
+const CURSORS = {'0,0': 'nwse-resize', '1,1': 'nwse-resize', '1,0': 'nesw-resize', '0,1': 'nesw-resize',
+                 '0.5,0': 'ns-resize', '0.5,1': 'ns-resize', '0,0.5': 'ew-resize', '1,0.5': 'ew-resize'};
+function pxRect(b) { return {x: b[0] * cv.width, y: b[1] * cv.height, w: b[2] * cv.width, h: b[3] * cv.height}; }
+function inside(r, p, pad) { const t = pad || 0; return p.x >= r.x - t && p.x <= r.x + r.w + t && p.y >= r.y - t && p.y <= r.y + r.h + t; }
+function handleAt(r, p) {
+  for (const [hx, hy] of HANDLES)
+    if (Math.abs(p.x - (r.x + hx * r.w)) <= 9 && Math.abs(p.y - (r.y + hy * r.h)) <= 9) return {hx, hy};
+  return null;
+}
+const norm = r => [r.x / cv.width, r.y / cv.height, r.w / cv.width, r.h / cv.height].map(v => Math.round(v * 1e4) / 1e4);
+function drawHandles(r, color) {
+  ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.fillStyle = '#fff';
+  for (const [hx, hy] of HANDLES) {
+    ctx.fillRect(r.x + hx * r.w - 5, r.y + hy * r.h - 5, 10, 10);
+    ctx.strokeRect(r.x + hx * r.w - 5, r.y + hy * r.h - 5, 10, 10);
+  }
+}
+function drawTag(text, x, y, color) {   // 박스 왼쪽 위에 종류 이름표 (위가 막히면 박스 안쪽으로)
+  ctx.font = 'bold 12px sans-serif';
+  const w = ctx.measureText(text).width + 8, ty = y >= 16 ? y - 16 : y;
+  ctx.fillStyle = color; ctx.fillRect(x, ty, w, 16);
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 4, ty + 8);
+}
+function redraw() {
+  if (!ed || !ed.img) return;
+  ctx.drawImage(ed.img, 0, 0, cv.width, cv.height);
+  const e = entry(ed.it.key);
+  e.boxes.forEach((b, i) => {
+    const sel = i === ed.sel, color = colorOf(b[4]);
+    const r = sel && ed.edit ? ed.edit.r : pxRect(b);
+    ctx.lineWidth = sel ? 4 : 2; ctx.strokeStyle = color; ctx.setLineDash([]);
+    if (sel) { ctx.globalAlpha = .15; ctx.fillStyle = color; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.globalAlpha = 1; }
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    drawTag(b[4], r.x, r.y, color);
+    if (sel) drawHandles(r, color);
+  });
+  if (e.none) drawTag('결함 없음', 6, 22, '#37474f');
+  if (ed.drag) {
+    const d = ed.drag;
+    ctx.lineWidth = 2; ctx.strokeStyle = COLOR[state.cls]; ctx.setLineDash([]);
+    ctx.strokeRect(Math.min(d.x0, d.x1), Math.min(d.y0, d.y1), Math.abs(d.x1 - d.x0), Math.abs(d.y1 - d.y0));
+  }
+}
+
+function applyZoom() {
+  cv.width = Math.round(ed.fitW * ed.zoom);
+  cv.height = Math.round(ed.fitH * ed.zoom);
+  redraw();
+}
+const ewrap = document.querySelector('.ewrap');
+cv.addEventListener('wheel', ev => {
+  if (!ed || !ed.img) return;
+  if (ev.shiftKey) return;        // shift+휠 = 가로 스크롤 (브라우저 기본)
+  ev.preventDefault();
+  const maxZ = Math.min(8, Math.max(2, ed.img.naturalWidth / ed.fitW));   // 원본 화소 1:1 까지 (작은 사진은 2배까지)
+  const z = Math.min(maxZ, Math.max(1, ed.zoom * (ev.deltaY < 0 ? 1.2 : 1 / 1.2)));
+  if (z === ed.zoom) return;
+  const r = cv.getBoundingClientRect();
+  const fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+  ed.zoom = z; applyZoom();
+  ewrap.scrollLeft = fx * cv.width - ewrap.clientWidth / 2;   // 커서 아래 지점을 화면 중앙 근처로
+  ewrap.scrollTop = fy * cv.height - ewrap.clientHeight / 2;
+}, {passive: false});
+cv.addEventListener('dblclick', () => { if (ed && ed.img) { ed.zoom = 1; applyZoom(); } });
+
+function pos(ev) { const r = cv.getBoundingClientRect(); return {x: ev.clientX - r.left, y: ev.clientY - r.top}; }
+cv.addEventListener('pointerdown', ev => {
+  if (!ed || !ed.img) return;
+  const p = pos(ev);
+  const a = ed.sel >= 0 ? entry(ed.it.key).boxes[ed.sel] : null;
+  if (a) {                      // 선택된 박스 위에서 시작하면 이동·크기 조절
+    const r = pxRect(a), h = handleAt(r, p);
+    if (h) ed.edit = {kind: 'resize', hx: h.hx, hy: h.hy, r};
+    else if (inside(r, p, 4)) ed.edit = {kind: 'move', offX: p.x - r.x, offY: p.y - r.y, r};
+  }
+  if (!ed.edit) ed.drag = {x0: p.x, y0: p.y, x1: p.x, y1: p.y};
+  try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+cv.addEventListener('pointermove', ev => {
+  if (!ed || !ed.img) return;
+  const p = pos(ev);
+  if (ed.edit) {
+    const r = ed.edit.r, MIN = 4;
+    if (ed.edit.kind === 'move') {
+      r.x = Math.max(0, Math.min(p.x - ed.edit.offX, cv.width - r.w));
+      r.y = Math.max(0, Math.min(p.y - ed.edit.offY, cv.height - r.h));
+    } else {
+      const px2 = Math.max(0, Math.min(p.x, cv.width)), py2 = Math.max(0, Math.min(p.y, cv.height));
+      if (ed.edit.hx === 0) { const right = r.x + r.w; r.x = Math.min(px2, right - MIN); r.w = right - r.x; }
+      else if (ed.edit.hx === 1) r.w = Math.max(MIN, px2 - r.x);
+      if (ed.edit.hy === 0) { const bot = r.y + r.h; r.y = Math.min(py2, bot - MIN); r.h = bot - r.y; }
+      else if (ed.edit.hy === 1) r.h = Math.max(MIN, py2 - r.y);
+    }
+    redraw(); return;
+  }
+  if (ed.drag) {
+    ed.drag.x1 = Math.max(0, Math.min(p.x, cv.width)); ed.drag.y1 = Math.max(0, Math.min(p.y, cv.height));
+    redraw(); return;
+  }
+  let cur = 'crosshair';        // 버튼을 누르지 않은 상태: 커서 모양만 안내
+  if (ed.sel >= 0) {
+    const r = pxRect(entry(ed.it.key).boxes[ed.sel]), h = handleAt(r, p);
+    if (h) cur = CURSORS[h.hx + ',' + h.hy] || 'pointer';
+    else if (inside(r, p, 4)) cur = 'move';
+  }
+  cv.style.cursor = cur;
+});
+cv.addEventListener('pointerup', () => {
+  if (!ed) return;
+  if (ed.edit) {                // 이동·크기 조절 확정
+    const r = ed.edit.r; ed.edit = null;
+    const e = entry(ed.it.key);
+    e.boxes[ed.sel] = norm(r).concat(e.boxes[ed.sel][4]);
+    setEntry(ed.it, e); updateEditorBar(); redraw(); return;
+  }
+  if (!ed.drag) return;
+  const d = ed.drag; ed.drag = null;
+  const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
+  const e = entry(ed.it.key);
+  if (w < 5 && h < 5) {           // 클릭: 박스 선택. 주변 6px까지 허용하고, 겹치면 가장 작은 박스를 고른다
+    ed.sel = -1;
+    let best = Infinity;
+    e.boxes.forEach((b, i) => {
+      if (inside(pxRect(b), {x: d.x0, y: d.y0}, 6) && b[2] * b[3] < best) { best = b[2] * b[3]; ed.sel = i; }
+    });
+    if (ed.sel >= 0 && CLS.includes(e.boxes[ed.sel][4])) { state.cls = e.boxes[ed.sel][4]; persist(); }
+    updateEditorBar(); redraw(); return;
+  }
+  ed.sel = -1;
+  e.boxes.push(norm({x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h}).concat(state.cls));
+  setEntry(ed.it, e); updateEditorBar(); redraw();
+});
+
+function delSelected() {
+  if (!ed || ed.sel < 0) return;
+  const e = entry(ed.it.key); e.boxes.splice(ed.sel, 1); ed.sel = -1;
+  setEntry(ed.it, e); updateEditorBar(); redraw();
+}
+function deleteAll() {
+  if (!ed) return;
+  const e = entry(ed.it.key); e.boxes = []; ed.sel = -1;
+  setEntry(ed.it, e); updateEditorBar(); redraw();
+}
+$('delAll').onclick = deleteAll;
+
+function nav(step) {
+  const n = ed.idx + step;
+  if (n < 0 || n >= ed.list.length) return;
+  ed.idx = n; loadCurrent();
+}
+$('prev').onclick = () => nav(-1);
+$('next').onclick = () => nav(1);
+$('close').onclick = closeEditor;
+function closeEditor() { $('editor').hidden = true; ed = null; render(); }
+$('ememo').oninput = () => { const e = entry(ed.it.key); e.memo = $('ememo').value; setEntry(ed.it, e); };
+
+// ───────── 단축키 설정 패널 ─────────
+let capturing = null;   // 키 입력 중인 행 번호 (키 칸을 클릭한 상태)
+function actionOptions(sel) {
+  let s = `<option value=""${sel ? '' : ' selected'}>— 비움 —</option><optgroup label="결함 종류">`;
+  s += LABELS.map(l => `<option value="${l}"${l === sel ? ' selected' : ''}>${actionLabel(l)}</option>`).join('');
+  s += `</optgroup><optgroup label="도구">`;
+  s += TOOL_ACTIONS.map(([id, l]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${l}</option>`).join('') + '</optgroup>';
+  if (sel && !isAction(sel)) s += `<option value="${esc(sel)}" selected>${esc(sel)} (목록에 없음)</option>`;
+  return s;
+}
+function renderKeyPanel() {
+  const seen = new Set(), tb = $('kpRows'); tb.innerHTML = '';
+  keymap.forEach(([k, a], i) => {
+    const dup = k && seen.has(k); if (k) seen.add(k);
+    const tr = document.createElement('tr'); if (dup) tr.className = 'dup';
+    tr.innerHTML = `<td><input class="kcap" readonly value="${k ? keyLabel(k) : ''}" placeholder="클릭 후 키 입력" title="${k}"></td>
+      <td>:</td><td><select class="kact">${actionOptions(a)}</select></td>
+      <td>${dup ? '<span style="color:#c62828">중복 — 위 행이 우선</span>' : ''}</td>
+      <td><button class="kdel" title="행 삭제">✕</button></td>`;
+    const cap = tr.querySelector('.kcap');
+    cap.onfocus = () => { capturing = i; cap.value = '키를 누르세요…'; };
+    cap.onblur = () => { if (capturing === i) { capturing = null; cap.value = keymap[i][0] ? keyLabel(keymap[i][0]) : ''; } };
+    tr.querySelector('.kact').onchange = ev => { keymap[i][1] = ev.target.value; persistKeymap(); renderKeys(); renderKeyPanel(); };
+    tr.querySelector('.kdel').onclick = () => { keymap.splice(i, 1); persistKeymap(); renderKeys(); renderKeyPanel(); };
+    tb.appendChild(tr);
+  });
+}
+function setCaptured(combo) {
+  const i = capturing; if (i == null) return;
+  const cap = $('kpRows').rows[i].querySelector('.kcap');
+  if (RESERVED.includes(combo)) { cap.value = (combo === 'Escape' ? 'Esc는 고정(닫기)' : '브라우저 예약 키') + ' — 다른 키를'; return; }
+  keymap[i][0] = combo; capturing = null; persistKeymap(); renderKeys(); renderKeyPanel();
+}
+let modHold = null;  // 수정키(Ctrl 등)를 단독 단축키로 쓸 때: 누른 뒤 다른 키·마우스 없이 뗐을 때만 발동
+document.addEventListener('pointerdown', () => { if (modHold) modHold.used = true; }, true);
+document.addEventListener('wheel', () => { if (modHold) modHold.used = true; }, {capture: true, passive: true});
+$('keyCfg').onclick = $('keyCfg2').onclick = () => { renderKeyPanel(); $('keyPanel').hidden = false; };
+$('kpClose').onclick = () => { $('keyPanel').hidden = true; capturing = null; };
+$('kpAdd').onclick = () => {
+  keymap.push(['', '']); renderKeyPanel();
+  const rows = $('kpRows').rows; rows[rows.length - 1].querySelector('.kcap').focus();
+};
+$('kpReset').onclick = () => {
+  if (!confirm('단축키를 기본값으로 되돌릴까요?')) return;
+  keymap = DEFAULT_KEYMAP.map(r => r.slice()); persistKeymap(); renderKeys(); renderKeyPanel();
+};
+$('kpExport').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(keymap, null, 1)], {type: 'application/json'}));
+  a.download = `keymap_detect_${state.who || 'me'}.json`; a.click();
+};
+$('kpImport').onclick = () => $('kpFile').click();
+$('kpFile').addEventListener('change', async ev => {
+  for (const f of ev.target.files) {
+    try {
+      const k = JSON.parse(await f.text());
+      if (!Array.isArray(k)) throw new Error('not array');
+      keymap = sanitizeKeymap(k);
+      persistKeymap(); renderKeys(); renderKeyPanel();
+    } catch (e) { alert(f.name + ': 단축키 JSON 형식이 아닙니다.'); }
+  }
+  ev.target.value = '';
+});
+
+// ───────── 키 입력 처리 ─────────
+function runAction(a) {
+  if (!a || !ed) return false;
+  if (a === NONE) { toggleNone(); return true; }
+  if (CLS.includes(a)) { pickClass(a); return true; }
+  switch (a) {
+    case 'delAll':  deleteAll(); return true;
+    case 'delSel':  delSelected(); return true;
+    case 'prev':    nav(-1); return true;
+    case 'next':    nav(1); return true;
+    case 'close':   closeEditor(); return true;
+  }
+  return false;
+}
+document.addEventListener('keydown', ev => {
+  if (capturing != null) {                       // 설정 패널에서 키를 기록하는 중 — 브라우저 동작을 막고 그대로 받는다
+    ev.preventDefault(); ev.stopPropagation();
+    if (MOD_CODES.test(ev.code)) { if (!ev.repeat) modHold = {code: ev.code, used: false, cap: true}; return; }  // 단독은 뗄 때 확정
+    if (modHold) modHold.used = true;
+    setCaptured(comboOf(ev)); return;
+  }
+  if (!ed) return;
+  const t = ev.target.tagName;
+  if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') { if (ev.key === 'Escape') ev.target.blur(); return; }
+  if (!$('keyPanel').hidden) return;
+  if (MOD_CODES.test(ev.code)) { if (!ev.repeat) modHold = {code: ev.code, used: false}; return; }  // 단독 수정키는 keyup 에서 처리
+  if (modHold) modHold.used = true;
+  if (runAction(keyLookup().get(comboOf(ev)))) { ev.preventDefault(); return; }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;   // 지정 안 된 조합은 브라우저에 맡긴다
+  if (ev.key === 'Escape') closeEditor();
+  else if (ev.key === 'ArrowLeft') nav(-1);
+  else if (ev.key === 'ArrowRight') nav(1);
+  else if (ev.key === 'Delete' || ev.key === 'Backspace') delSelected();
+});
+document.addEventListener('keyup', ev => {
+  if (!modHold || ev.code !== modHold.code) return;
+  const h = modHold; modHold = null;
+  if (h.used) return;
+  if (h.cap) { if (capturing != null) setCaptured(h.code); return; }
+  if (!ed || !$('keyPanel').hidden) return;
+  if (runAction(keyLookup().get(h.code))) ev.preventDefault();
+});
+
+renderKeys();
+render();
+</script></body></html>

@@ -1,0 +1,484 @@
+{
+  "total_images": 20185,
+  "total_batches": 236,
+  "min_batches_per_class": 2,
+  "classes": {
+    "Excessive_Convexity": {
+      "batches": 9,
+      "images": 800
+    },
+    "Undercut": {
+      "batches": 9,
+      "images": 800
+    },
+    "Crater_Cracks": {
+      "batches": 12,
+      "images": 805
+    },
+    "Overlap": {
+      "batches": 12,
+      "images": 800
+    },
+    "Lack_of_Fusion": {
+      "batches": 16,
+      "images": 1595
+    },
+    "Porosity": {
+      "batches": 17,
+      "images": 1695
+    },
+    "Spatter": {
+      "batches": 17,
+      "images": 1600
+    },
+    "Warping": {
+      "batches": 18,
+      "images": 1595
+    },
+    "Burnthrough": {
+      "batches": 19,
+      "images": 1600
+    },
+    "Excessive_Penetration": {
+      "batches": 25,
+      "images": 2400
+    },
+    "Porosity_w_Excessive_Penetration": {
+      "batches": 27,
+      "images": 2400
+    },
+    "Good": {
+      "batches": 55,
+      "images": 4095
+    }
+  },
+  "scan": [
+    {
+      "share": 0.1,
+      "label": "80/10/10",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 2,
+        "Porosity": 2,
+        "Spatter": 2,
+        "Warping": 2,
+        "Burnthrough": 2,
+        "Excessive_Penetration": 3,
+        "Porosity_w_Excessive_Penetration": 3,
+        "Good": 6
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut",
+        "Crater_Cracks",
+        "Overlap"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.747,
+        "val": 0.127,
+        "test": 0.127
+      }
+    },
+    {
+      "share": 0.11,
+      "label": "78/11/11",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 2,
+        "Porosity": 2,
+        "Spatter": 2,
+        "Warping": 2,
+        "Burnthrough": 2,
+        "Excessive_Penetration": 3,
+        "Porosity_w_Excessive_Penetration": 3,
+        "Good": 6
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut",
+        "Crater_Cracks",
+        "Overlap"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.747,
+        "val": 0.127,
+        "test": 0.127
+      }
+    },
+    {
+      "share": 0.12,
+      "label": "76/12/12",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 2,
+        "Porosity": 2,
+        "Spatter": 2,
+        "Warping": 2,
+        "Burnthrough": 2,
+        "Excessive_Penetration": 3,
+        "Porosity_w_Excessive_Penetration": 3,
+        "Good": 7
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut",
+        "Crater_Cracks",
+        "Overlap"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.739,
+        "val": 0.13,
+        "test": 0.13
+      }
+    },
+    {
+      "share": 0.13,
+      "label": "74/13/13",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 2,
+        "Porosity": 2,
+        "Spatter": 2,
+        "Warping": 2,
+        "Burnthrough": 2,
+        "Excessive_Penetration": 3,
+        "Porosity_w_Excessive_Penetration": 4,
+        "Good": 7
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.73,
+        "val": 0.135,
+        "test": 0.135
+      }
+    },
+    {
+      "share": 0.14,
+      "label": "72/14/14",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 2,
+        "Porosity": 2,
+        "Spatter": 2,
+        "Warping": 3,
+        "Burnthrough": 3,
+        "Excessive_Penetration": 4,
+        "Porosity_w_Excessive_Penetration": 4,
+        "Good": 8
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.696,
+        "val": 0.152,
+        "test": 0.152
+      }
+    },
+    {
+      "share": 0.15,
+      "label": "70/15/15",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 2,
+        "Porosity": 3,
+        "Spatter": 3,
+        "Warping": 3,
+        "Burnthrough": 3,
+        "Excessive_Penetration": 4,
+        "Porosity_w_Excessive_Penetration": 4,
+        "Good": 8
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.677,
+        "val": 0.161,
+        "test": 0.161
+      }
+    },
+    {
+      "share": 0.16,
+      "label": "68/16/16",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 3,
+        "Porosity": 3,
+        "Spatter": 3,
+        "Warping": 3,
+        "Burnthrough": 3,
+        "Excessive_Penetration": 4,
+        "Porosity_w_Excessive_Penetration": 4,
+        "Good": 9
+      },
+      "forced_to_min": [
+        "Excessive_Convexity",
+        "Undercut"
+      ],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.66,
+        "val": 0.17,
+        "test": 0.17
+      }
+    },
+    {
+      "share": 0.17,
+      "label": "66/17/17",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 3,
+        "Porosity": 3,
+        "Spatter": 3,
+        "Warping": 3,
+        "Burnthrough": 3,
+        "Excessive_Penetration": 4,
+        "Porosity_w_Excessive_Penetration": 5,
+        "Good": 9
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.651,
+        "val": 0.174,
+        "test": 0.174
+      }
+    },
+    {
+      "share": 0.18,
+      "label": "64/18/18",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 3,
+        "Porosity": 3,
+        "Spatter": 3,
+        "Warping": 3,
+        "Burnthrough": 3,
+        "Excessive_Penetration": 5,
+        "Porosity_w_Excessive_Penetration": 5,
+        "Good": 10
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.634,
+        "val": 0.183,
+        "test": 0.183
+      }
+    },
+    {
+      "share": 0.19,
+      "label": "62/19/19",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 3,
+        "Porosity": 3,
+        "Spatter": 3,
+        "Warping": 3,
+        "Burnthrough": 4,
+        "Excessive_Penetration": 5,
+        "Porosity_w_Excessive_Penetration": 5,
+        "Good": 10
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.626,
+        "val": 0.187,
+        "test": 0.187
+      }
+    },
+    {
+      "share": 0.2,
+      "label": "60/20/20",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 2,
+        "Overlap": 2,
+        "Lack_of_Fusion": 3,
+        "Porosity": 3,
+        "Spatter": 3,
+        "Warping": 4,
+        "Burnthrough": 4,
+        "Excessive_Penetration": 5,
+        "Porosity_w_Excessive_Penetration": 5,
+        "Good": 11
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.61,
+        "val": 0.195,
+        "test": 0.195
+      }
+    },
+    {
+      "share": 0.21,
+      "label": "58/21/21",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 3,
+        "Overlap": 3,
+        "Lack_of_Fusion": 3,
+        "Porosity": 4,
+        "Spatter": 4,
+        "Warping": 4,
+        "Burnthrough": 4,
+        "Excessive_Penetration": 5,
+        "Porosity_w_Excessive_Penetration": 6,
+        "Good": 12
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.561,
+        "val": 0.219,
+        "test": 0.219
+      }
+    },
+    {
+      "share": 0.22,
+      "label": "56/22/22",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 3,
+        "Overlap": 3,
+        "Lack_of_Fusion": 4,
+        "Porosity": 4,
+        "Spatter": 4,
+        "Warping": 4,
+        "Burnthrough": 4,
+        "Excessive_Penetration": 6,
+        "Porosity_w_Excessive_Penetration": 6,
+        "Good": 12
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.542,
+        "val": 0.229,
+        "test": 0.229
+      }
+    },
+    {
+      "share": 0.23,
+      "label": "54/23/23",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 3,
+        "Overlap": 3,
+        "Lack_of_Fusion": 4,
+        "Porosity": 4,
+        "Spatter": 4,
+        "Warping": 4,
+        "Burnthrough": 4,
+        "Excessive_Penetration": 6,
+        "Porosity_w_Excessive_Penetration": 6,
+        "Good": 13
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.534,
+        "val": 0.233,
+        "test": 0.233
+      }
+    },
+    {
+      "share": 0.24,
+      "label": "52/24/24",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 3,
+        "Overlap": 3,
+        "Lack_of_Fusion": 4,
+        "Porosity": 4,
+        "Spatter": 4,
+        "Warping": 4,
+        "Burnthrough": 5,
+        "Excessive_Penetration": 6,
+        "Porosity_w_Excessive_Penetration": 6,
+        "Good": 13
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.526,
+        "val": 0.237,
+        "test": 0.237
+      }
+    },
+    {
+      "share": 0.25,
+      "label": "50/25/25",
+      "per_class_batches": {
+        "Excessive_Convexity": 2,
+        "Undercut": 2,
+        "Crater_Cracks": 3,
+        "Overlap": 3,
+        "Lack_of_Fusion": 4,
+        "Porosity": 4,
+        "Spatter": 4,
+        "Warping": 5,
+        "Burnthrough": 5,
+        "Excessive_Penetration": 6,
+        "Porosity_w_Excessive_Penetration": 7,
+        "Good": 14
+      },
+      "forced_to_min": [],
+      "min_val_test_batches": 2,
+      "estimated_image_share": {
+        "train": 0.501,
+        "val": 0.249,
+        "test": 0.249
+      }
+    }
+  ]
+}

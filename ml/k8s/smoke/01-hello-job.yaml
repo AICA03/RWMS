@@ -1,0 +1,37 @@
+# 첫날 실습 1단계 — 제출 → 실행 → 로그 확인
+# 사전 준비: kubeconfig (쿠베스피어 콘솔 우측 상단 프로필 → 사용자 설정 → kubeconfig)  [확인 필요: 미확보]
+#
+# 실행 (이 폴더에서)
+#   kubectl -n estsoft31 create configmap smoke-hello --from-file=hello.py
+#   kubectl -n estsoft31 apply -f 01-hello-job.yaml
+#   kubectl -n estsoft31 logs job/smoke-hello          → "hello world, DAEHO!!" 가 나오면 성공
+# 정리
+#   kubectl -n estsoft31 delete job smoke-hello
+#   kubectl -n estsoft31 delete configmap smoke-hello
+#
+# 확인 포인트
+#   - ImagePullBackOff → Docker Hub 접근 불가(폐쇄망). 사내 레지스트리가 필요하다
+#   - exceeded quota   → 팀 합계 쿼터(CPU 4 · 메모리 30Gi) 초과. deaho03 파드가 자원을 쥐고 있을 수 있다
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-hello
+  namespace: estsoft31
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: hello
+          image: python:3.11-slim
+          command: ["python", "-u", "/app/hello.py"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          volumeMounts:
+            - {name: code, mountPath: /app}
+      volumes:
+        - name: code
+          configMap: {name: smoke-hello}

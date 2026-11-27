@@ -1,0 +1,12 @@
+# EfficientNet-B0 백본 분류 모델 — ultralytics 의 yolo11-cls-resnet18.yaml 과 같은 방식(TorchVision 모듈 + Classify 헤드).
+# 11/18 구조 비교의 백본 조건용. torchvision ImageNet 사전학습 가중치(DEFAULT)를 받아 쓴다.
+# 파일 이름의 "-cls" 로 ultralytics 가 분류 과제임을 안다.
+
+nc: 1000 # 학습 때 데이터의 클래스 수로 바뀐다
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, TorchVision, [1280, efficientnet_b0, DEFAULT, True, 2]] # 끝의 두 층(avgpool · classifier)을 뗀다
+
+head:
+  - [-1, 1, Classify, [nc]] # Classify

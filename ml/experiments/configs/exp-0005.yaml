@@ -1,0 +1,21 @@
+# 분할 비율 60/20/20 · 분할 시드 42 · 학습 시드 1개
+
+exp:
+  id: exp-0005
+  base: exp-0000
+  note: "분할 비율 60/20/20 · 분할 시드 42 · 학습 시드 1개"
+
+seed: [42]
+
+data:
+  split:
+    ratios: {train: 0.6, val: 0.2, test: 0.2}
+    seed: 42
+    file: splits/v2_602020_s42.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5

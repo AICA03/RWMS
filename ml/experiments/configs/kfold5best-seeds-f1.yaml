@@ -1,0 +1,29 @@
+# 최선 후보 시드 반복 — fold 1
+#
+# 왜
+#   25차(최선 후보)는 fold 5개로 분할 흔들림은 통제했지만 학습 시드는 42 하나였다.
+#   보고서에 한계로 적어 둔 항목이라 그대로 메운다. 조건은 25차와 완전히 같고 시드만 다르다.
+#   exp.id 가 kfold5best-f1 이므로 결과가 seed42 옆에 seed1337·seed2026 으로 쌓인다.
+
+exp:
+  id: kfold5best-f1
+  base: exp-0000
+  note: "5-fold 최선 후보(모델 m x 480x224 native) 시드 반복 — fold 1 · 시드 1337·2026"
+
+seed: [1337, 2026]
+
+model:
+  scale: m
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/kfold5_s42test_f1.json
+  imgsz: [224, 480]
+  resize_mode: native
+
+train:
+  epochs: 30
+  batch: 128
+  patience: 10

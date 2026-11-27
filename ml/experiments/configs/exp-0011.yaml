@@ -1,0 +1,21 @@
+# 학습량 효과 — 66/17/17 분할 고정, 학습량만 61.6%로 축소
+
+exp:
+  id: exp-0011
+  base: exp-0000
+  note: "학습량 효과 — 66/17/17 분할 고정, 학습량만 61.6%로 축소"
+
+seed: [42, 1337, 2026]
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/v2_661717_s42_tr62.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5

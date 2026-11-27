@@ -165,3 +165,4 @@ work/*_log.txt
 .playwright-cli/
 work/figma-transfer/
 work/presentation/
+work/ncloud_cost.log

@@ -1,0 +1,31 @@
+# 첫날 실습 3단계 (뒤) — Job B가 Job A가 쓴 파일을 읽는다
+#
+# 실행 (03이 Completed 된 뒤)
+#   kubectl -n estsoft31 apply -f 04-pvc-read-job.yaml
+#   kubectl -n estsoft31 logs job/smoke-pvc-read          → Job A가 쓴 문장이 나오면 성공
+# 정리
+#   kubectl -n estsoft31 delete job smoke-pvc-write smoke-pvc-read
+#   kubectl -n estsoft31 delete pvc smoke-out
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-pvc-read
+  namespace: estsoft31
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: reader
+          image: python:3.11-slim
+          command: ["python", "-u", "-c", "print('read:', open('/out/hello.txt').read())"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          volumeMounts:
+            - {name: out, mountPath: /out}
+      volumes:
+        - name: out
+          persistentVolumeClaim: {claimName: smoke-out}

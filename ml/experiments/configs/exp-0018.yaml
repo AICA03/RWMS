@@ -1,0 +1,34 @@
+# 2단계 전수 격자 — YOLO8 · 스케일 n
+# 1단계(v11) config와 model.version 하나만 다르다. 나머지는 전부 동일하다.
+#
+# 학습률·옵티마이저는 ultralytics 자동 선택에 맡긴다 (2026-09-16 결정).
+# 같은 날 측정으로 확인했다 — v8·v11·v26 모두 AdamW(lr=0.000625, momentum=0.9),
+# weight decay 0.001 로 동일하다. 파라미터 그룹 수만 구조에 따라 다르다
+# (v8 26개 / v11·v26 39개). 자동 계산이 데이터셋 크기·에폭·배치로만 정해지므로
+# 버전 비교에 학습률 축이 섞이지 않는다.
+#
+# v8 은 v11·v26 과 구조가 실제로 다르다 (56 레이어 대 86 레이어). 진짜 아키텍처 비교다.
+
+exp:
+  id: exp-0018
+  base: exp-0000
+  note: "2단계 전수 격자 — YOLO8 · 스케일 n"
+
+seed: [42, 1337, 2026, 7, 123]
+
+model:
+  version: "8"
+  scale: n
+
+data:
+  split:
+    ratios: {train: 0.66, val: 0.17, test: 0.17}
+    seed: 42
+    file: splits/v2_661717_s42.json
+  imgsz: 224
+  resize_mode: stretch
+
+train:
+  epochs: 10
+  batch: 128
+  patience: 5
