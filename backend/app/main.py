@@ -23,6 +23,7 @@ from app.api import (
     notices,
     reports,
     samples,
+    settings,
     shifts,
     stats,
     stream,
@@ -89,6 +90,7 @@ def create_app() -> FastAPI:
     app.include_router(stream.router)
     app.include_router(stats.router)
     app.include_router(users.router)
+    app.include_router(settings.router)
     app.include_router(shifts.router)
     app.include_router(knowhow.router)
     app.include_router(reports.router)

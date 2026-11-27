@@ -131,34 +131,36 @@ export function FadeImage({
     if (!el || !im || !im.naturalWidth || !matchMedia('(hover: hover)').matches)
       return
     const r = el.getBoundingClientRect()
-    const scale = Math.min(
-      r.width / im.naturalWidth,
-      r.height / im.naturalHeight,
-    )
+    const w = el.clientWidth
+    const h = el.clientHeight
+    if (!w || !h) return
+    const scale = Math.min(w / im.naturalWidth, h / im.naturalHeight)
     const bw = im.naturalWidth * scale,
       bh = im.naturalHeight * scale,
-      bx = (r.width - bw) / 2,
-      by = (r.height - bh) / 2
-    const x = e.clientX - r.left,
-      y = e.clientY - r.top
+      bx = (w - bw) / 2,
+      by = (h - bh) / 2
+    const x = ((e.clientX - r.left) * w) / r.width,
+      y = ((e.clientY - r.top) * h) / r.height
     if (x < bx || y < by || x > bx + bw || y > by + bh) return setLens(null)
     setLens({ x, y, bx, by, bw, bh })
   }
-  const lensStyle = lens
-    ? {
-        left: Math.min(
-          Math.max(lens.x - LENS / 2, 0),
-          lens.bw + lens.bx * 2 - LENS,
-        ),
-        top: Math.min(
-          Math.max(lens.y - LENS / 2, 0),
-          lens.bh + lens.by * 2 - LENS,
-        ),
-        backgroundImage: `url("${cur}")`,
-        backgroundSize: `${lens.bw * ZOOM}px ${lens.bh * ZOOM}px`,
-        backgroundPosition: `${-((lens.x - lens.bx) * ZOOM - LENS / 2)}px ${-((lens.y - lens.by) * ZOOM - LENS / 2)}px`,
-      }
-    : undefined
+  let lensStyle: CSSProperties | undefined
+  if (lens) {
+    const w = lens.bw + lens.bx * 2
+    const h = lens.bh + lens.by * 2
+    const size = Math.min(LENS, w, h)
+    const left = Math.min(Math.max(lens.x - size / 2, 0), w - size)
+    const top = Math.min(Math.max(lens.y - size / 2, 0), h - size)
+    lensStyle = {
+      left,
+      top,
+      width: size,
+      height: size,
+      backgroundImage: `url("${cur}")`,
+      backgroundSize: `${lens.bw * ZOOM}px ${lens.bh * ZOOM}px`,
+      backgroundPosition: `${lens.x - left - (lens.x - lens.bx) * ZOOM}px ${lens.y - top - (lens.y - lens.by) * ZOOM}px`,
+    }
+  }
   return (
     <div
       ref={box}

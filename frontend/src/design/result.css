@@ -212,9 +212,6 @@
   padding: 18px 24px 10px;
   gap: 18px;
 }
-.v82-app .rs-bar {
-  min-height: 44px;
-}
 .v82-app .rs-card-headrow > .head {
   font-size: 17px;
   font-weight: 600;
@@ -223,14 +220,15 @@
   font-size: 12px;
 }
 
-/* 확률 막대: 얇게, 기준선은 점선이 세로로 이어져 하나로 보이게 */
 .v82-app .rs-bar {
+  min-height: 44px;
   gap: 14px;
 }
 .v82-app .rs-bar .name {
   font-size: 16px;
 }
 .v82-app .rs-bar .track {
+  container-type: inline-size;
   height: 12px;
   border: 0;
   border-radius: 0;
@@ -246,15 +244,27 @@
   transform-origin: left center;
 }
 .v82-app .rs-bar .cut {
-  top: -16px;
-  bottom: -16px;
+  left: calc(var(--rs-threshold) * 1%);
+  top: -4px;
+  bottom: -2px;
   width: 0;
   background: none;
   border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.v82-app .rs-card-body .rs-bar .cut {
-  top: -13px;
-  bottom: -13px;
+.v82-app .rs-bar .cut-label,
+.v82-app .pm-track .cut-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max-content;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  /* 점선에 가운데를 맞추되 0%와 100%에서도 글자는 트랙 안에 둔다. */
+  transform: translateX(
+    clamp(0px, calc(var(--rs-threshold) * 1cqw - 50%), calc(100cqw - 100%))
+  );
 }
 .v82-app .rs-bar .val {
   width: 52px;
@@ -345,11 +355,13 @@
   border-top: 1px solid var(--hair);
   background: var(--surface-soft);
 }
-.v82-app .rs .rs-jfoot > .rs-btn {
+.v82-app .rs .rs-jfoot > .rs-btn,
+.v82-app .rs .rs-jro .rs-btn {
   background: var(--primary);
   color: var(--on-primary);
 }
-.v82-app .rs .rs-jfoot > .rs-btn:hover {
+.v82-app .rs .rs-jfoot > .rs-btn:hover,
+.v82-app .rs .rs-jro .rs-btn:hover {
   filter: brightness(1.15);
 }
 
@@ -367,24 +379,122 @@
   border-radius: var(--r);
 }
 .v82-app .rs-tl::before {
-  height: 1px;
-  background: var(--hair-2);
+  content: none;
 }
 .v82-app .rs-st-dot {
-  width: 20px;
-  height: 20px;
+  position: relative;
+  width: 28px;
+  height: 28px;
   border-color: var(--hair-2);
   background: var(--surface);
 }
 .v82-app .rs-st.done .rs-st-dot {
-  background: var(--arc);
-  border-color: var(--arc);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.v82-app .rs-st[aria-current='step'] .rs-st-dot {
+  background: var(--surface);
+}
+.v82-app .rs-st[aria-current='step'] .rs-st-dot::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.v82-app .rs-st-connector {
+  position: absolute;
+  top: 13px;
+  left: calc(50% + 20px);
+  width: calc(100% - 40px);
+  height: 2px;
+  background: var(--hair-2);
+  pointer-events: none;
+}
+.v82-app .rs-st-connector.done {
+  background: var(--primary);
+}
+.v82-app .rs-tl[data-completed='true'] .rs-st.done .rs-st-dot {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--surface);
+}
+.v82-app .rs-tl[data-completed='true'] .rs-st-connector {
+  background: var(--ok);
 }
 .v82-app .rs-st strong {
   font-size: 14px;
 }
 .v82-app .rs-st small {
   font-size: 13px;
+}
+.v82-app .rs-call-flow {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  color: var(--primary);
+}
+.v82-app .rs-call-flow-train {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  animation: rs-call-flow 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-play-state: paused;
+}
+.v82-app .rs-call-flow-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.v82-app .rs-call-flow-dot:nth-child(1) {
+  width: 3px;
+  height: 3px;
+  opacity: 0.28;
+}
+.v82-app .rs-call-flow-dot:nth-child(2) {
+  width: 4px;
+  height: 4px;
+  opacity: 0.44;
+}
+.v82-app .rs-call-flow-dot:nth-child(3) {
+  width: 5px;
+  height: 5px;
+  opacity: 0.65;
+}
+.v82-app .rs-call-flow-dot:nth-child(4) {
+  opacity: 0.85;
+}
+.v82-app .rs-tl[data-moving='true'] .rs-call-flow-train {
+  animation-play-state: running;
+}
+@keyframes rs-call-flow {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  14%,
+  78% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: translateX(calc(100% - 40px));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v82-app .rs-call-flow-train {
+    animation: none;
+    transform: translateX(calc(50% - 20px));
+    opacity: 1;
+  }
 }
 .v82-app .rs-call-actions button {
   border-radius: var(--r);
@@ -642,8 +752,6 @@
 }
 .v82-app .rs-stage .rs-lens {
   position: absolute;
-  width: 200px;
-  height: 200px;
   border-radius: var(--r);
   border: 2px solid rgb(255 255 255 / 0.9);
   box-shadow:
@@ -700,8 +808,6 @@
 }
 .v82-app .rs-ov-box .rs-lens {
   position: absolute;
-  width: 240px;
-  height: 240px;
   border-radius: var(--r);
   border: 2px solid rgb(255 255 255 / 0.9);
   box-shadow:
@@ -1643,8 +1749,7 @@
    사진 칸 4:3 고정 (11-10 결정) — 현장 사진 원본이 1493×1120(짧은 변 1120 기준 4:3)이라 모든 사진 칸을 4:3 으로 맞춰
    잘림·여백 없이 들어가게 한다. 이미 4:3 인 곳: 분석 결과 사진(.rs-stage)·비드 썸네일(.rs-thumb)·이력 미리보기(.hs-peek-bead).
    ============================================================ */
-/* 확대 보기: 고정 1220×864 상자(안쪽 1.48) → 사진 영역을 4:3 으로. 폭은 1172px·화면 폭·화면 높이(×4/3) 중 가장 작은 값이라
-   좁은 화면에서도 비율이 깨지지 않는다 (11-10 수정: 높이만 기준이면 폭이 잘려 4:3 이 아니게 됐다) */
+/* 확대 렌즈는 본문 사진과 같은 4:3 틀 안에서 움직인다. 작은 화면에서는 대화상자가 들어갈 만큼만 줄인다. */
 .v82-app .rs-ov-box {
   width: auto;
   height: auto;
@@ -1655,7 +1760,7 @@
   aspect-ratio: 4 / 3;
   height: auto;
   width: min(
-    1172px,
+    var(--rs-stage-width),
     calc(100vw / var(--pz, 1) - 80px),
     calc((100vh / var(--pz, 1) - 120px) * 4 / 3)
   );

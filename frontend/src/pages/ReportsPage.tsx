@@ -2141,7 +2141,7 @@ function Picker({
         (!to || r.date <= to) &&
         (place === '전체' || r.where === place) &&
         (defect === 'all' ||
-          (r.probs.find(([n]) => n === defect)?.[1] ?? 0) >= r.cut) &&
+          r.probs.some(([n, , , over]) => n === defect && over)) &&
         (state === 'all' || r.st === state) &&
         (!query || r.code.includes(query.trim().toUpperCase())),
     )
@@ -2263,7 +2263,7 @@ function Picker({
                     <td>{MODEL_LABEL[r.st]}</td>
                     <td>
                       {r.probs
-                        .filter(([, v]) => v >= r.cut)
+                        .filter(([, , , over]) => over)
                         .map(([n]) => n)
                         .join(', ') || '—'}
                     </td>
@@ -2404,7 +2404,7 @@ function defectNames(r: ReportRecord) {
   const names = new Set<string>()
   for (const probs of lists) {
     const cand = probs.filter(([k]) => k !== MODEL_LABEL.ok)
-    const hit = cand.filter(([, v]) => v >= r.cut).map(([k]) => k)
+    const hit = cand.filter(([, , , over]) => over).map(([k]) => k)
     if (hit.length) hit.forEach((k) => names.add(k))
     // AI 결함인데 표시할 유형이 없으면 다른 결함으로 대체 집계하지 않는다.
     else if (r.model === 'ok') {

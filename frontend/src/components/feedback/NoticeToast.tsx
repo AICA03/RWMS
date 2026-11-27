@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { Notice } from './useNotice'
+import { playAlert } from '../../settings/alertSound'
 import './notice.css'
 
 export function NoticeToast({
@@ -12,6 +13,7 @@ export function NoticeToast({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
+  const sounded = useRef<number | null>(null)
   useEffect(() => {
     close.current = onClose
   }, [onClose])
@@ -19,6 +21,11 @@ export function NoticeToast({
     if (!notice) return
     const element = ref.current
     element?.showPopover?.()
+    // 소리를 별도 폴링에 맡기지 않고 실제 팝업 표시와 함께 낸다.
+    if (element && notice.sound && sounded.current !== notice.id) {
+      sounded.current = notice.id
+      playAlert(notice.sound)
+    }
     // 누를 수 있는 알림(새 판정 도착)은 읽고 누를 시간을 더 준다
     const timer = window.setTimeout(
       () => close.current(),

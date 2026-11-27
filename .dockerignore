@@ -20,6 +20,7 @@ model/*
 !model/field_cls_demo_1030
 !model/field_cls_rectS1120_1103
 !model/field_bbox_v9_1110
+!model/field_cls_v11_811_Bocaug2nocrop_1127
 
 # 빌드 부산물·서버에 필요 없는 것
 **/node_modules

@@ -114,6 +114,19 @@ MODEL_WEIGHTS=C:/절대경로/Final_project/model/adopted_v26l_0928/img_cls_v26l
 > (`infer_field_rect.classify` 와 같은 경로). 오버랩(C04)은 확률 0 으로 내려간다. 시연 채택본 교체 여부는 팀 결정.
 > 이 가중치는 BB 크롭 체인 대조(200장)를 아직 안 했다(대호 권고).
 
+> **11-27 기준 모델 묶음** (`model/field_cls_v11_811_Bocaug2nocrop_1127/` — 데이터셋 811 · 과볼록 변형본 ×2 · 학습 자르기 끔 ·
+> yolo26s-cls · 1493×1120 · **5클래스**(작업 누락·편용접 없음) · **트랙 B 멀티라벨**): 11-03 묶음과 다른 점은 출력 해석이다.
+> BCE 로 학습해 softmax(`out[0]`)는 뜻이 없고 로짓(`out[1]`)에 시그모이드를 씌운다 — `.env` 의 **`FIELD_OUTPUT=sigmoid`**
+> (`FieldClassifier(output="sigmoid")`, `ml/field_cls/release/v11_811_Boc6_1113/infer_field_multilabel.py` 와 같은 경로).
+> 결함 점수(`image_score`)는 1−P(good) 이 아니라 **결함 라벨 점수의 최댓값**(`judgement.scores_from_softmax(..., multilabel=True)`)이고,
+> 판정 규칙 "라벨 하나라도 임계값 이상이면 결함"은 "결함 점수 ≥ k" 와 같다. **가중치 · `FIELD_OUTPUT` · `DISPLAY_THRESHOLD`(k) 를
+> 한 묶음으로 바꾼다** — 가중치만 바꾸면 softmax 로 읽어 다른 모델이 되고, 기본 k 0.80 은 이 모델에 너무 높다(미검 70장대 · 묶음 README 의 임계값 표).
+> C10·C11 은 이 모델에 없어 확률 0 으로 내려간다.
+>
+> **결함 코드별 임계값(11-27 팀장 결정)**: `.env` `DISPLAY_THRESHOLDS=C08=0.14,C09=0.19,C05=0.3,C01=0.3`(노션 11/26 클래스별 값). `judgement.decide(..., per_code)`
+> 가 적힌 코드는 그 값으로, 없는 코드는 `DISPLAY_THRESHOLD` 로 가른다. `inspection.threshold` 열(값 하나)에는 공통값이 남는다. 공정 관리·판정 화면의 "기준" 선은
+> `GET /api/settings/defect-thresholds/processes`(`api/settings.py`)로 같은 값을 받고, 화면에서 바꿔 저장하는 PATCH 는 공정별 저장 기능이 들어올 때까지 501 이다.
+
 10/30 팀장이 시연 모델을 **김대호 현장 비드 분류 모델 v2345 s2026**(`field_cls_v2345_11n_800str_s2026_1030.pt` ·
 yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo_1030/`(11-02 부터 깃에 포함), 스크립트·README·해시 원본은 `ml/field_cls/release/demo_1030/`)로
 확정했고, 같은 날 팀이 세 가지를 정했다.
@@ -124,9 +137,11 @@ yolo11n-cls · 8클래스 · 가중치 묶음은 저장소 `model/field_cls_demo
 | 2 | 현장 모델에만 있는 `missing`·`offweld` | **코드 2개 추가** | `C10` Missing_Weld 작업 누락 · `C11` Off_Weld 편용접 (설계서 v1.12 4장). 아래 SQL 로 CHECK 갱신 |
 | 3 | argmax vs 임계값 | **일단 보류** | 기존 규칙 유지 — 라벨별 임계값 `DISPLAY_THRESHOLD`(0.80) 이상이면 DEFECT. 결함 점수는 1−P(good) |
 
-**입력 체인이 `.pt` 에 남지 않는다** — 대호 README 대로 "EXIF 회전 → (바운딩 박스 ×1.047 폭 · 4:3 크롭) →
+**입력 체인이 `.pt` 에 남지 않는다** — 대호 README 대로 "EXIF 회전 → (바운딩 박스 폭 + 편측 50px · 4:3 크롭) →
 800×800 BILINEAR 왜곡 리사이즈 → `predict(imgsz=800)`" 을 `ml_bridge.FieldClassifier` 가 그대로 한다
-(`derive_crop_n`·`crop_image`·`stretch_square`·`select_bead_box` 는 `infer_field_demo.py` 와 같은 코드·상수).
+(`crop_image`·`stretch_square`·`select_bead_box` 는 `infer_field_demo.py` 와 같은 코드·상수. `derive_crop_n` 의 크롭 폭은
+11/4 팀장 결정대로 `ml/field_dataset/prefill_boxes.py` 와 같은 "박스 폭 + 편측 50px" 이다 — 11-26 에 종전 ×1.047 에서 바꿨다.
+`infer_field_demo.py` 는 10/30 시연 모델의 당시 규칙(×1.047) 그대로다).
 정사각이 아닌 이미지를 바로 `predict` 에 넣으면 CenterCrop 이 걸려 다른 모델이 된다. 같은 사진·같은 가중치로
 `infer_field_demo.classify` 와 `FieldClassifier.predict` 의 확률이 일치함을 확인했다 (10-30, 아래 검증).
 

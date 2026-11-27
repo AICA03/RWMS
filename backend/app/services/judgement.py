@@ -15,6 +15,8 @@
 
 이상 점수(`inspection.image_score`)는 1 − P(Good) 이다 (28차 보고서의
 이상탐지 AUC 정의). Good 헤드가 없는 모델이면 라벨 점수의 최댓값을 쓴다.
+트랙 B 멀티라벨 모델(`multilabel=True`, 11-27 — 클래스마다 시그모이드라 점수 합이 1 이 아니다)도
+라벨 점수의 최댓값이다 = 결함 4종 점수의 최댓값 (ml/field_cls/release/v11_811_Boc6_1113/README).
 """
 
 from __future__ import annotations
@@ -89,12 +91,15 @@ class Judgement:
     defects: list[DefectProbability] = field(default_factory=list)
 
 
-def scores_from_softmax(names: Mapping[int, str], probs: Sequence[float]) -> ImageScores:
-    """소프트맥스 출력 한 줄을 결함 라벨 11개 점수로 바꾼다.
+def scores_from_softmax(
+    names: Mapping[int, str], probs: Sequence[float], multilabel: bool = False
+) -> ImageScores:
+    """모델 출력 한 줄(softmax, 또는 `multilabel` 이면 클래스별 시그모이드)을 결함 라벨 11개 점수로 바꾼다.
 
     `names` 는 모델이 들고 있는 {인덱스: 폴더명}. Intel 모델의 폴더 이름은 원본 CATEGORY
     와 같고, 현장 모델의 소문자 이름은 `CLASS_ALIASES` 로 맞춘다. 모델에 없는 라벨은 0 이다
-    (Warping 을 뺀 모델이면 그 자리는 애초에 없다).
+    (Warping 을 뺀 모델이면 그 자리는 애초에 없다). `multilabel` 이면 이상 점수는 1 − P(Good) 이 아니라
+    라벨 점수의 최댓값이다(점수가 서로 독립이라 P(Good) 과 결함 점수가 합 1 로 묶이지 않는다).
     """
     col = {CLASS_ALIASES.get(name, name): i for i, name in names.items()}
     labels = {name: 0.0 for name in DEFECT_CODES}
@@ -105,23 +110,33 @@ def scores_from_softmax(names: Mapping[int, str], probs: Sequence[float]) -> Ima
         if comp in col:
             for name in parts:
                 labels[name] += float(probs[col[comp]])
-    if GOOD in col:
+    if GOOD in col and not multilabel:
         anomaly = 1.0 - float(probs[col[GOOD]])
     else:
         anomaly = max(labels.values()) if labels else 0.0
     return ImageScores(labels=labels, anomaly=anomaly)
 
 
-def decide(scores: ImageScores | None, threshold: float) -> Judgement:
-    """사진 1장의 점수를 판정으로. `scores` 가 None 이면 이미지가 없는 것 → HOLD."""
+def decide(
+    scores: ImageScores | None,
+    threshold: float,
+    per_code: Mapping[str, float] | None = None,
+) -> Judgement:
+    """사진 1장의 점수를 판정으로. `scores` 가 None 이면 이미지가 없는 것 → HOLD.
+
+    `per_code`(결함 코드 → 임계값, 11-27 팀장 결정 — 용락 0.14 · 크랙 0.19 · 과볼록 0.3 · 기공 0.3)가 있으면 그 코드는
+    그 값으로, 없는 코드는 `threshold` 로 가른다. `Judgement.threshold`(= inspection.threshold 열, 값 하나)에는 공통값이 남는다.
+    """
     if scores is None:
         return Judgement(status="HOLD", image_score=None, threshold=threshold)
+    cuts = per_code or {}
     defects = [
         DefectProbability(
             defect_code=DEFECT_CODES[name],
             name=name,
             probability=round(scores.labels[name], 4),
-            is_over_threshold=name not in NOT_JUDGED and scores.labels[name] >= threshold,
+            is_over_threshold=name not in NOT_JUDGED
+            and scores.labels[name] >= cuts.get(DEFECT_CODES[name], threshold),
         )
         for name in DEFECT_CODES
     ]

@@ -1,13 +1,22 @@
 // S-03 분석 결과. reference-v43.html 의 #viewResult 를 선언형 React 로 옮기고 실제 API 에 연결한 화면.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import type { CSSProperties } from 'react'
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router'
 import { ApiError } from '../api/client'
+import {
+  DEFAULT_DEFECT_THRESHOLDS,
+  useDefectThresholds,
+} from '../api/defectThresholds'
 import {
   createCall,
   getInspection,
   listCalls,
   listInspections,
-  listNewInspections,
   listProcesses,
   listTasks,
   listUsers,
@@ -41,13 +50,16 @@ import {
   queueOf,
   stampNow,
   toRecord,
+  type DefectProbability,
   type Judge,
   type Lookup,
 } from './result-model'
 import { ResultDetail } from './ResultDetail'
+import type { TaskFeed } from './taskFeed'
+import { takeInspectionArrival } from './inspectionArrival'
+import { useInspectionThresholdRefresh } from './useInspectionThresholdRefresh'
 import './ResultPage.css'
 
-const POLL_MS = 2000
 const AI_LABEL = { ok: '정상', ng: '결함', hold: '추가 검사 필요' } as const
 const ACT_CLASS: Record<string, string> = {
   '판정 대기': 'wait',
@@ -81,6 +93,12 @@ export default function ResultPage() {
     location = useLocation(),
     [params] = useSearchParams()
   const manager = user?.role === 'MANAGER'
+  const { thresholds, status: thresholdStatus } = useDefectThresholds(
+    user?.user_id ?? null,
+  )
+  const { arrival, arrivals } = useOutletContext<TaskFeed>()
+  // 다른 화면에서 이미 받은 도착을 재진입할 때 다시 알리지 않는다.
+  const lastArrival = useRef(arrival?.id ?? 0)
   const who = user ? `${user.login_id} ${user.name}` : '-'
   const [data, setData] = useState<Loaded | null>(null),
     [loadError, setLoadError] = useState(''),
@@ -88,7 +106,7 @@ export default function ResultPage() {
     [formState, setFormState] = useState<Form | null>(null),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useNotice()
-  const maxId = useRef(0)
+  useInspectionThresholdRefresh(data, setData, user?.user_id)
   const judgePanel = useRef<HTMLDivElement>(null)
   const photoStage = useRef<HTMLDivElement>(null)
 
@@ -109,10 +127,6 @@ export default function ResultPage() {
         if (manager)
           for (const u of await listUsers(c.signal))
             users[u.user_id] = `${u.login_id} ${u.name}`
-        maxId.current = inspections.reduce(
-          (m, x) => Math.max(m, x.inspection_id),
-          0,
-        )
         setData({ inspections, processes, users, tasks, calls })
       } catch (e) {
         if (!c.signal.aborted)
@@ -129,45 +143,42 @@ export default function ResultPage() {
     setData((d) => (d ? { ...d, tasks } : d))
   }, [])
 
-  // ── 새 판정 폴링 (since_id) ──
+  // ── 상단 TASK와 공유하는 새 판정 도착 ──
   useEffect(() => {
-    if (!data) return
-    const c = new AbortController()
-    let running = false
-    const timer = window.setInterval(async () => {
-      if (running) return
-      running = true
-      try {
-        const list = await listNewInspections(maxId.current, c.signal)
-        if (!list.length) return
-        list.sort((a, b) => a.inspection_id - b.inspection_id)
-        maxId.current = list[list.length - 1].inspection_id
-        setData((d) =>
-          d ? { ...d, inspections: [...list.reverse(), ...d.inspections] } : d,
-        )
-        if (list.some((x) => x.status !== 'NORMAL')) await refreshTasks()
-        // 내용을 누르면 가장 최근 도착 건으로 이동, X 는 닫기만 (11-02)
-        const latest = list[0].inspection_id
-        setNotice(
-          `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
-          'info',
-          {
-            // 11-09: 팝업에서 들어오면 판정 폼으로 내려가지 않고 맨 위(배너 도착 강조)에 머문다
-            onClick: () => go(latest),
-            hint: list.length > 1 ? `눌러서 W-${latest} 보기` : '눌러서 보기',
-          },
-        )
-      } catch {
-        /* 폴링 실패는 다음 주기에 다시 시도 */
-      } finally {
-        running = false
-      }
-    }, POLL_MS)
-    return () => {
-      window.clearInterval(timer)
-      c.abort()
-    }
-  }, [data !== null, refreshTasks, setNotice, navigate]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!data || !arrival || lastArrival.current === arrival.id) return
+    const pending = takeInspectionArrival(
+      arrivals
+        .filter((item) => item.id > lastArrival.current)
+        .flatMap((item) => item.inspections),
+      new Set(),
+      arrival.id,
+    )
+    lastArrival.current = arrival.id
+    if (!pending) return
+    const list = pending.inspections
+    setData((d) => {
+      if (!d) return d
+      const known = new Set(d.inspections.map((x) => x.inspection_id))
+      const added = list.filter((x) => !known.has(x.inspection_id))
+      return added.length
+        ? { ...d, inspections: [...added, ...d.inspections] }
+        : d
+    })
+    // TASK 조회 지연·실패 때문에 팝업과 소리가 늦어지지 않게 한다.
+    if (list.some((x) => x.status !== 'NORMAL'))
+      void refreshTasks().catch(() => {})
+    const target = pending.representativeId
+    setNotice(
+      `새 판정 도착 · ${list.map((x) => 'W-' + x.inspection_id).join(', ')}`,
+      'info',
+      {
+        // 주의가 필요한 건을 우선 열고, X는 알림만 닫는다.
+        onClick: () => go(target),
+        hint: list.length > 1 ? `눌러서 W-${target} 보기` : '눌러서 보기',
+      },
+      manager ? undefined : pending.sound,
+    )
+  }, [arrival, arrivals, data !== null, manager, refreshTasks, setNotice]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const records = useMemo(() => {
     if (!data) return []
@@ -181,8 +192,16 @@ export default function ResultPage() {
     for (const t of data.tasks) look.tasks[t.inspection_id] = t
     for (const c of data.calls)
       if (c.inspection_id) look.calls[c.inspection_id] = c
-    return data.inspections.map((x) => toRecord(x, look))
-  }, [data])
+    return data.inspections.map((x) =>
+      toRecord(
+        x,
+        look,
+        look.processes[x.process_id]
+          ? (thresholds?.[x.process_id] ?? DEFAULT_DEFECT_THRESHOLDS)
+          : null,
+      ),
+    )
+  }, [data, thresholds])
   const queue = useMemo(() => queueOf(records, manager), [records, manager])
 
   // 현재 작업: ?inspection_id= 가 있으면 그 건, 없으면 큐 맨 앞, 큐가 비면 최신 건
@@ -369,6 +388,24 @@ export default function ResultPage() {
   const [bannerEl, setBannerEl] = useState<HTMLDivElement | null>(null)
   const [stuck, setStuck] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [callTimeline, setCallTimeline] = useState<HTMLDivElement | null>(null)
+  const [callMotion, setCallMotion] = useState(false)
+  useEffect(() => {
+    if (!callTimeline) return
+    let visible = false
+    const updateMotion = () => setCallMotion(visible && !document.hidden)
+    // 화면 밖이나 다른 탭에서는 대기 표시를 움직이지 않는다.
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      updateMotion()
+    })
+    observer.observe(callTimeline)
+    document.addEventListener('visibilitychange', updateMotion)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', updateMotion)
+    }
+  }, [callTimeline])
   // 비드 5개 세트 중 지금 보고 있는 비드 (1-based). 다른 판정으로 넘어가면 처음 결함·보류 비드부터
   const [beadPick, setBeadPick] = useState<{ id: number; no: number } | null>(
     null,
@@ -389,6 +426,7 @@ export default function ResultPage() {
   useEffect(() => {
     const el = photoStage.current
     if (!el) return
+    const result = el.closest<HTMLElement>('.rs')
     const photoMedia = window.matchMedia(
       '(pointer: fine), (pointer: coarse) and (hover: none) and (orientation: landscape)',
     )
@@ -397,6 +435,8 @@ export default function ResultPage() {
       el.style.removeProperty('--rs-photo-inset-y')
     }
     const update = () => {
+      // 확대창도 같은 CSS 폭을 써서 원본 사진 크기나 앱 글자 배율에 따라 틀이 바뀌지 않는다.
+      result?.style.setProperty('--rs-stage-width', `${el.clientWidth}px`)
       const image = el.querySelector<HTMLImageElement>('img.in')
       if (!photoMedia.matches || !image?.naturalWidth || !image.naturalHeight) {
         clear()
@@ -424,6 +464,7 @@ export default function ResultPage() {
       observer.disconnect()
       el.removeEventListener('load', update, true)
       photoMedia.removeEventListener('change', update)
+      result?.style.removeProperty('--rs-stage-width')
       clear()
     }
   }, [record?.id, beadNo, loadError])
@@ -478,8 +519,16 @@ export default function ResultPage() {
   const top3 = bead.probs.slice(0, 3)
   const headModel = r.memo ? r.st : r.model
   const headText = r.memo ? `최종 판정 · ${r.memo.judge}` : MODEL_LABEL[r.model]
-  const bodyHead =
-    bead.model === 'ok' ? '기준을 넘은 결함 0건' : `기준 초과 ${bead.over}건`
+  const knownProcess = data.processes.some((p) => p.process_id === r.processId)
+  const thresholdNote = !knownProcess
+    ? null
+    : thresholds?.[r.processId]
+      ? thresholdStatus === 'error'
+        ? '점선은 판정 당시 기준 · 기록이 없으면 마지막 조회값'
+        : null
+      : thresholdStatus === 'error' || thresholdStatus === 'ready'
+        ? '설정 조회 실패 · 기록이 없는 기준선은 초기값'
+        : '설정 조회 중 · 기록이 없는 기준선은 초기값'
   // 세트 배너 부제: 어느 비드 때문에 결함·보류인지
   const ngBeads = r.beads.filter((b) => b.model === 'ng').map((b) => b.no)
   const holdBeads = r.beads.filter((b) => b.model === 'hold').map((b) => b.no)
@@ -510,6 +559,7 @@ export default function ResultPage() {
   const prevSet = setIdx > 0 ? records[setIdx - 1] : null
   const nextSet = setIdx >= 0 ? (records[setIdx + 1] ?? null) : null
   const call = r.call
+  const activeCallStage = callPending(call) ? (call?.seen_at ? 1 : 0) : -1
   const callState = call
     ? call.completed_at
       ? '처리 완료'
@@ -546,12 +596,20 @@ export default function ResultPage() {
     }
   })
 
-  const bar = ([name, v]: [string, number]) => (
-    <div key={name} className={'rs-bar' + (v >= r.cut ? ' over' : '')}>
+  const bar = ([name, v, threshold, over]: DefectProbability) => (
+    <div key={name} className={'rs-bar' + (over ? ' over' : '')}>
       <span className="name">{name}</span>
-      <div className="track">
+      <div
+        className="track"
+        style={{ '--rs-threshold': threshold } as CSSProperties}
+        role="img"
+        aria-label={`기준 ${threshold}% · ${over ? '충족' : '미충족'}`}
+      >
         <div className="fill" style={{ width: v + '%' }} />
-        <div className="cut" style={{ left: r.cut + '%' }} />
+        <div className="cut" />
+        <span className="cut-label" aria-hidden="true">
+          {threshold}%
+        </span>
       </div>
       <span className="val mono">{v}%</span>
     </div>
@@ -844,27 +902,19 @@ export default function ResultPage() {
           <div className="rs-card-body">
             {/* 11-05: 눈금 안내를 머리글 오른쪽으로 (사용자 배치 요청) */}
             <div className="rs-card-headrow">
-              <div className="head">{bodyHead}</div>
-              <div className="rs-cut-note">
-                막대 위 눈금 = 표시 기준 {r.cut}%
-              </div>
+              <div className="head">표시 기준 충족 {bead.over}종</div>
+              {thresholdNote && (
+                <div className="rs-cut-note">{thresholdNote}</div>
+              )}
             </div>
             {bead.probs.map(bar)}
           </div>
           <div className="rs-card-note">
-            {bead.model === 'ok' ? (
-              '알림 없이 이력 저장 · 사람이 할 일 없음'
-            ) : bead.model === 'ng' ? (
-              <>
-                <strong>기준 초과 {bead.over}건</strong> — AI가 결함으로
-                분석했습니다
-              </>
-            ) : (
-              <>
-                <strong>{bead.over}건이 동시에 기준을 넘어</strong> 모델이
-                하나로 좁히지 못했습니다
-              </>
-            )}
+            {bead.model === 'ok'
+              ? '알림 없이 이력 저장 · 사람이 할 일 없음'
+              : bead.model === 'ng'
+                ? 'AI가 결함으로 판정했습니다.'
+                : 'AI가 판정을 보류했습니다. 작업자 확인이 필요합니다.'}
           </div>
           {/* 11-05: 사용자 배치 요청 — 작업자 최종 판정을 오른쪽 열 안내문 아래로 */}
           <section className="rs-final">
@@ -885,7 +935,7 @@ export default function ResultPage() {
               </>
             ) : (
               <p className="rs-muted">
-                AI 확률과 기준 초과 개수는 최종 판정 저장 후에도 유지됩니다.
+                최종 판정을 저장해도 AI 확률과 원래 AI 판정은 유지됩니다.
               </p>
             )}
           </section>
@@ -1010,15 +1060,50 @@ export default function ResultPage() {
           )}
         </div>
         {call ? (
-          <div className="rs-tl">
+          <div
+            className="rs-tl"
+            ref={setCallTimeline}
+            data-moving={callMotion}
+            data-completed={!!call.completed_at}
+          >
             {stages.map(([name, v], i) => (
               <div
                 key={name}
+                aria-current={i === activeCallStage ? 'step' : undefined}
                 className={
                   'rs-st' + (v ? ' done' : '') + (i === 2 ? ' last' : '')
                 }
               >
-                <div className="rs-st-dot">{v && i === 2 ? '✓' : ''}</div>
+                {i < stages.length - 1 && (
+                  <span
+                    className={
+                      'rs-st-connector' + (stages[i + 1][1] ? ' done' : '')
+                    }
+                    aria-hidden="true"
+                  >
+                    {i === activeCallStage && (
+                      <span className="rs-call-flow">
+                        <span className="rs-call-flow-train">
+                          {[0, 1, 2, 3, 4].map((dot) => (
+                            <span className="rs-call-flow-dot" key={dot} />
+                          ))}
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                )}
+                <div className="rs-st-dot" aria-hidden="true">
+                  {v && i !== activeCallStage && (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    </svg>
+                  )}
+                </div>
                 <strong>{name}</strong>
                 <small>{v ?? '대기'}</small>
               </div>
@@ -1196,6 +1281,7 @@ export default function ResultPage() {
           r={r}
           bead={bead}
           top3={top3}
+          thresholdNote={thresholdNote}
           bar={bar}
           autoOk={autoOk}
           judge={judge}
@@ -1214,7 +1300,7 @@ export default function ResultPage() {
           similarCount={(k) =>
             records.filter(
               (x) =>
-                (x.probs.find(([n]) => n === k)?.[1] ?? 0) >= x.cut &&
+                x.probs.some(([name, , , over]) => name === k && over) &&
                 actOf(x) === '조치 완료',
             ).length
           }
