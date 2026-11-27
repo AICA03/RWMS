@@ -116,23 +116,6 @@ export default function DashboardPage() {
     body.querySelectorAll('.dash-scope-content').forEach((el) => ro.observe(el))
     return () => ro.disconnect()
   }, [data])
-  // 3) 좌측 요약 레일 sticky — 레일이 뷰포트보다 길면 sticky 를 푼다
-  const railRef = useRef<HTMLElement>(null)
-  const [railTall, setRailTall] = useState(false)
-  useEffect(() => {
-    const el = railRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const check = () => setRailTall(el.offsetHeight + 48 > window.innerHeight)
-    check()
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    window.addEventListener('resize', check)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('resize', check)
-    }
-    // data 가 오기 전에는 로딩 화면이라 레일이 없다 — 레일이 생긴 뒤 다시 건다
-  }, [data])
   useEffect(() => {
     const c = new AbortController()
     Promise.all([
@@ -467,11 +450,7 @@ export default function DashboardPage() {
           <p>기준일 {base}</p>
         </header>
         <div className="dash-body" ref={bodyRef}>
-          <aside
-            ref={railRef}
-            className={'summary-rail' + (railTall ? ' is-tall' : '')}
-            aria-labelledby="adminOverviewTitle"
-          >
+          <aside className="summary-rail" aria-labelledby="adminOverviewTitle">
             <header className="dash-scope-heading">
               <div className="dash-scope-content">
                 <h2 id="adminOverviewTitle">전체 운영 요약</h2>
