@@ -27,7 +27,8 @@ import { NoticeToast } from '../components/feedback/NoticeToast'
 import { useNotice } from '../components/feedback/useNotice'
 import { BeadQuality, Defects, Spark, TrendBadge } from '../v82/Charts'
 import { SweepPie } from '../design/SweepPie'
-import { SIDES, sideOfProcess } from './side'
+import { SIDES, asSide, sideOfProcess } from './side'
+import { BeadDefectHeatmap } from './BeadDefectHeatmap'
 import './DashboardPage.css'
 import {
   callPending,
@@ -244,6 +245,8 @@ export default function DashboardPage() {
       allows(r.line),
   )
   const rows = scoped.filter((r) => r.date >= start && r.date <= end)
+  // 표시용 레코드는 옛 단일 사진에 비드 1을 부여한다. 히트맵은 같은 조회 범위의 원본 비드 번호를 쓴다.
+  const scopedIds = new Set(rows.map((r) => r.id))
   const month = records.filter((r) => r.date >= monthStart && r.date <= base)
   const previous = records.filter(
     (r) => r.date >= previousStart && r.date <= previousEnd,
@@ -817,6 +820,15 @@ export default function DashboardPage() {
               key={`${line}-${proc}-${worker}-${start}-${end}`}
               records={rows}
               available
+            />
+            <BeadDefectHeatmap
+              inspections={data.inspections.filter((r) =>
+                scopedIds.has(r.inspection_id),
+              )}
+              processes={data.processes.filter((p) => allows(p.code))}
+              scope={asSide(line) ?? 'all'}
+              start={start}
+              end={end}
             />
           </div>
         </div>

@@ -3450,10 +3450,26 @@ html[data-font='large'] .v82-app .topbar > div:last-child {
   margin: 24px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   align-items: stretch;
 }
-.v82-app #adminPane .admin-status-pick button {
+.v82-app .process-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin: 0;
+}
+.v82-app .process-picker button {
+  min-width: 94px;
+  max-width: 100%;
+  border: 0;
+  font: inherit;
+}
+.v82-app #adminPane .admin-status-pick,
+.v82-app .process-picker {
+  gap: 8px;
+}
+.v82-app #adminPane .admin-status-pick button,
+.v82-app .process-picker button {
   min-height: 48px;
   padding: 12px 10px;
   white-space: nowrap;
