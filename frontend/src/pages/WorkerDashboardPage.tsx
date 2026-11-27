@@ -185,9 +185,9 @@ export default function WorkerDashboardPage() {
   const hasPrev = scoped.some((r) => r.date < base)
   const defectCounts: Record<string, number> = {}
   scoped.forEach((r) =>
-    r.probs.forEach(
-      ([k, v]) => v >= r.cut && (defectCounts[k] = (defectCounts[k] || 0) + 1),
-    ),
+    r.probs.forEach(([k, , , over]) => {
+      if (over) defectCounts[k] = (defectCounts[k] || 0) + 1
+    }),
   )
   const topDefect = Object.entries(defectCounts).sort((a, b) => b[1] - a[1])[0]
   const placeNg: Record<string, number> = {}
@@ -228,9 +228,8 @@ export default function WorkerDashboardPage() {
     useServer
       ? (live.defects.defects.find((x) => CODE2KO[x.defect_code] === name)
           ?.count ?? 0)
-      : dRows.filter(
-          (r) => (r.probs.find(([n]) => n === name)?.[1] ?? 0) >= r.cut,
-        ).length,
+      : dRows.filter((r) => r.probs.some(([n, , , over]) => n === name && over))
+          .length,
   ])
   ranked.sort((a, b) => b[1] - a[1])
   const dTotal = useServer ? live.defects.total : dRows.length

@@ -587,11 +587,11 @@ export default function HistoryPage() {
                   </td>
                   <td>
                     <div className="hs-chips">
-                      {r.probs.slice(0, 3).map(([name, v]) => (
+                      {r.probs.slice(0, 3).map(([name, v, , over]) => (
                         <span
                           key={name}
                           className={
-                            'hs-chip' + (v >= r.cut ? ' over ' + r.model : '')
+                            'hs-chip' + (over ? ' over ' + r.model : '')
                           }
                         >
                           {name} {v}%

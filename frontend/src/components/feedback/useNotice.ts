@@ -7,15 +7,23 @@ export type Notice = {
   message: string
   tone: NoticeTone
   action?: NoticeAction
+  sound?: 'ok' | 'alert'
 }
 
 export function useNotice() {
   const [notice, setNotice] = useState<Notice | null>(null)
   const sequence = useRef(0)
   const notify = useCallback(
-    (message: string, tone: NoticeTone = 'info', action?: NoticeAction) => {
+    (
+      message: string,
+      tone: NoticeTone = 'info',
+      action?: NoticeAction,
+      sound?: Notice['sound'],
+    ) => {
       setNotice(
-        message ? { id: ++sequence.current, message, tone, action } : null,
+        message
+          ? { id: ++sequence.current, message, tone, action, sound }
+          : null,
       )
     },
     [],
