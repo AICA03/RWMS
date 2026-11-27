@@ -1,12 +1,8 @@
-/* 관리자 통계 — 좌측 요약 레일 sticky (10-26 스크롤 인터랙션 3).
-   상단 바는 고정이 아니라 top 은 24px. 레일이 뷰포트보다 길면 DashboardPage 가 .is-tall 을 붙여 sticky 를 푼다. */
+/* 관리자·작업자 통계의 왼쪽 요약 카드는 상단 바가 스크롤된 뒤 24px 아래에 고정된다. */
 .v82-app .summary-rail {
   position: sticky;
   top: 24px;
   align-self: start;
-}
-.v82-app .summary-rail.is-tall {
-  position: static;
 }
 
 .v82-app #adminPane .dash-scope-heading {

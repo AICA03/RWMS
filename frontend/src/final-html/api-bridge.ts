@@ -37,7 +37,7 @@ type TaskOut = {
 }
 type CallOut = {
   call_id: number
-  requested_by: number
+  requested_by: number | null
   inspection_id: number | null
   process_id: number
   requested_at: string
@@ -285,7 +285,10 @@ export async function createBridge(me: SessionUser): Promise<Bridge> {
     return r
   }
   const callInfo = (c: CallOut): CallInfo => ({
-    by: users[c.requested_by] || `#${c.requested_by}`,
+    by:
+      c.requested_by === null
+        ? '자동 호출'
+        : users[c.requested_by] || `#${c.requested_by}`,
     at: kst(c.requested_at).join(' '),
     ...(c.seen_at
       ? { acknowledged: { by: '관리자', at: kst(c.seen_at).join(' ') } }

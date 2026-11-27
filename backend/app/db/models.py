@@ -353,6 +353,21 @@ class Task(Base):
     created_at: Mapped[dt.datetime] = _now()
 
 
+class DailyBeadDefect(Base):
+    """같은 제품의 같은 결함을 한국 날짜·공정·비드마다 한 번만 센다."""
+
+    __tablename__ = "daily_bead_defect"
+
+    work_date: Mapped[dt.date] = mapped_column(Date, primary_key=True)
+    process_id: Mapped[int] = mapped_column(ForeignKey("process.process_id"), primary_key=True)
+    bead_no: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    defect_code: Mapped[str] = mapped_column(String(3), primary_key=True)
+    sample_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    inspection_id: Mapped[int] = mapped_column(
+        ForeignKey("inspection.inspection_id", ondelete="CASCADE"), nullable=False
+    )
+
+
 class SupervisorCall(Base):
     """관리자 호출. 분석 결과 알림과 별도 기능이다 (설계서 3.6).
 
@@ -361,11 +376,19 @@ class SupervisorCall(Base):
     """
 
     __tablename__ = "supervisor_call"
+    __table_args__ = (
+        CheckConstraint(
+            "(requested_by IS NOT NULL AND bead_no IS NULL AND defect_code IS NULL) OR "
+            "(requested_by IS NULL AND inspection_id IS NOT NULL "
+            "AND bead_no IS NOT NULL AND defect_code IS NOT NULL)",
+            name="ck_call_request_origin",
+        ),
+    )
 
     call_id: Mapped[int] = _pk()
-    requested_by: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("app_user.user_id"), nullable=False
-    )
+    requested_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("app_user.user_id"))
+    bead_no: Mapped[int | None] = mapped_column(SmallInteger)
+    defect_code: Mapped[str | None] = mapped_column(String(3))
     inspection_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("inspection.inspection_id")
     )

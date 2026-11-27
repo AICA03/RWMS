@@ -22,7 +22,12 @@ import {
 } from '../api/inspections'
 import type { SessionUser } from '../auth/session'
 import { playAlert } from '../settings/alertSound'
-import { toRecord, type Lookup, type Record_ } from './result-model'
+import {
+  callsByInspection,
+  toRecord,
+  type Lookup,
+  type Record_,
+} from './result-model'
 import {
   takeInspectionArrival,
   type InspectionArrival,
@@ -47,6 +52,9 @@ export type TaskFeed = {
   records: Record_[]
   tasks: TaskOut[]
   calls: CallOut[]
+  popupCall: CallOut | null
+  dismissCallPopup: (id: number) => void
+  processes: ProcessOut[]
   users: Record<number, string>
   error: string
   /** 배지 숫자 — 작업자: 미처리 TASK, 관리자: 아직 확인하지 않은 호출 */
@@ -79,6 +87,8 @@ export function useTaskFeed(
   useInspectionThresholdRefresh(base, setBase, user?.user_id)
   const [tasks, setTasks] = useState<TaskOut[]>([])
   const [calls, setCalls] = useState<CallOut[]>([])
+  const knownCalls = useRef(new Set<number>())
+  const [popupIds, setPopupIds] = useState<number[]>([])
   const [error, setError] = useState('')
   const baseRef = useRef(base)
   baseRef.current = base
@@ -114,6 +124,8 @@ export function useTaskFeed(
           for (const u of await listUsers(c.signal))
             users[u.user_id] = `${u.login_id} ${u.name}`
         if (c.signal.aborted) return
+        knownCalls.current = new Set(cl.map((call) => call.call_id))
+        setPopupIds([])
         arrivalIds.current.clear()
         cursor.current = { initial: initialId, latest: initialId }
         setArrivals([])
@@ -228,14 +240,36 @@ export function useTaskFeed(
   useEffect(() => {
     if (!hasBase) return
     const c = new AbortController()
+    let readingCalls = false
     const timer = window.setInterval(async () => {
+      if (readingCalls) return
+      readingCalls = true
       try {
         const [t, cl] = await Promise.all([
           listTasks(c.signal),
           listCalls(c.signal),
         ])
+        if (c.signal.aborted) return
         setTasks(t)
         setCalls(cl)
+        if (manager) {
+          const pending = cl.filter(
+            (call) => !call.seen_at && !call.completed_at,
+          )
+          const incoming = pending
+            .filter((call) => !knownCalls.current.has(call.call_id))
+            .map((call) => call.call_id)
+            .sort((a, b) => a - b)
+          for (const call of cl) knownCalls.current.add(call.call_id)
+          const pendingIds = new Set(pending.map((call) => call.call_id))
+          setPopupIds((ids) => {
+            const remaining = ids.filter((id) => pendingIds.has(id))
+            return incoming.length || remaining.length !== ids.length
+              ? [...remaining, ...incoming]
+              : ids
+          })
+          if (incoming.length) playAlert('alert')
+        }
         // 관리자 패널은 호출만 보여 준다(TaskPanel) — 전 기간 TASK 의 판정을 한 건씩 읽지 않는다 (11-19, 약 250건 동시 조회)
         await ensure(
           [
@@ -246,6 +280,8 @@ export function useTaskFeed(
         )
       } catch {
         /* 다음 주기에 다시 */
+      } finally {
+        readingCalls = false
       }
     }, POLL_MS)
     return () => {
@@ -260,37 +296,15 @@ export function useTaskFeed(
       processes: {},
       users: base.users,
       tasks: {},
-      calls: {},
+      calls: callsByInspection(calls),
     }
     for (const p of base.processes) look.processes[p.process_id] = p
     for (const t of tasks) look.tasks[t.inspection_id] = t
-    for (const x of calls) if (x.inspection_id) look.calls[x.inspection_id] = x
     return base.inspections.map((x) => toRecord(x, look))
   }, [base, tasks, calls])
   const badge = manager
     ? calls.filter((c) => !c.seen_at && !c.completed_at).length
     : records.filter((r) => r.model !== 'ok' && !r.memo).length
-  // 관리자 호출만 이 목록으로 알린다. 작업자 판정음은 위의 공통 도착 정보에서 처리한다.
-  // 숫자가 아니라 처음 보는 id 로 판단 — 폴링 중 배지가 잠깐 줄었다 다시 늘어도 또 울리지 않게
-  const pendingIds = manager
-    ? calls.filter((c) => !c.seen_at && !c.completed_at).map((c) => c.call_id)
-    : []
-  const seenPending = useRef<Set<number> | null>(null)
-  const pendingKey = pendingIds.join(',')
-  useEffect(() => {
-    if (!base) return
-    const fresh = (seen: { current: Set<number> | null }, ids: number[]) => {
-      const first = seen.current === null
-      const set = seen.current ?? new Set<number>()
-      const added = ids.filter((id) => !set.has(id))
-      for (const id of added) set.add(id)
-      seen.current = set
-      return !first && added.length > 0
-    }
-    const newPending = fresh(seenPending, pendingIds)
-    if (newPending) playAlert('alert')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingKey, base])
   const acknowledge = useCallback(async (task: TaskOut) => {
     const next = await acknowledgeTask(task.task_id)
     setTasks((ts) => ts.map((t) => (t.task_id === next.task_id ? next : t)))
@@ -298,6 +312,7 @@ export function useTaskFeed(
   const seen = useCallback(async (call: CallOut) => {
     const next = await markCallSeen(call.call_id)
     setCalls((cs) => cs.map((c) => (c.call_id === next.call_id ? next : c)))
+    setPopupIds((ids) => ids.filter((id) => id !== next.call_id))
   }, [])
   const scopeText = useMemo(() => {
     if (!base || !user || manager) return ''
@@ -312,6 +327,10 @@ export function useTaskFeed(
     records,
     tasks,
     calls,
+    popupCall: calls.find((c) => c.call_id === popupIds[0]) ?? null,
+    dismissCallPopup: (id) =>
+      setPopupIds((ids) => ids.filter((value) => value !== id)),
+    processes: base?.processes ?? [],
     scopeText,
     users: base?.users ?? {},
     error,

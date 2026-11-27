@@ -307,7 +307,8 @@ def make_history(days: int, per_day: int, add: bool = False) -> list[int]:
                 insp = _clone(s, *template[smp.sample_id], at)
             else:
                 pid = part_side.process_id_for(s, smp.sample_id, None)
-                insp = judge_sample(s, smp, pid).inspection  # 실제 모델. 커밋한다
+                # 과거 이력을 채우는 동안 오늘의 운영 호출을 발생시키지 않는다.
+                insp = judge_sample(s, smp, pid, historical=True).inspection
                 insp.inspected_at, insp.env_note = at, DEMO_TAG
                 s.execute(
                     update(Task)

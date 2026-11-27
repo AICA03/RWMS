@@ -29,7 +29,36 @@ const CODE2KO: Record<string, string> = {
   C04: '오버랩',
   C06: '과용입',
   C07: '융합 불량',
+  C10: '작업 누락',
   C11: '편용접',
+}
+export const callRequester = (
+  call: Pick<CallOut, 'requested_by'>,
+  users: Record<number, string>,
+) =>
+  call.requested_by === null
+    ? '자동 호출'
+    : users[call.requested_by] || `#${call.requested_by}`
+
+export const callDefect = (call: CallOut) =>
+  call.defect_code ? (CODE2KO[call.defect_code] ?? call.defect_code) : null
+
+/** 같은 작업에 호출이 여러 개면 미완료 호출, 같은 상태면 최근 호출을 대표로 쓴다. */
+export function callsByInspection(calls: CallOut[]) {
+  const indexed: Record<number, CallOut> = {}
+  for (const call of calls) {
+    if (call.inspection_id === null) continue
+    const prior = indexed[call.inspection_id]
+    if (
+      !prior ||
+      (prior.completed_at && !call.completed_at) ||
+      (!!prior.completed_at === !!call.completed_at &&
+        call.call_id > prior.call_id)
+    ) {
+      indexed[call.inspection_id] = call
+    }
+  }
+  return indexed
 }
 /** 결함 이름 → 코드 (이력 서버 검색 `defect_code` 용, 11-06) */
 export const KO2CODE: Record<string, string> = Object.fromEntries(

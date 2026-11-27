@@ -58,7 +58,10 @@ export type TaskOut = {
 }
 export type CallOut = {
   call_id: number
-  requested_by: number
+  requested_by: number | null
+  reason?: string | null
+  bead_no?: number | null
+  defect_code?: string | null
   inspection_id: number | null
   process_id: number
   requested_at: string
