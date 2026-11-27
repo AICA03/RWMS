@@ -276,14 +276,19 @@ export default function AppLayout() {
           {error && <p role="alert">{error}</p>}
           <main className="workspace" style={{ position: 'relative' }}>
             <ScrollTop />
-            {user && !isPreview() && !manager && <NoticeBanner />}
+            {user && !isPreview() && !manager && (
+              <NoticeBanner
+                key={user.login_id + '/' + user.process_ids.join(',')}
+                user={user}
+              />
+            )}
             <StageThreeProvider key={user?.login_id}>
               <Outlet context={feed} />
             </StageThreeProvider>
           </main>
           {user && !isPreview() && !manager && (
             <HandoffSummary
-              key={user.login_id}
+              key={user.login_id + '/' + user.process_ids.join(',')}
               user={user}
               records={feed.records}
               scopeText={scopeText}

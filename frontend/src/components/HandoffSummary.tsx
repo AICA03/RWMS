@@ -3,7 +3,11 @@
 // 데이터는 상단 알림과 같은 useTaskFeed 의 판정 목록(담당 공정 범위)이다.
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { getCurrentNotice, type NoticeOut } from '../api/inspections'
+import {
+  getCurrentNotices,
+  noticeAudienceLabel,
+  type BoardNotice,
+} from '../api/noticeAudience'
 import type { SessionUser } from '../auth/session'
 import { NoticeText } from './NoticeText'
 import { kst, md, queueOf } from '../pages/result-model'
@@ -68,18 +72,17 @@ export function HandoffSummary({
     }
   }, [])
   const show = (open || manualOpen) && ready
-  // 게시 중인 전체 공지(게시 기간 안의 것만). 서버에 없으면(404) 조용히 생략
-  const [notice, setNotice] = useState<NoticeOut | null>(null)
+  const [notices, setNotices] = useState<BoardNotice[]>([])
   useEffect(() => {
     if (!show) return
     const c = new AbortController()
-    getCurrentNotice(c.signal)
-      .then((n) => {
-        if (!c.signal.aborted) setNotice(n)
+    getCurrentNotices(user.process_ids, c.signal)
+      .then((rows) => {
+        if (!c.signal.aborted) setNotices(rows)
       })
       .catch(() => {})
     return () => c.abort()
-  }, [show])
+  }, [show, user.process_ids])
 
   useEffect(() => {
     const d = dialog.current
@@ -100,7 +103,7 @@ export function HandoffSummary({
     setOpen(false)
     setHide(false)
     setExpanded(false)
-    setNotice(null)
+    setNotices([])
     onClose()
   }
   if (!show) return null
@@ -144,9 +147,17 @@ export function HandoffSummary({
       onCancel={close}
     >
       <div className="ho-body">
-        {notice && (
-          <section className="ho-notice" aria-label="전체 공지">
-            <strong>전체 공지</strong>
+        {notices.map((notice) => (
+          <section className="ho-notice" key={notice.notice_id}>
+            <strong>
+              {noticeAudienceLabel(notice.target_process_ids)}
+              {notice.target_process_ids && (
+                <>
+                  {' '}
+                  · <span>공정 공지</span>
+                </>
+              )}
+            </strong>
             <NoticeText notice={notice} />
             <small>
               {notice.created_by_name ?? '관리자'} ·{' '}
@@ -154,7 +165,7 @@ export function HandoffSummary({
               {notice.ends_at ? ` · ${kst(notice.ends_at).join(' ')} 까지` : ''}
             </small>
           </section>
-        )}
+        ))}
         <header className="ho-head">
           <div>
             <h2 id="handoffTitle">근무 시작 전 확인</h2>

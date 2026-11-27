@@ -5,6 +5,20 @@ export const R: Record<string, string> = {
 "작업 현황":"Work status|Status kerja|สถานะงาน",
 "품질 현황":"Quality status|Status kualitas|สถานะคุณภาพ",
 "운영 관리":"Operations|Manajemen operasi|การจัดการการดำเนินงาน",
+"공지사항":"Notices|Pengumuman|ประกาศ",
+"공지 대상":"Notice audience|Penerima pengumuman|ผู้รับประกาศ",
+"담당 공정 지정":"Select processes|Pilih proses|เลือกกระบวนการ",
+"대상 공정":"Target process|Proses sasaran|กระบวนการเป้าหมาย",
+"공지 내용":"Notice text|Isi pengumuman|ข้อความประกาศ",
+"조회 실패":"Could not load|Gagal memuat|โหลดไม่สำเร็จ",
+"공정 목록을 불러오지 못했습니다.":"Could not load the process list.|Daftar proses gagal dimuat.|โหลดรายการกระบวนการไม่สำเร็จ",
+"작업자는 근무 시작 전 확인과 화면 위 알림에서 전체 공지와 담당 공정 공지를 함께 확인합니다.":"Workers see general notices and notices for their assigned processes in the shift summary and the notification banner.|Pekerja melihat pengumuman umum dan pengumuman untuk proses mereka di ringkasan giliran kerja dan bilah notifikasi.|พนักงานจะเห็นทั้งประกาศส่วนกลางและประกาศของกระบวนการที่รับผิดชอบในสรุปก่อนเริ่มกะและแถบแจ้งเตือน",
+"공정 공지":"Process notice|Pengumuman proses|ประกาศประจำกระบวนการ",
+"공지 대상을 확인할 수 없습니다. 다시 조회해 주세요.":"The notice audience could not be verified. Reload the notices.|Penerima pengumuman tidak dapat dipastikan. Muat ulang pengumuman.|ตรวจสอบผู้รับประกาศไม่ได้ โปรดโหลดประกาศอีกครั้ง",
+"공지 대상을 선택해 주세요.":"Select who will receive the notice.|Pilih penerima pengumuman.|เลือกผู้รับประกาศ",
+"공지를 받을 공정을 선택해 주세요.":"Select a process to receive the notice.|Pilih proses penerima pengumuman.|เลือกกระบวนการที่จะรับประกาศ",
+"공정별 공지 게시 기능은 서버 반영 전입니다.":"The server does not support posting notices by process yet.|Server belum mendukung pengumuman per proses.|เซิร์ฟเวอร์ยังไม่รองรับการเผยแพร่ประกาศแยกตามกระบวนการ",
+"게시된 공지의 대상이 다릅니다. 목록을 다시 확인해 주세요.":"The published notice has a different audience. Check the list again.|Penerima pengumuman yang diterbitkan berbeda. Periksa kembali daftarnya.|กลุ่มผู้รับประกาศที่เผยแพร่ต่างจากที่เลือก โปรดตรวจสอบรายการอีกครั้ง",
 "보고서":"Reports|Laporan|รายงาน",
 "현장 지식":"Field knowledge|Pengetahuan lapangan|ความรู้หน้างาน",
 "노하우":"Know-how|Kiat kerja|เคล็ดลับ",
@@ -838,6 +852,7 @@ export const R: Record<string, string> = {
 "보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.":"Some inspection records behind this report have not loaded yet, so the summary is not shown.|Sebagian catatan inspeksi yang menjadi dasar laporan belum dimuat, sehingga ringkasan tidak ditampilkan.|ยังโหลดบันทึกการตรวจที่เป็นหลักฐานของรายงานไม่ครบ จึงไม่แสดงสรุป",
 }
 export const P: [RegExp, string][] = [
+  [/^(RH|LH) 담당$/, '$1 workers|Petugas $1|ผู้รับผิดชอบ $1'],
   // 11-20 QA 4-2: 코드가 값과 이어 붙인 문장. $1 은 다시 사전·패턴으로 번역된다(계정 이름은 로마자)
   [/^주의 · (.+)$/, 'Caution · $1|Perhatian · $1|ข้อควรระวัง · $1'],
   // TASK 패널 확인자 — 이름(앞 낱말)이나 #번호. 「확인 필요」 등 사전에 있는 문장은 사전이 먼저 잡는다
