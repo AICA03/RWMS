@@ -1,86 +1,89 @@
-"""한국 날짜별로 같은 공정·비드의 같은 결함이 새 제품 다섯 개에서 발생할 때 호출한다."""
+"""같은 한국 날짜·공정·비드에서 같은 결함이 연속 다섯 제품마다 검출되면 호출한다."""
 
 from __future__ import annotations
 
 import datetime as dt
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import DailyBeadDefect, Inspection, InspectionDefect, Process, SupervisorCall
+from app.db.models import DailyBeadObservation, Inspection, InspectionDefect, SupervisorCall
 
 KST = dt.timezone(dt.timedelta(hours=9))
 CALL_INTERVAL = 5
 
 
-def defect_positions(
+def bead_observations(
     inspection: Inspection, defects: list[InspectionDefect]
-) -> set[tuple[int, str]]:
-    """세트는 개별 비드의 결함만, 단일 사진은 그 사진에 저장된 결함만 센다."""
+) -> dict[int, set[str]]:
+    """유효 비드별 검출 코드. 정상은 빈 집합, 보류·사진 누락은 관측에서 제외한다."""
     if inspection.image_missing:
-        return set()
-    if inspection.beads is not None:
+        return {}
+    if inspection.beads:
         return {
-            (bead["bead_no"], defect["defect_code"])
+            bead["bead_no"]: (
+                {d["defect_code"] for d in bead["defects"] if d["is_over_threshold"]}
+                if bead["status"] == "DEFECT"
+                else set()
+            )
             for bead in inspection.beads
-            for defect in bead["defects"]
-            if defect["is_over_threshold"]
+            if bead.get("status") in ("NORMAL", "DEFECT") and not bead.get("image_missing")
         }
-    if inspection.image_no is None:
-        return set()
-    return {(inspection.image_no + 1, d.defect_code) for d in defects if d.is_over_threshold}
+    if inspection.image_no is None or inspection.status not in ("NORMAL", "DEFECT"):
+        return {}
+    codes = {d.defect_code for d in defects if d.is_over_threshold}
+    return {inspection.image_no + 1: codes if inspection.status == "DEFECT" else set()}
 
 
 def record_repeat_calls(
-    db: Session, inspection: Inspection, defects: list[InspectionDefect]
+    db: Session, inspection: Inspection, defects: list[InspectionDefect], *, notify: bool = True
 ) -> None:
-    """판정과 같은 트랜잭션에서 새 제품을 집계하고 5건 단위 호출을 기록한다."""
-    positions = defect_positions(inspection, defects)
-    if not positions:
+    """공정 행 잠금 안에서 최초 유효 제품을 집계한다. 이력 복원은 호출을 발행하지 않는다."""
+    observations = bead_observations(inspection, defects)
+    if not observations:
         return
     day = inspection.inspected_at.astimezone(KST).date()
-    process = inspection.process_id
-    # 같은 공정의 두 판정이 동시에 4건을 보지 않게 한다. NO KEY UPDATE는 판정 FK 잠금과 호환된다.
-    db.execute(
-        select(Process.process_id)
-        .where(Process.process_id == process)
-        .with_for_update(key_share=True)
-    )
-    hit = DailyBeadDefect
-    rows = [
-        dict(
-            work_date=day,
-            process_id=process,
-            bead_no=bead,
-            defect_code=code,
-            sample_id=inspection.sample_id,
-            inspection_id=inspection.inspection_id,
-        )
-        for bead, code in sorted(positions)
-    ]
-    added = db.execute(
-        insert(hit).values(rows).on_conflict_do_nothing().returning(hit.bead_no, hit.defect_code)
-    ).all()
-    if not added:
-        return
-    counts = db.execute(
-        select(hit.bead_no, hit.defect_code, func.count())
-        .where(
-            hit.work_date == day,
-            hit.process_id == process,
-            tuple_(hit.bead_no, hit.defect_code).in_(added),
-        )
-        .group_by(hit.bead_no, hit.defect_code)
-        .order_by(hit.bead_no, hit.defect_code)
-    )
-    for bead, code, count in counts:
-        if count % CALL_INTERVAL == 0:
-            db.add(
-                SupervisorCall(
-                    process_id=process,
-                    inspection_id=inspection.inspection_id,
-                    bead_no=bead,
-                    defect_code=code,
+    entry = DailyBeadObservation
+    for bead_no, codes in observations.items():
+        previous = (
+            db.scalar(
+                select(entry.streaks)
+                .where(
+                    entry.work_date == day,
+                    entry.process_id == inspection.process_id,
+                    entry.bead_no == bead_no,
                 )
+                .order_by(entry.observation_id.desc())
+                .limit(1)
             )
+            or {}
+        )
+        streaks = {code: previous.get(code, 0) + 1 for code in sorted(codes)}
+        recorded = db.scalar(
+            insert(entry)
+            .values(
+                work_date=day,
+                process_id=inspection.process_id,
+                bead_no=bead_no,
+                sample_id=inspection.sample_id,
+                inspection_id=inspection.inspection_id,
+                streaks=streaks,
+            )
+            .on_conflict_do_nothing(
+                index_elements=[entry.work_date, entry.process_id, entry.bead_no, entry.sample_id]
+            )
+            .returning(entry.observation_id)
+        )
+        if recorded is None or not notify:
+            continue
+        for code, count in streaks.items():
+            if count % CALL_INTERVAL == 0:
+                db.add(
+                    SupervisorCall(
+                        process_id=inspection.process_id,
+                        inspection_id=inspection.inspection_id,
+                        bead_no=bead_no,
+                        defect_code=code,
+                    )
+                )

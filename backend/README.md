@@ -715,10 +715,11 @@ python scripts/make_demo_inspections.py --clear      # 지울 때
 
 ### 이미 만든 DB 를 최신 스키마로 따라잡기
 
-11-27 동일 결함 자동 호출을 적용할 때는 판정 생성 서비스를 멈추고 기존 DB에서
-[`scripts/migrate_repeat_calls.sql`](scripts/migrate_repeat_calls.sql)을 실행한 뒤 새 서버를 시작한다.
-이 스크립트는 기존 수동 호출을 보존하고, 한국 시간 오늘의 결함을 제품별로 한 번씩 집계한다.
-새 판정이 들어와 같은 공정·비드·결함이 5의 배수에 도달하면 관리자 호출이 생성된다.
+11-27 동일 결함 **연속** 자동 호출로 전환할 때는 판정을 생성하는 서비스를 멈춘 뒤 아래 순서로 적용한다.
+
+1. 기존 DB에 자동 호출 컬럼을 추가한 적이 없다면 [`scripts/migrate_repeat_calls.sql`](scripts/migrate_repeat_calls.sql)을 먼저 적용한다.
+2. 새 버전의 `backend` 디렉터리에서 [`python scripts/migrate_consecutive_calls.py`](scripts/migrate_consecutive_calls.py)를 실행한다. 기존 검사에서 한국 시간 당일의 유효 판정 순서를 복원한다. 이 단계에서는 관리자 호출을 보내지 않는다.
+3. 새 서버를 시작한다. 공정·비드별로 서로 다른 제품에서 같은 결함이 연속 검출되면 5·10·15번째마다 호출한다. 정상 또는 해당 결함이 없는 유효 판정은 그 결함의 횟수를 끊는다. 판단 보류와 사진 누락은 건너뛰고 직전 횟수를 유지한다.
 
 `create_all()`은 **없는 테이블만 만든다.** 이미 있는 테이블의 컬럼·제약은 손대지
 않으므로, `models.py`가 바뀌어도 돌아가는 DB에는 안 반영된다. `smoke_test.py`가

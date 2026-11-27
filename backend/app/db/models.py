@@ -10,6 +10,7 @@ import datetime as dt
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    JSON,
     BigInteger,
     Boolean,
     CheckConstraint,
@@ -17,11 +18,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     Numeric,
     SmallInteger,
     String,
     Text,
     Time,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -354,7 +357,7 @@ class Task(Base):
 
 
 class DailyBeadDefect(Base):
-    """같은 제품의 같은 결함을 한국 날짜·공정·비드마다 한 번만 센다."""
+    """연속 판정 도입 전의 일 누적 결함 이력을 보존한다."""
 
     __tablename__ = "daily_bead_defect"
 
@@ -366,6 +369,28 @@ class DailyBeadDefect(Base):
     inspection_id: Mapped[int] = mapped_column(
         ForeignKey("inspection.inspection_id", ondelete="CASCADE"), nullable=False
     )
+
+
+class DailyBeadObservation(Base):
+    """제품별 첫 유효 비드 판정과 그 시점까지 연속 검출된 결함별 횟수."""
+
+    __tablename__ = "daily_bead_observation"
+    __table_args__ = (
+        UniqueConstraint("work_date", "process_id", "bead_no", "sample_id"),
+        Index("ix_bead_observation_latest", "work_date", "process_id", "bead_no", "observation_id"),
+    )
+
+    observation_id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    work_date: Mapped[dt.date] = mapped_column(Date)
+    process_id: Mapped[int] = mapped_column(ForeignKey("process.process_id"))
+    bead_no: Mapped[int] = mapped_column(SmallInteger)
+    sample_id: Mapped[str] = mapped_column(String(128))
+    inspection_id: Mapped[int] = mapped_column(
+        ForeignKey("inspection.inspection_id", ondelete="CASCADE")
+    )
+    streaks: Mapped[dict[str, int]] = mapped_column(JSON().with_variant(JSONB, "postgresql"))
 
 
 class SupervisorCall(Base):
