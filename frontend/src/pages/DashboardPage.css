@@ -63,6 +63,21 @@
 .v82-app #adminPane .admin-call-scope {
   margin-top: -6px;
 }
+
+@media (width > 1000px) {
+  .v82-app #adminPane .dash-main > :is(.admin-top, .admin-split) {
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 0.78fr);
+  }
+  .v82-app #adminPane .admin-top > .admin-daily-brief {
+    /* 판정 현황이 행 높이를 정하고, 긴 브리핑은 본문 안에서 스크롤한다. */
+    contain: size;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
 /* v82.css 는 950px 이하에서 레일을 본문 위 가로 카드 줄로 바꾸는데, 그러면 sticky 레일이 본문을 가린다.
    통계 화면(관리자·작업자)은 폭과 상관없이 카드를 세로 한 줄(좌측 레일)로 둔다. 선택자는 v82.css 를 이기려고 한 단계 더 구체적으로. */
 @media (max-width: 950px) {
