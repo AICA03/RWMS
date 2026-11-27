@@ -925,8 +925,14 @@ export const R: Record<string, string> = {
 "보고서 근거 중 아직 불러오지 못한 검사 기록이 있어 요약을 표시하지 않습니다.":"Some inspection records behind this report have not loaded yet, so the summary is not shown.|Sebagian catatan inspeksi yang menjadi dasar laporan belum dimuat, sehingga ringkasan tidak ditampilkan.|ยังโหลดบันทึกการตรวจที่เป็นหลักฐานของรายงานไม่ครบ จึงไม่แสดงสรุป",
 }
 export const P: [RegExp, string][] = [
-  [/^(\d+)번 비드 검출률$/, 'Bead $1 detection rates|Tingkat deteksi manik las $1|อัตราการตรวจพบของแนวเชื่อม $1'],
-  [/^(\d+)번 비드 선택$/, 'Select bead $1|Pilih manik las $1|เลือกแนวเชื่อม $1'],
+  [
+    /^(\d+)번 비드 검출률$/,
+    'Bead $1 detection rates|Tingkat deteksi manik las $1|อัตราการตรวจพบของแนวเชื่อม $1',
+  ],
+  [
+    /^(\d+)번 비드 선택$/,
+    'Select bead $1|Pilih manik las $1|เลือกแนวเชื่อม $1',
+  ],
   [/^(\d+)번 비드$/, 'Bead $1|Manik las $1|แนวเชื่อม $1'],
   [/^(\d+)번$/, '$1|$1|$1'],
   [/^(RH|LH) 공정$/, '$1 process|Proses $1|กระบวนการ $1'],
