@@ -586,7 +586,7 @@ export default function KnowhowPage() {
           <dt>결함</dt>
           <dd>
             <WordList
-              words={r.probs.filter(([, v]) => v >= r.cut).map(([n]) => n)}
+              words={r.probs.filter(([, , , over]) => over).map(([n]) => n)}
               sep=", "
               empty="없음"
             />

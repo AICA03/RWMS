@@ -126,6 +126,67 @@
   margin: 0;
   font-size: 19px;
 }
+.ops-notice-audience {
+  min-width: 0;
+  margin: 16px 0 12px;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+}
+.ops-notice-audience legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ops-audience-options,
+.ops-process-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ops-process-options {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 10px;
+}
+.ops-notice-audience button,
+.ops-notice-audience .ops-process-options label {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.ops-notice-audience .ops-process-options label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ops-notice-audience input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.ops-notice-audience button[aria-pressed='true'],
+.ops-notice-audience .ops-process-options label:has(:checked) {
+  border-color: var(--secondary);
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.ops-notice-audience .ops-audience-hint {
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: var(--secondary);
+}
 .ops-notice textarea {
   width: 100%;
   min-height: 84px;

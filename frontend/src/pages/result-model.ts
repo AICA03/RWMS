@@ -1,5 +1,12 @@
 // 분석 결과 화면의 표시용 변환. API 응답을 화면 단위 레코드로 바꾸고 판정·조치 문구를 만든다.
 import { asSide, sideOfProcess, type Side } from './side'
+import {
+  DEFECT_THRESHOLD_CODES,
+  DEFECT_THRESHOLD_NAMES,
+  isDefectThresholdCode,
+  meetsDefectThreshold,
+  type DefectThresholds,
+} from '../api/defectThresholdValues'
 import type {
   ActionOut,
   BeadOut,
@@ -16,24 +23,20 @@ export const JUDGES: Judge[] = ['정상', '결함', '추가 검사 필요']
 
 // 원본 HTML(reference-v43.html)의 DEFECTS 순서와 DCODE 대응
 const CODE2KO: Record<string, string> = {
-  C01: '기공',
+  ...DEFECT_THRESHOLD_NAMES,
   C02: '스패터',
   C03: '언더컷',
   C04: '오버랩',
-  C05: '과볼록',
   C06: '과용입',
   C07: '융합 불량',
-  C08: '용락',
-  C09: '크레이터 균열',
   C11: '편용접',
 }
 /** 결함 이름 → 코드 (이력 서버 검색 `defect_code` 용, 11-06) */
 export const KO2CODE: Record<string, string> = Object.fromEntries(
   Object.entries(CODE2KO).map(([c, n]) => [n, c]),
 )
-/** 화면에 항상 보여 주는 결함 4종. 제외된 코드는 응답에 있어도 표시하지 않는다 */
+/** 통계와 이력 필터에 사용하는 네 가지 결함 */
 export const DEFECT_ORDER = ['기공', '과볼록', '용락', '크레이터 균열']
-export const CUT = 80 // 표시 기준 %. 응답 threshold 가 있으면 그 값을 쓴다
 const STATUS_MODEL: Record<InspectionOut['status'], Model> = {
   NORMAL: 'ok',
   DEFECT: 'ng',
@@ -55,13 +58,20 @@ export type Memo = {
   by: string
   at: string
 }
+/** 원점수에서 기준 충족 여부를 결정한 다음 화면에서 쓰는 백분율로 변환한다. */
+export type DefectProbability = [
+  name: string,
+  percent: number,
+  thresholdPercent: number,
+  over: boolean,
+]
 /** 비드 1개의 표시용 레코드 */
 export type Bead = {
   no: number
   image: string | null
   model: Model
   score: number
-  probs: [string, number][]
+  probs: DefectProbability[]
   over: number
 }
 export type Record_ = {
@@ -79,9 +89,8 @@ export type Record_ = {
   time: string
   model: Model
   st: Model
-  cut: number
   score: number
-  probs: [string, number][]
+  probs: DefectProbability[]
   over: number
   image: string | null
   /** 비드 5개 세트. 구 API 면 세트 판정 하나를 비드 1개로 */
@@ -124,44 +133,89 @@ export type Lookup = {
   tasks: Record<number, TaskOut>
   calls: Record<number, CallOut>
 }
-/** 결함 확률 목록 → 표시 4종(+응답에만 있는 코드)을 높은 순으로 */
-function probsOf(defects: DefectOut[] | undefined): [string, number][] {
-  const p: Record<string, number> = {}
-  for (const d of DEFECT_ORDER) p[d] = 0
-  for (const d of defects || []) {
-    if (d.defect_code === 'C10') continue
-    const ko = CODE2KO[d.defect_code] || d.name
-    // 내림 — 반올림하면 0.7951 이 80% 가 돼 화면은 「기준 초과」, 서버(0.7951 >= 0.80 아님)는 정상으로 어긋났다.
-    // 내림이면 정수 기준값에서 「v >= cut」 과 서버 판정이 같다. 확률은 소수 4자리라 먼저 1만 배를 반올림해 떠돌이 소수 오차를 없앤다 (11-20 백엔드 2차 L7)
-    const v = Math.floor(Math.round(d.probability * 10000) / 100)
-    // 표시 4종 밖의 코드(편용접 등)는 서버가 기준 초과로 표시했을 때만 덧붙인다 — 결함인데 숨기지는 않되 막대가 늘어나지 않게.
-    // 오버랩(C04)은 서버가 판정에서 빼서(10-30 팀 결정, is_over_threshold 항상 false) 확률이 높아도 안 붙는다
-    if (ko in p || d.is_over_threshold) p[ko] = v
-  }
-  return Object.entries(p).sort((a, b) => b[1] - a[1]) as [string, number][]
+function appliedThreshold(defect?: DefectOut): number | null {
+  const value = defect?.threshold
+  return typeof value === 'number' && value >= 0 && value <= 1 ? value : null
 }
-function toBead(b: BeadOut, cut: number): Bead {
-  const probs = probsOf(b.defects)
+
+/** 판정 당시 기준이 있으면 반올림된 응답 점수로 서버 판정을 다시 계산하지 않는다. */
+function probsOf(
+  defects: DefectOut[] | undefined,
+  recordedThreshold: number,
+  thresholds: DefectThresholds | null,
+): DefectProbability[] {
+  const byCode = new Map((defects ?? []).map((d) => [d.defect_code, d]))
+  const rows = DEFECT_THRESHOLD_CODES.map((code) => {
+    const defect = byCode.get(code)
+    const applied = appliedThreshold(defect)
+    const threshold = applied ?? thresholds?.[code] ?? recordedThreshold
+    const probability = defect?.probability ?? 0
+    const over =
+      !!defect &&
+      (thresholds && applied === null
+        ? meetsDefectThreshold(probability, threshold)
+        : (defect.is_over_threshold ??
+          meetsDefectThreshold(probability, threshold)))
+    return { name: CODE2KO[code], probability, threshold, over }
+  })
+  for (const d of byCode.values()) {
+    // 편용접 등은 서버가 검출한 경우만 보인다. 오버랩과 제외 코드는 판정 대상에서 빠진다.
+    if (
+      isDefectThresholdCode(d.defect_code) ||
+      d.defect_code === 'C04' ||
+      d.defect_code === 'C10' ||
+      !d.is_over_threshold
+    )
+      continue
+    rows.push({
+      name: CODE2KO[d.defect_code] || d.name,
+      probability: d.probability,
+      threshold: appliedThreshold(d) ?? recordedThreshold,
+      over: true,
+    })
+  }
+  return rows
+    .sort(
+      (a, b) =>
+        Number(b.over) - Number(a.over) || b.probability - a.probability,
+    )
+    .map(({ name, probability, threshold, over }) => [
+      name,
+      Number((probability * 100).toFixed(2)),
+      Number((threshold * 100).toPrecision(15)),
+      over,
+    ])
+}
+function toBead(
+  b: BeadOut,
+  recordedThreshold: number,
+  thresholds: DefectThresholds | null,
+): Bead {
+  const probs = probsOf(b.defects, recordedThreshold, thresholds)
   return {
     no: b.bead_no,
     image: b.image_url,
     model: STATUS_MODEL[b.status] || 'hold',
     score: b.image_score ?? 0,
     probs,
-    over: probs.filter(([, v]) => v >= cut).length,
+    over: probs.filter(([, , , over]) => over).length,
   }
 }
-export function toRecord(x: InspectionOut, look: Lookup): Record_ {
+export function toRecord(
+  x: InspectionOut,
+  look: Lookup,
+  thresholds: DefectThresholds | null = null,
+): Record_ {
   const pr = look.processes[x.process_id]
   // 11-11: 좌우는 서버가 준다(판정의 side, 없으면 공정 code). line·proc 은 옛 「라인·공정 번호」 자리라 같은 값으로 채운다
   const side: Side = asSide(x.side) ?? (pr ? sideOfProcess(pr) : 'RH')
   const line = side
   const proc = side
   const [date, time] = kst(x.inspected_at)
-  const cut = x.threshold != null ? Math.round(x.threshold * 100) : CUT
-  const probs = probsOf(x.defects)
+  const recordedThreshold = x.threshold ?? 0.8
+  const probs = probsOf(x.defects, recordedThreshold, thresholds)
   const beads: Bead[] = x.beads?.length
-    ? x.beads.map((b) => toBead(b, cut))
+    ? x.beads.map((b) => toBead(b, recordedThreshold, thresholds))
     : [
         toBead(
           {
@@ -171,7 +225,8 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
             image_score: x.image_score,
             defects: x.defects,
           },
-          cut,
+          recordedThreshold,
+          thresholds,
         ),
       ]
   const actions = x.actions || []
@@ -201,10 +256,9 @@ export function toRecord(x: InspectionOut, look: Lookup): Record_ {
     time,
     model,
     st: memo ? judgeModel(memo.judge) : model,
-    cut,
     score: x.image_score ?? 0,
     probs,
-    over: probs.filter(([, v]) => v >= cut).length,
+    over: probs.filter(([, , , over]) => over).length,
     image: x.image_urls?.[0] || beads[0].image,
     beads,
     memo,
