@@ -14,6 +14,8 @@
   (val 820 실측: 희귀 순이 모델 1순위 순보다 주+보조 완전 일치가 많다 — k 0.3 에서 711 대 704장)
 - 메모 = "[모델] 기공 87% · 크레이터 크랙 34%" (10% 이상인 헤드, 높은 순). 병합 때 접두어로 걸러낼 수 있다.
 - 헤드 확률은 probs CSV 로 남긴다(다시 돌릴 때 있는 행은 건너뜀 — k 만 바꿔 재생성할 때 모델을 다시 돌리지 않는다).
+- 종류별 임계값(11/27 팀장 임시 결정 — 14차 프리필부터): `--k-by-class "용락=0.1,크랙=0.3,기공=0.3,과볼록=0.2"` 로
+  종류마다 하한을 달리 둔다. 적지 않은 종류는 --k 를 쓴다. 규칙은 그대로(그 종류 점수 ≥ 그 종류 하한이면 집합에 든다).
 
   python ml/field_cls/prefill_cls_labels.py --package C:/data/field_20261111/labeling_iphone13_RH_dh_1111 \
       --orig C:/data/field_20261111/iphone13_RH_dh --weights C:/data/weights_v8cab/v8cB_s2026.pt --name v8cB_s2026 \
@@ -30,7 +32,7 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from field_labels import CLASS_TO_LABEL, GOOD  # noqa: E402
+from field_labels import CLASS_TO_LABEL, GOOD, LABEL_TO_CLASS  # noqa: E402
 
 RARE_FIRST = ["overconvex", "burnthrough", "crack", "porosity"]  # 라벨링 지침의 주 라벨 우선순위
 RECT = (1493, 1120)  # 모델 입력 (W, H) — v8c 학습·평가와 동일
@@ -38,9 +40,24 @@ MEMO_MIN = 0.10
 OUT_COLS = ["id", "file", "label", "label2", "label3", "memo", "boxes", "crop", "labeler", "cropAuto"]  # 도구 내보내기 순서
 
 
-def suggest(p, k):
-    """헤드 확률 dict → (주 라벨, 보조1, 보조2, 메모) — 한글 라벨명."""
-    picked = [c for c in RARE_FIRST if p[c] >= k]  # k 이상인 결함 전부 — 희귀 순. 없으면 정상
+def parse_k_by_class(spec, k_default):
+    """'용락=0.1,크랙=0.3,…' → {결함 클래스: 하한}. 이름은 한글 라벨 · '크랙' · 클래스명 모두 받고, 적지 않은 종류는 k_default."""
+    ks = {c: k_default for c in RARE_FIRST}
+    alias = dict(LABEL_TO_CLASS)
+    alias["크랙"] = "crack"
+    for item in filter(None, (s.strip() for s in spec.split(","))):
+        name, _, val = item.partition("=")
+        c = alias.get(name.strip(), name.strip())
+        if c not in ks:
+            raise SystemExit("--k-by-class: 모르는 종류 %r (가능: %s)"
+                             % (name, " · ".join(CLASS_TO_LABEL[c] for c in RARE_FIRST)))
+        ks[c] = float(val)
+    return ks
+
+
+def suggest(p, ks):
+    """헤드 확률 dict → (주 라벨, 보조1, 보조2, 메모) — 한글 라벨명. ks = {결함 클래스: 하한}."""
+    picked = [c for c in RARE_FIRST if p[c] >= ks[c]]  # 그 종류 하한 이상인 결함 전부 — 희귀 순. 없으면 정상
     labels = [CLASS_TO_LABEL[c] for c in picked[:3]] or [CLASS_TO_LABEL[GOOD]]
     labels += [""] * (3 - len(labels))
     memo = "[모델] " + " · ".join("%s %d%%" % (CLASS_TO_LABEL[c], round(v * 100))
@@ -107,10 +124,13 @@ def main():
     ap.add_argument("--hflip", action="store_true", help="원본 · 좌우 반전 두 뷰의 종류별 최댓값(반전 TTA · 모델마다)")
     ap.add_argument("--name", required=True, help="분류 모델 표기 (예: v8cB_s2026) — labeler·파일명에 들어간다")
     ap.add_argument("--k", type=float, default=0.3, help="결함으로 올릴 시그모이드 하한 (주·보조 공통)")
+    ap.add_argument("--k-by-class", default="",
+                    help="종류별 하한 '용락=0.1,크랙=0.3,기공=0.3,과볼록=0.2' (11/27 팀장 임시 결정 · 적지 않은 종류는 --k)")
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0, help="이번 실행에서 새로 추론할 최대 장수 (0 = 전부)")
     ap.add_argument("--out", required=True, help="산출 폴더 (probs CSV · 라벨 프리필 CSV)")
     args = ap.parse_args()
+    ks = parse_k_by_class(args.k_by_class, args.k)
 
     cands = [args.prefill] if args.prefill else [f for f in os.listdir(args.package)
                                                  if f.startswith("labels_model_") and f.endswith(".csv")]
@@ -160,12 +180,13 @@ def main():
         w = csv.DictWriter(f, fieldnames=OUT_COLS, quoting=csv.QUOTE_ALL, lineterminator="\n")
         w.writeheader()
         for r in rows:
-            l1, l2, l3, memo = suggest(probs[r["id"]], args.k)
+            l1, l2, l3, memo = suggest(probs[r["id"]], ks)
             dist[l1] = dist.get(l1, 0) + 1
             dist["(보조 있음)"] = dist.get("(보조 있음)", 0) + bool(l2)
             w.writerow({"id": r["id"], "file": r["file"], "label": l1, "label2": l2, "label3": l3, "memo": memo,
                         "boxes": r["boxes"], "crop": r["crop"], "labeler": labeler, "cropAuto": r["cropAuto"]})
-    print("라벨 프리필: %s (%d행, k=%.2f)" % (out_csv, len(rows), args.k))
+    print("라벨 프리필: %s (%d행, 하한 %s)"
+          % (out_csv, len(rows), " · ".join("%s %.2f" % (CLASS_TO_LABEL[c], ks[c]) for c in RARE_FIRST)))
     print("주 라벨 분포:", json.dumps(dist, ensure_ascii=False))
 
 
