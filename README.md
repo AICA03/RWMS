@@ -1,242 +1,175 @@
-# 실증-03 — 로봇 용접 품질 이상 탐지·대응 AI 시스템
+# RWMS — 로봇 용접 품질 이상 탐지·대응 AI 시스템
 
-대박조 파이널 프로젝트 · 광주인공지능사관학교 · KITECH 연계
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
+![YOLO](https://img.shields.io/badge/Ultralytics-YOLO-111F68)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-멀티모달(이미지·오디오·센서)로 용접 이상을 탐지하고 결함 종류를 분류한 뒤,
-원인 파라미터의 수정값을 반환하고, RAG 기반으로 품질 보고서와 인수인계 자료를
-자동 작성한다.
+## 한 줄 소개
 
----
+용접 비드 사진으로 결함을 판정하고, 작업자의 조치와 현장 노하우를 쌓아, 누적된 기록으로 품질 보고서 초안까지 만들어 주는 **용접 품질관리 웹 시스템**입니다. (실증-03 · 광주인공지능사관학교 파이널 프로젝트 · 6인 팀)
 
-## 작업 시작 전에 읽을 것
+## 문제 배경
 
-이 순서로 읽는다. **LLM 에이전트에게도 같은 순서를 지시한다.**
+자동차 부품 용접 현장을 방문해 확인한 문제입니다.
 
-| 순서 | 문서 | 내용 |
+| 관찰 | 현재 방식 | 문제 |
 |---|---|---|
-| 1 | [CONVENTION.md](docs/CONVENTION.md) | 커밋·브랜치·데이터·코드·실험 규칙 |
-| 2 | [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | 목적·범위·데이터·성공 기준 |
-| 3 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 시스템 구조·Agent·채널 설계 |
-| 4 | `HANDOFF_*.md` — HANDOFF_KKS.md (DB·백엔드·문서) · HANDOFF_SSW.md (분류기·오디오/센서) | 최근 진행 상황. 운영 방식은 HANDOFF.md |
+| 용접 후 품질 검사 | 작업자 육안 확인 | 사람과 컨디션에 따라 판정이 달라짐 |
+| 숙련자 노하우 | 구두 전달 | 기록이 남지 않고, 외국인 작업자에게 전달이 어려움 |
+| 품질 보고 | 따로 작성하지 않음 | 불량 데이터가 쌓이지 않아 개선 근거가 없음 |
 
----
+## 해결 방법
 
-## 저장소
+1. **판정** — 부품 1개의 비드 사진 5장을 분류 모델이 판정하고, 결함 종류별 확률과 기준 충족 여부를 보여 줍니다.
+2. **조치** — 작업자가 판정을 확인·수정하고 조치 메모를 남깁니다. 메모는 음성으로도 입력할 수 있고, 보는 사람의 언어로 번역됩니다.
+3. **유사 사례** — 같은 결함의 과거 조치와 현장 지식을 임베딩 검색으로 찾아 보여 줍니다.
+4. **보고서** — 기간·공정을 고르면 DB 집계로 구역별 초안을 만들고, LLM이 문장만 다듬습니다. 판정에는 LLM을 쓰지 않습니다.
 
-```bash
-git clone https://github.com/AICA03/FP.git
+## 주요 기능
+
+- **세트 판정**: 부품 1개 = 비드 5장. 결함 4종(기공 · 크레이터 균열 · 용락 · 과볼록)과 정상을 다중 라벨로 판정
+- **공정별 결함 임계값**: 관리자가 공정(RH · LH)과 결함 종류별로 판정 기준을 조정
+- **TASK · 관리자 호출**: 결함·보류 판정은 작업자 TASK로 쌓이고, 같은 공정·같은 비드에서 같은 결함이 5개 제품 연속으로 나오면 관리자에게 자동 호출
+- **다국어**: 화면과 조치 메모·공지·현장 지식을 한국어 · 영어 · 인도네시아어 · 태국어로 제공, 음성 입력(STT) 지원
+- **현장 지식 · 유사 사례(RAG)**: 결함 코드 1차 필터 + pgvector 임베딩 2차 검색
+- **품질 보고서 5종**: 품질 현황 · 목표 대비 실적 · 변동점 · 불량·부적합 · 부적합 통보서. LLM 글은 근거 검증(없는 작업 ID · 빠진 구역)을 통과해야 채택
+- **통계 · 판정 이력**: 기간·공정·결함별 집계, 필터와 CSV 내보내기
+- **접근 제어**: 사번 로그인, 작업자/관리자 역할, 담당 공정 밖 데이터는 API에서도 차단
+- **사진 수신함**: 공유 드라이브 폴더에 올린 휴대폰 사진을 자동으로 잘라 판정
+
+## 기술 스택
+
+| 영역 | 사용 기술 |
+|---|---|
+| Backend | Python, FastAPI, SQLAlchemy 2 |
+| Database | PostgreSQL, pgvector |
+| Frontend | React 19, TypeScript, Vite |
+| ML | Ultralytics YOLO(비드 검출 + 결함 분류), sentence-transformers(multilingual-e5) |
+| LLM · 음성 | OpenAI API — 번역 · 음성 전사 · 보고서 문장 다듬기 |
+| Infra | Docker Compose, Caddy(HTTPS), AWS EC2 |
+| 품질 | pytest, ruff, oxlint, prettier |
+
+## 아키텍처
+
+![작동 흐름](assets/workflow.png)
+
+```mermaid
+flowchart LR
+    U[브라우저<br/>React] -->|HTTPS| C[Caddy]
+    C --> A[FastAPI]
+    A --> M[판정 모델<br/>YOLO 검출 · 분류]
+    A --> D[(PostgreSQL<br/>+ pgvector)]
+    A --> E[임베딩<br/>multilingual-e5]
+    A -->|번역 · 전사 · 문장| O[OpenAI API]
+    G[공유 드라이브<br/>사진 수신함] --> A
 ```
 
-기본 브랜치는 `integration`이다. 작업은 `feature/영역` 브랜치에서 하고 PR은
-`integration`을 대상으로 한다. `main`에는 직접 push하지 않는다 (BR-06).
+- 판정 모델은 서버 안에서 돌고, 모든 기록과 벡터는 한 DB에 쌓입니다.
+- 외부 LLM은 번역 · 음성 전사 · 보고서 문장 다듬기에만 씁니다.
 
----
+폴더 구조:
 
-## 환경 설정
-
-Python 3.10 이상.
-
-```bash
-python -m venv .venv && source .venv/bin/activate
+```
+├── backend/     FastAPI 앱(app/) · 스크립트(scripts/) · 테스트(tests/)
+├── frontend/    React 앱(src/) · 테스트(tests/)
+├── ml/          데이터셋 매니페스트 · 학습·평가 스크립트 · 실험 보고서
+├── model/       배포 모델 설명과 추론 스크립트 (가중치는 포함하지 않음)
+├── deploy/      Docker Compose · Caddy · 서버 배포 절차
+├── docs/        요구사항 · 아키텍처 · DB 설계 · 협업 규칙
+└── assets/      README 이미지
 ```
 
-Windows PowerShell에서는 `.venv\Scripts\Activate.ps1`을 쓴다.
+## 설치 및 실행
+
+필요한 것: Python 3.10+, Node 22, Docker.
 
 ```bash
+# 1) 백엔드 — DB(PostgreSQL + pgvector)를 띄우고 API 서버 실행
+cp .env.example .env                 # 값 채우기 (.env 는 커밋하지 않음)
+cd backend
 pip install -r requirements.txt
+docker compose up -d
+python scripts/seed.py               # 공정 · 계정 시드
+uvicorn app.main:app --reload        # http://127.0.0.1:8000/docs
+
+# 2) 프론트엔드
+cd ../frontend
+npm ci
+npm run dev                          # http://localhost:5173
 ```
 
-환경변수 파일을 만든다. **`.env`는 절대 커밋하지 않는다.**
+- 모델 가중치와 현장 사진은 저장소에 없습니다. 가중치 없이도 서버는 뜨며 판정은 「판단 보류」로 나옵니다(`MODEL_WEIGHTS` 설정 시 실제 판정).
+- 서버 한 대에 올리는 절차는 [deploy/README.md](deploy/README.md), API와 설정 상세는 [backend/README.md](backend/README.md), 화면 개발은 [frontend/README.md](frontend/README.md)에 있습니다.
+
+테스트:
 
 ```bash
-cp .env.example .env
+cd backend && python -m pytest tests -q
+cd frontend && npm run typecheck && node --test tests/*.test.mjs
 ```
 
----
+## 사용 예시
 
-## 데이터
+**분석 결과** — 부품 1개의 비드 5장을 판정하고, 결함별 점수와 기준선, 조치 메모를 한 화면에서 봅니다.
 
-Intel Robotic Welding Multimodal Dataset을 Hugging Face에서 승인받아 내려받는다.
-영상(.avi)은 사용하지 않으므로 제외한다.
+![분석 결과 화면](assets/screen-result.png)
 
-```
-intel_weld_full/raid/intel_robotic_welding_dataset/
-├── manifest.csv
-└── <배치명>/<샘플ID>/
-    ├── images/*.jpg
-    ├── <샘플ID>.csv
-    └── <샘플ID>.flac
-```
+**통계** — 기간·공정·작업자 조건으로 판정 현황, 주요 결함 유형, 관리자 호출을 봅니다.
 
-**Intel Research Use License를 따른다.** 공개 저장소·공개 URL에 재배포하지 않고
-상업적으로 쓰지 않는다. 접근이 통제된 비공개 연산 환경(대여 GPU 클러스터, 팀 전용
-저장소)에 학습 목적으로 복제하는 것은 허용된다 (BR-01). `.gitignore`에 이미
-등록되어 있다.
+![통계 화면](assets/screen-dashboard.png)
 
-손상된 이미지를 먼저 걸러낸다.
+**보고서** — 조건을 고르면 집계로 초안을 만들고, 작성 시점의 수치로 그래프를 함께 보여 줍니다.
 
-```bash
-python work/scan_images.py
-```
+![보고서 화면](assets/screen-report.png)
 
----
+**공정 관리** — 공정별로 결함 임계값을 조정하고, 바뀐 기준이 판정에 어떻게 보이는지 미리 봅니다.
 
-## 실행
+![공정 관리 화면](assets/screen-process.png)
 
-_애플리케이션은 아직 구현 전이다. 아래는 현재 돌릴 수 있는 실험 스크립트다._
+## 결과 및 개선 효과
 
-이미지 분류 — 입력 해상도 비교.
+| 항목 | Before | After |
+|---|---|---|
+| 품질 검사 | 작업자 육안, 기록 없음 | 사진 5장 자동 판정 + 판정·조치 이력 저장 |
+| 노하우 전달 | 구두 | 현장 지식 DB + 4개 언어 번역 + 유사 사례 검색 |
+| 품질 보고 | 작성하지 않음 | 기간·공정 선택으로 5종 보고서 초안 생성 |
+| 판정 목록 응답(200건) | 1,422KB · 0.44초 | 308KB · 0.19초 (기준 초과 결함만 싣는 가벼운 목록) |
 
-```bash
-python work/res_experiment.py --epochs 10 --per-sample 2 --workers 8
-```
+- 현장 데이터: 13차에 걸쳐 사진 20,040장 수집, 그중 14,233장(부품 약 2,900개)을 5개 클래스로 라벨링해 사용
+- 자동 테스트: 백엔드 API 테스트 260여 개 함수(매개변수 포함 약 360건) · 프론트 단위 테스트
+- 모델 성능 수치: <!-- TODO: 최종 시험셋 평가 뒤 기입 (미검 · 과검 기준). 팀 확정 전에는 적지 않는다. -->_최종 평가 후 기입_
 
-백본·종횡비 비교 (ResNet50 vs YOLO11x-cls).
+## 향후 계획
 
-```bash
-python work/softmax_backbone.py --epochs 10 --workers 8
-```
-
-5개 각도 뷰 결합 평가.
-
-```bash
-python work/multiview.py --epochs 10 --workers 8
-```
-
-검출 학습곡선 + 입력 크기 비교.
-
-```bash
-python work/detect_curve.py --epochs 100
-```
-
-측정 결과는 [모델_실험_결과.md](docs/모델_실험_결과.md)에 정리되어 있다.
-
----
-
-## 테스트
-
-커밋 전에 실행하고 결과를 HANDOFF에 적는다.
-
-```bash
-pytest -q
-```
-
-포매터와 린터를 함께 돌린다. 설정은 `pyproject.toml`, 규칙 설명은
-[CODE_STYLE.md](docs/CODE_STYLE.md).
-
-```bash
-ruff format . && ruff check . --fix
-```
-
-프론트엔드는 따로 돈다.
-
-```bash
-cd frontend && npm run format && npm run lint && npm run typecheck
-```
-
-**처음 적용할 때 남의 폴더를 포맷하지 않는다.** 자기 폴더만 한 커밋으로
-(CODE_STYLE.md 6장).
-
----
-
-## GPU 서버
-
-GIST 슈퍼컴퓨팅센터 (KubeSphere) · Tesla V100-SXM2-32GB.
-접속·실행·복구 절차는 GPU서버_사용법.md에 있다.
-KubeSphere 콘솔 주소와 계정은 노션 "GPU 서버 사용법" 페이지에 있다 (BR-04).
-
-파드가 재생성되면 컨테이너 환경이 초기화된다. **웹 터미널에서** 복구 스크립트를
-실행한다.
-
-```bash
-bash /data/setup/init.sh
-```
-
-`/dev/shm` 크기를 확인한다. `8.0G`가 아니면 DataLoader가 죽는다.
-
-```bash
-df -h /dev/shm
-```
-
-`/data`는 PVC라 파드가 재시작해도 유지된다. 그 밖의 경로는 사라진다.
-
-인터넷은 된다. 다만 `curl`이 설치되어 있지 않아 연결 확인이 실패로 보일 수 있다.
-`wget`·Python·pip·apt는 정상 동작하므로 사전학습 가중치도 서버에서 바로 받는다.
-
-접속·실행·복구 절차는 GPU서버_사용법.md에 있다.
-
----
-
-## 자주 겪는 오류
-
-**`ConnectionResetError` — DataLoader 워커가 죽는다**
-
-`/dev/shm`이 64MB다. YAML에 `emptyDir medium:Memory` 볼륨을 추가해 8Gi로 늘린다.
-임시 회피는 `--workers 0`.
-
-**`Host key verification failed` — 파드 재생성 후 SSH 접속 실패**
-
-호스트 키가 바뀌었다. 기존 항목을 지우고 다시 접속한다.
-
-```bash
-ssh-keygen -R "[203.0.113.30]:32302"
-```
-
-**`Permission denied (publickey)` — 키가 있는데도 거부된다**
-
-파드가 초기화되어 `authorized_keys`가 사라졌다. 웹 터미널에서
-`bash /data/setup/init.sh`를 실행한다.
-
-**Git Bash에서 SSH가 키를 못 찾는다**
-
-홈 경로의 한글이 CP949로 깨진다. ASCII 경로의 키 사본을 쓴다.
-
-```bash
-ssh -i C:/Users/Public/gpu_ssh/key -o UserKnownHostsFile=C:/Users/Public/gpu_ssh/known_hosts -o IdentitiesOnly=yes -p 32302 root@203.0.113.30
-```
-
-**`UnicodeEncodeError: 'cp949'` — 한글 출력에서 죽는다**
-
-스크립트 상단에 다음을 넣는다.
-
-```python
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-```
-
-**`image file is truncated` — 학습 중 이미지 로드 실패**
-
-전송이 중단되어 잘린 JPG가 섞였다. `work/scan_images.py`로 목록을 만들고
-학습에서 제외한다. `LOAD_TRUNCATED_IMAGES`로 강제 로드하면 잘린 부분이 회색으로
-채워져 결과가 오염되므로 쓰지 않는다.
-
----
+- 현장 카메라 연동으로 촬영 자동화(지금은 사람이 촬영)
+- 제품 로트 번호 · ERP/MES 연동
+- 쌓인 불량 데이터로 공정 개선 지점 제안(2 · 3단계)
 
 ## 문서
 
 | 문서 | 내용 |
 |---|---|
-| [CONVENTION.md](docs/CONVENTION.md) | 개발 규칙 |
-| [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | 목적·범위·데이터 |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 시스템 구조 |
-| HANDOFF.md | 인수인계 운영 방식. 실제 내용은 `HANDOFF_*.md` (담당자별) |
-| AGENTS.md | Codex 지침 |
-| CLAUDE.md | Claude 지침 |
-| [모델_실험_결과.md](docs/모델_실험_결과.md) | 실험 5건의 측정값과 결론 |
-| [데이터베이스_설계서.md](docs/데이터베이스_설계서.md) | **v1.5 · 11테이블 · 결함 코드 9종** — ERD · 테이블 정의 · 접근 제어 · 주요 질의. DBMS는 PostgreSQL + pgvector. 실행·시드·API는 [backend/README.md](backend/README.md) |
-| GPU서버_사용법.md | GIST GPU 서버 접속·실행·복구 |
+| [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | 무엇을 왜 만드는가 |
+| [docs/REQUIREMENTS_v2.md](docs/REQUIREMENTS_v2.md) · [docs/USER_SCENARIOS_v2.md](docs/USER_SCENARIOS_v2.md) | 요구사항 · 사용자 시나리오 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 시스템 구조 |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | DB 설계 |
+| [docs/CONVENTION.md](docs/CONVENTION.md) · [docs/CODE_STYLE.md](docs/CODE_STYLE.md) | 협업 규칙 · 코드 스타일 |
+| [docs/MODEL_EXPERIMENTS.md](docs/MODEL_EXPERIMENTS.md) · [ml/reports/](ml/reports/) | 모델 실험 기록 |
 
-**정의서·명세서·가이드 등 문서 자료는 저장소에 넣지 않는다.** 노션과 공유
-드라이브로 관리한다.
+## 팀
 
-기준 문서는 두 개다.
-
-| 문서 | 무엇을 정하는가 |
+| 담당 | GitHub |
 |---|---|
-| `요구사항_정의서_명세서_v2.3_정본.docx` (2026-09-14) | 데이터 경계(BR-01) · 측정 정의(B-6) · 모델 조건 |
-| `REQUIREMENTS_v2.md` (2026-09-18) | 계정·역할·담당 공정 · TASK · 화면(B-7) · FR/NFR/AIR |
-| `USER_SCENARIOS_v2.md` (2026-09-18) | 화면별 사용자 흐름 US-01~US-17 |
+| 모델 · 데이터셋 | [ho9280](https://github.com/ho9280) |
+| 백엔드 · DB · 서버 배포 | [su9940-cmd](https://github.com/su9940-cmd) |
+| 프론트엔드 | [P-sujinnn](https://github.com/P-sujinnn) · [ssom521](https://github.com/ssom521) |
+| QA · 음성 입력 · 데이터 수집 | [ssw-kr](https://github.com/ssw-kr) |
 
-두 기준 문서가 **BR-01과 B-6에서 서로 다르다.** 어느 쪽을 따르는지는
-[PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)의 "확인이 필요한 사항"을 먼저 읽는다.
+## 데이터 · 라이선스
 
-노션 허브: https://humane-spoon-f29.notion.site/3b01122f259380a992f1e2e5d125ad99
+- 초기 실험에 쓴 Intel Robotic Welding Multimodal Dataset은 Intel Research Use License를 따르며 저장소에 포함하지 않습니다.
+- 현장 사진과 모델 가중치는 저장소에 포함하지 않습니다.

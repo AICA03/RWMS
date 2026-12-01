@@ -1273,4 +1273,4 @@ BR-13에 따라 확인되지 않은 값은 `[확인 필요]`로 비워 둔다. *
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 시스템 구조 · 개체 목록 |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 목적 · 범위 · 업무 규칙(BR) |
 | [CONVENTION.md](CONVENTION.md) | 개발 규칙 |
-| [모델_실험_결과.md](모델_실험_결과.md) | 실험 3 — 뷰 결합 측정 (3.2의 근거) |
+| [모델_실험_결과.md](MODEL_EXPERIMENTS.md) | 실험 3 — 뷰 결합 측정 (3.2의 근거) |
