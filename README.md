@@ -245,7 +245,8 @@ erDiagram
 | 문서 | 내용 |
 |---|---|
 | [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | 무엇을 왜 만드는가 |
-| [docs/REQUIREMENTS_v2.md](docs/REQUIREMENTS_v2.md) · [docs/USER_SCENARIOS_v2.md](docs/USER_SCENARIOS_v2.md) | 요구사항 · 사용자 시나리오 |
+| [docs/REQUIREMENTS_v3.md](docs/REQUIREMENTS_v3.md) | 요구사항 (현행, 2026-12-03) |
+| [docs/REQUIREMENTS_v2.md](docs/REQUIREMENTS_v2.md) · [docs/USER_SCENARIOS_v2.md](docs/USER_SCENARIOS_v2.md) | 9월 계획 당시의 요구사항 · 사용자 시나리오 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 시스템 구조 |
 | [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | DB 설계 |
 | [docs/CONVENTION.md](docs/CONVENTION.md) · [docs/CODE_STYLE.md](docs/CODE_STYLE.md) | 협업 규칙 · 코드 스타일 |
