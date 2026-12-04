@@ -172,6 +172,12 @@ RWMS/
 | `/workers` | 작업자 관리 | 관리자 |
 | `/operations` | 운영 관리 (호출, 공지) | 관리자 |
 
+### 화면 설계
+
+[![RWMS 화면 설계 — 디자인 시스템, 컴포넌트, 라이트, 다크, 모바일](assets/figma-overview.png)](https://www.figma.com/design/gpghvSs4Fl20PXJEUk0e2z/RWMS?node-id=306-6655)
+
+↑ [Figma](https://www.figma.com/design/gpghvSs4Fl20PXJEUk0e2z/RWMS?node-id=306-6655)
+
 ---
 
 ## 아키텍처
