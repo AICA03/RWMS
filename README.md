@@ -283,15 +283,15 @@ RWMS/
 <div align="center">
 <table>
 <tr>
-<td align="center" width="240"><a href="https://github.com/ho9280"><img src="https://github.com/ho9280.png?size=200" width="100" height="100" alt="ho9280" /><br /><b>ho9280</b></a><br />모델 · 데이터셋<br /><sub>결함 분류 · 비드 검출 모델<br />데이터셋 분할, 실험 관리</sub></td>
-<td align="center" width="240"><a href="https://github.com/su9940-cmd"><img src="https://github.com/su9940-cmd.png?size=200" width="100" height="100" alt="su9940-cmd" /><br /><b>su9940-cmd</b></a><br />백엔드 · DB · 서버 배포<br /><sub>FastAPI 서버, DB 설계<br />AWS 배포, 부하 시험</sub></td>
-<td align="center" width="240"><a href="https://github.com/P-sujinnn"><img src="https://github.com/P-sujinnn.png?size=200" width="100" height="100" alt="P-sujinnn" /><br /><b>P-sujinnn</b></a><br />프론트엔드<br /><sub>보고서 · 작업자 관리 화면<br />분석 결과 화면, 다국어</sub></td>
+<td align="center" width="240"><a href="https://github.com/ho9280"><img src="https://github.com/ho9280.png?size=200" width="100" height="100" alt="김대호" /><br /><b>김대호</b></a><br />모델 · 데이터셋<br /><sub>결함 분류 · 비드 검출 모델<br />데이터셋 분할, 실험 관리</sub></td>
+<td align="center" width="240"><a href="https://github.com/su9940-cmd"><img src="https://github.com/su9940-cmd.png?size=200" width="100" height="100" alt="김광수" /><br /><b>김광수</b></a><br />백엔드 · DB · 서버 배포<br /><sub>FastAPI 서버, DB 설계<br />AWS 배포, 부하 시험</sub></td>
+<td align="center" width="240"><a href="https://github.com/P-sujinnn"><img src="https://github.com/P-sujinnn.png?size=200" width="100" height="100" alt="박수진" /><br /><b>박수진</b></a><br />프론트엔드<br /><sub>보고서 · 작업자 관리 화면<br />분석 결과 화면, 다국어</sub></td>
 </tr>
 </table>
 <table>
 <tr>
-<td align="center" width="240"><a href="https://github.com/ssom521"><img src="https://github.com/ssom521.png?size=200" width="100" height="100" alt="ssom521" /><br /><b>ssom521</b></a><br />프론트엔드<br /><sub>분석 결과 · 통계 화면<br />공통 레이아웃, API 연동</sub></td>
-<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="ssw-kr" /><br /><b>ssw-kr</b></a><br />QA · 음성 입력 · 데이터 수집<br /><sub>백엔드 테스트, 음성 입력 API<br />현장 데이터 수집</sub></td>
+<td align="center" width="240"><a href="https://github.com/ssom521"><img src="https://github.com/ssom521.png?size=200" width="100" height="100" alt="김소민" /><br /><b>김소민</b></a><br />프론트엔드<br /><sub>분석 결과 · 통계 화면<br />공통 레이아웃, API 연동</sub></td>
+<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="신성우" /><br /><b>신성우</b></a><br />QA · 음성 입력 · 데이터 수집<br /><sub>백엔드 테스트, 음성 입력 API<br />현장 데이터 수집</sub></td>
 </tr>
 </table>
 </div>
