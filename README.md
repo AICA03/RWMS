@@ -20,9 +20,7 @@
 
 ### 시연 영상
 
-[![RWMS 시연 영상 — 누르면 유튜브에서 열린다](https://img.youtube.com/vi/WAv8som8Klw/maxresdefault.jpg)](https://youtu.be/WAv8som8Klw)
-
-↑ [시연영상](https://youtu.be/WAv8som8Klw)
+[![RWMS 시연 영상 재생](assets/demo-video.jpg)](https://youtu.be/WAv8som8Klw)
 
 ### 문제 배경
 
@@ -36,16 +34,16 @@
 
 ### 목표
 
-- 눈에 의존하던 용접 외관 검사를 사진 판정으로 돕고, 판정과 조치를 기록으로 남긴다
-- 숙련자의 노하우를 언어가 다른 작업자도 볼 수 있게 쌓는다
-- 쌓인 기록으로 품질 보고서 초안을 만들어, 불량 데이터를 개선 근거로 쓴다
+- 육안에 의존하던 용접 외관 검사를 사진 판정으로 보조, 판정과 조치 기록화
+- 숙련자 노하우를 언어가 다른 작업자도 볼 수 있게 축적
+- 축적된 기록으로 품질 보고서 초안 생성, 불량 데이터를 개선 근거로 활용
 
 ### 해결 방법
 
-1. 부품 1개의 비드 사진 5장을 모델이 판정하고, 결함 종류별 확률과 기준을 넘었는지 보여 준다
-2. 작업자가 판정을 확인하거나 고치고 조치 메모를 남긴다. 메모는 말로도 남길 수 있고, 읽는 사람의 언어로 번역된다
-3. 같은 결함에 예전에 어떻게 조치했는지와 현장 지식을 찾아 보여 준다
-4. 기간과 공정을 고르면 DB 집계로 보고서 초안을 만든다. LLM은 문장만 다듬고, 판정에는 쓰지 않는다
+1. 부품 1개의 비드 사진 5장을 모델이 판정, 결함 종류별 확률과 기준 초과 여부 표시
+2. 작업자가 판정을 확인·수정하고 조치 메모 작성. 음성 입력 지원, 읽는 사람의 언어로 번역
+3. 같은 결함의 과거 조치와 현장 지식 검색
+4. 기간·공정 선택 시 DB 집계로 보고서 초안 생성. LLM은 문장 다듬기만 담당 (판정에는 미사용)
 
 ### 주요 기능
 
@@ -74,30 +72,30 @@
 ## 기술 스택
 
 ### Frontend
-- **React 19**: 화면을 만든다
-- **TypeScript**: 타입으로 실수를 줄인다
-- **Vite**: 번들링과 개발 서버
-- **React Router**: 화면 경로를 나누고 역할에 따라 접근을 막는다
+- **React 19**: UI
+- **TypeScript**: 정적 타입
+- **Vite**: 번들링, 개발 서버
+- **React Router**: 화면 라우팅, 역할별 접근 제어
 
 ### Backend & Database
 - **FastAPI**: 판정, 조치, 보고서, 통계 API
 - **SQLAlchemy 2**: ORM
-- **PostgreSQL + pgvector**: 판정 기록과 임베딩 벡터를 한 DB에 둔다. 벡터 DB를 따로 쓰지 않는다
+- **PostgreSQL + pgvector**: 판정 기록과 임베딩 벡터를 한 DB에 저장 (별도 벡터 DB 없음)
 
 ### AI
-- **Ultralytics YOLO**: 비드 위치를 찾고, 잘라낸 영역에서 결함을 분류한다
-- **sentence-transformers (multilingual-e5)**: 유사 사례와 현장 지식을 찾을 때 쓰는 임베딩
-- **OpenAI API**: 번역, 음성 전사, 보고서 문장 다듬기에 쓴다. 판정에는 쓰지 않는다
+- **Ultralytics YOLO**: 비드 위치 검출, 잘라낸 영역의 결함 분류
+- **sentence-transformers (multilingual-e5)**: 유사 사례·현장 지식 검색용 임베딩
+- **OpenAI API**: 번역, 음성 전사, 보고서 문장 다듬기 (판정에는 미사용)
 
 ### 개발 도구
 - **pytest**: 백엔드 API 테스트
-- **ruff**: Python 린트와 포맷
-- **oxlint, prettier**: 프론트엔드 린트와 포맷
+- **ruff**: Python 린트, 포맷
+- **oxlint, prettier**: 프론트엔드 린트, 포맷
 
 ### 배포
-- **Docker Compose**: 앱, DB, 웹 서버를 한 번에 띄운다
-- **Caddy**: HTTPS와 정적 파일
-- **AWS EC2**: 서버 한 대로 운영한다
+- **Docker Compose**: 앱, DB, 웹 서버 일괄 실행
+- **Caddy**: HTTPS, 정적 파일
+- **AWS EC2**: 단일 서버 운영
 
 ---
 
@@ -138,8 +136,8 @@ cd backend && python -m pytest tests -q
 cd frontend && npm run typecheck && node --test tests/*.test.mjs
 ```
 
-- 모델 가중치와 현장 사진은 저장소에 없다. 가중치가 없어도 서버는 뜨고, 판정은 「판단 보류」로 나온다. `MODEL_WEIGHTS`를 설정하면 실제로 판정한다
-- 서버 한 대에 올리는 방법은 [deploy/README.md](deploy/README.md), API와 설정은 [backend/README.md](backend/README.md), 화면 개발은 [frontend/README.md](frontend/README.md)에 적어 두었다
+- 모델 가중치와 현장 사진은 저장소 미포함. 가중치 없이도 서버는 실행되고 판정은 「판단 보류」로 표시. `MODEL_WEIGHTS` 설정 시 실제 판정
+- 서버 배포: [deploy/README.md](deploy/README.md) · API와 설정: [backend/README.md](backend/README.md) · 화면 개발: [frontend/README.md](frontend/README.md)
 
 ---
 
@@ -166,7 +164,7 @@ RWMS/
 | `/result` | 분석 결과. 판정 확인, 조치 메모, TASK (작업자 첫 화면) | 작업자, 관리자 |
 | `/history` | 판정 이력 | 작업자, 관리자 |
 | `/knowhow` | 현장 지식 | 작업자, 관리자 |
-| `/dashboard` | 통계. 역할에 따라 화면이 다르다 (관리자 첫 화면) | 작업자, 관리자 |
+| `/dashboard` | 통계. 역할별 화면 구성 (관리자 첫 화면) | 작업자, 관리자 |
 | `/reports` | 보고서 | 관리자 |
 | `/process-management` | 공정 관리 (결함 임계값) | 관리자 |
 | `/workers` | 작업자 관리 | 관리자 |
@@ -182,44 +180,39 @@ RWMS/
 
 ## 아키텍처
 
-![작동 흐름](assets/workflow.png)
+![RWMS 아키텍처 — 화면, API 연결, 라우터, 서비스, 모델 · DB · OpenAI](assets/architecture.png)
 
-```mermaid
-flowchart LR
-    U[브라우저<br/>React] -->|HTTPS| C[Caddy]
-    C --> A[FastAPI]
-    A --> M[판정 모델<br/>YOLO 검출 · 분류]
-    A --> D[(PostgreSQL<br/>+ pgvector)]
-    A --> E[임베딩<br/>multilingual-e5]
-    A -->|번역 · 전사 · 문장| O[OpenAI API]
-    G[공유 드라이브<br/>사진 수신함] --> A
-```
+- 배포 구성: 브라우저(React) → Caddy(HTTPS) → FastAPI. 서버 한 대에서 Docker Compose로 실행
+- 판정 모델은 서버 안에서 실행, 기록과 벡터는 한 DB(PostgreSQL + pgvector)에 저장
+- 외부 LLM(OpenAI)은 번역, 음성 전사, 보고서 문장 다듬기에만 사용
+- 공유 드라이브 사진 수신함으로 들어온 사진도 같은 판정 경로를 거침
 
-- 판정 모델은 서버 안에서 돌고, 기록과 벡터는 모두 한 DB에 쌓인다
-- 외부 LLM은 번역, 음성 전사, 보고서 문장 다듬기에만 쓴다
+### 시나리오별 흐름
+
+**① 판정** — 비드 사진 5장 → 모델 분류 → DB 저장 → 화면 표시
+
+![① 판정 흐름](assets/flow-1-judge.png)
+
+**② 조치** — 음성 메모 → 글로 전사 → 조치 기록 저장, TASK 확인 처리
+
+![② 조치 흐름](assets/flow-2-action.png)
+
+**③ 유사 사례** — 현장 지식을 벡터로 저장 → 같은 결함의 가까운 사례 Top 3 검색
+
+![③ 유사 사례 흐름](assets/flow-3-similar.png)
+
+**④ 보고서** — DB 집계 → 근거 지식 선택 → LLM 문장 다듬기 → 근거 검사 후 초안
+
+![④ 보고서 흐름](assets/flow-4-report.png)
 
 ---
 
 ## 데이터베이스 설계
 
-주요 테이블이 어떻게 이어지는지 그린 것이다. 컬럼과 설계 이유는 [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)에 적어 두었다.
+![RWMS ERD — 테이블 19개의 컬럼, 타입, PK · FK · UK, NOT NULL](assets/erd.png)
 
-```mermaid
-erDiagram
-    WELD_SAMPLE ||--o{ INSPECTION : "사진 5장 세트"
-    PROCESS ||--o{ INSPECTION : "공정별 판정"
-    INSPECTION ||--o{ INSPECTION_DEFECT : "결함별 확률"
-    INSPECTION ||--o| TASK : "결함·보류일 때"
-    INSPECTION ||--o{ ACTION_RECORD : "조치 메모"
-    ACTION_RECORD ||--o{ ACTION_RECORD_TRANSLATION : "번역"
-    APP_USER ||--o{ ACTION_RECORD : "작성"
-    PROCESS ||--o{ PROCESS_DEFECT_THRESHOLD : "결함 임계값"
-    PROCESS ||--o{ SUPERVISOR_CALL : "관리자 호출"
-    APP_USER ||--o{ KNOWHOW : "작성"
-    KNOWHOW ||--o{ KNOWHOW_PHOTO : "사진"
-    PROCESS ||--o{ REPORT : "보고서"
-    APP_USER ||--o{ NOTICE : "공지"
-```
+- 테이블 19개, 컬럼 168개. 그림을 누르면 원본 크기로 열림
+- ERD 원본: [docs/erd.mmd](docs/erd.mmd) · 컬럼 설명과 설계 이유: [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)
 
 ---
 
@@ -227,22 +220,47 @@ erDiagram
 
 | 항목 | Before | After |
 |---|---|---|
-| 품질 검사 | 작업자가 눈으로 보고, 기록은 남지 않았다 | 사진 5장을 자동으로 판정하고, 판정과 조치를 기록으로 남긴다 |
-| 노하우 전달 | 말로 전했다 | 현장 지식을 DB에 쌓고, 4개 언어로 번역하고, 비슷한 사례를 찾아 준다 |
-| 품질 보고 | 쓰지 않았다 | 기간과 공정을 고르면 보고서 5종의 초안이 나온다 |
-| 판정 이력 화면 로딩(200건 기준) | 1,422KB, 0.44초 | 308KB, 0.19초. 목록에는 기준을 넘은 결함만 보내도록 줄였다 |
+| 품질 검사 | 작업자 육안 검사, 기록 없음 | 사진 5장 자동 판정, 판정·조치 기록 |
+| 노하우 전달 | 구두 전달 | 현장 지식 DB화, 4개 언어 번역, 유사 사례 검색 |
+| 품질 보고 | 작성하지 않음 | 기간·공정 선택 시 보고서 5종 초안 생성 |
 
-- 현장 사진을 13차에 걸쳐 20,040장 모았고, 그중 14,233장(부품 약 2,900개)에 5개 클래스로 라벨을 붙여 썼다
-- 백엔드 API 테스트 함수가 260여 개 있고(매개변수까지 세면 약 360건), 프론트에는 단위 테스트가 있다
-- 모델 성능 수치: <!-- TODO: 최종 시험셋 평가 뒤 기입 (미검 · 과검 기준). 팀 확정 전에는 적지 않는다. -->_최종 평가 뒤에 적는다_
+### 모델 성능
+
+| 모델 | 검증 조건 | 결과 |
+|---|---|---|
+| 현장 결함 분류 (YOLO26s-cls, 결함 4종 + 정상) | 검증 1,205장 (결함 351 · 정상 854), 판정 기준 0.80, 3회 학습 평균 | **Recall 80.1% · Precision 97.1% · F1 0.878 · Accuracy 93.5%** (미검 69.7장 · 과검 8.3장) |
+| 같은 모델, 판정 기준 0.40 | 같은 검증 1,205장 | Recall 85.3% · Precision 94.9% · F1 0.898 · Accuracy 94.4% (미검 51.7장 · 과검 16.0장) |
+| 비드 위치 검출 (YOLO11n, v4 → v9) | 사람이 비드를 표시한 사진 70장, 3회 학습 평균 | 평균 IoU **0.9094 → 0.9215** |
+| Intel 데이터 결함 9종 분류 (YOLO11x-cls, 초기 실험) | 검증 15,355장, 용접 배치 단위 5분할, 판정 기준 0.80, 3회 학습 | macro F1 **0.9485 ± 0.0014** · mAP 0.9750 · 이상 탐지 ROC-AUC 0.9976 |
+| 추론 속도 (YOLO26s-cls) | CPU 2스레드 | 사진 1장당 약 0.71초 |
+
+- Recall · Precision · F1 · Accuracy는 결함/정상 2분류 기준. 미검 = 결함을 정상으로 판정, 과검 = 정상을 결함으로 판정
+- 현장 모델 수치는 검증셋 기준. 시험셋은 11월 24일 해체, 독립 시험 점수 없음 ([모델 설명서](model/field_cls_v11_811_Bocaug2nocrop_1127/README.md))
+
+### 학습 데이터
+
+현장 사진 13차 20,040장 수집, 14,233장(부품 약 2,900개) 라벨링. 학습 9,873장 · 검증 1,205장, 부품 단위 분할.
+
+| 클래스 | 정상 | 기공 | 용락 | 크레이터 균열 | 과볼록 |
+|---|---:|---:|---:|---:|---:|
+| 학습 장수 | 7,475 | 1,045 | 640 | 612 | 101 |
+| 비율 | 75.7% | 10.6% | 6.5% | 6.2% | 1.0% |
+
+### 서비스 성능
+
+| 항목 | 측정 조건 | 결과 |
+|---|---|---|
+| 새 판정 조회 | 모의 사용자 200명, 조회 프로세스 분리 전 → 후 | 중앙값 **1.2초 → 0.33초** (−72.5%), 95% 응답 4.3초 → 1.0초 |
+| 판정 이력 목록 | 기록 200건, 기준을 넘은 결함만 전송 | 응답 **0.44초 → 0.19초**, 크기 1,422KB → 308KB (−78.3%) |
+| 테스트 | 백엔드 pytest | 테스트 함수 260여 개 (매개변수 포함 약 360건) |
 
 ---
 
 ## 향후 계획
 
-- 현장 카메라를 붙여 촬영을 자동으로 한다 (지금은 사람이 찍는다)
-- 제품 로트 번호와 ERP/MES를 연결한다
-- 쌓인 불량 데이터로 공정에서 고칠 곳을 제안한다
+- 현장 카메라 설치 + 촬영 자동화 (현재는 수동)
+- 제품 로트번호 ↔ ERP/MES 연결
+- 불량 데이터를 통한 공정 피드백
 
 ---
 
@@ -262,16 +280,27 @@ erDiagram
 
 ## 팀 정보
 
-| 담당 | GitHub |
-|---|---|
-| 모델 · 데이터셋 | [ho9280](https://github.com/ho9280) |
-| 백엔드 · DB · 서버 배포 | [su9940-cmd](https://github.com/su9940-cmd) |
-| 프론트엔드 | [P-sujinnn](https://github.com/P-sujinnn) · [ssom521](https://github.com/ssom521) |
-| QA · 음성 입력 · 데이터 수집 | [ssw-kr](https://github.com/ssw-kr) |
+<div align="center">
+<table>
+<tr>
+<td align="center" width="240"><a href="https://github.com/ho9280"><img src="https://github.com/ho9280.png?size=200" width="100" height="100" alt="ho9280" /><br /><b>ho9280</b></a><br />모델 · 데이터셋<br /><sub>결함 분류 · 비드 검출 모델<br />데이터셋 분할, 실험 관리</sub></td>
+<td align="center" width="240"><a href="https://github.com/su9940-cmd"><img src="https://github.com/su9940-cmd.png?size=200" width="100" height="100" alt="su9940-cmd" /><br /><b>su9940-cmd</b></a><br />백엔드 · DB · 서버 배포<br /><sub>FastAPI 서버, DB 설계<br />AWS 배포, 부하 시험</sub></td>
+<td align="center" width="240"><a href="https://github.com/P-sujinnn"><img src="https://github.com/P-sujinnn.png?size=200" width="100" height="100" alt="P-sujinnn" /><br /><b>P-sujinnn</b></a><br />프론트엔드<br /><sub>보고서 · 작업자 관리 화면<br />분석 결과 화면, 다국어</sub></td>
+</tr>
+</table>
+<table>
+<tr>
+<td align="center" width="240"><a href="https://github.com/ssom521"><img src="https://github.com/ssom521.png?size=200" width="100" height="100" alt="ssom521" /><br /><b>ssom521</b></a><br />프론트엔드<br /><sub>분석 결과 · 통계 화면<br />공통 레이아웃, API 연동</sub></td>
+<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="ssw-kr" /><br /><b>ssw-kr</b></a><br />QA · 음성 입력 · 데이터 수집<br /><sub>백엔드 테스트, 음성 입력 API<br />현장 데이터 수집</sub></td>
+</tr>
+</table>
+</div>
 
 ---
 
 ## 데이터 · 라이선스
 
-- 초기 실험에 쓴 Intel Robotic Welding Multimodal Dataset은 Intel Research Use License를 따르고, 저장소에는 넣지 않았다
-- 현장 사진과 모델 가중치도 저장소에 넣지 않았다
+| 대상 | 라이선스 | 비고 |
+|---|---|---|
+| [Intel Robotic Welding Multimodal Dataset](https://huggingface.co/datasets/IntelLabs/Intel_Robotic_Welding_Multimodal_Dataset) | [Intel Research Use License Agreement](https://huggingface.co/datasets/IntelLabs/Intel_Robotic_Welding_Multimodal_Dataset/blob/main/LICENSE) | 초기 실험에 사용. 비상업 연구용, 저장소 미포함 |
+| 현장 사진 · 모델 가중치 | 비공개 | 저장소 미포함 |

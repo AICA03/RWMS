@@ -1,0 +1,232 @@
+erDiagram
+    WELD_SAMPLE {
+        varchar(128) sample_id PK
+        varchar(128) batch_id  "NOT NULL"
+        varchar(40) category
+        varchar(10) split
+        numeric current_a  "6,2"
+        numeric voltage_v  "6,2"
+        numeric gas_bar  "5,2"
+        numeric robot_speed_cpm  "7,2"
+        varchar(20) weld_type
+        varchar(20) steel_type
+        numeric thickness_mm  "4,1"
+        jsonb image_paths
+        varchar(500) audio_path
+        varchar(500) sensor_path
+        timestamptz created_at  "NOT NULL"
+    }
+    PROCESS {
+        bigint process_id PK
+        varchar(2) code UK "NOT NULL"
+        varchar(50) name
+    }
+    APP_USER {
+        bigint user_id PK
+        varchar(50) login_id UK "NOT NULL"
+        varchar(255) password_hash  "NOT NULL"
+        varchar(50) name  "NOT NULL"
+        varchar(100) org
+        varchar(20) role  "NOT NULL"
+        varchar(5) language  "NOT NULL"
+        varchar(5)[] allowed_languages  "NOT NULL"
+        bigint[] process_ids
+        timestamptz created_at  "NOT NULL"
+    }
+    USER_SESSION {
+        varchar(64) session_id PK
+        bigint user_id FK "NOT NULL"
+        bigint[] process_ids
+        timestamptz issued_at  "NOT NULL"
+        timestamptz expires_at  "NOT NULL"
+        timestamptz revoked_at
+        boolean read_only  "NOT NULL"
+    }
+    INSPECTION {
+        bigint inspection_id PK
+        varchar(128) sample_id FK "NOT NULL"
+        bigint process_id FK "NOT NULL"
+        varchar(10) status  "NOT NULL"
+        numeric threshold  "4,3 · NOT NULL"
+        boolean is_conflict  "NOT NULL"
+        timestamptz inspected_at  "NOT NULL"
+        smallint image_no
+        numeric image_score  "5,4"
+        boolean image_missing  "NOT NULL"
+        jsonb beads
+        numeric audio_score  "5,4"
+        boolean audio_missing  "NOT NULL"
+        numeric sensor_score  "5,4"
+        boolean sensor_missing  "NOT NULL"
+        varchar(20) severity_grade
+        bigint severity_by FK
+        timestamptz severity_at
+        text severity_note
+        jsonb env_conditions
+        text env_note
+        bigint env_by FK
+        timestamptz env_at
+    }
+    INSPECTION_DEFECT {
+        bigint inspection_id PK, FK
+        varchar(3) defect_code PK
+        numeric probability  "5,4 · NOT NULL"
+        boolean is_over_threshold  "NOT NULL"
+    }
+    ACTION_RECORD {
+        bigint action_id PK
+        bigint inspection_id FK "NOT NULL"
+        text content  "NOT NULL"
+        varchar(5) source_language
+        varchar(5) content_language
+        jsonb param_before
+        jsonb param_after
+        varchar(20) result_status
+        bigint performed_by FK "NOT NULL"
+        timestamptz performed_at  "NOT NULL"
+    }
+    ACTION_RECORD_TRANSLATION {
+        bigint action_id PK, FK
+        varchar(5) language PK
+        text content  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+    }
+    NOTICE {
+        bigint notice_id PK
+        varchar(500) content  "NOT NULL"
+        varchar(5) source_language  "NOT NULL"
+        jsonb translations  "NOT NULL"
+        bigint created_by FK "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+        timestamptz ends_at
+        timestamptz closed_at
+        bigint[] target_process_ids
+    }
+    PROCESS_DEFECT_THRESHOLD {
+        bigint process_id PK, FK
+        varchar(3) defect_code PK
+        numeric threshold  "5,4 · NOT NULL"
+        bigint updated_by FK
+        timestamptz updated_at  "NOT NULL"
+    }
+    TASK {
+        bigint task_id PK
+        bigint inspection_id FK, UK "NOT NULL"
+        varchar(20) status  "NOT NULL"
+        bigint acknowledged_by FK
+        timestamptz acknowledged_at
+        varchar(20) ack_source
+        bigint completed_by FK
+        timestamptz completed_at
+        timestamptz created_at  "NOT NULL"
+    }
+    DAILY_BEAD_DEFECT {
+        date work_date PK
+        bigint process_id PK, FK
+        smallint bead_no PK
+        varchar(3) defect_code PK
+        varchar(128) sample_id PK
+        bigint inspection_id FK "NOT NULL"
+    }
+    DAILY_BEAD_OBSERVATION {
+        bigint observation_id PK
+        date work_date  "NOT NULL"
+        bigint process_id FK "NOT NULL"
+        smallint bead_no  "NOT NULL"
+        varchar(128) sample_id  "NOT NULL"
+        bigint inspection_id FK "NOT NULL"
+        jsonb streaks  "NOT NULL"
+    }
+    SUPERVISOR_CALL {
+        bigint call_id PK
+        bigint requested_by FK
+        smallint bead_no
+        varchar(3) defect_code
+        bigint inspection_id FK
+        bigint process_id FK "NOT NULL"
+        timestamptz requested_at  "NOT NULL"
+        timestamptz seen_at
+        bigint completed_by FK
+        timestamptz completed_at
+    }
+    SHIFT {
+        bigint shift_id PK
+        bigint user_id FK "NOT NULL"
+        date date  "NOT NULL"
+        time start  "NOT NULL"
+        time end  "NOT NULL"
+        boolean overnight  "NOT NULL"
+        varchar(60) task  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+    }
+    KNOWHOW {
+        bigint knowhow_id PK
+        bigint author_id FK "NOT NULL"
+        varchar(200) title
+        text content  "NOT NULL"
+        jsonb conditions
+        text[] defect_codes
+        vector(768) embedding
+        timestamptz created_at  "NOT NULL"
+        varchar(5) source_language  "NOT NULL"
+        jsonb translations  "NOT NULL"
+    }
+    KNOWHOW_PHOTO {
+        bigint photo_id PK
+        bigint knowhow_id FK "NOT NULL"
+        varchar(80) rel_path  "NOT NULL"
+        varchar(20) content_type  "NOT NULL"
+        bigint size_bytes  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+    }
+    REPORT {
+        bigint report_id PK
+        varchar(20) report_type  "NOT NULL"
+        date period_from
+        date period_to
+        bigint process_id FK
+        jsonb params
+        text draft_content  "NOT NULL"
+        jsonb sections
+        text final_content
+        jsonb citations
+        bigint confirmed_by FK
+        timestamptz confirmed_at
+        timestamptz created_at  "NOT NULL"
+    }
+    DRIVE_INBOX_FILE {
+        varchar(128) file_id PK
+        varchar(255) name  "NOT NULL"
+        varchar(2) side  "NOT NULL"
+        timestamptz taken_at
+        varchar(10) status  "NOT NULL"
+        text note
+        varchar(128) sample_id
+        bigint inspection_id
+        timestamptz created_at  "NOT NULL"
+    }
+    APP_USER ||--o{ USER_SESSION : "user_id"
+    WELD_SAMPLE ||--o{ INSPECTION : "sample_id"
+    PROCESS ||--o{ INSPECTION : "process_id"
+    APP_USER |o--o{ INSPECTION : "severity_by, env_by"
+    INSPECTION ||--o{ INSPECTION_DEFECT : "inspection_id"
+    INSPECTION ||--o{ ACTION_RECORD : "inspection_id"
+    APP_USER ||--o{ ACTION_RECORD : "performed_by"
+    ACTION_RECORD ||--o{ ACTION_RECORD_TRANSLATION : "action_id"
+    APP_USER ||--o{ NOTICE : "created_by"
+    PROCESS ||--o{ PROCESS_DEFECT_THRESHOLD : "process_id"
+    APP_USER |o--o{ PROCESS_DEFECT_THRESHOLD : "updated_by"
+    INSPECTION ||--o| TASK : "inspection_id"
+    APP_USER |o--o{ TASK : "acknowledged_by, completed_by"
+    PROCESS ||--o{ DAILY_BEAD_DEFECT : "process_id"
+    INSPECTION ||--o{ DAILY_BEAD_DEFECT : "inspection_id"
+    PROCESS ||--o{ DAILY_BEAD_OBSERVATION : "process_id"
+    INSPECTION ||--o{ DAILY_BEAD_OBSERVATION : "inspection_id"
+    APP_USER |o--o{ SUPERVISOR_CALL : "requested_by, completed_by"
+    INSPECTION |o--o{ SUPERVISOR_CALL : "inspection_id"
+    PROCESS ||--o{ SUPERVISOR_CALL : "process_id"
+    APP_USER ||--o{ SHIFT : "user_id"
+    APP_USER ||--o{ KNOWHOW : "author_id"
+    KNOWHOW ||--o{ KNOWHOW_PHOTO : "knowhow_id"
+    PROCESS |o--o{ REPORT : "process_id"
+    APP_USER |o--o{ REPORT : "confirmed_by"
