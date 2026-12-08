@@ -291,7 +291,7 @@ RWMS/
 <table>
 <tr>
 <td align="center" width="240"><a href="https://github.com/ssom521"><img src="https://github.com/ssom521.png?size=200" width="100" height="100" alt="김소민" /><br /><b>김소민</b></a><br />프론트엔드<br /><sub>분석 결과 · 통계 화면<br />공통 레이아웃, API 연동</sub></td>
-<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="신성우" /><br /><b>신성우</b></a><br />QA · 음성 입력 · 데이터 수집<br /><sub>백엔드 테스트, 음성 입력 API<br />현장 데이터 수집</sub></td>
+<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="신성우" /><br /><b>신성우</b></a><br />백엔드 · QA<br /><sub>음성 메모(STT) · 메모 번역 API<br />보고서 · 공지 API, 백엔드 테스트<br />통합 QA, 현장 데이터 수집</sub></td>
 <td align="center" width="240"><img src="assets/avatar-placeholder.svg" width="100" height="100" alt="김다혜" /><br /><b>김다혜</b><br />외부 컨택 · 문서 관리<br /><sub>업체 컨택, 현장 조사<br />노션 운영, 발표 자료</sub></td>
 </tr>
 </table>
