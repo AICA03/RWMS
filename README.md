@@ -283,16 +283,16 @@ RWMS/
 <div align="center">
 <table>
 <tr>
-<td align="center" width="240"><a href="https://github.com/ho9280"><img src="https://github.com/ho9280.png?size=200" width="100" height="100" alt="김대호" /><br /><b>김대호</b></a><br />모델 · 데이터셋<br /><sub>결함 분류 · 비드 검출 모델<br />데이터셋 분할, 실험 관리</sub></td>
-<td align="center" width="240"><a href="https://github.com/su9940-cmd"><img src="https://github.com/su9940-cmd.png?size=200" width="100" height="100" alt="김광수" /><br /><b>김광수</b></a><br />백엔드 · DB · 서버 배포<br /><sub>FastAPI 서버, DB 설계<br />AWS 배포, 부하 시험</sub></td>
-<td align="center" width="240"><a href="https://github.com/P-sujinnn"><img src="https://github.com/P-sujinnn.png?size=200" width="100" height="100" alt="박수진" /><br /><b>박수진</b></a><br />프론트엔드<br /><sub>보고서 · 작업자 관리 화면<br />분석 결과 화면, 다국어</sub></td>
+<td align="center" width="240"><a href="https://github.com/ho9280"><img src="https://github.com/ho9280.png?size=200" width="100" height="100" alt="김대호" /><br /><b>김대호</b></a><br />PM · 데이터·모델링<br /><sub>기획·일정 관리, 현장 사진 수집·라벨링<br />이미지 분류 모델 학습</sub></td>
+<td align="center" width="240"><a href="https://github.com/su9940-cmd"><img src="https://github.com/su9940-cmd.png?size=200" width="100" height="100" alt="김광수" /><br /><b>김광수</b></a><br />개발 총괄 · 백엔드<br /><sub>DB 설계, 판정·RAG API<br />AWS 배포</sub></td>
+<td align="center" width="240"><a href="https://github.com/P-sujinnn"><img src="https://github.com/P-sujinnn.png?size=200" width="100" height="100" alt="박수진" /><br /><b>박수진</b></a><br />프론트엔드 · 문서 관리<br /><sub>화면 설계·디자인, React 개발<br />노션·행정</sub></td>
 </tr>
 </table>
 <table>
 <tr>
-<td align="center" width="240"><a href="https://github.com/ssom521"><img src="https://github.com/ssom521.png?size=200" width="100" height="100" alt="김소민" /><br /><b>김소민</b></a><br />프론트엔드<br /><sub>분석 결과 · 통계 화면<br />공통 레이아웃, API 연동</sub></td>
-<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="신성우" /><br /><b>신성우</b></a><br />백엔드 · QA<br /><sub>음성 메모 · 번역 API, 백엔드 테스트<br />통합 QA, 현장 데이터 수집</sub></td>
-<td align="center" width="240"><img src="assets/avatar-placeholder.svg" width="100" height="100" alt="김다혜" /><br /><b>김다혜</b><br />외부 컨택 · 문서 관리<br /><sub>업체 컨택, 현장 조사<br />노션 운영, 발표 자료</sub></td>
+<td align="center" width="240"><a href="https://github.com/ssom521"><img src="https://github.com/ssom521.png?size=200" width="100" height="100" alt="김소민" /><br /><b>김소민</b></a><br />프론트엔드 · 시연 준비<br /><sub>판정·이력·보고서 화면, API 연동<br />시연 영상·시연 세트 선정</sub></td>
+<td align="center" width="240"><a href="https://github.com/ssw-kr"><img src="https://github.com/ssw-kr.png?size=200" width="100" height="100" alt="신성우" /><br /><b>신성우</b></a><br />백엔드 · QA<br /><sub>STT 음성 메모, 백엔드 점검<br />오디오·센서 실험</sub></td>
+<td align="center" width="240"><img src="assets/avatar-placeholder.svg" width="100" height="100" alt="김다혜" /><br /><b>김다혜</b><br />외부 컨택 · 발표<br /><sub>업체 컨택, 현장 조사<br />발표</sub></td>
 </tr>
 </table>
 </div>
